@@ -316,7 +316,7 @@ async function openWorld(reg,from,pos){reg=reg&&reg!=='academy'&&REALM[reg]?reg:
  W.raf=requestAnimationFrame(loop)}
 function toggleRide(){if(!W?.mt)return;W.ride=!W.ride;W.mt.visible=W.ride;SND(W.ride?700:400,.12);POP(W.ride?'Яздиш! По-бързо 💨':'Слезе от ездитното')}
 /* who should the beacon point at? */
-function pickTarget(){if(!W)return null;const rt=rqTarget();if(rt)return rt;const q=window.nkQuest,t=q?.target?.();
+function pickTarget(){if(!W)return null;const sto=W.rpg&&storyTarget();if(sto)return sto;const rt=rqTarget();if(rt)return rt;const q=window.nkQuest,t=q?.target?.();
  if(!W.ac){const les=W.P.filter(p=>p.t==='les'),s=api().S(),nx=les.find(p=>!s.log?.[p.k])||les.slice().sort((a,b)=>api().stars(a.les)-api().stars(b.les))[0];
   if(t&&t.t!=='sub'&&t.t!=='les'&&t.t!=='guide')return W.P.find(p=>p.t==='home');return W.tgLes||nx||null}
  if(!t)return null;if(t.t==='npc')return W.P.find(p=>p.t==='npc'&&p.id===t.id);if(t.t==='sub')return W.P.find(p=>p.t==='sub'&&p.id===t.id&&p.cnt)||W.P.find(p=>p.t==='sub'&&p.cnt);return W.P.find(p=>p.t===t.t)||null}
@@ -473,7 +473,7 @@ function mkMon(T,f,id,x,z,boss){const g=window.nkDuel.foeMesh(T,f);g.scale.setSc
 function spawnMons(T,zone,n,r0,r1,col){const day=api().today(),S=ST();let s=[...zone].reduce((a,c)=>a*41+c.charCodeAt(0),3)%233280;const rnd=()=>(s=(s*9301+49297)%233280)/233280;const kinds=MON[zone]||MON.academy,out=[];
  for(let i=0,tries=0;out.length<n&&tries<400;tries++){const a=rnd()*6.28,r=r0+rnd()*(r1-r0),x=Math.cos(a)*r,z=Math.sin(a)*r;if(col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+2.5))continue;const kd=kinds[i%kinds.length],lv=1+Math.floor((r-r0)/(r1-r0)*4),st=MST2[kd[0]];
   out.push(mkMon(T,{k:kd[0],n:kd[1],col:kd[2],hp:Math.round(st[0]*(1+lv*.25)),hit:Math.round(st[1]*(1+lv*.15)),sp:st[2],lv},zone+':m'+i,x,z));i++}
- if(zone!=='academy'){const b=S.boss||{};if(b[zone]!==day){let bx=0,bz=0;for(let t=0;t<60;t++){const a=rnd()*6.28,r=r1*(.6+rnd()*.3);bx=Math.cos(a)*r;bz=Math.sin(a)*r;if(!col.some(c=>Math.hypot(c.x-bx,c.z-bz)<c.r+5))break}const kd=kinds[1];for(let i=col.length-1;i>=0;i--)if(Math.hypot(col[i].x-bx,col[i].z-bz)<6)col.splice(i,1);out.push(mkMon(T,{k:kd[0],n:kd[1]+' Великан',col:kd[2],hp:420,hit:14,sp:2.4,lv:8},zone+':boss',bx,bz,true))}}
+ const allR=realmsList().every(s=>restored(s.id)),bossOK=zone==='dungeon'?(S.boss||{})[zone]!==day||(allR&&!S.finalWin):(realmPct(zone).ready&&!S.rest?.[zone]);if(zone!=='academy'){if(bossOK){let bx=0,bz=0;for(let t=0;t<60;t++){const a=rnd()*6.28,r=r1*(.6+rnd()*.3);bx=Math.cos(a)*r;bz=Math.sin(a)*r;if(!col.some(c=>Math.hypot(c.x-bx,c.z-bz)<c.r+5))break}const kd=kinds[1];for(let i=col.length-1;i>=0;i--)if(Math.hypot(col[i].x-bx,col[i].z-bz)<6)col.splice(i,1);const fin=zone==='dungeon'&&allR&&!S.finalWin;out.push(mkMon(T,{k:fin?'wraith':kd[0],n:fin?'Сянката на Забравата':zone==='dungeon'?kd[1]+' Великан':'Сянката на '+(realmOf(zone).n.split(' ').pop()),col:fin?'#2a0a3a':kd[2],hp:fin?900:420,hit:fin?18:14,sp:2.4,lv:fin?12:8},zone+':boss',bx,bz,true))}}
  return out}
 function nearMon(range){const me=W.me;let best=null,bd=range;const fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y);W.mons.forEach(m=>{if(m.dead)return;const dx=m.g.position.x-me.position.x,dz=m.g.position.z-me.position.z,d=Math.hypot(dx,dz);const facing=(dx*fx+dz*fz)/(d||1);const score=d-facing*4;if(d<range&&score<bd){bd=score;best=m}});return best}
 function cast(power){if(!W||W.dead)return;W.castT=.4;const T=W.T,me=W.me;if(!power&&W.cd>0)return;W.cd=power?0:.42;const tgt=nearMon(power?24:20);SFX[power?'power':'cast']();
@@ -491,7 +491,7 @@ function dmgMon(m,d,crit,fromPeer){if(!W||m.dead)return;m.hp-=d;setBar(m.hb,m.hp
 function killMon(m,fromPeer){m.dead=1;m.respawn=m.boss?1e9:75;const p=m.g.position;burst(W.T,p.x,2,p.z,m.f.col,m.boss?60:26);burst(W.T,p.x,2,p.z,'#ffd34e',m.boss?30:10);SFX.kill();shake(m.boss?.9:.35);
  const S=ST();const near=Math.hypot(p.x-W.me.position.x,p.z-W.me.position.z)<40;if(fromPeer&&!near)return;
  const coins=m.boss?120:6+m.f.lv*3;addTok(coins,m.boss?'Босът е победен!':'');XPw(m.boss?60:8+m.f.lv*2);floatTxt(W.T,'+'+coins+' 🪙','#ffd34e',p.x,6,p.z,true);
- try{window.nkQuest?.bump('wild')}catch(_){}if(!fromPeer)rqKill(m);
+ try{window.nkQuest?.bump('wild')}catch(_){}if(!fromPeer){rqKill(m);if(m.boss)realmWin(m)}
  if(!fromPeer){const now=performance.now();W.streak=now-(W.lastK||0)<7000?(W.streak||1)+1:1;W.lastK=now;const SL={2:'🔥 Двоен удар!',3:'⚡ Тройна победа!',4:'🌪️ Неудържима!',5:'👑 ЛЕГЕНДАРНО!'};if(W.streak>1){const t=SL[Math.min(5,W.streak)];floatTxt(W.T,t,'#ff9a3a',p.x,8.4,p.z,true);if(W.streak>=3){addTok(W.streak*2,'бонус за серия');shake(.5)}}}
  if(m.boss){S.boss=S.boss||{};S.boss[W.reg]=api().today();save();confetti();SFX.boss();POP(`👑 Победи ${m.f.n}! +${coins} 🪙`);loot(m,'epic')}else loot(m);
  if(!fromPeer)coop('kill',{id:m.id})}
@@ -518,7 +518,7 @@ function bossBar(m,show){let b=W.box.querySelector('.wBoss');if(!show){if(b)b.hi
 function projTick(dt){for(let i=W.proj.length-1;i>=0;i--){const p=W.proj[i];p.t+=dt;const o=p.o;let hit=null;
   if(p.tgt&&!p.tgt.dead){const tp=p.tgt.g.position,dx=tp.x-o.position.x,dz=tp.z-o.position.z,dy=(p.tgt.boss?3:1.6)-o.position.y,d=Math.hypot(dx,dz,dy);const sp=(p.power?20:26)*dt;if(d<1.2+(p.tgt.boss?1.5:0))hit=p.tgt;else{o.position.x+=dx/d*sp;o.position.z+=dz/d*sp;o.position.y+=dy/d*sp}}
   else{o.position.x+=p.dx*24*dt;o.position.z+=p.dz*24*dt;if(!p.peer)W.mons.forEach(m=>{if(!hit&&!m.dead&&Math.hypot(m.g.position.x-o.position.x,m.g.position.z-o.position.z)<(m.boss?3:1.5))hit=m})}
-  if(hit&&!p.peer){const lv=lvl(api().S().xp),base=p.power?40+lv*2:8+lv,crit=!p.power&&Math.random()<.15;const d=Math.round(base*(crit?2:1)*(ST().wand?1.3:1)*(.85+Math.random()*.3));dmgMon(hit,d,crit||p.power);
+  if(hit&&!p.peer){const lv=lvl(api().S().xp),base=p.power?40+lv*2:8+lv,crit=!p.power&&Math.random()<.15;const d=Math.round(base*(crit?2:1)*(ST().wand?1.3:1)*powerBonus()*(.85+Math.random()*.3));dmgMon(hit,d,crit||p.power);
    if(p.power){W.mons.forEach(m=>{if(m!==hit&&!m.dead&&Math.hypot(m.g.position.x-hit.g.position.x,m.g.position.z-hit.g.position.z)<8)dmgMon(m,Math.round(d*.6),true)});shake(.6);burst(W.T,hit.g.position.x,2,hit.g.position.z,'#ffd34e',40)}}
   if(hit||p.t>1.4){if(hit&&p.peer)burst(W.T,o.position.x,o.position.y,o.position.z,p.col,8);W.scene.remove(o);W.proj.splice(i,1)}}}
 function fxTick(dt){for(let i=W.fx.length-1;i>=0;i--){const f=W.fx[i];f.t+=dt;const o=f.o;if(f.ring){const s=1+f.t*14;o.scale.set(s,s,s);o.material.opacity=Math.max(0,.8-f.t)}else if(f.g){o.position.x+=f.vx*dt;o.position.z+=f.vz*dt;f.vy-=18*dt;o.position.y=Math.max(.1,o.position.y+f.vy*dt);o.rotation.x+=dt*8}else{o.position.y+=f.vy*dt;if(o.material)o.material.opacity=Math.max(0,1-f.t/f.life)}
@@ -700,7 +700,7 @@ function rpgInit(){const T=W.T,R=W.rpg={portals:[],trail:[],tt:0,arm:false,lv:lv
   else{const disc=new T.Mesh(new T.CircleGeometry(1.9,40),new T.MeshBasicMaterial({map:swirlTex(T,'#f2c14e','#3a1d8a'),transparent:true,opacity:.9,side:T.DoubleSide}));disc.position.y=2.6;g.add(disc);R.portals.push({p,x:p.x,z:p.z,g,disc,sparks:[]})}});
  const gm=new T.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthWrite:false});
  for(let k=0;k<16;k++){const m=new T.Mesh(new T.OctahedronGeometry(.28,0),gm.clone());m.scale.y=.5;m.visible=false;W.scene.add(m);R.trail.push(m)}
- bagBtn();rqWorld();MUS.start(W.reg);{const tp=W.box.querySelector('.wTop .wTok');if(tp&&!W.box.querySelector('.wMus')){const mb=document.createElement('button');mb.type='button';mb.className='wMus';mb.setAttribute('aria-label','Музика');mb.textContent=MUS.on()?'🎵':'🔇';mb.onclick=e=>{e.stopPropagation();mb.textContent=MUS.toggle()?'🎵':'🔇'};tp.before(mb)}}if(W.reg==='dungeon')caveDecor();vfxInit();const bt=W.box.querySelector('.wCb .bt');if(bt&&!bt.querySelector('.cPot')){const b=document.createElement('button');b.type='button';b.className='cPot';b.setAttribute('aria-label','Отвара (H)');b.innerHTML='🧪<small>0</small>';b.onclick=e=>{e.stopPropagation();drink()};bt.prepend(b)}}
+ bagBtn();rqWorld();MUS.start(W.reg);{const tp=W.box.querySelector('.wTop .wTok');if(tp&&!W.box.querySelector('.wMus')){const mb=document.createElement('button');mb.type='button';mb.className='wMus';mb.setAttribute('aria-label','Музика');mb.textContent=MUS.on()?'🎵':'🔇';mb.onclick=e=>{e.stopPropagation();mb.textContent=MUS.toggle()?'🎵':'🔇'};tp.before(mb);const mp=document.createElement('button');mp.type='button';mp.className='wMus';mp.setAttribute('aria-label','Карта на света');mp.textContent='🗺️';mp.onclick=e=>{e.stopPropagation();worldMap()};mb.before(mp)}}setTimeout(()=>{if(W)intro()},2300);if(W.reg==='dungeon')caveDecor();vfxInit();const bt=W.box.querySelector('.wCb .bt');if(bt&&!bt.querySelector('.cPot')){const b=document.createElement('button');b.type='button';b.className='cPot';b.setAttribute('aria-label','Отвара (H)');b.innerHTML='🧪<small>0</small>';b.onclick=e=>{e.stopPropagation();drink()};bt.prepend(b)}}
 function caveDecor(){const T=W.T,sc=W.scene,lim=(W.lim||150);if(sc.fog){sc.fog.near=18;sc.fog.far=150}sc.traverse(o=>{if(o.isHemisphereLight||o.isAmbientLight)o.intensity*=.35;else if(o.isDirectionalLight)o.intensity*=.45});
  let sd=97;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const rk=new T.MeshStandardMaterial({color:'#2a2238',flatShading:true});
  const st=new T.InstancedMesh(new T.ConeGeometry(1,1,6),rk,160),m4=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),sv=new T.Vector3();
@@ -750,6 +750,64 @@ function drawMini(){const c=W.box.querySelector('.wMini');if(!c)return;const x=c
  if(W.tg){const [a,b]=P(W.tg.x,W.tg.z),d=Math.hypot(a,b),m=Math.min(d,h-16),u=d?m/d:0;x.fillStyle='#ffd34e';x.strokeStyle='#7a4a00';x.lineWidth=2;x.beginPath();x.arc(a*u,b*u,8,0,6.28);x.fill();x.stroke()}
  x.restore();x.save();x.translate(h,h);x.fillStyle='#fff';x.strokeStyle='#2a1450';x.lineWidth=3;x.beginPath();x.moveTo(0,-13);x.lineTo(9,10);x.lineTo(0,5);x.lineTo(-9,10);x.closePath();x.fill();x.stroke();x.restore();
  x.strokeStyle='#e9c46a';x.lineWidth=8;x.beginPath();x.arc(h,h,h-6,0,6.28);x.stroke();x.fillStyle='#2a1450';x.font='bold 22px system-ui';x.textAlign='center';x.fillText('С',h,24)}
+/* ---------- the main story: the Forgetting stole the Knowledge Crystals ---------- */
+const realmsList=()=>(api().SUBS||[]).filter(s=>REALM[s.id]&&(api().LES||[]).some(l=>l.s===s.id));
+function realmPct(id){const L=(api().LES||[]).filter(l=>l.s===id);if(!L.length)return {pct:0,n:0,good:0,ready:false};const st=L.map(l=>Math.min(3,api().stars?api().stars(l):0)),good=st.filter(x=>x>=2).length;return {pct:st.reduce((a,b)=>a+b,0)/(3*L.length),n:L.length,good,ready:good===L.length}}
+const restored=id=>!!ST().rest?.[id];
+function storyObj(){const S=ST(),r=rqState();
+ if(r.i<4)return {ch:'Глава 1 · Пробуждането',txt:rqHudTxt(),tgt:null,kind:'rq'};
+ if(!S.plan)return {ch:'📅 Подготовка за училище',txt:'👉 Натисни тук и избери уроците, които идват в училище',kind:'setplan'};
+ const pn=planNext();if(pn){const RM=realmOf(pn.l.s);return {ch:`📅 Подготовка за училище · ${pn.i+1} / ${pn.n}`,txt:`📖 Научи „${pn.l.n}“ (${RM.n})`,pct:pn.i/pn.n,id:pn.l.s,kind:'plan',k:pn.l.k}}
+ const RL=realmsList();for(const s of RL){if(restored(s.id))continue;const p=realmPct(s.id),RM=realmOf(s.id);
+  if(!p.ready)return {ch:'Глава 2 · Спаси '+RM.n,txt:`📖 Усвои уроците тук (★★ или повече): ${p.good} / ${p.n}`,pct:p.pct,id:s.id,kind:'learn'};
+  return {ch:'Глава 2 · Спаси '+RM.n,txt:`👹 Кристалът е при Сянката на тази земя. Победи я!`,pct:1,id:s.id,kind:'boss'}}
+ if(!S.finalWin)return {ch:'Глава 3 · Сянката на Забравата',txt:'🦇 Всички земи са спасени! Влез в Пещерата и победи Сянката на Забравата.',kind:'final'};
+ return {ch:'🏆 Легенда на Академията',txt:'Ти спаси всички земи! Нови уроци от училище ще отварят нови места за спасяване.',kind:'done'}}
+function rqHudTxt(){const q=rqCur(),r=rqState(),p=rqProg();if(!q)return 'Утре Майстор Боян ще има нова задача 🌙';return r.st==='new'?`❗ Говори с ${BOYAN.i} ${BOYAN.n} на площада`:rqReady()?`✅ Върни се при ${BOYAN.n}`:`${q.t}: ${p.multi?p.lbl:`${p.lbl} ${p.have}/${p.n}`}`}
+function storyTarget(){const o=storyObj(),me=W.me.position;if(o.kind==='rq')return null;
+ if(o.kind==='plan'){if(W.ac)return W.P.find(p=>p.t==='sub'&&p.id===o.id)||null;if(W.reg!==o.id)return W.P.find(p=>p.t==='home');return W.P.find(p=>p.t==='les'&&p.k===o.k)||null}
+ if(o.kind==='learn'||o.kind==='boss'){if(W.ac){const tw=W.P.find(p=>p.t==='sub'&&p.id===o.id);return tw||null}if(W.reg!==o.id)return W.P.find(p=>p.t==='home');
+  if(o.kind==='boss'){const b=W.mons.find(m=>m.boss&&!m.dead);return b?{x:b.g.position.x,z:b.g.position.z,n:'👹 '+b.f.n}:null}
+  const les=W.P.filter(p=>p.t==='les');return les.find(p=>(api().stars?api().stars(p.les):0)<2)||null}
+ if(o.kind==='final'){if(W.reg==='dungeon'){const b=W.mons.find(m=>m.boss&&!m.dead);return b?{x:b.g.position.x,z:b.g.position.z,n:'👹 Сянката на Забравата'}:null}if(W.ac){const dp=W.rpg.portals.find(o=>o.dun);return dp?{x:dp.x,z:dp.z,n:'🦇 Пещерата'}:null}return W.P.find(p=>p.t==='home')}
+ return null}
+function objHud(){let h=W.box.querySelector('.wObj');if(!h){h=document.createElement('button');h.type='button';h.className='wObj';h.addEventListener('click',()=>{storyObj().kind==='setplan'?planPick():worldMap()});W.box.append(h)}
+ const o=storyObj();h.innerHTML=`<small>${esc(o.ch)}</small><b>${esc(o.txt)}</b>${o.pct!=null?`<i><u style="width:${Math.round(o.pct*100)}%"></u></i>`:''}<span class="rk">🎖️ ${esc(rankOf())} · ⚔️ сила ×${powerBonus().toFixed(2)}</span><em>🗺️ Карта на света</em>`;
+ /* the land's colour follows how much of it you have learned */
+ const cv=W.box.querySelector('canvas');if(cv&&!W.ac&&W.reg!=='dungeon'){const p=restored(W.reg)?1.15:.25+.75*realmPct(W.reg).pct;cv.style.filter=`saturate(${p.toFixed(2)})`}}
+function worldMap(){if(!W)return;W.box.querySelector('.wMap')?.remove();const S=ST(),RL=realmsList(),all=RL.every(s=>restored(s.id));
+ const m=document.createElement('div');m.className='wMap';m.innerHTML=`<div class="mp"><h3>🗺️ Картата на Академията</h3><p class="mpR">Твоят ранг: <b>${esc(rankOf())}</b> · Всяка спасена земя те прави с 15% по-силна!</p><p class="mpS">Забравата открадна Кристалите на знанието. Всеки урок връща цвета на една земя. Спаси всички!</p>
+ <div class="mpG">${RL.map(s=>{const RM=realmOf(s.id),p=realmPct(s.id),rs=restored(s.id),st=rs?'✨ Спасена!':p.ready?'👹 Готова за битка с боса':p.pct>0?'🌱 Оживява':'🌫️ Сива';
+  return `<button type="button" class="mpC${rs?' ok':''}" data-mpgo="${s.id}" style="--c:${s.c||'#7b4cc9'}"><i>${esc(s.i||RM.g)}</i><b>${esc(RM.n)}</b><span>${st}</span><u><s style="width:${Math.round((rs?1:p.pct)*100)}%"></s></u><small>${p.good}/${p.n} урока ★★ · ${rs?'💎 кристалът е върнат':'💎 липсва'}</small></button>`}).join('')}
+ <button type="button" class="mpC fin${all?'':' off'}" data-mpgo="dungeon"><i>🦇</i><b>Сянката на Забравата</b><span>${S.finalWin?'🏆 Победена!':all?'Готова за последната битка!':'🔒 Спаси първо всички земи'}</span></button></div>
+ <div class="mpB"><button type="button" data-mppl="1">📅 Уроците от училище</button><button type="button" class="alt" data-mpst="1">📜 Историята отначало</button><button type="button" class="alt" data-mpx="1">Затвори</button></div></div>`;
+ W.box.append(m);SND(330,.08);m.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===m||b?.dataset.mpx){m.remove();return}if(!b)return;
+  if(b.dataset.mpst){m.remove();intro(true);return}if(b.dataset.mppl){m.remove();planPick();return}
+  const id=b.dataset.mpgo;if(id){if(id==='dungeon'&&!all&&!ST().dun){POP('🔒 Първо спаси всички земи');return}m.remove();if(W.reg===id)return;const p=id==='dungeon'?{t:'sub',id:'dungeon',cnt:1,i:'🦇',sn:'Пещерата'}:{t:'sub',id,cnt:1,i:realmOf(id).g,sn:realmOf(id).n};travel(p)}})}
+function intro(force){const S=ST();if(S.intro&&!force)return;const nm=api().prof?.().n||'магьоснико';
+ const P=[['🏰','Някога Академията на Знанието блестеше. Във всяка кула живееше Кристал на знанието и земите наоколо бяха пълни с цветове.'],['🌫️','Но една нощ дойде Забравата: сянка, която се храни с всичко, което не помним. Тя открадна кристалите и земите посивяха.'],['✨','Само магьосник, който учи, може да върне светлината. Всеки урок, който научиш добре, връща цвета на една земя.'],['🧙‍♀️',`Ти си този магьосник, ${nm}! Майстор Боян те чака на площада. Да започваме!`]];
+ let i=0;const o=document.createElement('div');o.className='wIntro';W.box.append(o);W.qOpen=1;
+ const draw=()=>{o.innerHTML=`<div class="in"><i>${P[i][0]}</i><p></p><div class="dots">${P.map((_,k)=>`<s class="${k===i?'on':''}"></s>`).join('')}</div><button type="button">${i<P.length-1?'Нататък ▶':'Започни приключението ⚔️'}</button><button type="button" class="sk">Пропусни</button></div>`;typeP(o.querySelector('p'),P[i][1]);SFX.disc()};
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const p=o.querySelector('p');if(p.dataset.full&&p.textContent!==p.dataset.full){clearInterval(p._t);p.textContent=p.dataset.full}return}if(b.classList.contains('sk')||i>=P.length-1){o.remove();W.qOpen=0;S.intro=1;save();beacon(true);return}i++;draw()});draw()}
+function realmWin(m){const S=ST();if(W.reg==='dungeon'){if(realmsList().every(s=>restored(s.id))&&!S.finalWin){S.finalWin=1;save();bigWin('🏆','Сянката на Забравата е победена!','Всички кристали светят отново. Ти си Легендата на Академията!',300)}return}
+ if(!W.ac&&!restored(W.reg)&&realmPct(W.reg).ready){S.rest=S.rest||{};S.rest[W.reg]=1;save();bigWin('💎',realmOf(W.reg).n+' е спасена!','Кристалът на знанието се върна. Цветовете оживяват отново!',200)}}
+function bigWin(ic,t,sub,tok){addTok(tok,t);XPw(100);SFX.power();setTimeout(()=>SFX.disc(),300);try{confetti()}catch(_){}const o=document.createElement('div');o.className='wLvUp q';o.innerHTML=`<small>Победа!</small><b>${ic} ${esc(t)}</b><span>${esc(sub)} +${tok} 🪙</span>`;W.box.append(o);setTimeout(()=>o.remove(),5000);const cv=W.box.querySelector('canvas');if(cv){cv.style.transition='filter 3s';cv.style.filter='saturate(1.15)'}}
+const RANKS=['Ученик-магьосник','Пазител на светлината','Магьосник на знанието','Майстор-магьосник','Архимаг','Велик архимаг','Пазител на всички кристали'];
+function rankOf(){const n=realmsList().filter(s=>restored(s.id)).length;return ST().finalWin?'🏆 Легендата на Академията':RANKS[Math.min(n,RANKS.length-1)]}
+const powerBonus=()=>1+.15*realmsList().filter(s=>restored(s.id)).length;
+/* ---------- school plan: the lessons coming up at school, in order ---------- */
+const lesBy=k=>(api().LES||[]).find(l=>l.k===k);const starsOf=l=>Math.min(3,l&&api().stars?api().stars(l):0);
+function planNext(){const P=ST().plan?.keys||[];for(let i=0;i<P.length;i++){const l=lesBy(P[i]);if(l&&starsOf(l)<2)return {l,i,n:P.length}}return null}
+function planCheck(){const S=ST(),P=S.plan?.keys||[];S.planDone=S.planDone||{};P.forEach(k=>{const l=lesBy(k);if(l&&starsOf(l)>=2&&!S.planDone[k]){S.planDone[k]=1;save();addTok(30,'Подготви се за училище!');POP(`📅 „${l.n}“ е готов за училище! +30 🪙`)}})}
+function planPick(){if(!W)return;W.box.querySelector('.wPlan')?.remove();const S=ST();let sel=(S.plan?.keys||[]).slice();
+ const m=document.createElement('div');m.className='wMap wPlan';W.box.append(m);
+ const draw=()=>{m.innerHTML=`<div class="mp"><h3>📅 Уроците от училище</h3><p class="mpS">Избери уроците, които идват в училище, по реда им. Играта ще те води към тях един по един, и всеки готов урок дава +30 🪙.</p>
+  ${(api().SUBS||[]).map(su=>{const L=(api().LES||[]).filter(l=>l.s===su.id);if(!L.length)return'';return `<h4>${esc(su.i||'')} ${esc(su.n||realmOf(su.id).n)}</h4><div class="plG">${L.map(l=>{const k=sel.indexOf(l.k);return `<button type="button" data-plk="${esc(l.k)}" class="${k>=0?'on':''}">${k>=0?`<em>${k+1}</em>`:''}<b>${esc(l.n)}</b><span>${'★'.repeat(starsOf(l))}${'☆'.repeat(3-starsOf(l))}</span></button>`}).join('')}</div>`}).join('')}
+  <div class="mpB"><button type="button" data-plok="1">Запази плана ✅</button><button type="button" class="alt" data-plc="1">Изчисти</button><button type="button" class="alt" data-mpx="1">Затвори</button></div></div>`};
+ draw();m.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===m||b?.dataset.mpx){m.remove();return}if(!b)return;
+  if(b.dataset.plk){const k=b.dataset.plk,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else sel.push(k);SND(600,.05);const sc=m.querySelector('.mp').scrollTop;draw();m.querySelector('.mp').scrollTop=sc;return}
+  if(b.dataset.plc){sel=[];draw();return}
+  if(b.dataset.plok){S.plan={keys:sel,d:api().today()};save();m.remove();SFX.disc();POP(sel.length?`📅 Планът е готов: ${sel.length} ${sel.length===1?'урок':'урока'}. Следвай светлата пътечка!`:'📅 Планът е изчистен');beacon(true);objHud()}})}
 function rpgTick(dt){if(!W)return;if(!W.rpg)rpgInit();const R=W.rpg,me=W.me,px=me.position.x,pz=me.position.z;
  /* portals spin, sparkle and pull you in */
  let nearest=1e9;R.portals.forEach(o=>{o.disc.rotation.z-=dt*1.6;o.sparks.forEach((s,k)=>{const a=W.t*1.4+k/o.sparks.length*6.28;s.position.set(Math.cos(a)*1.9,2.1+Math.sin(a)*1.9,Math.sin(W.t*3+k)*.3);s.rotation.y+=dt*4});
@@ -860,7 +918,7 @@ function rqWorld(){const T=W.T,R=W.rpg,S=ST(),day=api().today();S.rs=S.rs&&S.rs.
 function rqNodes(dt){const R=W.rpg,me=W.me.position,S=ST();R.nodes?.forEach(n=>{if(n.got){n.t+=dt;n.g.position.y+=dt*6;n.g.scale.multiplyScalar(1-dt*2.5);if(n.t>.5&&n.g.parent){W.scene.remove(n.g)}return}n.gl.material.opacity=.45+Math.sin(W.t*3+n.x)*.3;
   if(Math.hypot(n.x-me.x,n.z-me.z)<1.9){n.got=1;n.t=0;S.rs[n.id]=1;S.res=S.res||{};S.res[n.r]=(S.res[n.r]||0)+1;save();SFX.coin();floatTxt(W.T,'+1 '+RES[n.r][0],'#fff3a0',n.x,3,n.z,true);if(rqReady())POP('✅ Готово! Върни се при '+BOYAN.n)}});
  if(R.boyan){const r=rqState(),rd=rqReady();R.boyan.mk.visible=!!rqCur()&&(r.st==='new'||rd);R.boyan.mk.position.y=3.9+Math.sin(W.t*3)*.2}
- R.bt=(R.bt||0)-dt;if(R.bt<0){R.bt=1;rqHud();beacon(true)}}
+ R.bt=(R.bt||0)-dt;if(R.bt<0){R.bt=1;planCheck();objHud();beacon(true)}}
 function drink(){const S=ST();if(!W||!(S.res?.potion>0)){POP('🧪 Нямаш отвари. Майстор Боян ги прави от 🌿 билки.');return}if(W.php>=W.pmax){POP('❤️ Здравето ти е пълно');return}S.res.potion--;save();W.php=Math.min(W.pmax,W.php+60);SFX.power();floatTxt(W.T,'+60 ❤️','#8ef0b5',W.me.position.x,4,W.me.position.z,true)}
 
 window.nkWorld={openLes,REALM,realmOf,items:()=>ITEMS,beacon:()=>{beacon();marks()},inWorld:()=>!!W,_w:()=>W,open:openWorld,shop:()=>{SH={cat:'robe',try:null};shop()},cave,close:closeWorld,lib:{need3,renderer,disposeAll,avatar,look,ST,sprite,label,emojiTex,confetti,mountMesh,MOUNT,item,DEF,lvl}};
