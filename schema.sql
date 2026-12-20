@@ -45,3 +45,10 @@ alter publication supabase_realtime add table public.docs;
 -- 4) Live play channel: only members may join or send.
 create policy "members can listen" on realtime.messages for select to authenticated using (public.is_member());
 create policy "members can send" on realtime.messages for insert to authenticated with check (public.is_member());
+
+-- 5) Let signed-in players use the tables through the API.
+grant usage on schema public to authenticated;
+grant select on public.members to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant execute on function public.is_member() to authenticated;
+grant execute on function public.my_profile() to authenticated;
