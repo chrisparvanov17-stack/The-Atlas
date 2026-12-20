@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=1797793969"></script>
-<script src="claude-shim.js?v=1797793969"></script>
+<script src="config.js?v=1797801574"></script>
+<script src="claude-shim.js?v=1797801574"></script>
 <style id="atlasWebCss">
 #atlasGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#4b2a8a,#1a1238 70%);font-family:system-ui,sans-serif;color:#fff}
 #atlasGate form{width:min(360px,90vw);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -3935,7 +3935,7 @@ A.addEventListener('click',e=>{const b=e.target.closest('[data-lab],[data-labdon
 .bkA{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid #2e9e5b;font-size:16px;line-height:1.45}
 .bkM{display:flex;gap:8px;margin-top:10px}.bkM button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:700}
 </style>
-<script src="nikol-lessons.js?v=1797793969"></script>
+<script src="nikol-lessons.js?v=1797801574"></script>
 <style id="nkLearnCss">
 .nkBG{position:relative;display:flex;align-items:center;gap:18px;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:24px;overflow:hidden;isolation:isolate;text-align:left;color:#fff;background:radial-gradient(120% 140% at 15% 50%,#7a1f3a,#24081a 55%,#0c0614)}
 .nkBG::before{content:"";position:absolute;z-index:-1;left:-40px;top:50%;width:200px;height:200px;margin-top:-100px;border-radius:50%;background:conic-gradient(from 0deg,#ff5b6e,#f2c14e,#7b4cc9,#2f6fd6,#ff5b6e);filter:blur(6px);opacity:.75;animation:nkSpinP 6s linear infinite}
@@ -4098,6 +4098,29 @@ if(!A.hidden)try{deco()}catch(_){}
 @media(max-width:600px){#instB{padding:0 12px;font-size:13px}}
 </style>
 <style id="nkWorldCss">
+#nkW .wTitle{position:absolute;left:50%;top:26%;transform:translateX(-50%);z-index:8;text-align:center;color:#fff;pointer-events:none;animation:wTi 4.2s ease forwards;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+#nkW .wTitle b{display:block;font:900 clamp(30px,6vw,64px) Georgia,serif;letter-spacing:.02em}#nkW .wTitle span{display:block;margin-top:8px;font:600 clamp(15px,2.2vw,22px) system-ui,sans-serif;color:#ffe9a0}
+@keyframes wTi{0%{opacity:0;transform:translate(-50%,20px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+#nkW .wCb{position:absolute;left:12px;bottom:150px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:700 13px system-ui,sans-serif;color:#fff}
+#nkW .wCb .hp,#nkW .wCb .en{display:flex;align-items:center;gap:6px;background:rgba(20,10,40,.72);padding:5px 9px;border-radius:12px;width:230px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#nkW .wCb span{flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden}#nkW .wCb u{display:block;height:100%;background:linear-gradient(90deg,#ff4a6a,#ff9a7a);transition:width .15s}
+#nkW .wCb .en u{background:linear-gradient(90deg,#7a5aff,#c9a4ff)}#nkW .wCb small{min-width:58px;text-align:right;opacity:.9}#nkW .wCb.low .hp{animation:nkLow .6s infinite alternate}
+@keyframes nkLow{to{background:rgba(160,20,40,.85)}}
+#nkW .wCb .bt{position:fixed;right:110px;bottom:34px;display:flex;gap:10px;pointer-events:auto}
+#nkW .wCb .bt button{width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:radial-gradient(circle at 35% 30%,#7a5aff,#3a1d8a);color:#fff;font-size:28px;cursor:pointer;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#nkW .wCb .bt button small{position:absolute;right:-2px;bottom:-2px;background:#1a0f2a;border-radius:8px;padding:1px 5px;font-size:11px}
+#nkW .wCb .bt .cPow{background:radial-gradient(circle at 35% 30%,#8a7a9a,#3a3448);opacity:.7}#nkW .wCb .bt .cPow.ready{background:radial-gradient(circle at 35% 30%,#ffe27a,#d88a1a);opacity:1;animation:nkRdy .8s infinite alternate}
+@keyframes nkRdy{to{transform:scale(1.12);box-shadow:0 0 26px #ffd34e}}
+#nkW .wFlash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:7}#nkW .wFlash.on{animation:nkFl .35s ease-out}@keyframes nkFl{from{opacity:1}to{opacity:0}}
+#nkW .wBoss{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;width:min(520px,70vw);text-align:center;color:#fff;font:900 16px system-ui,sans-serif;text-shadow:0 2px 6px #000}
+#nkW .wBoss span{display:block;height:16px;margin-top:4px;border-radius:10px;background:rgba(0,0,0,.5);border:2px solid #ffd34e;overflow:hidden}#nkW .wBoss u{display:block;height:100%;background:linear-gradient(90deg,#c01a6a,#ff4a8a);transition:width .2s}
+#nkW .wPQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(560px,90vw);background:linear-gradient(160deg,#2a1d5c,#4a2a8a);border:3px solid #ffd34e;border-radius:22px;padding:20px;color:#fff;box-shadow:0 0 60px rgba(255,211,78,.45);animation:nkPq .3s ease-out}
+@keyframes nkPq{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+#nkW .wPQ .k{margin:0 0 6px;color:#ffd34e;font-weight:800}#nkW .wPQ .q{font-size:20px;font-weight:700;margin:0 0 14px}#nkW .wPQ .o{display:grid;gap:8px}
+#nkW .wPQ .o button{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:16px;cursor:pointer;text-align:left}#nkW .wPQ .o button:hover{background:rgba(255,255,255,.22)}
+#nkW .wPQ .o button.r{background:#2f9a5a;border-color:#7be08f}#nkW .wPQ .o button.w{background:#a3203a;border-color:#ff7a8a}#nkW .wPQ .x{margin:10px 0 0;color:#ffd6d6}
+#nkW .wPQ .tm{display:block;height:6px;margin-top:12px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}#nkW .wPQ .tm u{display:block;height:100%;background:#ffd34e}
+@media (max-width:700px){#nkW .wCb{bottom:170px}#nkW .wCb .hp,#nkW .wCb .en{width:170px}#nkW .wCb .bt{right:90px;bottom:24px}#nkW .wCb .bt button{width:54px;height:54px;font-size:24px}}
 #nkW{position:fixed;inset:0;z-index:95;background:#2a1d5c;color:#fff;font-family:Inter,system-ui,sans-serif;overscroll-behavior:none}
 #nkW canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #nkW .wTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0008,#0000);pointer-events:none}
@@ -4156,7 +4179,7 @@ if(!A.hidden)try{deco()}catch(_){}
 .crPop button{display:block;width:100%;min-height:50px;margin-top:8px;border:0;border-radius:999px;background:#f2c14e;color:#2a1450;font-weight:800;font-size:16px}.crPop button.alt{background:#ffffff22;color:#fff}
 @media(prefers-reduced-motion:reduce){#nkW .wGo,.nkAcad i,.wPortal,.wPortal i,.wPortal b{animation:none}}
 </style>
-<script src="nikol-world.js?v=1797793969"></script>
+<script src="nikol-world.js?v=1797801574"></script>
 <style id="nkQuestCss">
 .nkMenu,.nkSheet{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:14px;background:#0b0618b3;font-family:Inter,system-ui,sans-serif;color:#2a1450}
 .nkMenu .w,.nkSheet .w{position:relative;width:min(720px,100%);max-height:calc(100vh - 28px);overflow:auto;border-radius:26px;background:#fffaf0;box-shadow:0 20px 60px #0009;animation:nkMIn .25s ease-out}
@@ -4177,7 +4200,15 @@ if(!A.hidden)try{deco()}catch(_){}
 .nkMenu u{display:block;height:10px;border-radius:9px;background:#eee4f8;overflow:hidden;margin-top:6px;text-decoration:none}.nkMenu u s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5bd07a,#f2c14e);text-decoration:none}
 .nkMenu .qline{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.nkMenu .qline i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#eee4f8;font:700 13px Inter,sans-serif;color:#8a7aa0}.nkMenu .qline i.d{background:#5bd07a;color:#fff}.nkMenu .qline i.c{background:#7b4cc9;color:#fff;box-shadow:0 0 0 3px #d9c8ff}
 .nkMenu .chest.on{border-color:#f2c14e;background:#fff7dc;animation:nkGlow 1s ease-in-out infinite alternate}@keyframes nkGlow{to{box-shadow:0 0 20px #f2c14e}}
-.nkMenu .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.nkMenu .sc{padding:14px;border-radius:18px;background:#fff;border:3px solid var(--c);text-align:center}.nkMenu .sc i{display:block;font-style:normal;font-size:40px}.nkMenu .sc b{display:block;margin:4px 0}.nkMenu .sc small{display:block;color:#6a5a80}.nkMenu .sc em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;font-size:13px}.nkMenu .sc.off{border-color:#ddd;opacity:.6;filter:grayscale(.8)}
+.nkMenu .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.nkMenu .sc{padding:14px;border-radius:18px;background:#fff;border:3px solid var(--c);text-align:center}.nkMenu .sc i{display:block;font-style:normal;font-size:40px}.nkMenu .sc b{display:block;margin:4px 0}.nkMenu .sc small{display:block;color:#6a5a80}.nkMenu .sc em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;font-size:13px}.nkMenu .sc.off{border-color:#ddd;opacity:.6;filter:grayscale(.8)}.spHero{display:block;padding:16px 18px;margin-bottom:14px;border-radius:20px;background:linear-gradient(135deg,#2a1d5c,#6a3ab0 60%,#c06aa0);color:#fff;box-shadow:0 8px 24px rgba(74,42,138,.35)}.spHero b{display:block;font-size:20px}.spHero span{opacity:.92;font-size:14px}
+.spH{margin:18px 0 8px;font-size:16px}
+.sc.on{background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--c) 35%,#fff),#fff 70%);box-shadow:0 0 0 0 var(--c),0 6px 18px color-mix(in srgb,var(--c) 45%,transparent);animation:spIn .5s var(--d,0s) both,spGlow 2.4s var(--d,0s) ease-in-out infinite alternate;transition:transform .2s}
+.sc.on:hover{transform:translateY(-6px) rotate(-1deg) scale(1.04)}.sc.on i{animation:spBob 2s ease-in-out infinite;filter:drop-shadow(0 4px 8px var(--c))}
+.sc .lore{margin:6px 0 0;font-size:12px;font-style:italic;color:#5a4a7a;line-height:1.35}
+.sg .sc.spW{background:linear-gradient(160deg,#2a1d5c,#3a2a7a);color:#fff;border-color:var(--c)}.sg .sc.spW b{color:#fff}.sg .sc.spW small{color:#e8e0ff}.sg .sc.spW em{color:var(--c)}
+.spR{display:flex;flex-wrap:wrap;gap:8px}.spR span{flex:1;min-width:90px;padding:10px;border-radius:14px;border:3px solid var(--c);text-align:center;font-size:13px;background:#fff}.spR b{display:block;font-size:24px;color:var(--c)}
+@keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.9)}}@keyframes spGlow{to{box-shadow:0 0 18px 2px var(--c),0 6px 18px color-mix(in srgb,var(--c) 45%,transparent)}}@keyframes spBob{50%{transform:translateY(-5px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.sc.on,.sc.on i{animation:none}}
 .nkMenu .bl{display:grid;gap:6px}.nkMenu .bl>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#fff}.nkMenu .bl>div.off{opacity:.55}.nkMenu .bl i{font-style:normal;font-size:24px}.nkMenu .bl span{flex:1}.nkMenu .bl small{display:block;color:#a35a2a}
 .nkMenu .ib{display:flex;flex-wrap:wrap;gap:8px}.nkMenu .ib span{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#fff;border:2px solid #eadff8;font-size:14px}.nkMenu .ib span.on{border-color:#7b4cc9;background:#f3ecff}.nkMenu .ib i{font-style:normal;font-size:20px}.nkMenu .ib .sw{width:18px;height:18px;border-radius:50%;display:inline-block}
 .nkMenu .pl{display:grid;gap:8px}.nkMenu .pl>div{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#fff;border:2px solid #eadff8}.nkMenu .pl>div.me{border-color:#7b4cc9}.nkMenu .pl em{font-style:normal;font-weight:800;color:#a35a2a;width:22px}.nkMenu .pl i{font-style:normal;font-size:30px}
@@ -4205,7 +4236,7 @@ if(!A.hidden)try{deco()}catch(_){}
 #nkW .wRide{position:absolute;right:26px;bottom:146px;width:64px;height:64px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff33;font-size:30px}
 @media(max-width:600px){#nkW .wTop b{font-size:15px}#nkW .wTalk{bottom:10px}#nkW .wTalk>i{font-size:38px}}
 </style>
-<script src="nikol-quest.js?v=1797793969"></script>
+<script src="nikol-quest.js?v=1797801574"></script>
 <style id="nkLiveCss">
 #nkW .wLive{position:absolute;right:14px;top:72px;width:min(320px,calc(100vw - 28px));display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none}
 #nkW .wLive>*{pointer-events:auto}
@@ -4222,7 +4253,7 @@ if(!A.hidden)try{deco()}catch(_){}
 .nkOnline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border-radius:18px;background:#e9fbe9;color:#1d5a2a;font-weight:700}
 .nkOnline span{flex:1;min-width:0}.nkOnline button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2f8f5b;color:#fff;font-weight:800}
 @media(max-width:600px){#nkW .wLive{top:66px;width:calc(100vw - 28px)}#nkW .wLive .em button{width:40px;height:40px;font-size:20px}#nkW .wArr{top:auto;bottom:250px}}
-</style><script src="nikol-live.js?v=1797793969"></script>
+</style><script src="nikol-live.js?v=1797801574"></script>
 <style id="nkDuelCss">
 #nkD{position:fixed;inset:0;z-index:96;background:#1a1033;color:#fff;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #nkD canvas{grid-row:1/3;grid-column:1;width:100%;height:100%;display:block}
@@ -4266,7 +4297,7 @@ if(!A.hidden)try{deco()}catch(_){}
 @media(max-width:600px){#nkD .dCards{grid-template-columns:repeat(2,minmax(0,1fr))}#nkD .dCards button{min-height:104px}#nkD .dOpts button{font-size:15px;min-height:50px}#nkD .dPanel{max-height:62vh;padding:12px}}
 @media(prefers-reduced-motion:reduce){#nkD .dNum{animation:none;opacity:0}}
 </style>
-<script src="nikol-duel.js?v=1797793969"></script>
+<script src="nikol-duel.js?v=1797801574"></script>
 <style id="nkRepCss">
 .nkRepB{display:block;margin:22px auto 0;min-height:48px;padding:0 20px;border:1.5px solid var(--ivory);border-radius:999px;background:none;color:var(--ivory);font-weight:700;font-size:15px}
 .nkRep{position:fixed;inset:0;z-index:97;overflow:auto;padding:16px;background:#0b0618cc}
@@ -4280,7 +4311,7 @@ if(!A.hidden)try{deco()}catch(_){}
 .nkRep .wk{margin:0;padding-left:20px;display:grid;gap:6px}.nkRep .wk li::marker{color:#d33b4e}
 .nkRep .tb{overflow-x:auto}.nkRep table{width:100%;border-collapse:collapse;font-size:15px}.nkRep th,.nkRep td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.nkRep th{font-size:13px;color:var(--soft);font-weight:600}.nkRep tr.no td{color:var(--soft)}
 </style>
-<script src="nikol-sync.js?v=1797793969"></script>
+<script src="nikol-sync.js?v=1797801574"></script>
 <script>
 /* one-time gift: Nikol starts at level 7 (600 XP) on every device, once */
 try{const k='atlas.nikol',S=JSON.parse(localStorage.getItem(k)||'{}');if(!S.boost7){if((S.xp||0)<600)S.xp=600;S.boost7=1;S.log=S.log||{};S.days=S.days||[];localStorage.setItem(k,JSON.stringify(S));const a=window.nkApi;if(a&&a.who()==='nikol'){const C=a.S();C.xp=Math.max(C.xp||0,S.xp);C.boost7=1;a.save();if(!document.getElementById('nkApp').hidden)a.draw()}}}catch(_){}
@@ -4303,6 +4334,6 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
 }catch(e){}})();
 }
 </script>
-<script src="web.js?v=1797793969"></script>
+<script src="web.js?v=1797801574"></script>
 </body>
 </html>

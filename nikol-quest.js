@@ -15,14 +15,14 @@ const nm=()=>api().prof().n;
 
 /* ---------- spells: unlocked by level, used in the Duel Arena ---------- */
 const SPELLS=[
- {id:'spark',i:'✨',n:'Искра',d:'10 щета',dmg:10,pip:0,lv:1,col:'#ffe066'},
- {id:'fire',i:'🔥',n:'Огнена топка',d:'25 щета',dmg:25,pip:2,lv:1,col:'#ff7a2a'},
- {id:'heal',i:'💚',n:'Лечение',d:'+30 живот',heal:30,pip:3,lv:3,col:'#5be08a'},
- {id:'storm',i:'⚡',n:'Мълния',d:'40 щета',dmg:40,pip:4,lv:5,col:'#7fe0ff'},
- {id:'ward',i:'🛡️',n:'Щит на мъдростта',d:'спира следващата атака',ward:1,pip:2,lv:6,col:'#a8d8ff'},
- {id:'ice',i:'❄️',n:'Ледена стрела',d:'30 щета · замразява',dmg:30,freeze:1,pip:3,lv:8,col:'#bfefff'},
- {id:'stars',i:'🌠',n:'Звезден дъжд',d:'60 щета',dmg:60,pip:5,lv:10,col:'#ffd84a'},
- {id:'dragon',i:'🐲',n:'Драконов дъх',d:'80 щета',dmg:80,pip:5,lv:12,col:'#ff4a6a'}];
+ {id:'spark',lore:'Първата искра на всеки магьосник. Малка, но никога не угасва!',i:'✨',n:'Искра',d:'10 щета',dmg:10,pip:0,lv:1,col:'#ffe066'},
+ {id:'fire',lore:'Пламъкът, който пламва, щом знаеш отговора. Горещо!',i:'🔥',n:'Огнена топка',d:'25 щета',dmg:25,pip:2,lv:1,col:'#ff7a2a'},
+ {id:'heal',lore:'Топла зелена светлина. Всеки верен отговор лекува и сърцето.',i:'💚',n:'Лечение',d:'+30 живот',heal:30,pip:3,lv:3,col:'#5be08a'},
+ {id:'storm',lore:'Небето се разтърсва! Само ученици на ниво 5 смеят да го призоват.',i:'⚡',n:'Мълния',d:'40 щета',dmg:40,pip:4,lv:5,col:'#7fe0ff'},
+ {id:'ward',lore:'Щит, изкован от всичко, което помниш. Нищо не минава през него.',i:'🛡️',n:'Щит на мъдростта',d:'спира следващата атака',ward:1,pip:2,lv:6,col:'#a8d8ff'},
+ {id:'ice',lore:'Студено като трудна задача. Замразява врага на място!',i:'❄️',n:'Ледена стрела',d:'30 щета · замразява',dmg:30,freeze:1,pip:3,lv:8,col:'#bfefff'},
+ {id:'stars',lore:'Хиляди падащи звезди. Казват, че само отличниците го виждат.',i:'🌠',n:'Звезден дъжд',d:'60 щета',dmg:60,pip:5,lv:10,col:'#ffd84a'},
+ {id:'dragon',lore:'Древният дъх на Драконa на знанието. Легендата на Академията!',i:'🐲',n:'Драконов дъх',d:'80 щета',dmg:80,pip:5,lv:12,col:'#ff4a6a'}];
 const spells=()=>SPELLS.filter(s=>s.lv<=lvl(api().S().xp));
 
 /* ---------- regions ---------- */
@@ -95,7 +95,11 @@ function body(t,s,lv){
   <div class="qline">${Q.map(x=>`<i class="${s.qc[x.id]?'d':x===q?'c':''}" title="${esc(x.n)}">${s.qc[x.id]?'✓':Q.indexOf(x)+1}</i>`).join('')}</div>
   <h3>Дневни мисии <small>· нови всеки ден</small></h3>${ds.map(m=>{const ok=m.have>=m.goal,got=s.dc.got[m.id];return `<div class="md${ok?' ok':''}"><i>${m.i}</i><span><b>${esc(m.n)}</b><u><s style="width:${Math.min(100,m.have/m.goal*100)}%"></s></u><small>${Math.min(m.have,m.goal)} / ${m.goal}</small></span>${got?'<em>✓ 15 🪙</em>':ok?`<button type="button" data-mday="${m.id}">Вземи 15 🪙</button>`:''}</div>`}).join('')}
   <div class="chest${all&&!s.dc.got.chest?' on':''}"><i>${s.dc.got.chest?'🎉':'🎁'}</i><span><b>Сандък на деня</b><small>${s.dc.got.chest?'Отворен днес. Ела утре за нов!':'Изпълни трите дневни мисии и вземи наградите, за да го отвориш: 40 🪙'}</small></span>${all&&!s.dc.got.chest?'<button type="button" data-mchest="1">Отвори! 🗝️</button>':''}</div>`}
- if(t==='spells')return `<p class="mut">Заклинанията се отключват с нивото. Използваш ги в Дуелната арена: избираш карта и отговаряш вярно, за да я изстреляш.</p><div class="sg">${SPELLS.map(x=>{const on=x.lv<=lv;return `<div class="sc${on?'':' off'}" style="--c:${x.col}"><i>${on?x.i:'🔒'}</i><b>${esc(x.n)}</b><small>${esc(x.d)}</small><em>${on?(x.pip?x.pip+' 🔮':'безплатна'):'Ниво '+x.lv}</em></div>`}).join('')}</div>`;
+ if(t==='spells'){const S=api().S(),L=S.loot||{},nL=Object.values(L).reduce((a,b)=>a+b,0),RN={common:['Обикновени','#9aa0b0'],rare:['Редки','#3a8ad8'],epic:['Епични','#9a4ad8'],legend:['Легендарни','#e8a23a']},rc={};Object.entries(L).forEach(([k,n])=>{const r=k.split(':')[2];rc[r]=(rc[r]||0)+n});const nx=SPELLS.find(x=>x.lv>lv);
+ return `<div class="spHero"><b>📖 Книгата на заклинанията</b><span>${spells().length} от ${SPELLS.length} заклинания са твои${nx?` · следващото идва на ниво ${nx.lv}: ${nx.i} ${esc(nx.n)}!`:' · Всички са твои! Ти си Архимаг! 🧙'}</span></div>
+ <h3 class="spH">⚔️ В света (бий се в движение)</h3><div class="sg sgW"><div class="sc spW" style="--c:#9a7aff"><i>⚡</i><b>Мълния</b><small>Удари най-близкото чудовище. Всяко попадение зарежда 🔮.</small><em>клавиш F</em></div><div class="sc spW" style="--c:#ffd34e"><i>🌟</i><b>Заклинание на знанието</b><small>При пълна 🔮: отговори вярно и взриви всичко наоколо + лекува!</small><em>клавиш Q</em></div><div class="sc spW" style="--c:#cfd8ff"><i>💨</i><b>Вихрен скок</b><small>Отскочи напред и избегни удара.</small><em>клавиш R</em></div></div>
+ <h3 class="spH">🃏 Карти за Дуелната арена</h3><div class="sg">${SPELLS.map((x,i)=>{const on=x.lv<=lv;return `<div class="sc${on?' on':' off'}" style="--c:${x.col};--d:${i*.08}s"><i>${on?x.i:'🔒'}</i><b>${esc(x.n)}</b><small>${esc(x.d)}</small><p class="lore">${on?esc(x.lore||''):'Още е запечатано… Учи и вдигай ниво, за да го отключиш!'}</p><em>${on?(x.pip?x.pip+' 🔮':'безплатна'):'🔓 Ниво '+x.lv}</em></div>`}).join('')}</div>
+ <h3 class="spH">🎴 Колекция от карти на чудовища · ${nL}</h3><p class="mut">${nL?'Победените чудовища понякога пускат карта. Колкото по-рядка, толкова по-силно блести!':'Още нямаш карти. Победи чудовище в света и може да ти падне една!'}</p><div class="spR">${Object.entries(RN).map(([k,[n,c]])=>`<span style="--c:${c}"><b>${rc[k]||0}</b>${n}</span>`).join('')}</div>`}
  if(t==='book'){const W=window.nkWorld?.items?.()||[],own=W.filter(x=>s.inv?.[x.id]&&x.p),by=c=>own.filter(x=>x.c===c),les=api().LES;
   const sec=(h,arr,empty)=>`<h3>${h}</h3>${arr.length?`<div class="ib">${arr.map(x=>`<span class="${s.eq?.[x.c]===x.id?'on':''}">${x.v?`<i class="sw" style="background:${x.v}"></i>`:`<i>${x.i}</i>`}${esc(x.n)}</span>`).join('')}</div>`:`<p class="mut">${empty}</p>`}`;
   return `<h3>Изучени уроци</h3><div class="bl">${les.map(l=>{const g=s.log?.[l.k],st=g?(g.best/l.q>=1?3:g.best/l.q>=.75?2:1):0;return `<div class="${g?'':'off'}"><i>${esc(l.ico)}</i><span><b>${esc(l.n)}</b><small>${g?`${'★'.repeat(st)}${'☆'.repeat(3-st)} · най-добре ${g.best}/${l.q} · ${g.times} пъти`:'Още не е отворен'}</small></span><button type="button" data-mles="${esc(l.k)}">${g?'Пак':'Започни'}</button></div>`}).join('')}</div>
