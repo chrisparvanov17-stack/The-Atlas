@@ -1,1 +1,14 @@
-# The-Atlas
+# The Atlas (website)
+
+Static site: no build step. Hosted on Vercel, logins, saving and live play on Supabase.
+
+## Setup
+1. Supabase: create a project, then SQL Editor -> paste `schema.sql` (with the real emails) -> Run.
+2. Supabase -> Authentication -> URL Configuration: set Site URL to the Vercel address.
+3. Put the Project URL and the anon public key in `config.js`. Never the service_role key.
+4. Vercel: Add New -> Project -> import this repo -> Framework "Other" -> Deploy.
+
+## Files
+- `claude-shim.js` gives the app the small `window.claude.use('db'|'user'|'room')` API it was written for, backed by Supabase.
+- `web.js` locks each game profile to the email that owns it (table `members`).
+- `nikol-*.js` are the game; `vendor/` holds three.js r128 and supabase-js.
