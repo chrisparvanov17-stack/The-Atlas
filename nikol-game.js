@@ -55,7 +55,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797808060';
+const V='?v=1797809005';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 const glb=(url,prog)=>GL[url]||(GL[url]=new Promise((ok,no)=>{loader=loader||new T.GLTFLoader();loader.load(url+V,ok,prog,e=>{delete GL[url];no(e)})}));
@@ -165,9 +165,9 @@ function shrineLook(s){const st=api().stars(s.l),lk=locked(s);if(s.lb)s.g.remove
  const c=lk?'#6d6a78':s.c;s.cr.material.color.set(c);s.cr.material.emissive.set(c);s.cr.material.emissiveIntensity=lk?.05:st>=2?.9:.35;s.gl.visible=!lk;s.gl.scale.setScalar(st>=2?6:3.5)}
 /* ---------- building one land ---------- */
 function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646+1;const L=makeH(ld,sd);L.ld=ld;L.id=id;L.group=new T.Group();L.col=[];L.spots=[];L.mons=[];L.npcs=[];L.anim=[];L.portals=[];L.shrines=[];L.boss=null;
- const r=L.rnd,add=(o,x,z,ry=0,y)=>{o.position.set(x,y??L.H(x,z),z);o.rotation.y=ry;L.group.add(o);return o},solid=(x,z,rr)=>L.col.push({x,z,r:rr});
+ const r=L.rnd,add=(o,x,z,ry=0,y)=>{if(!o)return null;o.position.set(x,y??L.H(x,z),z);o.rotation.y=ry;L.group.add(o);return o},solid=(x,z,rr)=>L.col.push({x,z,r:rr});
  const free=(x,z,d=7)=>L.pathD(x,z)>d&&L.flats.every(f=>Math.hypot(x-f.x,z-f.z)>f.r+4)&&Math.hypot(x,z)<126&&(!L.lake||Math.hypot(x-L.lake.x,z-L.lake.z)>L.lake.r+3)&&L.col.every(c=>Math.hypot(x-c.x,z-c.z)>c.r+1.5);
- const B=n=>`building_${n}_${ld.b}`;
+ const B=n=>KIT[`building_${n}_${ld.b}`]?`building_${n}_${ld.b}`:`building_${n}_blue`;
  const house=(n,x,z,ry,s=5)=>{const o=kit(KIT[B(n)]?B(n):`building_${n}_blue`,s);if(!o)return null;add(o,x,z,ry);solid(x,z,o.userData.r*.85);return o};
  if(id==='hub'){
   L.spawn={x:0,z:22};L.flats.push({x:0,z:0,r:30});
@@ -464,7 +464,7 @@ function prompt(t){let el=G.root.querySelector('.gPrompt');const txt=t?{shrine:`
 function interact(t=nearest()){if(!t||G.busy)return;G.move=null;
  if(t.kind==='shrine'){if(locked(t.s)){toast(`🔒 Първо опитай урока „${esc(t.s.prev.l.n)}“. Той отключва този.`);return}lessonCards(t.s)}else if(t.kind==='npc')talkNpc(t.n);else if(t.kind==='mon')battleMon(t.m);else if(t.kind==='portal')portal(t.p);
  else if(t.kind==='castle')talk('🏰','Замъкът',[pct(G.L.ld)>=1?'Сянката още я няма. Влез пак след малко.':`Вратите са заключени от Сянката. Научи всички уроци в тази земя с ★★ (сега ${Math.round(pct(G.L.ld)*100)}%), и тя ще излезе да се бие за кристала.`])}
-function portal(p){if(p.locked){if(!G.lockT||performance.now()-G.lockT>4000){G.lockT=performance.now();toast('🔒 Тази земя ще се отвори, щом имаш уроци по този предмет.')}return}travel(p.to)}
+function portal(p){if(p.locked){if(!G.lockT||performance.now()-G.lockT>4000){G.lockT=performance.now();toast('🔒 Тази земя ще се отвори, щом имаш уроци по този предмет.')}return}travel(p.to).catch(e=>{console.error(e);const f=G.ui.querySelector('.gFade');if(f)f.style.opacity=0;toast('Нещо се обърка при пътуването. Опитай пак.')})}
 
 /* ---------- dialogue ---------- */
 function talk(ico,nm,lines,done,btns){if(!G)return;let i=0,typing=null;const box=document.createElement('div');box.className='gTalk';G.root.append(box);
