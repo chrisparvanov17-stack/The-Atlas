@@ -4,7 +4,7 @@
    (table public.docs) and a live channel for playing together. */
 (function(){
 const CFG=window.ATLAS_CONFIG||{};
-const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true},realtime:{params:{eventsPerSecond:20}}});
 window.atlasSB=sb;
 let session=null,readyRes;const ready=new Promise(r=>readyRes=r);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,13 +59,15 @@ const USER=Object.freeze({id:async()=>(await ready).user.id,me:async()=>{const s
 let ROOM=null;
 function room(s){if(ROOM)return ROOM;const tab=Math.random().toString(36).slice(2,10),uid=s.user.id,key=uid+':'+tab;
  const ch=sb.channel('atlas-live',{config:{presence:{key},broadcast:{self:true},private:true}});
- let mine={},peers=Object.freeze([]),subs=new Set(),onTopic=new Map(),connected=false,conSubs=new Set(),pend=null,lastSend=0;
- const build=()=>{const st=ch.presenceState(),out=[];Object.entries(st).forEach(([k,metas])=>{const m=metas[metas.length-1]||{};const by=k.split(':')[0];out.push(Object.freeze({peer:k,by,isMe:by===uid,sameTab:k===key,kind:'viewer',guest:false,presence:Object.freeze(m.p||{}),updatedAt:Date.now()}))});return Object.freeze(out)};
+ let mine={},peers=Object.freeze([]),subs=new Set(),onTopic=new Map(),connected=false,conSubs=new Set(),pend=null,lastSend=0,lastTrack=0;const live={};
+ const build=()=>{const st=ch.presenceState(),out=[];Object.entries(st).forEach(([k,metas])=>{const m=metas[metas.length-1]||{};const by=k.split(':')[0];const pr=k!==key&&live[k]?live[k]:(k===key?mine:m.p)||{};out.push(Object.freeze({peer:k,by,isMe:by===uid,sameTab:k===key,kind:'viewer',guest:false,presence:Object.freeze({...pr}),updatedAt:Date.now()}))});return Object.freeze(out)};
  const fire=(joined=[],left=[])=>{const old=new Map(peers.map(p=>[p.peer,p]));peers=build();const updated=peers.filter(p=>old.has(p.peer));subs.forEach(f=>{try{f({peers,joined,left,updated})}catch(e){console.error(e)}})};
- ch.on('presence',{event:'sync'},()=>fire()).on('presence',{event:'join'},({key:k})=>fire(build().filter(p=>p.peer===k))).on('presence',{event:'leave'},({key:k})=>fire([],[{peer:k}]))
-   .on('broadcast',{event:'*'},({event,payload})=>{(onTopic.get(event)||[]).forEach(f=>{try{f({topic:event,data:payload?.d,peer:payload?.k,by:payload?.k?.split(':')[0],isMe:payload?.k?.split(':')[0]===uid,sameTab:payload?.k===key,kind:'viewer',guest:false})}catch(e){console.error(e)}})})
+ ch.on('presence',{event:'sync'},()=>fire()).on('presence',{event:'join'},({key:k})=>fire(build().filter(p=>p.peer===k))).on('presence',{event:'leave'},({key:k})=>{delete live[k];fire([],[{peer:k}])})
+   .on('broadcast',{event:'__pos'},({payload})=>{if(!payload||payload.k===key)return;live[payload.k]=payload.p||{};fire()})
+   .on('broadcast',{event:'*'},({event,payload})=>{if(event==='__pos')return;(onTopic.get(event)||[]).forEach(f=>{try{f({topic:event,data:payload?.d,peer:payload?.k,by:payload?.k?.split(':')[0],isMe:payload?.k?.split(':')[0]===uid,sameTab:payload?.k===key,kind:'viewer',guest:false})}catch(e){console.error(e)}})})
    .subscribe(st=>{connected=st==='SUBSCRIBED';conSubs.forEach(f=>f(connected));if(connected)send()});
- const send=()=>{if(!connected)return;const now=Date.now();if(now-lastSend<125){clearTimeout(pend);pend=setTimeout(send,125-(now-lastSend));return}lastSend=now;ch.track({p:mine}).catch(()=>{})};
+ const send=()=>{if(!connected)return;const now=Date.now();if(now-lastSend<125){clearTimeout(pend);pend=setTimeout(send,125-(now-lastSend));return}lastSend=now;ch.send({type:'broadcast',event:'__pos',payload:{k:key,p:mine}}).catch(()=>{});if(now-lastTrack>2500){lastTrack=now;ch.track({p:mine}).catch(()=>{})}};
+ setInterval(()=>{if(connected&&Date.now()-lastTrack>2500)send()},3000);
  ROOM=Object.freeze({
   presence:async patch=>{Object.entries(patch||{}).forEach(([k,v])=>{if(v===null)delete mine[k];else mine[k]=v});send()},
   peers:()=>peers,onPeers:(fn)=>{subs.add(fn);setTimeout(()=>fn({peers,joined:peers,left:[],updated:[]}),0);return()=>subs.delete(fn)},
