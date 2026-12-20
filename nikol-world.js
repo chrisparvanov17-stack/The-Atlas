@@ -1,0 +1,492 @@
+/* Nikol's Academy: a 3D world to walk in, tokens, a shop, crystal rewards.
+   Loaded after the learning block. Saves into the same atlas.nikol object (localStorage). */
+{
+const A=document.getElementById('nkApp'),api=()=>window.nkApi;
+if(A&&window.nkApi){
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IN=()=>A.querySelector('.nkIn');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DING=n=>{try{window.nkDing?.(n)}catch(_){}},POP=t=>{try{window.nkPop?.(t)}catch(_){}},SND=(f,d,t)=>{try{window.nkSnd?.(f,d,t)}catch(_){}};
+const confetti=()=>{if(calm())return;const c=document.createElement('div');c.className='gmCf';const col=['#f2c14e','#ff8fb1','#7b4cc9','#2f8f5b','#2f6fd6'];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3000)};
+
+/* ---------- shop items ---------- */
+const ITEMS=[
+ {id:'s1',c:'skin',n:'Светла кожа',p:0,v:'#f6d3b8'},{id:'s2',c:'skin',n:'Топла кожа',p:0,v:'#e8b48f'},{id:'s3',c:'skin',n:'Маслинова кожа',p:0,v:'#c68d64'},{id:'s4',c:'skin',n:'Тъмна кожа',p:0,v:'#8d5a3b'},
+ {id:'r_violet',c:'robe',n:'Виолетова мантия',p:0,v:'#6a3fc1'},{id:'r_rose',c:'robe',n:'Розова мантия',p:15,v:'#e05a9a'},{id:'r_sky',c:'robe',n:'Небесна мантия',p:15,v:'#2f86d8'},{id:'r_mint',c:'robe',n:'Мента мантия',p:15,v:'#2fb38a'},{id:'r_sun',c:'robe',n:'Слънчева мантия',p:20,v:'#f2a31b'},{id:'r_ruby',c:'robe',n:'Рубинена мантия',p:25,v:'#c2203a'},{id:'r_night',c:'robe',n:'Нощна мантия',p:30,v:'#1d2552'},{id:'r_snow',c:'robe',n:'Снежна мантия',p:30,v:'#eef2ff'},
+ {id:'h_brown',c:'hair',n:'Кестенява коса',p:0,v:'#5b3a1e'},{id:'h_black',c:'hair',n:'Черна коса',p:0,v:'#1b1412'},{id:'h_blond',c:'hair',n:'Руса коса',p:10,v:'#e3c06a'},{id:'h_red',c:'hair',n:'Червена коса',p:15,v:'#b5431f'},{id:'h_pink',c:'hair',n:'Розова коса',p:25,v:'#ff8fc8'},{id:'h_blue',c:'hair',n:'Синя коса',p:25,v:'#4f7dff'},{id:'h_silver',c:'hair',n:'Сребърна коса',p:30,v:'#d7dbe6'},
+ {id:'hat_wiz',c:'hat',n:'Магьосническа шапка',p:0,i:'🧙'},{id:'hat_none',c:'hat',n:'Без шапка',p:0,i:'🙂'},{id:'hat_crown',c:'hat',n:'Златна корона',p:80,i:'👑'},{id:'hat_bow',c:'hat',n:'Голяма панделка',p:40,i:'🎀'},{id:'hat_star',c:'hat',n:'Звездна шапка',p:60,i:'⭐'},{id:'hat_ears',c:'hat',n:'Зайчешки уши',p:50,i:'🐰'},{id:'hat_halo',c:'hat',n:'Светъл ореол',p:100,i:'😇'},
+ {id:'pet_cat',c:'pet',n:'Котенце',p:60,i:'🐱'},{id:'pet_owl',c:'pet',n:'Мъдра сова',p:70,i:'🦉'},{id:'pet_fox',c:'pet',n:'Лисиче',p:80,i:'🦊'},{id:'pet_dragon',c:'pet',n:'Малко драконче',p:120,i:'🐉'},{id:'pet_unicorn',c:'pet',n:'Еднорог',p:150,i:'🦄'},
+ {id:'m_broom',c:'mount',n:'Летяща метла',p:80,i:'🧹',sp:1.5},{id:'m_cloud',c:'mount',n:'Вълшебно облаче',p:120,i:'☁️',sp:1.7},{id:'m_pegasus',c:'mount',n:'Крилат кон',p:180,i:'🐴',sp:2},{id:'m_dragon',c:'mount',n:'Дракон за езда',p:250,i:'🐉',sp:2.3},
+ {id:'d_flowers',c:'decor',n:'Вълшебни цветя',p:40,i:'🌷'},{id:'d_lamps',c:'decor',n:'Светещи фенери',p:50,i:'🏮'},{id:'d_balloons',c:'decor',n:'Балони',p:60,i:'🎈'},{id:'d_fountain',c:'decor',n:'Фонтан',p:90,i:'⛲'},{id:'d_rainbow',c:'decor',n:'Дъга',p:120,i:'🌈'},{id:'d_castle',c:'decor',n:'Мини замък',p:150,i:'🏰'}
+];
+const CATS=[['robe','👘','Мантии'],['hat','🎩','Шапки'],['hair','💇','Коса'],['skin','🙂','Кожа'],['pet','🐾','Любимци'],['mount','🐎','Ездитни'],['decor','🏡','За света']];
+const DEF={skin:'s2',robe:'r_violet',hair:'h_brown',hat:'hat_wiz',pet:null,mount:null};
+
+/* ---------- crystals: milestones ---------- */
+const lvl=xp=>Math.floor((xp||0)/100)+1;
+const RAR={c:['Обикновен',20],r:['Рядък',40],e:['Епичен',70],l:['Легендарен',100]};
+const CR=[
+ {id:'start',r:'c',n:'Кристал на началото',how:'Мини първия си урок',col:'#7fd0ff',g:'oct',t:S=>Object.keys(S.log||{}).length>0},
+ {id:'l3',r:'c',n:'Кристал на ниво 3',how:'Стигни ниво 3',col:'#8ef0b5',g:'ico',t:S=>lvl(S.xp)>=3},
+ {id:'l5',r:'r',n:'Кристал на ниво 5',how:'Стигни ниво 5',col:'#f2c14e',g:'dod',t:S=>lvl(S.xp)>=5},
+ {id:'l7',r:'e',n:'Легендарен кристал',how:'Стигни ниво 7',col:'#ff8fc8',g:'long',t:S=>lvl(S.xp)>=7},
+ {id:'l10',r:'l',n:'Кристал на ниво 10',how:'Стигни ниво 10',col:'#b08cff',g:'oct',t:S=>lvl(S.xp)>=10},
+ {id:'s3',r:'r',n:'Огнен кристал',how:'Учи 3 дни поред',col:'#ff7a4a',g:'tet',t:()=>api().streak()>=3},
+ {id:'s7',r:'e',n:'Слънчев кристал',how:'Учи 7 дни поред',col:'#ffd84a',g:'dod',t:()=>api().streak()>=7},
+ {id:'duel',r:'e',n:'Кристал на дуела',how:'Победи в Дуелната арена',col:'#ff5b6e',g:'long',t:S=>(S.bt?.wins||0)>0},
+ {id:'rev5',r:'r',n:'Кристал на паметта',how:'Мини 5 преговора',col:'#5be0e0',g:'ico',t:S=>(S.revN||0)>=5},
+ {id:'rc100',r:'r',n:'Кристал на мъдростта',how:'Спомни си цял урок на 100%',col:'#c6f36a',g:'oct',t:S=>Object.values(S.rc||{}).some(r=>r.p>=100)},
+ {id:'all',r:'l',n:'Кристал на изследователя',how:'Мини всеки урок поне веднъж',col:'#ffffff',g:'dod',t:S=>api().LES.every(l=>S.log?.[l.k])},
+ {id:'rich',r:'e',n:'Златен кристал',how:'Събери общо 300 жетона',col:'#ffcf3a',g:'tet',t:S=>(S.tokAll||0)>=300}
+];
+
+/* ---------- state ---------- */
+const ST=()=>{const s=api().S();s.inv=s.inv||{};s.eq={...DEF,...(s.eq||{})};s.cr=s.cr||{};s.wc=s.wc||{};if(s.tok==null){s.tok=50;s.tokAll=50;s.tokXp=s.xp||0}if(s.tokXp==null)s.tokXp=s.xp||0;ITEMS.forEach(x=>{if(!x.p)s.inv[x.id]=1});return s};
+const save=()=>api().save();
+const item=id=>ITEMS.find(x=>x.id===id);
+const look=eq=>({skin:item(eq.skin)?.v||'#e8b48f',robe:item(eq.robe)?.v||'#6a3fc1',hair:item(eq.hair)?.v||'#5b3a1e',hat:eq.hat||'hat_wiz',pet:eq.pet});
+const addTok=(n,why)=>{const s=ST();s.tok+=n;s.tokAll=(s.tokAll||0)+n;save();pill();POP(`+${n} 🪙${why?' '+why:''}`)};
+/* tokens follow XP: every 2 XP she earns anywhere gives 1 token */
+const sync=()=>{if(A.hidden)return;const s=ST(),d=(s.xp||0)-(s.tokXp||0);if(d>0){s.tokXp=s.xp;const g=Math.ceil(d/2);s.tok+=g;s.tokAll=(s.tokAll||0)+g;save();pill();setTimeout(()=>POP(`+${g} 🪙`),900)}else if(d<0){s.tokXp=s.xp;save()}checkCr()};
+const pill=()=>{const p=A.querySelector('.nkTokP');if(p)p.textContent='🪙 '+ST().tok;const w=document.querySelector('#nkW .wTok');if(w)w.textContent='🪙 '+ST().tok};
+
+/* ---------- three.js, loaded only when a 3D view opens ---------- */
+let TP=null;
+const need3=()=>TP||(TP=new Promise((ok,no)=>{if(window.THREE)return ok(window.THREE);const s=document.createElement('script');s.src='vendor/three.min.js';s.onload=()=>ok(window.THREE);s.onerror=()=>{TP=null;no(new Error('3D'))};document.head.append(s)}));
+const renderer=(T,cv)=>{const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));return r};
+const disposeAll=(r,scene)=>{try{scene?.traverse(o=>{o.geometry?.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{x.map?.dispose();x.dispose()})});r?.dispose();r?.forceContextLoss?.()}catch(_){}};
+const emojiTex=(T,e,size=128)=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.font=`${size*.78}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,size/2,size*.55);const t=new T.CanvasTexture(c);return t};
+const sprite=(T,e,s=1.6)=>{const m=new T.Sprite(new T.SpriteMaterial({map:emojiTex(T,e),transparent:true,depthWrite:false}));m.scale.set(s,s,s);return m};
+/* a spinning 3D medallion: the topic's picture on both faces of a gold coin */
+const medal=(T,e,c,r=1.5)=>{const tex=emojiTex(T,e,256),face=new T.MeshStandardMaterial({map:tex,color:'#ffffff',emissive:c,emissiveIntensity:.25,roughness:.4}),rim=new T.MeshStandardMaterial({color:'#f2c14e',metalness:.8,roughness:.25});
+ const g=new T.Group(),disc=new T.Mesh(new T.CylinderGeometry(r,r,.28,40),[rim,face,face]);disc.rotation.x=Math.PI/2;disc.rotation.y=Math.PI/2;
+ const back=new T.Mesh(new T.CircleGeometry(r*.96,40),new T.MeshStandardMaterial({color:c,roughness:.5}));
+ const ring=new T.Mesh(new T.TorusGeometry(r*1.18,.07,8,48),new T.MeshBasicMaterial({color:'#fff3a0'}));
+ disc.castShadow=true;g.add(disc,ring);g.userData.ring=ring;return g};
+const label=(T,txt,sub,col='#5a0f1c')=>{const c=document.createElement('canvas');c.width=512;c.height=sub?168:110;const x=c.getContext('2d');x.fillStyle='rgba(255,250,240,.94)';const r=26,w=c.width,h=c.height;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.fill();x.fillStyle=col;x.textAlign='center';x.font='700 54px "Bodoni Moda",Georgia,serif';x.fillText(txt,w/2,68,w-30);if(sub){x.fillStyle='#6d6164';x.font='600 38px Inter,system-ui,sans-serif';x.fillText(sub,w/2,134,w-30)}const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(5,5*c.height/c.width,1);s.renderOrder=5;return s};
+const crystalGeo=(T,g)=>g==='ico'?new T.IcosahedronGeometry(.8,0):g==='dod'?new T.DodecahedronGeometry(.8,0):g==='tet'?new T.TetrahedronGeometry(.95,0):g==='long'?(()=>{const o=new T.OctahedronGeometry(.75,0);o.scale(.7,1.6,.7);return o})():new T.OctahedronGeometry(.85,0);
+const crystalMesh=(T,c,lit=true)=>{const m=new T.Mesh(crystalGeo(T,c.g),new T.MeshStandardMaterial({color:lit?c.col:'#2b2540',emissive:lit?c.col:'#000',emissiveIntensity:lit?.35:0,metalness:.2,roughness:.15,transparent:true,opacity:lit?.92:.7,flatShading:true}));return m};
+
+/* ---------- the wizard: blocky, original, dressed from the shop ---------- */
+function avatar(T,L){const g=new T.Group(),M=c=>new T.MeshStandardMaterial({color:c,roughness:.7}),B=(w,h,d,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c));m.castShadow=true;return m};
+ const legL=B(.32,.7,.34,'#3a2a55'),legR=legL.clone();legL.geometry.translate(0,-.35,0);legL.position.set(-.2,.75,0);legR.position.set(.2,.75,0);
+ const robe=new T.Mesh(new T.CylinderGeometry(.42,.62,1.05,8),M(L.robe));robe.position.y=1.15;robe.castShadow=true;
+ const belt=B(.9,.1,.7,'#f2c14e');belt.position.y=1.3;
+ const armL=B(.24,.72,.26,L.robe),armR=armL.clone();armL.geometry.translate(0,-.33,0);armL.position.set(-.55,1.62,0);armR.position.set(.55,1.62,0);
+ const handL=B(.2,.18,.2,L.skin);handL.position.y=-.72;armL.add(handL);const handR=handL.clone();armR.add(handR);
+ const wand=new T.Mesh(new T.CylinderGeometry(.035,.045,.75,6),M('#6b3f1d'));wand.rotation.x=Math.PI/2.4;wand.position.set(0,-.8,.3);armR.add(wand);
+ const tip=new T.Mesh(new T.SphereGeometry(.08,10,8),new T.MeshBasicMaterial({color:'#fff6a8'}));tip.position.set(0,-.62,.65);armR.add(tip);
+ const head=B(.72,.68,.66,L.skin);head.position.y=2.05;
+ const eye=new T.MeshBasicMaterial({color:'#1b1412'}),e1=new T.Mesh(new T.BoxGeometry(.1,.13,.02),eye),e2=e1.clone();e1.position.set(-.15,.04,.335);e2.position.set(.15,.04,.335);head.add(e1,e2);
+ const blush=new T.MeshBasicMaterial({color:'#ff9db5'}),b1=new T.Mesh(new T.BoxGeometry(.1,.05,.02),blush),b2=b1.clone();b1.position.set(-.24,-.1,.335);b2.position.set(.24,-.1,.335);head.add(b1,b2);
+ const smile=new T.Mesh(new T.BoxGeometry(.16,.04,.02),new T.MeshBasicMaterial({color:'#8a3b2a'}));smile.position.set(0,-.16,.335);head.add(smile);
+ const hairTop=B(.78,.2,.72,L.hair);hairTop.position.y=.36;const hairBack=B(.78,.78,.16,L.hair);hairBack.position.set(0,-.08,-.36);const fringe=B(.78,.14,.08,L.hair);fringe.position.set(0,.24,.34);
+ const tail=B(.22,.55,.22,L.hair);tail.position.set(0,-.36,-.48);head.add(hairTop,hairBack,fringe,tail);
+ const hat=new T.Group();hat.position.y=.46;head.add(hat);
+ const H=L.hat;
+ if(H==='hat_wiz'||H==='hat_star'){const c=H==='hat_star'?'#1d2552':'#4b2a8a';const brim=new T.Mesh(new T.CylinderGeometry(.68,.68,.06,20),M(c));const cone=new T.Mesh(new T.ConeGeometry(.42,1.05,16),M(c));cone.position.y=.55;cone.rotation.z=-.15;hat.add(brim,cone);const st=new T.Mesh(new T.OctahedronGeometry(.13,0),new T.MeshBasicMaterial({color:'#ffd84a'}));st.position.set(.12,.5,.36);hat.add(st);if(H==='hat_star'){for(let i=0;i<5;i++){const s2=st.clone();s2.scale.setScalar(.6);s2.position.set(Math.cos(i*1.3)*.35,.2+i*.14,Math.sin(i*1.3)*.35);hat.add(s2)}}}
+ if(H==='hat_crown'){const cr=new T.Mesh(new T.CylinderGeometry(.4,.4,.28,10,1,true),new T.MeshStandardMaterial({color:'#f2c14e',metalness:.8,roughness:.25,side:T.DoubleSide}));cr.position.y=.1;hat.add(cr);for(let i=0;i<5;i++){const p=new T.Mesh(new T.ConeGeometry(.08,.2,6),cr.material);const a=i/5*Math.PI*2;p.position.set(Math.cos(a)*.38,.33,Math.sin(a)*.38);hat.add(p);const j=new T.Mesh(new T.SphereGeometry(.05,8,6),new T.MeshBasicMaterial({color:['#ff5b6e','#5be0e0','#8ef0b5','#b08cff','#ffd84a'][i]}));j.position.set(Math.cos(a)*.41,.1,Math.sin(a)*.41);hat.add(j)}}
+ if(H==='hat_bow'){const m=M('#ff5b9a');const l=new T.Mesh(new T.ConeGeometry(.22,.4,4),m);l.rotation.z=Math.PI/2;l.position.set(-.22,.02,-.1);const r=l.clone();r.rotation.z=-Math.PI/2;r.position.x=.22;const k=new T.Mesh(new T.SphereGeometry(.1,8,6),m);k.position.set(0,.02,-.1);hat.add(l,r,k)}
+ if(H==='hat_ears'){const m=M('#ffffff'),p=M('#ffc2d6');for(const s of[-1,1]){const e=new T.Mesh(new T.BoxGeometry(.16,.6,.08),m);e.position.set(s*.2,.3,0);e.rotation.z=s*-.15;const i=new T.Mesh(new T.BoxGeometry(.08,.44,.02),p);i.position.z=.05;e.add(i);hat.add(e)}}
+ if(H==='hat_halo'){const h=new T.Mesh(new T.TorusGeometry(.36,.05,8,28),new T.MeshBasicMaterial({color:'#fff3a0'}));h.rotation.x=Math.PI/2;h.position.y=.35;hat.add(h);g.userData.halo=h}
+ g.add(legL,legR,robe,belt,armL,armR,head);g.userData={...g.userData,legL,legR,armL,armR,head,tip};return g}
+
+/* ---------- the Academy world ---------- */
+let W=null;
+const SUBPOS=6,R1=19;
+/* ---------- the realms: one themed land for every subject ---------- */
+const REALM={
+ geo:{n:'Земите на Географията',sky:'#163f5e',fog:'#2a6487',gr:'#6fbf5a',rk:'#6b5a3a',sea:'#1f6fb0',pl:'#e6d3a3',g:'🧭',gn:'Изследователят Гео',tips:['Картата е като рисунка на Земята отгоре. Север е винаги нагоре.','Планините са високи, равнините са ниски и равни. Погледни вулкана там!','Океаните покриват повече от 2/3 от Земята.']},
+ nature:{n:'Лабораторията на Природата',sky:'#0c1538',fog:'#1a2a5c',gr:'#3f9f78',rk:'#3a4a6a',sea:'#1a3a7a',pl:'#cfe8e0',g:'🔬',gn:'Професор Искра',tips:['Всеки учен първо наблюдава, после пита „защо?“.','Светлината пътува по права линия. Затова има сенки.','Планетите обикалят около Слънцето. Виж ги как се въртят над нас!']},
+ bel:{n:'Градът на Буквите',sky:'#3a1426',fog:'#5e2440',gr:'#e9d8b8',rk:'#8a5a3a',sea:'#5a2a6a',pl:'#fff4dc',g:'🪶',gn:'Перото Буквичка',tips:['Думите са тухлички: корен, представка, наставка, окончание.','Когато четеш на глас, мозъкът запомня два пъти по-добре.','Опитай да кажеш синоним на всяка дума, която чуеш днес.']},
+ hist:{n:'Долината на Историята',sky:'#3a2a14',fog:'#6a4a24',gr:'#d9bd7c',rk:'#8a6a3a',sea:'#2a5a7a',pl:'#efe0bc',g:'🏺',gn:'Пазителят Хронос',tips:['Историята е като дълъг влак от събития. Всяко идва след друго.','Колоните, пирамидите и замъците тук са от различни епохи.','Запомняй с „кой, кога, къде“. Така историята става разказ.']},
+ math:{n:'Кулата на Числата',sky:'#1a1040',fog:'#2c1c66',gr:'#8a7be0',rk:'#4a3a8a',sea:'#2a2a7a',pl:'#e8e4ff',g:'📐',gn:'Магьосникът Числото',tips:['Всяка задача е загадка. Прочети я два пъти, преди да смяташ.','Фигурите около нас имат ъгли, страни и върхове. Преброй ги!','Проверявай: събирането се проверява с изваждане.']},
+ eng:{n:'Островът на Английския',sky:'#132447',fog:'#24386c',gr:'#6aa86a',rk:'#5a5a6a',sea:'#1f4f9e',pl:'#e8e8f0',g:'💂',gn:'Mister Ben',tips:['Hello! Кажи на глас всяка нова дума три пъти.','Английският се учи като песен: слушай и повтаряй.','Опитай днес да кажеш едно изречение на английски.']}
+};
+const realmOf=id=>REALM[id]||{n:id,sky:'#2a1d5c',fog:'#3a2a7a',gr:'#5fae5a',rk:'#6b5a4a',sea:'#2a4f9e',pl:'#e9dcc4',g:'🦉',gn:'Мира',tips:['Учи по малко всеки ден.']};
+function poiList(){const subs=api().SUBS,les=api().LES,out=[];
+ subs.forEach((s,i)=>{const a=-Math.PI/2+i/SUBPOS*Math.PI*2,n=les.filter(l=>l.s===s.id).length;out.push({t:'sub',id:s.id,n:realmOf(s.id).n,sn:s.n,i:s.i,c:s.c,cnt:n,x:Math.cos(a)*R1,z:Math.sin(a)*R1,a})});
+ const sp=[['arena','⚔️','Дуелна арена','Тест на всички уроци','#a3203a'],['tree','🌳','Дървото на паметта','Днешен преговор','#2f8f5b'],['shop','🛍️','Магазинът','Харчи жетоните си','#d9485f'],['cave','💎','Кристалната пещера','Твоите награди','#4f7dff']];
+ sp.forEach(([t,i,n,d,c],j)=>{const a=-Math.PI/2+(j+.5)/4*Math.PI*2,r=32;out.push({t,i,n,d,c,x:Math.cos(a+Math.PI/4)*r,z:Math.sin(a+Math.PI/4)*r})});
+ out.push({t:'npc',id:'owl',i:'🦉',n:'Мъдрата сова Мира',x:4.6,z:-4.8,r:1},{t:'npc',id:'bot',i:'🤖',n:'Роботчето Звездичко',x:24,z:6,r:1});
+ return out}
+function realmPOIs(sid){const les=api().LES.filter(l=>l.s===sid),n=les.length,R=Math.max(12,n*1.9),step=n>1?Math.min(Math.PI*1.55/(n-1),.95):0,out=[];
+ les.forEach((l,i)=>{const a=-Math.PI/2+(i-(n-1)/2)*step;out.push({t:'les',k:l.k,n:l.n,d:l.d,i:l.ico||'📘',c:(api().SUBS.find(s=>s.id===sid)||{}).c||'#7b4cc9',x:Math.cos(a)*R,z:Math.sin(a)*R,r:1.6,les:l})});
+ out.push({t:'home',i:'🏰',n:'Обратно в Академията',d:'Портал',c:'#f2c14e',x:-R*.8,z:R*.8+2,r:1.2});
+ out.push({t:'guide',id:sid,i:realmOf(sid).g,n:realmOf(sid).gn,x:3.4,z:R*.45,r:1});
+ return out}
+const txtTex=(T,t,col,size=256)=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.font=`800 ${size*.7}px Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=size*.05;x.strokeStyle='#fff';x.strokeText(t,size/2,size*.55);x.fillStyle=col;x.fillText(t,size/2,size*.55);return new T.CanvasTexture(c)};
+const txtSprite=(T,t,col,s=2)=>{const m=new T.Sprite(new T.SpriteMaterial({map:txtTex(T,t,col),transparent:true,depthWrite:false}));m.scale.set(s,s,s);return m};
+/* themed scenery made from simple shapes */
+function realmDecor(T,scene,id,anim,col,R){const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o}),add=(o,x,z,r)=>{o.position.x=x;o.position.z=z;o.traverse(q=>q.castShadow=true);scene.add(o);if(r)col.push({x,z,r})};
+ const ring=(i,n,r0)=>{const a=i/n*Math.PI*2+.3;return [Math.cos(a)*r0,Math.sin(a)*r0]};
+ const out=(i,n)=>{let [x,z]=ring(i,n,R+7+(i%3)*2.2);if(z>R&&Math.abs(x)<6)x+=x<0?-7:7;return [x,z]};
+ if(id==='geo'){/* a big globe, mountains, a volcano, lakes */
+  const g=new T.Group(),gl=new T.Mesh(new T.SphereGeometry(2.6,32,20),M('#3fa0e0',{emissive:'#123a6a',emissiveIntensity:.35})),land=new T.Mesh(new T.SphereGeometry(2.64,14,10),new T.MeshBasicMaterial({color:'#7be08f',wireframe:true,transparent:true,opacity:.55}));gl.add(land);gl.position.y=5.4;const st=new T.Mesh(new T.CylinderGeometry(1,1.6,2.8,10),M('#c9a46a'));st.position.y=1.4;const ax=new T.Mesh(new T.TorusGeometry(3,.12,8,40,Math.PI),M('#f2c14e',{metalness:.7,roughness:.3}));ax.position.y=5.4;ax.rotation.z=Math.PI/2;g.add(gl,st,ax);add(g,0,0,2.8);anim.push({o:gl,k:'spin'});
+  for(let i=0;i<9;i++){const[x,z]=out(i,9);const h=5+((i*7)%5)*1.4,m=new T.Group(),c=new T.Mesh(new T.ConeGeometry(2.6+(i%3)*.6,h,7),M(i===4?'#5a3a2a':'#7a8a7a',{flatShading:true}));c.position.y=h/2;m.add(c);
+   if(i===4){const lv=new T.Mesh(new T.CylinderGeometry(.8,1.1,.4,10),new T.MeshBasicMaterial({color:'#ff5b2a'}));lv.position.y=h-.1;m.add(lv);for(let j=0;j<4;j++){const s=sprite(T,'💨',1.6);s.position.y=h+1+j;m.add(s);anim.push({o:s,k:'smoke',y:h+1,p:j/4})}}
+   else{const sn=new T.Mesh(new T.ConeGeometry((2.6+(i%3)*.6)*.38,h*.38,7),M('#ffffff',{flatShading:true}));sn.position.y=h-h*.19+.02;m.add(sn)}add(m,x,z,2.6)}
+  for(let i=0;i<4;i++){const[x,z]=ring(i,4,R*.55);const l=new T.Mesh(new T.CircleGeometry(1.6+i%2,20),M('#4fb3ff',{roughness:.2,emissive:'#1a5a8a',emissiveIntensity:.3}));l.rotation.x=-Math.PI/2;l.position.set(x+2,.04,z);scene.add(l)}
+  const cp=new T.Group();for(let i=0;i<4;i++){const c=new T.Mesh(new T.ConeGeometry(.5,3,4),M(i?'#f4ede2':'#d9485f'));c.rotation.x=Math.PI/2;c.rotation.y=i*Math.PI/2;c.position.set(Math.sin(i*Math.PI/2)*1.5,.15,Math.cos(i*Math.PI/2)*1.5);cp.add(c)}cp.rotation.y=Math.PI;add(cp,-6,R*.5,0)}
+ if(id==='nature'){/* a sun with orbiting planets, flasks, an atom */
+  const sun=new T.Mesh(new T.SphereGeometry(2.2,24,16),new T.MeshBasicMaterial({color:'#ffd84a'}));sun.position.y=7;scene.add(sun);const pl=new T.PointLight('#ffd84a',.9,40);pl.position.y=7;scene.add(pl);col.push({x:0,z:0,r:1.6});const ped=new T.Mesh(new T.CylinderGeometry(1,1.4,3,10),M('#cfe8e0'));ped.position.y=1.5;scene.add(ped);
+  [['#9aa0a8',.35,3.4],['#f0b46a',.5,4.6],['#3fa0e0',.55,6],['#e0533d',.42,7.4],['#e8c48a',1,9.4]].forEach(([c,s,r],i)=>{const o=new T.Group();o.position.y=7;const p=new T.Mesh(new T.SphereGeometry(s,16,12),M(c));p.position.x=r;o.add(p);if(i===4){const rg=new T.Mesh(new T.RingGeometry(s*1.3,s*1.9,24),new T.MeshBasicMaterial({color:'#e8d8a8',side:T.DoubleSide,transparent:true,opacity:.8}));rg.rotation.x=1.2;p.add(rg)}const tr=new T.Mesh(new T.RingGeometry(r-.03,r+.03,64),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.18,side:T.DoubleSide}));tr.rotation.x=-Math.PI/2;tr.position.y=7;scene.add(o,tr);anim.push({o,k:'orbit',v:.9/(i+1)})});
+  const fc=['#ff5b9a','#5bd07a','#4f9dff','#ffa53a','#b08cff','#5be0e0'];
+  for(let i=0;i<8;i++){const[x,z]=out(i,8),f=new T.Group(),c=fc[i%6],gm=M(c,{transparent:true,opacity:.75,emissive:c,emissiveIntensity:.35,roughness:.1});const b=new T.Mesh(new T.SphereGeometry(1.5,18,14),gm);b.position.y=1.5;const n=new T.Mesh(new T.CylinderGeometry(.45,.55,2,12),gm);n.position.y=3.6;const cork=new T.Mesh(new T.CylinderGeometry(.5,.45,.5,10),M('#8a5a3a'));cork.position.y=4.8;f.add(b,n,cork);for(let j=0;j<3;j++){const bb=new T.Mesh(new T.SphereGeometry(.18,8,6),new T.MeshBasicMaterial({color:'#ffffff'}));f.add(bb);anim.push({o:bb,k:'bubble',p:j/3})}add(f,x,z,1.7)}
+  const at=new T.Group();const nuc=new T.Mesh(new T.SphereGeometry(.6,14,10),M('#ff5b6e',{emissive:'#a3203a',emissiveIntensity:.5}));at.add(nuc);for(let j=0;j<3;j++){const t=new T.Mesh(new T.TorusGeometry(1.8,.06,8,48),new T.MeshBasicMaterial({color:'#7fd0ff'}));t.rotation.set(j*1.05,j*.6,0);at.add(t);const e=new T.Mesh(new T.SphereGeometry(.2,8,6),new T.MeshBasicMaterial({color:'#ffffff'}));e.position.x=1.8;t.add(e)}at.position.set(-6,4,R*.5);scene.add(at);anim.push({o:at,k:'atom'})}
+ if(id==='bel'){/* giant books, floating letters, a quill and an inkwell */
+  const ink=new T.Group(),jar=new T.Mesh(new T.CylinderGeometry(1.6,2,2.4,14),M('#1d2552',{roughness:.2,metalness:.3}));jar.position.y=1.2;const q=new T.Mesh(new T.ConeGeometry(.5,7,8),M('#ffffff'));q.position.set(.6,5,0);q.rotation.z=-.35;const vane=new T.Mesh(new T.PlaneGeometry(1.6,5),M('#ff8fc8',{side:T.DoubleSide}));vane.position.set(.9,5.6,0);vane.rotation.z=-.35;ink.add(jar,q,vane);add(ink,0,0,2.2);anim.push({o:vane,k:'flag'});
+  const bc=['#d9485f','#2f6fd6','#2f8f5b','#f2c14e','#7b4cc9','#a0662a','#ff8fc8','#1b8a9a'];
+  for(let i=0;i<9;i++){const[x,z]=out(i,9),b=new T.Group(),h=4+(i%3)*1.5,c=new T.Mesh(new T.BoxGeometry(3,h,1),M(bc[i%8])),pg=new T.Mesh(new T.BoxGeometry(2.8,h-.3,.95),M('#fff8e8'));pg.position.x=.12;c.position.y=h/2;pg.position.y=h/2;const sp=new T.Mesh(new T.BoxGeometry(.2,h*.6,1.02),M('#f2c14e',{metalness:.6}));sp.position.set(-1.4,h/2,0);b.add(pg,c,sp);c.position.x=-.1;b.rotation.y=Math.atan2(x,z)+(i%2?.3:-.3);add(b,x,z,2)}
+  const L='АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЮЯ';for(let i=0;i<22;i++){const s=txtSprite(T,L[(i*7)%L.length],bc[i%8],1.8);const a=i/22*Math.PI*2,r=4+(i%4)*3.2;s.position.set(Math.cos(a)*r,3+(i%5)*1.1,Math.sin(a)*r);scene.add(s);anim.push({o:s,k:'bob',y:s.position.y,p:i})}
+  for(let i=0;i<3;i++){const sc=new T.Mesh(new T.CylinderGeometry(.35,.35,2.6,12),M('#f4e2b8'));sc.rotation.z=Math.PI/2;sc.position.set(-7+i*1.2,.35,R*.5+i);scene.add(sc)}}
+ if(id==='hist'){/* columns, a pyramid, a castle tower, an obelisk, amphorae */
+  const tm=new T.Group(),st=M('#f1e7d0');for(let i=0;i<6;i++){const a=i/6*Math.PI*2,c=new T.Mesh(new T.CylinderGeometry(.35,.4,5,12),st);c.position.set(Math.cos(a)*2.4,2.5,Math.sin(a)*2.4);tm.add(c)}const rf=new T.Mesh(new T.CylinderGeometry(3.2,3.2,.6,6),st);rf.position.y=5.3;const tp=new T.Mesh(new T.ConeGeometry(3.2,1.4,6),M('#c9a46a'));tp.position.y=6.3;const fl=new T.Mesh(new T.CylinderGeometry(3,3.2,.3,6),st);fl.position.y=.15;tm.add(rf,tp,fl);add(tm,0,0,3);const fire=sprite(T,'🔥',1.6);fire.position.y=1.3;tm.add(fire);anim.push({o:fire,k:'bob',y:1.3,p:0});
+  const items=[()=>{const p=new T.Mesh(new T.ConeGeometry(5,6,4),M('#d9b46a',{flatShading:true}));p.position.y=3;return p},()=>{const g=new T.Group(),w=M('#9a8a7a');const t=new T.Mesh(new T.CylinderGeometry(1.6,1.8,7,10),w);t.position.y=3.5;g.add(t);for(let j=0;j<8;j++){const m=new T.Mesh(new T.BoxGeometry(.6,.7,.6),w);const a=j/8*Math.PI*2;m.position.set(Math.cos(a)*1.6,7.3,Math.sin(a)*1.6);g.add(m)}const f=new T.Mesh(new T.PlaneGeometry(1.2,.7),M('#d9485f',{side:T.DoubleSide}));f.position.set(.6,9,0);g.add(f);anim.push({o:f,k:'flag'});return g},()=>{const o=new T.Mesh(new T.CylinderGeometry(.3,.7,7,4),M('#c9b89a'));o.position.y=3.5;return o},()=>{const g=new T.Group(),m=M('#c0643a');const b=new T.Mesh(new T.SphereGeometry(.9,14,10),m);b.scale.y=1.3;b.position.y=1.2;const n=new T.Mesh(new T.CylinderGeometry(.3,.4,.8,10),m);n.position.y=2.6;g.add(b,n);return g},()=>{const g=new T.Group(),s=M('#e6dcc4');const a=new T.Mesh(new T.TorusGeometry(2,.5,8,16,Math.PI),s);a.position.y=3;const l=new T.Mesh(new T.BoxGeometry(1,3,1),s),r=l.clone();l.position.set(-2,1.5,0);r.position.set(2,1.5,0);g.add(a,l,r);return g}];
+  for(let i=0;i<9;i++){const[x,z]=out(i,9),o=items[i%5]();o.rotation.y=Math.atan2(x,z);add(o,x,z,i%5===0?4:i%5===3?1:2)}}
+ if(id==='math'){/* floating shapes, digits and a stair of cubes */
+  const sh=[new T.BoxGeometry(1.8,1.8,1.8),new T.TetrahedronGeometry(1.4,0),new T.OctahedronGeometry(1.3,0),new T.TorusGeometry(1,.38,10,24),new T.ConeGeometry(1.1,2,4),new T.DodecahedronGeometry(1.2,0)],cs=['#ff5b6e','#ffd84a','#5bd07a','#4f9dff','#b08cff','#ffa53a'];
+  const big=new T.Mesh(new T.IcosahedronGeometry(2.4,0),M('#b08cff',{flatShading:true,emissive:'#4a2a9a',emissiveIntensity:.4,metalness:.3}));big.position.y=6;scene.add(big);anim.push({o:big,k:'spin'});const ped=new T.Mesh(new T.CylinderGeometry(1,1.6,3,6),M('#e8e4ff'));ped.position.y=1.5;scene.add(ped);col.push({x:0,z:0,r:1.6});
+  for(let i=0;i<10;i++){const[x,z]=out(i,10),m=new T.Mesh(sh[i%6],M(cs[i%6],{flatShading:true,emissive:cs[i%6],emissiveIntensity:.25}));m.position.set(x,2.5+(i%3),z);m.castShadow=true;scene.add(m);anim.push({o:m,k:'tumble',y:m.position.y,p:i})}
+  for(let i=0;i<14;i++){const s=txtSprite(T,'0123456789+−×÷='[i%15],cs[i%6],1.6);const a=i/14*Math.PI*2,r=5+(i%3)*3.4;s.position.set(Math.cos(a)*r,4+(i%4),Math.sin(a)*r);scene.add(s);anim.push({o:s,k:'bob',y:s.position.y,p:i})}
+  for(let i=0;i<6;i++){const c=new T.Mesh(new T.BoxGeometry(1.4,.7*(i+1),1.4),M(cs[i]));c.position.set(-8+i*1.4,.35*(i+1),R*.5);c.castShadow=true;scene.add(c)}col.push({x:-4.5,z:R*.5,r:2})}
+ if(id==='eng'){/* a clock tower, a red bus, a phone box, floating ABC */
+  const tw=new T.Group(),st=M('#c9a46a');const b=new T.Mesh(new T.BoxGeometry(3,10,3),st);b.position.y=5;const top=new T.Mesh(new T.ConeGeometry(2.3,3.4,4),M('#3a4a5a'));top.position.y=11.7;top.rotation.y=Math.PI/4;tw.add(b,top);for(let j=0;j<4;j++){const f=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:'#fff8e8'}));const a=j*Math.PI/2;f.position.set(Math.sin(a)*1.52,8.2,Math.cos(a)*1.52);f.rotation.y=a;const h=new T.Mesh(new T.BoxGeometry(.08,.7,.02),new T.MeshBasicMaterial({color:'#1b1412'}));h.position.set(0,.3,.01);f.add(h);tw.add(f);anim.push({o:h,k:'hand'})}add(tw,0,0,2.3);
+  const bus=()=>{const g=new T.Group(),r=M('#d9283a');const a=new T.Mesh(new T.BoxGeometry(5,4,2.2),r);a.position.y=2.4;g.add(a);for(let j=0;j<2;j++){const w=new T.Mesh(new T.BoxGeometry(4.6,.8,2.25),new T.MeshBasicMaterial({color:'#bfe3ff'}));w.position.y=1.8+j*1.7;g.add(w)}for(const x of[-1.6,1.6])for(const z of[-1.1,1.1]){const wh=new T.Mesh(new T.CylinderGeometry(.5,.5,.3,14),M('#1b1412'));wh.rotation.x=Math.PI/2;wh.position.set(x,.5,z);g.add(wh)}return g};
+  const box=()=>{const g=new T.Group(),r=M('#d9283a');const a=new T.Mesh(new T.BoxGeometry(1.4,3.2,1.4),r);a.position.y=1.6;const c=new T.Mesh(new T.BoxGeometry(1.5,.3,1.5),r);c.position.y=3.3;g.add(a,c);return g};
+  const tree=()=>{const g=new T.Group(),t=new T.Mesh(new T.CylinderGeometry(.3,.4,2.4,6),M('#7a4a24')),l=new T.Mesh(new T.SphereGeometry(1.6,10,8),M('#3f8f3a',{flatShading:true}));t.position.y=1.2;l.position.y=3.2;g.add(t,l);return g};
+  for(let i=0;i<9;i++){const[x,z]=out(i,9),o=[bus,box,tree][i%3]();o.rotation.y=Math.atan2(x,z)+Math.PI/2;add(o,x,z,i%3===0?2.8:1.2)}
+  ['A','B','C','Hi!','cat','sun','Yes','I','am'].forEach((t,i)=>{const s=txtSprite(T,t,['#2f6fd6','#d9283a','#2f8f5b'][i%3],2.2);const a=i/9*Math.PI*2,r=5+(i%3)*3;s.position.set(Math.cos(a)*r,4+(i%3),Math.sin(a)*r);scene.add(s);anim.push({o:s,k:'bob',y:s.position.y,p:i})})}
+}
+/* the mounts she can ride */
+const MOUNT={m_broom:{h:.9,fly:1},m_cloud:{h:1,fly:1},m_pegasus:{h:1.3,fly:0},m_dragon:{h:1.6,fly:1}};
+function mountMesh(T,id){const g=new T.Group(),M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...o});
+ if(id==='m_broom'){const s=new T.Mesh(new T.CylinderGeometry(.08,.08,3,8),M('#8a5a2a'));s.rotation.x=Math.PI/2;s.position.y=.7;const b=new T.Mesh(new T.ConeGeometry(.45,1.1,10),M('#e3c06a'));b.rotation.x=-Math.PI/2;b.position.set(0,.7,-1.8);g.add(s,b);for(let i=0;i<5;i++){const sp=new T.Mesh(new T.SphereGeometry(.07,6,5),new T.MeshBasicMaterial({color:'#fff6a8'}));sp.position.set((i-2)*.15,.6,-2.4-i*.2);g.add(sp)}}
+ else if(id==='m_cloud'){const w=M('#ffffff',{roughness:1});[[0,0,0,.9],[.8,.1,0,.65],[-.8,.1,0,.65],[0,.15,.7,.6],[0,.1,-.7,.6]].forEach(([x,y,z,r])=>{const s=new T.Mesh(new T.SphereGeometry(r,14,10),w);s.position.set(x,.55+y,z);g.add(s)})}
+ else{const dr=id==='m_dragon',c=dr?'#3fa65a':'#f4f0ff',body=new T.Mesh(new T.BoxGeometry(1,1,2.2),M(c));body.position.y=.9;const neck=new T.Mesh(new T.BoxGeometry(.5,1,.5),M(c));neck.position.set(0,1.6,1.1);neck.rotation.x=.4;const head=new T.Mesh(new T.BoxGeometry(.6,.55,.9),M(c));head.position.set(0,2.15,1.45);g.add(body,neck,head);
+  for(const x of[-.35,.35])for(const z of[-.8,.8]){const l=new T.Mesh(new T.BoxGeometry(.25,.7,.25),M(dr?'#2f7a42':'#e0d8f0'));l.position.set(x,.35,z);g.add(l)}
+  const wm=M(dr?'#7be08f':'#ffffff',{side:T.DoubleSide,transparent:true,opacity:.92});const wl=new T.Mesh(new T.PlaneGeometry(2,1),wm),wr=wl.clone();wl.position.set(-1.3,1.4,0);wr.position.set(1.3,1.4,0);wl.rotation.x=wr.rotation.x=-Math.PI/2;g.add(wl,wr);g.userData.wings=[wl,wr];
+  const mane=new T.Mesh(new T.BoxGeometry(.2,.6,.9),M(dr?'#f2c14e':'#ff8fc8'));mane.position.set(0,1.95,.95);g.add(mane);if(!dr){const horn=new T.Mesh(new T.ConeGeometry(.08,.5,8),M('#f2c14e'));horn.position.set(0,2.55,1.7);horn.rotation.x=.6;g.add(horn)}}
+ g.traverse(o=>o.castShadow=true);return g}
+
+async function openWorld(reg,from,pos){reg=reg&&reg!=='academy'&&REALM[reg]?reg:'academy';const ac=reg==='academy',RM=realmOf(reg);if(ac&&reg!=='academy')reg='academy';
+ const title=ac?'🏰 Академията на '+esc(api().prof?.().n||'Никол'):`${esc((api().SUBS.find(s=>s.id===reg)||{}).i||'')} ${esc(RM.n)}`;
+ let T;const box=document.createElement('div');box.id='nkW';box.dataset.reg=reg;box.innerHTML=`<canvas aria-label="${ac?'Академията':esc(RM.n)}: 3D свят. Ходи с героя си и влез в портал, за да учиш."></canvas>
+ <div class="wTop"><button type="button" class="wX" data-wx="1">‹ Назад</button><b>${title}</b>${ac?'':'<button type="button" class="wList" data-wl="1">📋 Уроци</button>'}<button type="button" class="wMenu" data-wm="1">📜</button><span class="wTok">🪙 ${ST().tok}</span></div>
+ <div class="wLoad">Магията се зарежда… ✨</div>
+ <div class="wArr" hidden><i>➤</i><span></span></div>
+ <div class="wHint">Ходи със стрелките или WASD · влачи екрана, за да въртиш · Space скача${ST().eq.mount?' · M язди':''}</div>
+ <button type="button" class="wGo" hidden></button>
+ <div class="wTalk" hidden role="dialog" aria-live="polite"></div>
+ <div class="wJoy" aria-hidden="true"><i></i></div><button type="button" class="wJump" aria-label="Скок">⤒</button>${ST().eq.mount?`<button type="button" class="wRide" aria-label="Язди">${esc(item(ST().eq.mount)?.i||'🐎')}</button>`:''}`;
+ document.body.append(box);document.body.style.overflow='hidden';const wx=box.querySelector('.wX');wx.addEventListener('click',()=>{if(!ac){closeWorld();openWorld('academy',reg)}else{closeWorld();api().draw()}});
+ box.querySelector('.wList')?.addEventListener('click',()=>{closeWorld();api().setSub(reg);A.scrollTop=0});
+ box.querySelector('.wMenu').addEventListener('click',()=>window.nkQuest?.menu('quests'));
+ try{T=await need3()}catch(e){box.querySelector('.wLoad').textContent='3D светът не може да се зареди сега. Провери интернета и опитай пак.';return}
+ if(!box.isConnected)return;box.querySelector('.wLoad').remove();
+ const cv=box.querySelector('canvas'),r=renderer(T,cv);cv.tabIndex=0;cv.style.outline='none';cv.focus();r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ const scene=new T.Scene();scene.background=new T.Color(ac?'#2a1d5c':RM.sky);scene.fog=new T.Fog(ac?'#3a2a7a':RM.fog,70,200);
+ const cam=new T.PerspectiveCamera(55,1,.1,500);
+ scene.add(new T.HemisphereLight('#cfd8ff','#4a3a2a',.75));const sun=new T.DirectionalLight('#fff2d6',.9);sun.position.set(20,40,15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,far:120});scene.add(sun);
+ const sg=new T.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI*.45,R=140;sp.push(Math.cos(a)*Math.cos(b)*R,Math.sin(b)*R+10,Math.sin(a)*Math.cos(b)*R)}sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:'#fff',size:.7,fog:false})));
+ const moon=new T.Mesh(new T.SphereGeometry(6,24,16),new T.MeshBasicMaterial({color:'#fff3c4',fog:false}));moon.position.set(-60,55,-80);scene.add(moon);
+ const P=ac?poiList():realmPOIs(reg),anim=[],col=[];
+ const RR=ac?19:Math.hypot(P[0].x,P[0].z)||12;const IR=ac?95:Math.max(58,Math.hypot(P[0].x,P[0].z)+40),LIM=IR-3;
+ const sea=new T.Mesh(new T.CircleGeometry(300,48),new T.MeshStandardMaterial({color:ac?'#2a4f9e':RM.sea,roughness:.3,metalness:.2}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.2;scene.add(sea);
+ const isl=new T.Mesh(new T.CylinderGeometry(IR,IR-6,3,48),new T.MeshStandardMaterial({color:ac?'#5fae5a':RM.gr,roughness:.95}));isl.position.y=-1.5;isl.receiveShadow=true;scene.add(isl);
+ const rock=new T.Mesh(new T.ConeGeometry(IR-6,22,12),new T.MeshStandardMaterial({color:ac?'#6b5a4a':RM.rk,flatShading:true}));rock.rotation.x=Math.PI;rock.position.y=-14;scene.add(rock);
+ const trunkM=new T.MeshStandardMaterial({color:'#7a4a24'});
+ let globe=null;
+ if(ac){
+ const plaza=new T.Mesh(new T.CircleGeometry(8,40),new T.MeshStandardMaterial({color:'#e9dcc4',roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=.02;plaza.receiveShadow=true;scene.add(plaza);
+ const ring=new T.Mesh(new T.RingGeometry(R1-1.4,R1+1.4,64),new T.MeshStandardMaterial({color:'#d8c7a6',roughness:.9}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;ring.receiveShadow=true;scene.add(ring);
+ globe=new T.Mesh(new T.SphereGeometry(1.6,24,16),new T.MeshStandardMaterial({color:'#3fa0e0',roughness:.4,emissive:'#123a6a',emissiveIntensity:.4}));globe.position.y=4;const gl2=new T.Mesh(new T.SphereGeometry(1.62,12,8),new T.MeshBasicMaterial({color:'#7be08f',wireframe:true,transparent:true,opacity:.5}));globe.add(gl2);
+ const ped=new T.Mesh(new T.CylinderGeometry(1,1.4,2.4,8),new T.MeshStandardMaterial({color:'#f4ede2'}));ped.position.y=1.2;ped.castShadow=true;scene.add(ped,globe);
+ col.push({x:0,z:0,r:1.6});
+ const leafM=[new T.MeshStandardMaterial({color:'#3f8f3a',flatShading:true}),new T.MeshStandardMaterial({color:'#4fa64a',flatShading:true}),new T.MeshStandardMaterial({color:'#e07ab0',flatShading:true})];
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const FEAT=[{x:58,z:24,r:13},{x:-68,z:-46,r:5},{x:38,z:-62,r:8},{x:-44,z:44,r:9},{x:-20,z:78,r:6},{x:76,z:-20,r:6}];
+ academyLands(T,scene,anim,col,FEAT);
+ for(let i=0;i<170;i++){const a=rnd()*Math.PI*2,rr=26+rnd()*64;if(Math.abs(rr-50)<2.5)continue;if(FEAT.some(f=>Math.hypot(f.x-Math.cos(a)*rr,f.z-Math.sin(a)*rr)<f.r+2))continue;if(rr>27&&rr<36&&P.some(p=>Math.hypot(p.x-Math.cos(a)*rr,p.z-Math.sin(a)*rr)<6))continue;if(P.some(p=>p.t==='npc'&&Math.hypot(p.x-Math.cos(a)*rr,p.z-Math.sin(a)*rr)<3))continue;const t=new T.Group(),h=1.2+rnd()*1.2,tr=new T.Mesh(new T.CylinderGeometry(.22,.3,h,6),trunkM);tr.position.y=h/2;const lf=new T.Mesh(new T.IcosahedronGeometry(1+rnd()*.7,0),leafM[i%7===0?2:i%2]);lf.position.y=h+.7;tr.castShadow=lf.castShadow=true;t.add(tr,lf);t.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr);scene.add(t);col.push({x:t.position.x,z:t.position.z,r:.9})}
+ }else{
+  const R=Math.hypot(P[0].x,P[0].z)||12;
+  const plaza=new T.Mesh(new T.CircleGeometry(R+3.5,48),new T.MeshStandardMaterial({color:RM.pl,roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=.02;plaza.receiveShadow=true;scene.add(plaza);
+    realmDecor(T,scene,reg,anim,col,R);realmFar(T,scene,reg,anim,col,R,IR)}
+ /* towers, places, lesson altars, guides */
+ P.forEach(p=>{const g=new T.Group();g.position.set(p.x,0,p.z);g.lookAt(0,0,0);scene.add(g);
+  if(p.t==='sub'){const off=!p.cnt,c=off?'#8a8296':p.c;const tw=new T.Mesh(new T.CylinderGeometry(2.4,2.8,7,10),new T.MeshStandardMaterial({color:c,roughness:.8}));tw.position.y=3.5;tw.castShadow=tw.receiveShadow=true;
+   const roof=new T.Mesh(new T.ConeGeometry(3.2,4,10),new T.MeshStandardMaterial({color:'#3a2a6a',flatShading:true}));roof.position.y=9;roof.castShadow=true;
+   const door=new T.Mesh(new T.PlaneGeometry(1.6,2.6),new T.MeshBasicMaterial({color:off?'#555':'#ffe9a8'}));door.position.set(0,1.3,2.62);
+   const win=new T.Mesh(new T.CircleGeometry(.6,16),new T.MeshBasicMaterial({color:'#fff3c4'}));win.position.set(0,5.2,2.55);
+   const flag=new T.Mesh(new T.PlaneGeometry(1.2,.7),new T.MeshStandardMaterial({color:p.c,side:T.DoubleSide}));flag.position.set(.6,12,0);const pole=new T.Mesh(new T.CylinderGeometry(.05,.05,1.8),trunkM);pole.position.y=11.6;
+   const e=medal(T,p.i,off?'#555':p.c,1.4);e.position.y=14.2;anim.push({o:e,k:'med',y:14.2,p:Math.random()*6,poi:p});anim.push({o:flag,k:'flag'});
+   const lb=label(T,p.sn.length>18?p.sn.split(' ')[0]:p.sn,off?'Скоро':p.cnt+(p.cnt===1?' урок':' урока'),p.c);lb.position.y=16.4;
+   g.add(tw,roof,door,win,flag,pole,e,lb);col.push({x:p.x,z:p.z,r:3})}
+  else if(p.t==='npc'||p.t==='guide'){const ped=new T.Mesh(new T.CylinderGeometry(.9,1.1,.5,16),new T.MeshStandardMaterial({color:'#f4ede2'}));ped.position.y=.25;const s=sprite(T,p.i,3);s.position.y=2.2;const lb=label(T,p.n,p.t==='npc'?'Говори с мен':'Твоят водач тук','#4b2a8a');lb.scale.multiplyScalar(.75);lb.position.y=4.6;const mk=sprite(T,'❗',1.3);mk.position.y=5.9;mk.visible=false;g.add(ped,s,lb,mk);p.mk=mk;anim.push({o:s,k:'bob',y:2.2,p:p.x},{o:mk,k:'bob',y:5.9,p:1});col.push({x:p.x,z:p.z,r:1})}
+  else if(p.t==='friend'){const av=avatar(T,p.look);av.rotation.y=Math.PI;g.add(av);const lb=label(T,p.n,'Ниво '+p.lv,'#2f6fd6');lb.scale.multiplyScalar(.7);lb.position.y=3.6;g.add(lb);if(p.pet){const pt=sprite(T,p.pet,1.2);pt.position.set(1.2,1.2,0);g.add(pt);anim.push({o:pt,k:'bob',y:1.2,p:2})}col.push({x:p.x,z:p.z,r:.8})}
+  else if(p.t==='les'){const L=p.les,S0=api().S(),dn=S0.log?.[L.k],st=api().stars(L),c=p.c;
+   const base=new T.Mesh(new T.CylinderGeometry(1.7,2,1,8),new T.MeshStandardMaterial({color:dn?'#f2c14e':'#f4ede2',metalness:dn?.5:0,roughness:.5}));base.position.y=.5;base.castShadow=base.receiveShadow=true;
+   const glow=new T.Mesh(new T.RingGeometry(2.1,2.7,40),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.6,side:T.DoubleSide}));glow.rotation.x=-Math.PI/2;glow.position.y=.05;
+   const cr=new T.Mesh(new T.OctahedronGeometry(.6,0),new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6,flatShading:true}));cr.position.y=1.6;
+   const e=medal(T,p.i,c,1.2);e.position.y=3.6;anim.push({o:e,k:'med',y:3.6,p:Math.random()*6,poi:p},{o:glow,k:'pulse'},{o:cr,k:'spin'});
+   const lb=label(T,p.n.length>22?p.n.slice(0,21)+'…':p.n,dn?'★'.repeat(st)+'☆'.repeat(3-st):'✨ Нов урок',c);lb.position.y=5.8;lb.scale.multiplyScalar(.9);g.add(base,glow,cr,e,lb);col.push({x:p.x,z:p.z,r:2})}
+  else if(p.t==='home'){const tor=new T.Mesh(new T.TorusGeometry(2.2,.35,12,40),new T.MeshStandardMaterial({color:'#f2c14e',emissive:'#7b4cc9',emissiveIntensity:.5,metalness:.6,roughness:.3}));tor.position.y=2.6;const sw=new T.Mesh(new T.CircleGeometry(1.9,40),new T.MeshBasicMaterial({color:'#b08cff',transparent:true,opacity:.6,side:T.DoubleSide}));sw.position.y=2.6;const lb=label(T,p.n,'🏰 Портал',p.c);lb.scale.multiplyScalar(.8);lb.position.y=5.6;g.add(tor,sw,lb);anim.push({o:sw,k:'pulse'},{o:tor,k:'spinz'});}
+  else{const c=p.c;let base;
+   if(p.t==='arena'){base=new T.Mesh(new T.CylinderGeometry(3.6,3.8,.6,24),new T.MeshStandardMaterial({color:'#3a0a14'}));base.position.y=.3;const tor=new T.Mesh(new T.TorusGeometry(2.4,.35,12,40),new T.MeshStandardMaterial({color:'#f2c14e',emissive:'#a3203a',emissiveIntensity:.6,metalness:.6,roughness:.3}));tor.position.y=3.4;const sw=new T.Mesh(new T.CircleGeometry(2.1,40),new T.MeshBasicMaterial({color:'#ff5b6e',transparent:true,opacity:.55,side:T.DoubleSide}));sw.position.y=3.4;g.add(base,tor,sw);anim.push({o:sw,k:'pulse'},{o:tor,k:'spinz'})}
+   if(p.t==='tree'){const tr=new T.Mesh(new T.CylinderGeometry(.6,1,5,8),trunkM);tr.position.y=2.5;const cr=new T.Mesh(new T.IcosahedronGeometry(3.4,1),new T.MeshStandardMaterial({color:'#4fbf7a',flatShading:true,emissive:'#1d6b45',emissiveIntensity:.25}));cr.position.y=7;tr.castShadow=cr.castShadow=true;g.add(tr,cr);for(let i=0;i<9;i++){const f=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:['#ffd84a','#ff8fc8','#7fd0ff'][i%3]}));const a=i/9*Math.PI*2;f.position.set(Math.cos(a)*3.2,6.5+Math.sin(i)*1.2,Math.sin(a)*3.2);g.add(f);anim.push({o:f,k:'bob',y:f.position.y,p:i})}}
+   if(p.t==='shop'){base=new T.Mesh(new T.BoxGeometry(5,3,3.4),new T.MeshStandardMaterial({color:'#f4ede2'}));base.position.y=1.5;const aw=new T.Mesh(new T.CylinderGeometry(2.1,2.1,5.4,3,1),new T.MeshStandardMaterial({color:'#d9485f',flatShading:true}));aw.rotation.z=Math.PI/2;aw.position.set(0,3.7,.3);const cnt=new T.Mesh(new T.BoxGeometry(5.2,.3,1),new T.MeshStandardMaterial({color:'#7a4a24'}));cnt.position.set(0,1.4,1.9);base.castShadow=true;g.add(base,aw,cnt);const co=sprite(T,'🪙',1.4);co.position.set(-1.4,2.3,1.9);const gi=sprite(T,'🎁',1.4);gi.position.set(1.4,2.3,1.9);g.add(co,gi);anim.push({o:co,k:'spin'},{o:gi,k:'bob',y:2.3,p:1})}
+   if(p.t==='cave'){const m=new T.Mesh(new T.DodecahedronGeometry(3.6,0),new T.MeshStandardMaterial({color:'#5a5070',flatShading:true}));m.scale.set(1.2,.9,1);m.position.y=1.5;m.castShadow=true;const hole=new T.Mesh(new T.CircleGeometry(1.4,20),new T.MeshBasicMaterial({color:'#120a2a'}));hole.position.set(0,1.3,3.55);g.add(m,hole);const S=ST();CR.forEach((c,i)=>{if(!S.cr[c.id])return;const k=crystalMesh(T,c);k.scale.setScalar(.6);const a=i/CR.length*Math.PI*2;k.position.set(Math.cos(a)*4.6,1.4+(i%3)*.5,Math.sin(a)*4.6);g.add(k);anim.push({o:k,k:'spin'})})}
+   const e=medal(T,p.i,c,1.3);e.position.y=p.t==='tree'?11.6:7.4;anim.push({o:e,k:'med',y:e.position.y,p:Math.random()*6,poi:p});const lb=label(T,p.n,p.d,c);lb.position.y=e.position.y+2.2;g.add(e,lb);col.push({x:p.x,z:p.z,r:p.t==='tree'?1.6:3.4})}
+  const dd=p.t==='sub'?4.6:p.t==='les'?3.2:p.t==='home'?0:p.t==='npc'||p.t==='guide'||p.t==='friend'?2.2:4.6,ang=Math.atan2(p.z,p.x);
+  p.door=p.t==='home'?{x:p.x+.8,z:p.z-.8}:{x:p.x-Math.cos(ang)*dd,z:p.z-Math.sin(ang)*dd}});
+ /* the other players in the Academy */
+ if(ac){const others=(window.nkPlayers?.()||[]).filter(x=>!x.me);others.slice(0,4).forEach((o,i)=>{const S2=o.S||{},eq={...DEF,...(S2.eq||{})},x=-4.5-i*2.4,z=-11.5+i*.6,p={t:'friend',who:o.w,id:o.w||o.p?.n,n:o.p?.n||'Герой',i:o.p?.i||'🧙',lv:lvl(S2.xp),xp:S2.xp||0,look:look(eq),pet:item(eq.pet)?.i,x,z,S:S2};P.push(p);const g=new T.Group();g.position.set(x,0,z);scene.add(g);p.g=g;const av=avatar(T,p.look);av.rotation.y=0;g.add(av);const lb=label(T,p.n,'Ниво '+p.lv,'#2f6fd6');lb.scale.multiplyScalar(.7);lb.position.y=3.6;g.add(lb);col.push({x,z,r:.8});p.door={x,z:z+2}})}
+ /* her decor from the shop, around the plaza */
+ const S=ST(),own=id=>S.inv[id];
+ if(ac){
+ if(own('d_fountain')){const f=new T.Group(),b=new T.Mesh(new T.CylinderGeometry(2,2.2,.7,20),new T.MeshStandardMaterial({color:'#e9e4f2'})),w=new T.Mesh(new T.CylinderGeometry(1.8,1.8,.1,20),new T.MeshStandardMaterial({color:'#5bc0f0',emissive:'#1a5a8a',emissiveIntensity:.4})),c=new T.Mesh(new T.CylinderGeometry(.25,.35,1.8,10),b.material);b.position.y=.35;w.position.y=.66;c.position.y=1.2;f.add(b,w,c);for(let i=0;i<8;i++){const d=new T.Mesh(new T.SphereGeometry(.12,6,5),new T.MeshBasicMaterial({color:'#bfe9ff'}));f.add(d);anim.push({o:d,k:'drop',p:i/8})}f.position.set(9.5,0,9.5);scene.add(f);col.push({x:9.5,z:9.5,r:2.2})}
+ if(own('d_rainbow')){const cs=['#ff5b6e','#ffa53a','#ffd84a','#5bd07a','#4f9dff','#8a5bff'];cs.forEach((c,i)=>{const t=new T.Mesh(new T.TorusGeometry(10-i*.45,.22,6,48,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.85}));t.position.set(0,0,-12);scene.add(t)})}
+ if(own('d_castle')){const c=new T.Group(),m=new T.MeshStandardMaterial({color:'#f4ede2'}),rf=new T.MeshStandardMaterial({color:'#ff8fc8'});const k=new T.Mesh(new T.BoxGeometry(3,2.4,3),m);k.position.y=1.2;c.add(k);for(const[x,z]of[[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]]){const t=new T.Mesh(new T.CylinderGeometry(.5,.5,3.4,10),m),r2=new T.Mesh(new T.ConeGeometry(.7,1.2,10),rf);t.position.set(x,1.7,z);r2.position.set(x,4,z);c.add(t,r2)}c.traverse(o=>o.castShadow=true);c.position.set(-10,0,9);scene.add(c);col.push({x:-10,z:9,r:2.6})}
+ if(own('d_flowers'))for(let i=0;i<26;i++){const a=i/26*Math.PI*2,f=sprite(T,['🌷','🌸','🌼','🌺'][i%4],.9);f.position.set(Math.cos(a)*9.2,.45,Math.sin(a)*9.2);scene.add(f)}
+ if(own('d_lamps'))for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2,p=new T.Mesh(new T.CylinderGeometry(.08,.1,3,6),new T.MeshStandardMaterial({color:'#2a2440'})),l=new T.Mesh(new T.SphereGeometry(.35,10,8),new T.MeshBasicMaterial({color:'#ffcf6a'}));p.position.set(Math.cos(a)*12.5,1.5,Math.sin(a)*12.5);l.position.set(p.position.x,3.2,p.position.z);scene.add(p,l);const pl=new T.PointLight('#ffcf6a',.5,9);pl.position.copy(l.position);scene.add(pl)}
+ if(own('d_balloons'))for(let i=0;i<7;i++){const b=new T.Mesh(new T.SphereGeometry(.55,12,10),new T.MeshStandardMaterial({color:['#ff5b6e','#ffd84a','#4f9dff','#8a5bff','#5bd07a','#ff8fc8','#ffa53a'][i],roughness:.3}));b.position.set(-8+Math.cos(i)*1.2,5+i*.3,-6+Math.sin(i)*1.2);scene.add(b);anim.push({o:b,k:'bob',y:b.position.y,p:i})}
+ }
+ /* magic dust */
+ const dg=new T.BufferGeometry(),dp=[];for(let i=0;i<500;i++)dp.push((Math.random()-.5)*IR*2,Math.random()*16,(Math.random()-.5)*IR*2);dg.setAttribute('position',new T.Float32BufferAttribute(dp,3));const dust=new T.Points(dg,new T.PointsMaterial({color:'#fff3a0',size:.18,transparent:true,opacity:.8}));scene.add(dust);
+ /* today's coins: 8 in the Academy and 5 in every realm, 3 tokens each */
+ const day=api().today();if(S.wc.day!==day){S.wc={day,got:[]};save()}
+ let cs2=[...day+reg].reduce((a,c)=>a*31+c.charCodeAt(0),7)%233280;const crnd=()=>(cs2=(cs2*9301+49297)%233280)/233280;
+ const coinM=new T.MeshStandardMaterial({color:'#f2c14e',metalness:.8,roughness:.25,emissive:'#7a5a10',emissiveIntensity:.4});const coins=[];
+ for(let i=0;i<(ac?16:8);i++){const a=crnd()*Math.PI*2,rr=(ac?9:5)+crnd()*(LIM-12);const x=Math.cos(a)*rr,z=Math.sin(a)*rr,key=ac?i:reg+':'+i;if(S.wc.got.includes(key))continue;if(col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+1))continue;const c=new T.Mesh(new T.CylinderGeometry(.55,.55,.14,20),coinM);c.rotation.x=Math.PI/2;c.position.set(x,1.1,z);c.castShadow=true;scene.add(c);coins.push({m:c,i:key})}
+ /* hidden treasure chests: found once, forever */
+ const chests=placeChests(T,scene,ac?'academy':reg,ac?12:4,ac?30:RR+16,LIM-4,col,S);
+ const mons=placeMonsters(T,scene,ac?'academy':reg,ac?7:5,ac?36:RR+12,LIM-6,col,S);
+ /* the wizard, her pet and her mount */
+ let me=avatar(T,look(S.eq));scene.add(me);
+ let sx=ac?5.5:0,sz=ac?-9.5:Math.hypot(P[0].x,P[0].z)*.6+1,yaw=ac?Math.PI*5/6:0;
+ if(ac&&from){const tw=P.find(p=>p.t==='sub'&&p.id===from);if(tw){const a=Math.atan2(tw.z,tw.x);sx=Math.cos(a)*(R1-5.5);sz=Math.sin(a)*(R1-5.5);yaw=Math.atan2(sx,sz)}}
+ if(pos&&Number.isFinite(pos.x)){sx=pos.x;sz=pos.z;if(Number.isFinite(pos.yaw))yaw=pos.yaw}
+ me.position.set(sx,0,sz);me.rotation.y=yaw+Math.PI;
+ let pet=null;const it=item(S.eq.pet);if(it){pet=sprite(T,it.i,1.5);pet.position.set(sx+1.5,1.4,sz+1);scene.add(pet)}
+ let mt=null;if(S.eq.mount&&MOUNT[S.eq.mount]){mt=mountMesh(T,S.eq.mount);scene.add(mt)}
+ const glow=new T.PointLight('#fff6a8',.6,5);scene.add(glow);
+ /* the guide beacon */
+ const bc=new T.Mesh(new T.CylinderGeometry(.7,.7,40,16,1,true),new T.MeshBasicMaterial({color:'#fff3a0',transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));bc.position.y=20;bc.visible=false;scene.add(bc);
+ cam.position.set(sx+Math.sin(yaw)*12.5,7.6,sz+Math.cos(yaw)*12.5);
+ const dm=new T.Mesh(new T.RingGeometry(.5,.8,24),new T.MeshBasicMaterial({color:'#fff3a0',transparent:true,opacity:.9,side:T.DoubleSide}));dm.rotation.x=-Math.PI/2;dm.position.y=.06;dm.visible=false;scene.add(dm);
+ W={mons,grace:3,chests,dm,dest:null,stuck:0,T,r,scene,cam,box,me,P,raf:0,keys:{},joy:{x:0,y:0},yaw,vy:0,py:0,near:null,coins,last:performance.now(),anim,dust,globe,pet,col,glow,t:0,reg,ac,lim:LIM,mt,ride:!!mt,bc,tg:null};
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();W.ro=new ResizeObserver(size);W.ro.observe(box);
+ /* input */
+ W.kd=e=>{if(!W)return;if(document.querySelector('.nkMenu,.nkSheet'))return;const k=e.key.toLowerCase();if(k==='shift')W.keys.shift=1;if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){W.dest=null;W.dm.visible=false}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)&&!/input|textarea/i.test(e.target.tagName)){W.keys[k]=1;e.preventDefault()}if(k===' '&&!e.repeat&&!/button/i.test(e.target.tagName))jump();if(k==='m'&&W.mt)toggleRide();if((k==='enter'||k==='e')&&W.near&&!/button/i.test(e.target.tagName)){e.preventDefault();enter(W.near)}if(k==='escape'){e.preventDefault();if(!W.box.querySelector('.wTalk').hidden){hideTalk();return}closeWorld();if(!ac)openWorld('academy',reg);else api().draw()}};
+ W.ku=e=>{if(W)W.keys[e.key.toLowerCase()]=0};addEventListener('keydown',W.kd,true);addEventListener('keyup',W.ku,true);
+ let drag=null;cv.addEventListener('pointerdown',e=>{cv.focus();drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;W.yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX});cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||Math.abs(e.clientX-d.x0)>6||Math.abs(e.clientY-d.y0)>6||performance.now()-d.t>450)return;walkTo(e,cv)});cv.addEventListener('pointercancel',()=>drag=null);
+ const jy=box.querySelector('.wJoy'),kn=jy.querySelector('i');let jp=null;
+ const jm=e=>{const b=jy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let dx=(e.clientX-cx)/(b.width/2),dy=(e.clientY-cy)/(b.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}W.joy={x:dx,y:-dy};kn.style.transform=`translate(${dx*34}px,${dy*34}px)`};
+ jy.addEventListener('pointerdown',e=>{jp=e.pointerId;jy.setPointerCapture(jp);jm(e)});jy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jm(e)});
+ const je=()=>{jp=null;W.joy={x:0,y:0};kn.style.transform=''};jy.addEventListener('pointerup',je);jy.addEventListener('pointercancel',je);
+ box.querySelector('.wJump').addEventListener('click',jump);
+ box.querySelector('.wRide')?.addEventListener('click',toggleRide);
+ box.querySelector('.wGo').addEventListener('click',()=>W?.near&&enter(W.near));
+ box.querySelector('.wTalk').addEventListener('click',talkClick);
+ if(!ac)window.nkQuest?.bump('v_'+reg);
+ beacon(true);marks();
+ W.raf=requestAnimationFrame(loop)}
+function toggleRide(){if(!W?.mt)return;W.ride=!W.ride;W.mt.visible=W.ride;SND(W.ride?700:400,.12);POP(W.ride?'Яздиш! По-бързо 💨':'Слезе от ездитното')}
+/* who should the beacon point at? */
+function pickTarget(){if(!W)return null;const q=window.nkQuest,t=q?.target?.();
+ if(!W.ac){const les=W.P.filter(p=>p.t==='les'),s=api().S(),nx=les.find(p=>!s.log?.[p.k])||les.slice().sort((a,b)=>api().stars(a.les)-api().stars(b.les))[0];
+  if(t&&t.t!=='sub'&&t.t!=='les'&&t.t!=='guide')return W.P.find(p=>p.t==='home');return W.tgLes||nx||null}
+ if(!t)return null;if(t.t==='npc')return W.P.find(p=>p.t==='npc'&&p.id===t.id);if(t.t==='sub')return W.P.find(p=>p.t==='sub'&&p.id===t.id&&p.cnt)||W.P.find(p=>p.t==='sub'&&p.cnt);return W.P.find(p=>p.t===t.t)||null}
+function beacon(quiet){if(!W)return;W.tg=pickTarget();W.bc.visible=!!W.tg;if(W.tg){W.bc.position.x=W.tg.x;W.bc.position.z=W.tg.z;if(!quiet)POP('✨ Следвай светлината!')}W.box.querySelector('.wArr').hidden=!W.tg;const sp=W.box.querySelector('.wArr span');if(sp)sp.textContent=W.tg?W.tg.n:''}
+function marks(){if(!W)return;const q=window.nkQuest?.cur?.();W.P.forEach(p=>{if(!p.mk)return;p.mk.visible=p.t==='guide'||(q&&q.g===p.id)})}
+/* talking to guides, robots and friends */
+function showTalk(p){if(!W)return;const tb=W.box.querySelector('.wTalk');let d;
+ if(p.t==='npc')d=window.nkQuest?.talk(p.id)||{g:{n:p.n,i:p.i},txt:'Здравей!',btns:[]};
+ else if(p.t==='friend'){const S2=p.S||{},n=Object.keys(S2.log||{}).length,cr=Object.keys(S2.cr||{}).length;d={g:{n:p.n,i:p.i},txt:`Здрасти! Аз съм ${p.n}. Ниво ${p.lv}, ${p.xp} XP, ${n} ${n===1?'урок':'урока'} и ${cr} ${cr===1?'кристал':'кристала'}. Хайде да видим кой ще стигне първи до следващото ниво!`,btns:[['players','Всички играчи 👥']]};window.nkQuest?.bump('talk')}
+ else{const RM=realmOf(p.id),les=W.P.filter(x=>x.t==='les'),s=api().S(),nx=les.find(x=>!s.log?.[x.k]),weak=les.slice().sort((a,b)=>api().stars(a.les)-api().stars(b.les))[0],tip=RM.tips[Math.floor(Math.random()*RM.tips.length)];
+  const go=nx||weak;W.tgLes=go;window.nkQuest?.bump('talk');
+  const m=window.nkQuest?.mastery?.(p.id),mt=m&&m.max?`Тук си ${m.rank[0]} ${m.rank[1]} (⭐ ${m.got} от ${m.max}).${m.next?` Още звезди и ставаш ${m.next[0]} ${m.next[1]} (+${m.next[3]} 🪙).`:''} `:'';
+  d={g:{n:RM.gn,i:RM.g},txt:`Добре дошла в ${RM.n}! ${tip} ${mt}`+(nx?`Следващият ти урок тук е „${nx.n}“. Ела, ще ти покажа олтара му!`:go?`Мина всички уроци тук! Най-малко звезди имаш на „${go.n}“. Хайде да ги вдигнем до ★★★!`:''),btns:go?[['les:'+go.k,'Отвори урока 📖'],['go','Покажи ми пътя ✨']]:[]}}
+ tb.innerHTML=`<i>${esc(d.g.i)}</i><div><b>${esc(d.g.n)}</b><p>${esc(d.txt)}</p><div class="bt">${d.btns.map(([k,t])=>`<button type="button" data-tk="${esc(k)}">${esc(t)}</button>`).join('')}<button type="button" class="alt" data-tk="x">Чао 👋</button></div></div>`;tb.hidden=false;tb.querySelector('button')?.focus();DING(1)}
+function hideTalk(){const tb=W?.box.querySelector('.wTalk');if(tb)tb.hidden=true;W?.box.querySelector('canvas')?.focus?.()}
+function talkClick(e){const b=e.target.closest('button[data-tk]');if(!b||!W)return;const k=b.dataset.tk,q=window.nkQuest;
+ if(k==='x'){hideTalk();return}
+ if(k==='claim'){q?.claim(q.cur());hideTalk();marks();beacon();return}
+ if(k==='go'){hideTalk();beacon();return}
+ if(k==='menu'){hideTalk();q?.menu('quests');return}
+ if(k==='players'){hideTalk();q?.menu('players');return}
+ if(k.startsWith('les:')){const p=W.P.find(x=>x.t==='les'&&x.k===k.slice(4));if(p)enter(p)}}
+/* the wide Academy lands: a lake, hills, a lighthouse, standing stones, a meadow */
+function academyLands(T,scene,anim,col,F){const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.85,...o});
+ const path=new T.Mesh(new T.RingGeometry(48.5,51.5,96),M('#d8c7a6'));path.rotation.x=-Math.PI/2;path.position.y=.03;path.receiveShadow=true;scene.add(path);
+ for(let i=0;i<6;i++){const a=-Math.PI/2+i/6*Math.PI*2+Math.PI/6,sp=new T.Mesh(new T.PlaneGeometry(3,20),M('#d8c7a6'));sp.rotation.x=-Math.PI/2;sp.rotation.z=-a+Math.PI/2;sp.position.set(Math.cos(a)*40,.025,Math.sin(a)*40);scene.add(sp)}
+ const[lk]=F;const lake=new T.Mesh(new T.CircleGeometry(lk.r,40),M('#3fa0e0',{roughness:.15,metalness:.2,emissive:'#123a6a',emissiveIntensity:.3}));lake.rotation.x=-Math.PI/2;lake.position.set(lk.x,.05,lk.z);scene.add(lake);col.push({x:lk.x,z:lk.z,r:lk.r-1});
+ const shore=new T.Mesh(new T.RingGeometry(lk.r,lk.r+1.5,40),M('#e9dcc4'));shore.rotation.x=-Math.PI/2;shore.position.set(lk.x,.04,lk.z);scene.add(shore);
+ for(let i=0;i<7;i++){const s=sprite(T,'🪷',1.4);const a=i/7*6.28;s.position.set(lk.x+Math.cos(a)*lk.r*.6,.5,lk.z+Math.sin(a)*lk.r*.6);scene.add(s)}
+ const fish=sprite(T,'🐟',1.6);scene.add(fish);anim.push({o:fish,k:'fish',x:lk.x,z:lk.z});
+ const lh=new T.Group();for(let i=0;i<5;i++){const s=new T.Mesh(new T.CylinderGeometry(2.2-i*.25,2.4-i*.25,2.4,16),M(i%2?'#d9283a':'#ffffff'));s.position.y=1.2+i*2.4;lh.add(s)}const lamp=new T.Mesh(new T.SphereGeometry(1.2,16,12),new T.MeshBasicMaterial({color:'#fff3a0'}));lamp.position.y=13;const beam=new T.Mesh(new T.ConeGeometry(3,22,20,1,true),new T.MeshBasicMaterial({color:'#fff3a0',transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false}));beam.rotation.z=Math.PI/2;beam.position.set(11,13,0);const bg=new T.Group();bg.position.y=0;bg.add(beam);lh.add(lamp,bg);lh.position.set(F[1].x,0,F[1].z);lh.traverse(o=>o.castShadow=true);scene.add(lh);anim.push({o:bg,k:'spin'});col.push({x:F[1].x,z:F[1].z,r:2.6});
+ const st=M('#9a92a8',{flatShading:true});for(let i=0;i<9;i++){const a=i/9*6.28,b=new T.Mesh(new T.BoxGeometry(1.4,4+(i%3),1),st);b.position.set(F[2].x+Math.cos(a)*F[2].r,2,F[2].z+Math.sin(a)*F[2].r);b.rotation.y=-a;b.castShadow=true;scene.add(b);col.push({x:b.position.x,z:b.position.z,r:.9})}
+ const orb=new T.Mesh(new T.OctahedronGeometry(1.2,0),M('#b08cff',{emissive:'#7b4cc9',emissiveIntensity:.8,flatShading:true}));orb.position.set(F[2].x,2.5,F[2].z);scene.add(orb);anim.push({o:orb,k:'bob',y:2.5,p:3},{o:orb,k:'spin'});
+ for(let i=0;i<60;i++){const a=Math.random()*6.28,r=Math.random()*F[3].r,f=sprite(T,['🌷','🌸','🌼','🌺','🌻'][i%5],1);f.position.set(F[3].x+Math.cos(a)*r,.5,F[3].z+Math.sin(a)*r);scene.add(f)}
+ for(let i=0;i<5;i++){const b=sprite(T,'🦋',.9);scene.add(b);anim.push({o:b,k:'fly',x:F[3].x,z:F[3].z,p:i})}
+ const hm=M('#4f9a4a',{flatShading:true});for(let i=0;i<10;i++){const a=i/10*6.28+.4,r=78+(i%3)*5,s=6+(i%4)*2.5,h=new T.Mesh(new T.SphereGeometry(s,10,8),hm);h.scale.y=.45;h.position.set(Math.cos(a)*r,-.5,Math.sin(a)*r);if(F.some(f=>Math.hypot(f.x-h.position.x,f.z-h.position.z)<f.r+s))continue;h.receiveShadow=true;scene.add(h);col.push({x:h.position.x,z:h.position.z,r:s*.85})}
+ const bridge=new T.Group(),wd=M('#a0662a');for(let i=0;i<9;i++){const pl=new T.Mesh(new T.BoxGeometry(3,.3,.9),wd);pl.position.set(0,.3+Math.sin(i/8*Math.PI)*.8,i-4);bridge.add(pl)}bridge.position.set(F[4].x,0,F[4].z);scene.add(bridge);
+ const well=new T.Group(),wb=new T.Mesh(new T.CylinderGeometry(1.6,1.6,1.4,16),M('#9a92a8')),wr=new T.Mesh(new T.ConeGeometry(2.4,1.4,6),M('#a0662a'));wb.position.y=.7;wr.position.y=3.6;const p1=new T.Mesh(new T.BoxGeometry(.2,2.6,.2),wd),p2=p1.clone();p1.position.set(-1.3,2,0);p2.position.set(1.3,2,0);well.add(wb,wr,p1,p2);well.position.set(F[5].x,0,F[5].z);well.traverse(o=>o.castShadow=true);scene.add(well);col.push({x:F[5].x,z:F[5].z,r:1.8})}
+/* far parts of a realm: more of its theme to discover */
+function realmFar(T,scene,id,anim,col,R,IR){const E={geo:['🌋','🏔️','🧭','🏝️','🗺️'],nature:['🌱','🔭','🧪','🦋','🌍'],bel:['📜','✒️','🔤','📚','🎭'],hist:['🏺','🏛️','⚔️','🛡️','👑'],math:['🔢','📐','🧮','➗','📏'],eng:['🎡','☕','🚌','📮','🎩']}[id]||['✨'];
+ const RM=realmOf(id),pm=new T.MeshStandardMaterial({color:RM.rk,flatShading:true}),tm=new T.MeshStandardMaterial({color:RM.gr,flatShading:true});
+ let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),11)%233280;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let i=0;i<70;i++){const a=rnd()*6.28,r=R+16+rnd()*(IR-R-22),x=Math.cos(a)*r,z=Math.sin(a)*r;if(col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+2))continue;
+  if(i%5===0){const g=new T.Group(),pl=new T.Mesh(new T.CylinderGeometry(.9,1.2,2.4,7),pm);pl.position.y=1.2;const sp=sprite(T,E[i%E.length],2.6);sp.position.y=3.8;g.add(pl,sp);g.position.set(x,0,z);scene.add(g);anim.push({o:sp,k:'bob',y:3.8,p:i});col.push({x,z,r:1.2})}
+  else if(i%3===0){const rk=new T.Mesh(new T.DodecahedronGeometry(1+rnd()*1.6,0),pm);rk.position.set(x,.4,z);rk.castShadow=true;scene.add(rk);col.push({x,z,r:1.4})}
+  else{const c=new T.Mesh(new T.ConeGeometry(1.2+rnd(),3+rnd()*3,6),tm);c.position.set(x,1.8,z);c.castShadow=true;scene.add(c);col.push({x,z,r:1})}}}
+/* monsters that walk the lands: touch one and a battle starts */
+const MON={academy:[['slime','Желатинко','#5bd07a'],['golem','Каменният голем','#8a8296'],['wraith','Сянката на забравата','#8a5bff']],
+ geo:[['slime','Лавено желе','#ff7a3a'],['golem','Скалният пазач','#8a6a4a'],['wraith','Мъглата на картите','#5ab0d0']],
+ nature:[['slime','Зеленото желе','#7be08f'],['golem','Кристалният голем','#5be0e0'],['wraith','Тъмната мъглявина','#5a4aa0']],
+ bel:[['slime','Мастиленото желе','#3a4ab0'],['golem','Големът от букви','#c9a46a'],['wraith','Сянката на правописа','#a04a7a']],
+ hist:[['slime','Пясъчното желе','#e3c06a'],['golem','Древният голем','#a0662a'],['wraith','Духът на руините','#7a6a9a']],
+ math:[['slime','Желето на дробите','#b08cff'],['golem','Големът от кубчета','#7b4cc9'],['wraith','Сянката на нулата','#4a4a6a']],
+ eng:[['slime','Чайното желе','#a0d0ff'],['golem','Тухленият голем','#b5431f'],['wraith','Мъглата на Лондон','#9aa0b0']]};
+const MST={slime:[50,10],golem:[70,13],wraith:[90,16]};
+function placeMonsters(T,scene,zone,n,r0,r1,col,S){const mk=window.nkDuel?.foeMesh;if(!mk)return [];const day=api().today();if(!S.mk||S.mk.d!==day)S.mk={d:day,ids:[]};
+ let s=[...zone].reduce((a,c)=>a*41+c.charCodeAt(0),3)%233280;const rnd=()=>(s=(s*9301+49297)%233280)/233280;const kinds=MON[zone]||MON.academy,out=[];
+ for(let i=0,tries=0;out.length<n&&tries<200;tries++){const a=rnd()*6.28,r=r0+rnd()*(r1-r0),x=Math.cos(a)*r,z=Math.sin(a)*r;if(col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+2.5))continue;const id=zone+':m'+i;const kd=kinds[i%kinds.length];i++;if(S.mk.ids.includes(id))continue;
+  const f={k:kd[0],n:kd[1],col:kd[2],hp:MST[kd[0]][0],hit:MST[kd[0]][1]},g=mk(T,f);g.scale.setScalar(.85);const lb=label(T,f.n,'⚔️ Докосни за битка','#a3203a');lb.scale.multiplyScalar(.6);lb.position.y=4.6;g.add(lb);g.position.set(x,0,z);scene.add(g);out.push({id,f,g,hx:x,hz:z,tx:x,tz:z,nt:0,t:rnd()*6})}
+ return out}
+function monTick(dt){const me=W.me;W.grace=Math.max(0,W.grace-dt);W.mons.forEach(m=>{m.t+=dt;const g=m.g,px=me.position.x,pz=me.position.z,dp=Math.hypot(px-g.position.x,pz-g.position.z);
+ if(dp<9&&W.grace<=0&&Math.hypot(px-m.hx,pz-m.hz)<16){m.tx=px;m.tz=pz}else if(m.t>m.nt){m.nt=m.t+3+Math.random()*3;const a=Math.random()*6.28,r=Math.random()*6;m.tx=m.hx+Math.cos(a)*r;m.tz=m.hz+Math.sin(a)*r}
+ const dx=m.tx-g.position.x,dz=m.tz-g.position.z,d=Math.hypot(dx,dz),sp=dp<9?3.2:1.8;if(d>.3){g.position.x+=dx/d*Math.min(d,sp*dt);g.position.z+=dz/d*Math.min(d,sp*dt);const ta=Math.atan2(dx,dz);let da=ta-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*6)}
+ if(!calm()){g.position.y=Math.abs(Math.sin(m.t*(d>.3?6:2)))*.25;const u=g.userData;if(u.bounce){u.bounce.scale.y=.8+Math.sin(m.t*4)*.08}}
+ if(dp<2.4&&W.grace<=0&&!W.fighting){W.fighting=1;fight(m)}})}
+function fight(m){const reg=W.reg,pos={x:W.me.position.x,z:W.me.position.z,yaw:W.yaw};const away=Math.atan2(pos.x-m.g.position.x,pos.z-m.g.position.z);pos.x+=Math.sin(away)*2.5;pos.z+=Math.cos(away)*2.5;
+ closeWorld();portal('⚔️');DING(3);setTimeout(()=>{if(!window.nkDuel){openWorld(reg,null,pos);return}window.nkDuel.open({foes:[m.f],sub:reg==='academy'?null:reg,back:won=>{if(won){const S=ST();if(!S.mk||S.mk.d!==api().today())S.mk={d:api().today(),ids:[]};S.mk.ids.push(m.id);save()}openWorld(reg,null,pos)}})},350)}
+/* treasure chests */
+function placeChests(T,scene,zone,n,r0,r1,col,S){S.ch=S.ch||{};let s=[...zone].reduce((a,c)=>a*37+c.charCodeAt(0),5)%233280;const rnd=()=>(s=(s*9301+49297)%233280)/233280;const out=[];
+ for(let i=0,tries=0;out.length<n&&tries<200;tries++){const a=rnd()*6.28,r=r0+rnd()*(r1-r0),x=Math.cos(a)*r,z=Math.sin(a)*r;if(col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+1.8))continue;const id=zone+':'+i;i++;
+  const g=new T.Group(),wood=new T.MeshStandardMaterial({color:'#8a5a2a'}),gold=new T.MeshStandardMaterial({color:'#f2c14e',metalness:.8,roughness:.3,emissive:'#7a5a10',emissiveIntensity:.4});const b=new T.Mesh(new T.BoxGeometry(1.6,1,1.1),wood);b.position.y=.5;const band=new T.Mesh(new T.BoxGeometry(1.65,.18,1.15),gold);band.position.y=.75;const lid=new T.Group();lid.position.set(0,1,-.55);const lm=new T.Mesh(new T.BoxGeometry(1.6,.45,1.1),wood);lm.position.set(0,.22,.55);const lk=new T.Mesh(new T.BoxGeometry(.3,.35,.1),gold);lk.position.set(0,.05,1.12);lid.add(lm,lk);g.add(b,band,lid);g.traverse(o=>o.castShadow=true);
+  const open=!!S.ch[id];if(open)lid.rotation.x=-1.9;const sp=sprite(T,'✨',1.4);sp.position.y=2.2;sp.visible=!open;g.add(sp);g.position.set(x,0,z);g.rotation.y=a;scene.add(g);col.push({x,z,r:1});out.push({id,g,lid,sp,x,z,open,rare:i%4===3})}
+ return out}
+function chestTick(dt){const me=W.me;W.chests.forEach(c=>{if(c.open){if(c.t!=null&&c.t<1){c.t+=dt*2;c.lid.rotation.x=-1.9*Math.min(1,c.t)}return}c.sp.position.y=2.2+Math.sin(W.t*3)*.2;
+ if(Math.hypot(c.x-me.position.x,c.z-me.position.z)<2.4){c.open=true;c.t=0;c.sp.visible=false;const S=ST();S.ch=S.ch||{};S.ch[c.id]=api().today();save();const v=c.rare?40:20;addTok(v,'Съкровище!');DING(4);confetti();try{window.nkQuest?.bump('chest')}catch(_){}const n=W.chests.filter(x=>x.open).length;setTimeout(()=>POP(`🧭 ${n} от ${W.chests.length} съкровища тук`),900)}})}
+/* the mission tracker and treasure count on screen */
+function hud(dt){W.hudT=(W.hudT||0)-dt;if(W.hudT>0)return;W.hudT=1;let h=W.box.querySelector('.wQuest');if(!h){h=document.createElement('button');h.type='button';h.className='wQuest';h.addEventListener('click',()=>window.nkQuest?.menu('quests'));W.box.append(h)}
+ const q=window.nkQuest?.cur?.(),S=ST(),done=q&&q.ok(S),n=W.chests.filter(c=>c.open).length,cl=W.coins.length;
+ const html=`${q?`<b>${done?'✅':'📜'} ${esc(q.n)}</b><small>${done?'Изпълнена! Иди при '+esc(window.nkQuest.NPC[q.g].n)+' за наградата':esc(q.d)}</small>`:'<b>📜 Всички мисии изпълнени!</b>'}<span>🧭 ${n}/${W.chests.length} съкровища · 🪙 ${cl} монети тук</span>`;if(h.dataset.h!==html){h.dataset.h=html;h.innerHTML=html}}
+function walkTo(e,cv){if(!W)return;const T=W.T,r=cv.getBoundingClientRect(),v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new T.Raycaster();rc.setFromCamera(v,W.cam);const o=rc.ray.origin,d=rc.ray.direction;if(d.y>-.01)return;const t=-o.y/d.y;let x=o.x+d.x*t,z=o.z+d.z*t;
+ const hit=W.P.find(p=>p.door&&Math.hypot(p.x-x,p.z-z)<4.5);if(hit){x=hit.door.x;z=hit.door.z}const L=Math.hypot(x,z);if(L>W.lim){x*=W.lim/L;z*=W.lim/L}
+ W.dest={x,z};W.dm.position.set(x,.06,z);W.dm.visible=true;W.stuck=0;SND(760,.05)}
+function jump(){if(W&&W.py<=.01){W.vy=7.5;SND(520,.1)}}
+function loop(now){if(!W)return;const {T,me,cam}=W,dt=Math.min(.05,(now-W.last)/1000);W.last=now;W.t+=dt;
+ const k=W.keys,talking=!W.box.querySelector('.wTalk').hidden;let ix=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+W.joy.x,iy=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)+W.joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
+ const spd=9*(W.ride&&W.mt?(item(ST().eq.mount)?.sp||1.5):1)*(k.shift?1.6:1);
+ const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw),rx=Math.cos(W.yaw),rz=-Math.sin(W.yaw);let vx=(fx*iy+rx*ix)*spd,vz=(fz*iy+rz*ix)*spd;
+ if(Math.hypot(vx,vz)<.1&&W.dest){const dx=W.dest.x-me.position.x,dz=W.dest.z-me.position.z,d=Math.hypot(dx,dz);if(d<.6){W.dest=null;W.dm.visible=false}else{vx=dx/d*spd;vz=dz/d*spd;W.dm.scale.setScalar(1+Math.sin(W.t*6)*.15)}}
+ const mv=Math.hypot(vx,vz);
+ if(mv>.1){let nx=me.position.x+vx*dt,nz=me.position.z+vz*dt;const d0=Math.hypot(nx,nz);if(d0>W.lim){nx*=W.lim/d0;nz*=W.lim/d0}
+  for(const c of W.col){const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz),m=c.r+.6;if(d<m&&d>0){nx=c.x+dx/d*m;nz=c.z+dz/d*m}}
+  me.position.x=nx;me.position.z=nz;const ta=Math.atan2(vx,vz);let da=ta-me.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));me.rotation.y+=da*Math.min(1,dt*12);if(talking&&mv>3)hideTalk()}
+ if(W.dest){const pp=W.pp||{x:0,z:0};W.stuck=Math.hypot(me.position.x-pp.x,me.position.z-pp.z)<dt*1.5?W.stuck+dt:0;W.pp={x:me.position.x,z:me.position.z};if(W.stuck>.6){W.dest=null;W.dm.visible=false;W.stuck=0}}
+ chestTick(dt);monTick(dt);if(!W)return;hud(dt);
+ W.vy-=22*dt;W.py=Math.max(0,W.py+W.vy*dt);if(W.py===0)W.vy=0;
+ const riding=W.ride&&W.mt,mi=riding?MOUNT[ST().eq.mount]:null,bob=riding&&mi.fly?Math.sin(W.t*3)*.18+.5:0,ry=riding?mi.h+bob:0;me.position.y=W.py+ry;
+ if(W.mt){W.mt.visible=!!riding;if(riding){W.mt.position.set(me.position.x,W.py+bob,me.position.z);W.mt.rotation.y=me.rotation.y;const w=W.mt.userData.wings;if(w){const f=Math.sin(W.t*(mv>.1?12:4))*.5;w[0].rotation.y=f;w[1].rotation.y=-f}}}
+ const u=me.userData,sw=!riding&&mv>.1&&W.py===0?Math.sin(W.t*11)*.7:0;u.legL.rotation.x=riding?-.9:sw;u.legR.rotation.x=riding?-.9:-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;u.head.position.y=2.05+(mv>.1&&!riding?Math.abs(Math.sin(W.t*11))*.05:Math.sin(W.t*2)*.02);if(me.userData.halo)me.userData.halo.rotation.z+=dt;
+ const cd=riding?14:12.5,tx=me.position.x+Math.sin(W.yaw)*cd,tz=me.position.z+Math.cos(W.yaw)*cd;cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*6);cam.position.z+=(tz-cam.position.z)*Math.min(1,dt*6);cam.position.y+=(me.position.y+7.6-cam.position.y)*Math.min(1,dt*6);cam.lookAt(me.position.x,me.position.y+2.6,me.position.z);
+ W.glow.position.set(me.position.x,me.position.y+2.5,me.position.z);
+ if(W.pet){const p=W.pet.position,bx=me.position.x-Math.sin(me.rotation.y)*1.6+Math.cos(me.rotation.y)*1.2,bz=me.position.z-Math.cos(me.rotation.y)*1.6-Math.sin(me.rotation.y)*1.2;p.x+=(bx-p.x)*Math.min(1,dt*4);p.z+=(bz-p.z)*Math.min(1,dt*4);p.y=1.4+me.position.y*.6+Math.sin(W.t*4)*.18}
+ if(!calm()){W.globe&&(W.globe.rotation.y+=dt*.4);W.dust.rotation.y+=dt*.02;W.anim.forEach(a=>{const o=a.o;if(a.k==='med'){const hot=W.near===a.poi;a.s=(a.s||1)+((hot?1.35:1)-(a.s||1))*Math.min(1,dt*5);o.scale.setScalar(a.s);o.rotation.y+=dt*(hot?4.5:1.4);o.position.y=a.y+Math.sin(W.t*2+a.p)*.3;o.userData.ring.rotation.x+=dt*(hot?3:1);o.userData.ring.rotation.y+=dt*.7}
+ else if(a.k==='bob')o.position.y=a.y+Math.sin(W.t*2+a.p)*.3;else if(a.k==='spin')o.rotation.y+=dt*1.5;else if(a.k==='spinz')o.rotation.z+=dt*.8;else if(a.k==='pulse')o.material.opacity=.4+Math.sin(W.t*3)*.2;else if(a.k==='flag')o.rotation.y=Math.sin(W.t*3)*.3;else if(a.k==='drop'){const f=(W.t*.8+a.p)%1;o.position.set(Math.cos(a.p*6.28)*f*1.5,1.6+Math.sin(f*Math.PI)*1.6,Math.sin(a.p*6.28)*f*1.5)}
+ else if(a.k==='orbit')o.rotation.y+=dt*a.v;else if(a.k==='atom'){o.rotation.y+=dt*.9;o.children.forEach((c,i)=>{if(i)c.rotation.z+=dt*(1.5+i*.4)})}else if(a.k==='tumble'){o.rotation.x+=dt*.6;o.rotation.y+=dt*.9;o.position.y=a.y+Math.sin(W.t*1.6+a.p)*.5}
+ else if(a.k==='bubble'){const f=(W.t*.5+a.p)%1;o.position.set(Math.sin(a.p*9)*.5,1.2+f*4,Math.cos(a.p*9)*.5);o.scale.setScalar(1-f*.6)}else if(a.k==='smoke'){const f=(W.t*.3+a.p)%1;o.position.y=a.y+f*4;o.material.opacity=1-f}else if(a.k==='hand')o.parent.rotation.z=-W.t*.5;else if(a.k==='fish'){const f=(W.t*.4)%1;o.visible=f<.35;o.position.set(a.x+Math.cos(W.t*.4)*5,.5+Math.sin(f/.35*Math.PI)*2.4,a.z+Math.sin(W.t*.4)*5)}else if(a.k==='fly')o.position.set(a.x+Math.cos(W.t*.7+a.p)*6,1.5+Math.sin(W.t*3+a.p)*.6,a.z+Math.sin(W.t*.9+a.p*2)*6)})}
+ for(let i=W.coins.length-1;i>=0;i--){const c=W.coins[i];c.m.rotation.z+=dt*3;c.m.position.y=1.1+Math.sin(W.t*3+i)*.15;if(Math.hypot(c.m.position.x-me.position.x,c.m.position.z-me.position.z)<1.6&&W.py<2){W.scene.remove(c.m);W.coins.splice(i,1);const S=ST();S.wc.got.push(c.i);save();addTok(3);DING(2);window.nkQuest?.bump('coins');if(!W.coins.length)setTimeout(()=>POP(W.ac?'Всички монети в Академията! 🌟':'Всички монети тук! 🌟'),700)}}
+ /* the guide beacon and arrow */
+ if(W.tg){const dx=W.tg.x-me.position.x,dz=W.tg.z-me.position.z,dist=Math.hypot(dx,dz),ar=W.box.querySelector('.wArr');W.bc.material.opacity=.18+Math.sin(W.t*3)*.08;
+  if(dist<4){W.bc.visible=false;ar.hidden=true}else{W.bc.visible=true;ar.hidden=false;const fw=dx*fx+dz*fz,rt=dx*rx+dz*rz;ar.firstChild.style.transform=`rotate(${Math.atan2(rt,fw)*180/Math.PI-90}deg)`}}
+ let near=null,nd=4.2;W.P.forEach(p=>{if(!p.door)return;const d=Math.hypot(p.door.x-me.position.x,p.door.z-me.position.z);if(d<(p.t==='home'?3:nd)){nd=d;near=p}});
+ if(near!==W.near){W.near=near;const b=W.box.querySelector('.wGo');if(near){const off=near.t==='sub'&&!near.cnt,talk=near.t==='npc'||near.t==='guide'||near.t==='friend';b.hidden=false;b.disabled=off;b.innerHTML=off?`${esc(near.i)} ${esc(near.sn||near.n)} · скоро`:talk?`💬 Говори с <b>${esc(near.n)}</b> <small>Enter</small>`:near.t==='les'?`📖 Учи: <b>${esc(near.n)}</b> <small>Enter</small>`:`${esc(near.i)} Влез: <b>${esc(near.n)}</b> <small>Enter</small>`;SND(660,.08)}else b.hidden=true}
+ W.r.render(W.scene,cam);W.raf=requestAnimationFrame(loop)}
+function closeWorld(){document.querySelector('.nkMenu')?.remove();if(!W){document.getElementById('nkW')?.remove();return}cancelAnimationFrame(W.raf);removeEventListener('keydown',W.kd,true);removeEventListener('keyup',W.ku,true);W.ro?.disconnect();disposeAll(W.r,W.scene);W.box.remove();W=null;document.body.style.overflow=A.hidden?'':'hidden';pill()}
+function openLes(k,sub){const l=api().LES.find(x=>x.k===k);api().setSub(l?.s||sub);A.scrollTop=0;setTimeout(()=>{const b=A.querySelector(`.nkL [data-nkgo="${k}"]`)||A.querySelector(`[data-nkgo="${k}"]`);b?.click()},60)}
+function portal(i){if(calm())return;const o=document.createElement('div');o.className='wPortal';o.innerHTML=`<i></i><b>${esc(i)}</b>`;document.body.append(o);setTimeout(()=>o.remove(),800)}
+function enter(p){if(p.t==='sub'&&!p.cnt)return;
+ if(p.t==='npc'||p.t==='guide'||p.t==='friend'){showTalk(p);return}
+ const from=W?.reg;closeWorld();DING(3);portal(p.i);
+ if(p.t==='sub'){openWorld(p.id);return}
+ if(p.t==='home'){openWorld('academy',from);return}
+ if(p.t==='les'){window.nkQuest?.bump('stone');openLes(p.k,from);return}
+ if(p.t==='arena'){if(window.nkDuel)window.nkDuel.open();else window.nkLearn?.bt()}
+ else if(p.t==='tree'){const n=window.nkLearn?.due()||0;if(n)window.nkLearn.sr('due');else if(!window.nkLearn?.sr('mix')){api().draw();POP('Първо мини един урок 🌱')}}
+ else if(p.t==='shop')shop();
+ else if(p.t==='cave')cave()}
+
+/* ---------- small 3D stages for the shop and the cave ---------- */
+let V=null;
+const stopV=()=>{if(!V)return;cancelAnimationFrame(V.raf);V.ro?.disconnect();disposeAll(V.r,V.scene);V=null};
+async function stage(cv,build){stopV();let T;try{T=await need3()}catch(_){cv.replaceWith(Object.assign(document.createElement('p'),{className:'avT',textContent:'3D не се зареди. Провери интернета.'}));return}if(!cv.isConnected)return;
+ const r=renderer(T,cv),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);scene.add(new T.HemisphereLight('#ffffff','#6a5a8a',.9));const dl=new T.DirectionalLight('#fff',.8);dl.position.set(3,6,5);scene.add(dl);
+ const v={T,r,scene,cam,raf:0,t:0,rot:0,drag:null};V=v;const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();v.ro=new ResizeObserver(size);v.ro.observe(cv);
+ cv.addEventListener('pointerdown',e=>{v.drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(v.drag!=null){v.rot+=(e.clientX-v.drag)*.01;v.drag=e.clientX}});cv.addEventListener('pointerup',()=>v.drag=null);
+ const tick=build(v);let last=performance.now();const loop=now=>{if(V!==v)return;const dt=Math.min(.05,(now-last)/1000);last=now;v.t+=dt;if(v.drag==null&&!calm())v.rot+=dt*.5;tick(dt);r.render(scene,cam);v.raf=requestAnimationFrame(loop)};v.raf=requestAnimationFrame(loop)}
+
+/* ---------- shop ---------- */
+let SH={cat:'robe',try:null};
+function shop(){const s=ST(),eq={...s.eq};if(SH.try){const it=item(SH.try);if(it)eq[it.c]=it.id}
+ const list=ITEMS.filter(x=>x.c===SH.cat);
+ IN().innerHTML=`<div class="gmW shW"><div class="gmBar"><span>🛍️ Магазинът</span><span class="gmCombo">🪙 ${s.tok}</span><button class="x" type="button" data-shq="1">✕ Изход</button></div>
+ <div class="shStage"><canvas id="shCv" aria-label="Твоят магьосник в 3D. Влачи, за да го завъртиш."></canvas><p>${SH.try&&!s.inv[SH.try]?`Пробваш: <b>${esc(item(SH.try).n)}</b>`:'Влачи, за да завъртиш героя си'}</p></div>
+ <div class="shTabs" role="tablist">${CATS.map(([c,i,n])=>`<button type="button" role="tab" aria-selected="${c===SH.cat}" data-shc="${c}">${i} ${n}</button>`).join('')}</div>
+ <div class="shGrid">${list.map(x=>{const own=s.inv[x.id],on=s.eq[x.c]===x.id,can=s.tok>=x.p;const sw=x.v?`<i class="sw" style="background:${x.v}"></i>`:`<i>${x.i}</i>`;
+  return `<div class="shIt${on?' on':''}">${sw}<b>${esc(x.n)}</b><div>${own?(on?(x.c==='pet'||x.c==='mount'?`<button type="button" class="alt" data-shoff="${x.c}">Махни</button>`:'<span class="shOn">✓ Носиш го</span>'):`<button type="button" data-shw="${x.id}">${x.c==='decor'?'Вече е в света ✓':'Облечи'}</button>`):`<button type="button" class="alt" data-sht="${x.id}">Пробвай</button><button type="button" data-shb="${x.id}"${can?'':' disabled'}>🪙 ${x.p}</button>`}</div>${!own&&!can?`<small>Още ${x.p-s.tok} 🪙</small>`:''}</div>`}).join('')}</div>
+ <p class="avT" style="text-align:center;margin-top:14px">Жетони печелиш, като учиш: 1 🪙 за всеки 2 XP, 3 🪙 за всяка монета в света, 15–100 🪙 за мисии и 20–100 🪙 за всеки нов кристал.</p></div>`;
+ A.scrollTop=0;
+ stage(document.getElementById('shCv'),v=>{const T=v.T;let av=avatar(T,look(eq));v.scene.add(av);av.position.y=-1.3;const pd=new T.Mesh(new T.CylinderGeometry(1.4,1.6,.3,24),new T.MeshStandardMaterial({color:'#f2c14e',metalness:.5,roughness:.3}));pd.position.y=-1.45;v.scene.add(pd);
+  let pt=null;const it=item(eq.pet);if(it){pt=sprite(T,it.i,1.2);pt.position.set(1.4,.6,0);v.scene.add(pt)}
+  if(SH.cat==='decor'){const d=item(SH.try)||list.find(x=>s.inv[x.id]);if(d){const sp=sprite(T,d.i,2);sp.position.set(-1.6,.4,0);v.scene.add(sp)}}
+  v.cam.position.set(0,1.4,6.2);v.cam.lookAt(0,.6,0);
+  return dt=>{av.rotation.y=v.rot;pd.rotation.y=v.rot;if(pt)pt.position.set(Math.cos(v.t)*1.6,.6+Math.sin(v.t*3)*.15,Math.sin(v.t)*1.6);av.userData.armR.rotation.x=Math.sin(v.t*2)*.3}})}
+A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.nkworld){e.stopPropagation();openWorld();return}
+ if(d.nkshop){e.stopPropagation();SH={cat:'robe',try:null};shop();return}
+ if(d.nkcave){e.stopPropagation();cave();return}
+ if(d.shq||d.cvq){e.stopPropagation();stopV();SH.try=null;api().draw();A.scrollTop=0;return}
+ if(d.shc){e.stopPropagation();SH.cat=d.shc;SH.try=null;shop();return}
+ if(d.sht){e.stopPropagation();SH.try=d.sht;shop();return}
+ if(d.shw){e.stopPropagation();const it=item(d.shw),s=ST();if(it.c!=='decor'){s.eq[it.c]=it.id;save();SH.try=null;DING(1);shop()}return}
+ if(d.shoff){e.stopPropagation();const s=ST();s.eq[d.shoff]=null;save();shop();return}
+ if(d.shb){e.stopPropagation();const it=item(d.shb),s=ST();if(!it||s.inv[it.id]||s.tok<it.p)return;s.tok-=it.p;s.inv[it.id]=1;if(it.c!=='decor')s.eq[it.c]=it.id;save();window.nkQuest?.bump('buy');SH.try=null;DING(4);confetti();POP(`${it.i||'✨'} ${it.n}!`);pill();shop();return}
+},true);
+
+/* ---------- crystal cave and the new-crystal moment ---------- */
+function cave(){const s=ST(),n=CR.filter(c=>s.cr[c.id]).length;
+ IN().innerHTML=`<div class="gmW"><div class="gmBar"><span>💎 Кристалната пещера · ${n} от ${CR.length}</span><button class="x" type="button" data-cvq="1">✕ Изход</button></div>
+ <div class="cvStage"><canvas id="cvCv" aria-label="Твоите кристали в 3D. Влачи, за да ги завъртиш."></canvas></div>
+ <div class="cvList">${CR.map(c=>{const o=s.cr[c.id];return `<div class="${o?'':'off'}"><i style="--c:${c.col}"></i><span><b>${o?esc(c.n):'Скрит кристал'}</b><small>${RAR[c.r||'c'][0]} · ${RAR[c.r||'c'][1]} 🪙 · ${esc(c.how)}${o?' · ✓ '+esc(o):''}</small></span></div>`}).join('')}</div></div>`;A.scrollTop=0;
+ stage(document.getElementById('cvCv'),v=>{const T=v.T,g=new T.Group();v.scene.add(g);v.scene.background=new T.Color('#1a1033');
+  const fl=new T.Mesh(new T.CylinderGeometry(6,6.5,.4,40),new T.MeshStandardMaterial({color:'#2b2148',roughness:.9}));fl.position.y=-1.2;g.add(fl);const ks=[];
+  CR.forEach((c,i)=>{const a=i/CR.length*Math.PI*2,o=!!s.cr[c.id],k=crystalMesh(T,c,o);k.position.set(Math.cos(a)*4.2,o?0:-.4,Math.sin(a)*4.2);if(!o)k.scale.setScalar(.7);g.add(k);ks.push(k);const pd=new T.Mesh(new T.CylinderGeometry(.5,.6,.5,8),new T.MeshStandardMaterial({color:'#4a3d6e'}));pd.position.set(k.position.x,-.85,k.position.z);g.add(pd);if(o){const l=new T.PointLight(c.col,.5,4);l.position.copy(k.position);g.add(l)}});
+  const big=new T.Mesh(new T.OctahedronGeometry(1,0),new T.MeshStandardMaterial({color:'#fff',emissive:'#b08cff',emissiveIntensity:.5,transparent:true,opacity:.6,flatShading:true}));big.position.y=.6;g.add(big);
+  v.cam.position.set(0,4.5,9.5);v.cam.lookAt(0,0,0);
+  return dt=>{g.rotation.y=v.rot;big.rotation.y+=dt;ks.forEach((k,i)=>{k.rotation.y+=dt*(.6+i%3*.2);if(s.cr[CR[i].id])k.position.y=Math.sin(v.t*2+i)*.15})}})}
+let Q=[],showing=false;
+function checkCr(){const s=ST();let n=0;CR.forEach(c=>{if(!s.cr[c.id]&&c.t(s)){const v=RAR[c.r||'c'][1];s.cr[c.id]=api().today();s.tok+=v;s.tokAll=(s.tokAll||0)+v;n++;Q.push(c)}});if(n){save();pill()}if(Q.length&&!showing&&!document.querySelector('dialog[open]'))showCr(Q.shift())}
+async function showCr(c){if(!c){showing=false;return}showing=true;const o=document.createElement('div');o.className='crPop';o.setAttribute('role','dialog');o.setAttribute('aria-label','Нов кристал');o.innerHTML=`<div><canvas></canvas><p class="k">✨ Нов кристал! ✨</p><h2>${esc(c.n)}</h2><p class="rar r-${c.r||'c'}">${RAR[c.r||'c'][0]} кристал</p><p>${esc(c.how)} · +${RAR[c.r||'c'][1]} 🪙</p><button type="button">Към пещерата 💎</button><button type="button" class="alt">Супер!</button></div>`;document.body.append(o);confetti();DING(4);
+ const done=go=>{cancelAnimationFrame(raf);disposeAll(r,sc);o.remove();showing=false;if(go){closeWorld();cave()}if(Q.length)setTimeout(()=>showCr(Q.shift()),400)};
+ const [b1,b2]=o.querySelectorAll('button');b1.onclick=()=>done(true);b2.onclick=()=>done(false);b2.focus();
+ let T,r,sc,raf=0;try{T=await need3()}catch(_){o.querySelector('canvas').remove();return}if(!o.isConnected)return;
+ const cv=o.querySelector('canvas');r=renderer(T,cv);r.setSize(220,220,false);sc=new T.Scene();const cam=new T.PerspectiveCamera(40,1,.1,50);cam.position.set(0,0,4.2);sc.add(new T.HemisphereLight('#fff','#553',.9));const dl=new T.DirectionalLight('#fff',1);dl.position.set(2,3,4);sc.add(dl);
+ const k=crystalMesh(T,c);k.scale.setScalar(1.25);sc.add(k);const rg=new T.Mesh(new T.TorusGeometry(1.6,.03,6,60),new T.MeshBasicMaterial({color:c.col}));rg.rotation.x=1.2;sc.add(rg);let t=0,last=performance.now();
+ const lp=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;k.rotation.y+=dt*1.6;k.rotation.x=Math.sin(t)*.3;const s2=Math.min(1,t*2.5);k.scale.setScalar(1.25*s2);rg.rotation.z+=dt;r.render(sc,cam);raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+
+/* ---------- home screen: the Academy door, shop and cave; tokens in the bar ---------- */
+function deco(){const tp=A.querySelector('.nkTop');if(tp&&!tp.querySelector('.nkTokP')){const s=ST();tp.querySelector('.nkPill')?.insertAdjacentHTML('beforebegin',`<span class="nkPill nkTokP">🪙 ${s.tok}</span>`)}
+ const hi=A.querySelector('.nkHi');if(hi&&!A.querySelector('.nkAcad')){const s=ST(),n=CR.filter(c=>s.cr[c.id]).length;
+  hi.insertAdjacentHTML('afterend',`<button type="button" class="nkAcad" data-nkworld="1"><span class="sky"></span><i>🧙‍♀️</i><span class="t"><small>3D свят · ходи, събирай монети, влизай в кулите</small><b>Влез в Академията</b></span><em>Играй ›</em></button><div class="nkAcRow"><button type="button" data-nkshop="1">🛍️ Магазин <small>🪙 ${s.tok}</small></button><button type="button" data-nkcave="1">💎 Кристали <small>${n} от ${CR.length}</small></button></div>`)}
+ const sb=A.querySelector('.nkBack');if(sb&&!A.querySelector('.nkBackW')){sb.insertAdjacentHTML('afterend',`<button type="button" class="nkBack nkBackW" data-nkworld="1">🏰 Обратно в Академията</button>`)}}
+const prev=window.nkAfter;window.nkAfter=()=>{try{prev?.()}catch(_){}try{deco();sync()}catch(e){console.error(e)}};
+new MutationObserver(()=>{try{deco()}catch(_){}}).observe(A,{childList:true});
+setInterval(()=>{try{sync()}catch(_){}},1500);
+window.nkWorld={openLes,REALM,realmOf,items:()=>ITEMS,beacon:()=>{beacon();marks()},inWorld:()=>!!W,_w:()=>W,open:openWorld,shop:()=>{SH={cat:'robe',try:null};shop()},cave,close:closeWorld,lib:{need3,renderer,disposeAll,avatar,look,ST,sprite,label,emojiTex,confetti,mountMesh,MOUNT,item,DEF,lvl}};
+if(!A.hidden)try{deco()}catch(_){}
+}
+}
