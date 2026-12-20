@@ -21,7 +21,11 @@ const LESS=()=>api().LES.filter(l=>window.atlasLessons?.[l.k]?.qz?.length);
 const ok2=l=>api().stars(l)>=2;
 const HEROES=[
  {id:'mage',n:'Магьосница',i:'🧙‍♀️',p:0,keep:['2H_Staff'],hide:['Spellbook','Spellbook_open','1H_Wand']},
- {id:'knight',n:'Рицар',i:'🛡️',p:120,keep:['1H_Sword','Round_Shield'],hide:['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Spike_Shield','2H_Sword']},
+ {id:'princess',base:'mage',n:'Принцеса',i:'👸',p:0,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat']},
+ {id:'fairy',base:'mage',n:'Фея',i:'🧚',p:0,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat']},
+ {id:'icequeen',base:'mage',n:'Ледена кралица',i:'❄️',p:0,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat']},
+ {id:'ninja',base:'rogue_hooded',n:'Нинджа',i:'🥷',p:0,keep:['Knife','Knife_Offhand'],hide:['1H_Crossbow','2H_Crossbow','Throwable']},
+ {id:'knight',n:'Рицар',i:'🛡️',p:0,keep:['1H_Sword','Round_Shield'],hide:['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Spike_Shield','2H_Sword']},
  {id:'rogue_hooded',n:'Следотърсач',i:'🏹',p:160,keep:['Knife'],hide:['Knife_Offhand','1H_Crossbow','2H_Crossbow','Throwable']},
  {id:'barbarian',n:'Варвар',i:'🪓',p:220,keep:['1H_Axe','Barbarian_Round_Shield'],hide:['1H_Axe_Offhand','2H_Axe','Mug']}
 ];
@@ -51,7 +55,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797805927';
+const V='?v=1797807082';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 const glb=(url,prog)=>GL[url]||(GL[url]=new Promise((ok,no)=>{loader=loader||new T.GLTFLoader();loader.load(url+V,ok,prog,e=>{delete GL[url];no(e)})}));
@@ -70,11 +74,51 @@ const HX={idle:'Idle',walk:'Walking_A',run:'Running_A',cast:'Spellcast_Shoot',ju
 const SX={idle:'Idle_Combat',walk:'Walking_D_Skeletons',run:'Running_C',cast:'1H_Melee_Attack_Chop',hit:'Hit_A',die:'Death_C_Skeletons',spawn:'Spawn_Ground_Skeletons',cheer:'Taunt'};
 function rig(name,scale=1){const gl=GL['assets/chars/'+name+'.glb'];return gl.then?null:null}
 const RIGS={};
-async function getRig(name){const gl=await glb('assets/chars/'+name+'.glb');const o=T.SkeletonUtils.clone(gl.scene);
+async function getRig(name){const h=HEROES.find(x=>x.id===name),file=h?.base||name;const gl=await glb('assets/chars/'+file+'.glb');const o=T.SkeletonUtils.clone(gl.scene);
  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});
- const h=HEROES.find(x=>x.id===name);if(h)o.traverse(m=>{if(h.hide.includes(m.name))m.visible=false});
+ if(h)o.traverse(m=>{if(h.hide.includes(m.name))m.visible=false});if(STYLE[name])dressUp(o,STYLE[name]);
  const mx=new T.AnimationMixer(o),acts={};gl.animations.forEach(c=>acts[c.name]=mx.clipAction(c));
  const M=name.startsWith('skeleton')?SX:HX;return {o,mx,acts,M,cur:null,name:'',lock:0}}
+/* hero looks made from the base models: recoloured clothes, dresses, crowns, hair and wings */
+const STYLE={
+ princess:{hue:330,skirt:['#ff8fc6','#ffb3da','#ffffff'],crown:'#ffd24a',hair:'#e9b24a'},
+ fairy:{hue:140,skirt:['#7fdc8f','#b6f0a8','#fff6c9'],short:1,flowers:1,wings:1,hair:'#8a4b2a'},
+ icequeen:{hue:200,skirt:['#8fd3ff','#d9f1ff','#ffffff'],crown:'#dff4ff',ice:1,hair:'#f4f8ff'},
+ ninja:{dark:1}
+};
+const TEXC={};
+function recolor(map,st){const key=st.dark?'dark':st.hue;if(TEXC[key])return TEXC[key];const im=map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,cv.width,cv.height),a=d.data;
+ const hsl2=(h,sa,l)=>{const q=l<.5?l*(1+sa):l+sa-l*sa,pp=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<.5?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp};return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]};
+ for(let i=0;i<a.length;i+=4){const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.12)continue;const sa=dd/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360;
+  let out=null;if(st.dark){if(h<8||h>50)out=hsl2(230/360,.35,Math.max(.08,l*.32))}else if(h>200&&h<320)out=hsl2(st.hue/360,Math.min(1,sa*.9+.1),Math.min(.86,l*1.35+.18));
+  if(out){a[i]=out[0];a[i+1]=out[1];a[i+2]=out[2]}}
+ x.putImageData(d,0,0);const t=new T.CanvasTexture(cv);t.flipY=map.flipY;t.encoding=map.encoding;t.wrapS=map.wrapS;t.wrapT=map.wrapT;return TEXC[key]=t}
+const LC=c=>new T.Color(c).convertSRGBToLinear();
+function dressUp(o,st){o.updateMatrixWorld(true);const get=n=>o.getObjectByName(n),wp=n=>{const v=new T.Vector3();get(n)?.getWorldPosition(v);return v};
+ o.traverse(m=>{if(m.isMesh&&m.material?.map){m.material=m.material.clone();try{m.material.map=recolor(m.material.map,st)}catch(e){}}});
+ const hips=get('hips'),head=get('head'),chest=get('chest');if(!hips||!st.skirt&&!st.hair)return;
+ const satin=c=>new T.MeshStandardMaterial({color:LC(c),roughness:.3,metalness:st.ice?.35:.15,side:T.DoubleSide});
+ if(st.skirt){const hp=wp('hips'),top=hp.y+.24,H=(top-.1)*(st.short?.62:1),[c1,c2,c3]=st.skirt,sk=new T.Group();
+  const t1=new T.Mesh(new T.CylinderGeometry(.36,.56,H*.5,24,1,true),satin(c1));t1.position.y=-H*.25;
+  const lace=new T.Mesh(new T.TorusGeometry(.56,.035,8,36),satin(c3));lace.rotation.x=Math.PI/2;lace.position.y=-H*.5;
+  const t2=new T.Mesh(new T.CylinderGeometry(.54,st.short?.66:.74,H*.5,28,1,true),satin(c2));t2.position.y=-H*.75;
+  const lace2=new T.Mesh(new T.TorusGeometry(st.short?.66:.74,.045,8,40),satin(c3));lace2.rotation.x=Math.PI/2;lace2.position.y=-H;
+  const bow=new T.Mesh(new T.SphereGeometry(.13,12,8),satin(c1));bow.scale.set(1.7,.8,.6);bow.position.set(0,-.02,-.36);
+  [t1,lace,t2,lace2,bow].forEach(m=>{m.castShadow=true;sk.add(m)});sk.position.set(hp.x,top,hp.z);o.add(sk);hips.attach(sk)}
+ if(head){const hd=wp('head');
+  if(st.crown){const cr=new T.Group(),gold=new T.MeshStandardMaterial({color:LC(st.crown),metalness:.8,roughness:.25,emissive:st.ice?'#204060':'#5a3a00',emissiveIntensity:.3,side:T.DoubleSide}),R=.3;
+   cr.add(new T.Mesh(new T.CylinderGeometry(R,R*1.05,R*.45,16,1,true),gold));
+   for(let i=0;i<5;i++){const a=i/5*Math.PI*2,sp=new T.Mesh(st.ice?new T.OctahedronGeometry(R*.22):new T.ConeGeometry(R*.22,R*.6,6),gold);if(st.ice)sp.scale.y=2.2;sp.position.set(Math.cos(a)*R,R*.45,Math.sin(a)*R);cr.add(sp);const gem=new T.Mesh(new T.OctahedronGeometry(R*.13),new T.MeshStandardMaterial({color:st.ice?'#9be7ff':['#ff3d8b','#5ad1ff','#b06bff','#ff3d8b','#5ad1ff'][i],emissive:'#220022',roughness:.2}));gem.position.set(Math.cos(a)*R*1.05,0,Math.sin(a)*R*1.05);cr.add(gem)}
+   cr.position.set(hd.x,hd.y+.98,hd.z);cr.rotation.x=-.12;o.add(cr);head.attach(cr)}
+  if(st.flowers){const fl=new T.Group();for(let i=0;i<9;i++){const a=i/9*Math.PI*2,f=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshStandardMaterial({color:LC(['#ff7ab8','#fff27a','#ffffff'][i%3]),roughness:.5}));f.position.set(Math.cos(a)*.42,0,Math.sin(a)*.42);fl.add(f)}fl.position.set(hd.x,hd.y+.92,hd.z);fl.rotation.x=-.15;o.add(fl);head.attach(fl)}
+  if(st.hair){const hm=new T.MeshStandardMaterial({color:LC(st.hair),roughness:.55,side:T.DoubleSide}),hg=new T.Group();
+   const cap=new T.Mesh(new T.SphereGeometry(.5,20,14,0,Math.PI*2,0,Math.PI*.55),hm);cap.scale.set(1.06,.9,1.04);cap.position.y=.5;hg.add(cap);
+   const back=new T.Mesh(new T.CylinderGeometry(.44,.36,.95,16,1,true,Math.PI*.55,Math.PI*.9),hm);back.position.y=.32;hg.add(back);
+   for(const sx of[-1,1]){const lk=new T.Mesh(new T.CylinderGeometry(.09,.07,.6,8),hm);lk.position.set(sx*.44,.28,.18);hg.add(lk)}
+   hg.children.forEach(m=>m.castShadow=true);hg.position.set(hd.x,hd.y,hd.z-.02);o.add(hg);head.attach(hg)}}
+ if(st.wings&&chest){const c=wp('chest'),wg=new T.Group(),wm=new T.MeshStandardMaterial({color:LC('#c9f7ff'),transparent:true,opacity:.6,side:T.DoubleSide,emissive:'#3fa0c0',emissiveIntensity:.25,depthWrite:false});
+  for(const sx of[-1,1])for(const [sy,sz] of[[.18,.55],[-.12,.38]]){const w=new T.Mesh(new T.CircleGeometry(.5,20),wm);w.scale.set(sz*1.6,sz,1);w.position.set(sx*.42,sy,0);w.rotation.y=sx*.5;wg.add(w)}
+  wg.position.set(c.x,c.y+.1,c.z-.32);o.add(wg);chest.attach(wg);o.userData.wings=wg}}
 function play(r,k,{once=false,fade=.18,ts=1,hold=false}={}){const a=r.acts[r.M[k]];if(!a)return 0;
  if(!once&&r.name===k)return 0;if(!once&&r.lock>performance.now())return 0;
  a.reset();a.setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once&&hold;a.timeScale=ts;a.enabled=true;a.setEffectiveWeight(1);a.fadeIn(fade).play();
@@ -316,7 +360,10 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  const joy=ui.querySelector('.gJoy');if(joy)joyInit(joy);
  resize();await travel(ST().g2.land&&land(ST().g2.land)&&(ST().g2.land==='hub'||landLes(land(ST().g2.land)).length)?ST().g2.land:'hub',true);
  G.last=performance.now();G.raf=requestAnimationFrame(loop);
- if(!ST().g2.intro)setTimeout(()=>talkBoyan(true),600)}
+ if(!ST().g2.picked)setTimeout(pickHero,500);else if(!ST().g2.intro)setTimeout(()=>talkBoyan(true),600)}
+function pickHero(){if(!G)return;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gBook" style="--c:#d94c9a;text-align:center"><h2>Кой ще бъдеш?</h2><p class="tx">Избери героя си. Можеш да го смениш по-късно от чантата 🎒.</p><div class="gHeroes">${HEROES.map(h=>`<button type="button" data-ph="${h.id}"><i>${h.i}</i>${esc(h.n)}</button>`).join('')}</div></div>`;G.root.append(ov);
+ G.busy={key:()=>{},esc:()=>{}};ov.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;const s=ST();s.g2.hero=b.dataset.ph;s.g2.heroes[s.g2.hero]=1;s.g2.picked=1;save();ov.remove();await swapHero(s.g2.hero);G.busy=null;if(!s.g2.intro)setTimeout(()=>talkBoyan(true),700)})}
+async function swapHero(id){const old=G.me,pos=old.o.position.clone(),ry=old.o.rotation.y;G.scene.remove(old.o);G.me=await getRig(id);G.me.o.position.copy(pos);G.me.o.rotation.y=ry;G.scene.add(G.me.o);play(G.me,'cheer',{once:true});hud()}
 function close(){if(!G)return;cancelAnimationFrame(G.raf);removeEventListener('keydown',onKey);removeEventListener('keyup',onKeyUp);removeEventListener('resize',resize);removeEventListener('pointermove',pMove);removeEventListener('pointerup',pUp);
  try{G.scene?.traverse(o=>{o.geometry?.dispose?.()});G.R?.dispose();G.R?.forceContextLoss?.()}catch(e){}
  G.root.remove();G=null;document.body.style.overflow=A.hidden?'':'hidden';save();try{api().draw()}catch(e){}if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search)}
@@ -530,7 +577,7 @@ function openBag(tab='hero'){if(!G||G.busy)return;const ov=document.createElemen
   else body=`<div class="gLes"><div><b>🚶 Ходене:</b> WASD или стрелките · Shift за тичане · Space за скок. Можеш и просто да натиснеш на земята.</div><div><b>🖱️ Камера:</b> влачи с мишката, колелцето приближава.</div><div><b>✋ Действие:</b> E или натисни жълтия бутон долу.</div><div><b>🗺️ Карта:</b> M или кръгчето горе вдясно.</div><div><b>⚡ Битки:</b> всяко заклинание е верен отговор. Цифрите 1–4 избират отговор.</div></div>`;
   c.innerHTML=`<div class="kk"><span>🎒 Чантата</span><button class="gB s" type="button" data-hx="1">✕</button></div><div class="tabs">${tabs.map(([k,n])=>`<button type="button" data-ht="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}`};
  c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=ST();if(d.hx)fin();if(d.ht){tab=d.ht;draw()}
-  if(d.hh){const h=HEROES.find(x=>x.id===d.hh);if(!s.g2.heroes[h.id]){if(s.tok<h.p){toast(`Трябват ти още ${h.p-s.tok} 🪙`);return}s.tok-=h.p;s.g2.heroes[h.id]=1;snd('coin')}s.g2.hero=h.id;save();const old=G.me,pos=old.o.position.clone(),ry=old.o.rotation.y;G.scene.remove(old.o);G.me=await getRig(h.id);G.me.o.position.copy(pos);G.me.o.rotation.y=ry;G.scene.add(G.me.o);play(G.me,'cheer',{once:true});hud();draw()}
+  if(d.hh){const h=HEROES.find(x=>x.id===d.hh);if(!s.g2.heroes[h.id]){if(s.tok<h.p){toast(`Трябват ти още ${h.p-s.tok} 🪙`);return}s.tok-=h.p;s.g2.heroes[h.id]=1;snd('coin')}s.g2.hero=h.id;s.g2.picked=1;save();await swapHero(h.id);draw()}
   if(d.hl){const ld=landOf(d.hl);fin();if(ld&&ld.id!==G.L.id){await travel(ld.id)}const sh=G.L.shrines.find(x=>x.k===d.hl);if(sh){G.goalP={x:sh.x,z:sh.z};G.beam.visible=true;G.beam.position.set(sh.x,G.L.H(sh.x,sh.z)+30,sh.z);G.move={x:sh.x,z:sh.z,then:{kind:'shrine',s:sh}}}}});
  G.busy={key:k=>{if(k==='b')fin()},esc:fin};prompt(null);draw()}
 
@@ -558,7 +605,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>180)c.position.x=-180});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
@@ -575,7 +622,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
 function drawMini(){const cv=G.ui.querySelector('.gMiniW canvas'),x=cv.getContext('2d');x.save();drawMap(x,cv.width,cv.height,G.me.o.position.x,G.me.o.position.z,2.2,false);
  if(G.goalP){const dx=G.goalP.x-G.me.o.position.x,dz=G.goalP.z-G.me.o.position.z,d=Math.hypot(dx,dz);if(d*2.2>cv.width/2-14){const a=Math.atan2(dz,dx),r=cv.width/2-16;x.translate(cv.width/2+Math.cos(a)*r,cv.height/2+Math.sin(a)*r);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.fillStyle='#ffd65a';x.fill();x.strokeStyle='#2a1a00';x.lineWidth=2;x.stroke()}}x.restore()}
 
-window.nkGame={open,close,_g:()=>G};
+window.nkGame={open,close,_g:()=>G,_rig:n=>getRig(n),_play:play};
 
 /* ---------- the entrance in Nikol's portal ---------- */
 const btn=()=>{if(A.hidden)return;const hi=A.querySelector('.nkHi');if(!hi||A.querySelector('.nkNewG'))return;const b=document.createElement('button');b.type='button';b.className='nkNewG';b.innerHTML='<i>🧙‍♀️</i><span><small>Ново · истински 3D герои, кратки уроци, битки с отговори</small><b>Приключението на знанието</b></span><em>Играй ›</em>';b.addEventListener('click',open);hi.after(b);css()};
