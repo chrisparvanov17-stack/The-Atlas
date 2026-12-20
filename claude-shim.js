@@ -55,19 +55,26 @@ const COLORS=['#d9485f','#2f6fd6','#2f8f5b','#7b4cc9','#a0662a','#1b8a9a'];
 const USER=Object.freeze({id:async()=>(await ready).user.id,me:async()=>{const s=await ready,e=s.user.email||'';return {id:s.user.id,name:e.split('@')[0],color:COLORS[[...s.user.id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length]}},
  profiles:async ids=>ids.map(id=>({id,name:''})),canEdit:async()=>true,email:async()=>(await ready).user.email});
 
-/* ---------- room: live play over Supabase Realtime presence + broadcast ---------- */
+/* ---------- room: live play over Supabase Realtime ----------
+   Presence (who is here) is sent rarely: Supabase cuts clients that update presence often.
+   Movement goes over broadcast, which is made for frequent small messages. */
 let ROOM=null;
 function room(s){if(ROOM)return ROOM;const tab=Math.random().toString(36).slice(2,10),uid=s.user.id,key=uid+':'+tab;
- const ch=sb.channel('atlas-live',{config:{presence:{key},broadcast:{self:true},private:true}});
- let mine={},peers=Object.freeze([]),subs=new Set(),onTopic=new Map(),connected=false,conSubs=new Set(),pend=null,lastSend=0,lastTrack=0;const live={};
- const build=()=>{const st=ch.presenceState(),out=[];Object.entries(st).forEach(([k,metas])=>{const m=metas[metas.length-1]||{};const by=k.split(':')[0];const pr=k!==key&&live[k]?live[k]:(k===key?mine:m.p)||{};out.push(Object.freeze({peer:k,by,isMe:by===uid,sameTab:k===key,kind:'viewer',guest:false,presence:Object.freeze({...pr}),updatedAt:Date.now()}))});return Object.freeze(out)};
+ let ch=null,mine={},peers=Object.freeze([]),subs=new Set(),onTopic=new Map(),connected=false,conSubs=new Set(),pend=null,lastSend=0,lastTrack=0,tracked='',trackT=null,retry=null;const live={};
+ const MOVE=['x','z','y','r','mv','em','ride'];
+ const stable=()=>{const a=mine.atlas;if(!a)return JSON.stringify(mine);const c={...a};MOVE.forEach(k=>delete c[k]);return JSON.stringify({...mine,atlas:c})};
+ const build=()=>{const st=ch?ch.presenceState():{},out=[];Object.entries(st).forEach(([k,metas])=>{const m=metas[metas.length-1]||{};const by=k.split(':')[0];const base=(k===key?mine:m.p)||{};const lv=k!==key&&live[k];const pr=lv?{...base,...lv,atlas:{...(base.atlas||{}),...(lv.atlas||{})}}:base;out.push(Object.freeze({peer:k,by,isMe:by===uid,sameTab:k===key,kind:'viewer',guest:false,presence:Object.freeze(pr),updatedAt:Date.now()}))});return Object.freeze(out)};
  const fire=(joined=[],left=[])=>{const old=new Map(peers.map(p=>[p.peer,p]));peers=build();const updated=peers.filter(p=>old.has(p.peer));subs.forEach(f=>{try{f({peers,joined,left,updated})}catch(e){console.error(e)}})};
- ch.on('presence',{event:'sync'},()=>fire()).on('presence',{event:'join'},({key:k})=>fire(build().filter(p=>p.peer===k))).on('presence',{event:'leave'},({key:k})=>{delete live[k];fire([],[{peer:k}])})
-   .on('broadcast',{event:'__pos'},({payload})=>{if(!payload||payload.k===key)return;live[payload.k]=payload.p||{};fire()})
-   .on('broadcast',{event:'*'},({event,payload})=>{if(event==='__pos')return;(onTopic.get(event)||[]).forEach(f=>{try{f({topic:event,data:payload?.d,peer:payload?.k,by:payload?.k?.split(':')[0],isMe:payload?.k?.split(':')[0]===uid,sameTab:payload?.k===key,kind:'viewer',guest:false})}catch(e){console.error(e)}})})
-   .subscribe(st=>{connected=st==='SUBSCRIBED';conSubs.forEach(f=>f(connected));if(connected)send()});
- const send=()=>{if(!connected)return;const now=Date.now();if(now-lastSend<125){clearTimeout(pend);pend=setTimeout(send,125-(now-lastSend));return}lastSend=now;ch.send({type:'broadcast',event:'__pos',payload:{k:key,p:mine}}).catch(()=>{});if(now-lastTrack>2500){lastTrack=now;ch.track({p:mine}).catch(()=>{})}};
- setInterval(()=>{if(connected&&Date.now()-lastTrack>2500)send()},3000);
+ const setConn=c=>{if(connected===c)return;connected=c;conSubs.forEach(f=>{try{f(c)}catch(e){}})};
+ const doTrack=()=>{clearTimeout(trackT);trackT=null;if(!connected)return;const st=stable(),now=Date.now();if(st===tracked)return;if(now-lastTrack<8000){trackT=setTimeout(doTrack,8000-(now-lastTrack));return}lastTrack=now;tracked=st;ch.track({p:mine}).catch(()=>{})};
+ function join(){clearTimeout(retry);if(ch){try{sb.removeChannel(ch)}catch(_){}}tracked='';
+  const c=sb.channel('atlas-live',{config:{presence:{key},broadcast:{self:false},private:true}});ch=c;
+  c.on('presence',{event:'sync'},()=>fire()).on('presence',{event:'join'},({key:k})=>fire(build().filter(p=>p.peer===k))).on('presence',{event:'leave'},({key:k})=>{delete live[k];fire([],[{peer:k}])})
+   .on('broadcast',{event:'*'},({event,payload})=>{if(event==='__pos'){if(payload&&payload.k!==key){live[payload.k]=payload.p||{};fire()}return}(onTopic.get(event)||[]).forEach(f=>{try{f({topic:event,data:payload?.d,peer:payload?.k,by:payload?.k?.split(':')[0],isMe:payload?.k?.split(':')[0]===uid,sameTab:payload?.k===key,kind:'viewer',guest:false})}catch(e){console.error(e)}})})
+   .subscribe(st=>{if(c!==ch)return;if(st==='SUBSCRIBED'){setConn(true);doTrack();send()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){setConn(false);retry=setTimeout(join,5000)}})}
+ const send=()=>{if(!connected)return;const now=Date.now();if(now-lastSend<150){clearTimeout(pend);pend=setTimeout(send,150-(now-lastSend));return}lastSend=now;ch.send({type:'broadcast',event:'__pos',payload:{k:key,p:mine}}).catch(()=>{});doTrack()};
+ setInterval(()=>{if(connected)ch.send({type:'broadcast',event:'__pos',payload:{k:key,p:mine}}).catch(()=>{})},4000);
+ join();
  ROOM=Object.freeze({
   presence:async patch=>{Object.entries(patch||{}).forEach(([k,v])=>{if(v===null)delete mine[k];else mine[k]=v});send()},
   peers:()=>peers,onPeers:(fn)=>{subs.add(fn);setTimeout(()=>fn({peers,joined:peers,left:[],updated:[]}),0);return()=>subs.delete(fn)},
