@@ -117,6 +117,7 @@ let W=null;
 const SUBPOS=6,R1=19;
 /* ---------- the realms: one themed land for every subject ---------- */
 const REALM={
+ dungeon:{n:'Пещерата на Забравените знания',sky:'#0b0618',fog:'#1a0f2a',gr:'#2e2440',rk:'#3a3248',sea:'#120a24',pl:'#4a3a6a',g:'🦇',gn:'Духът на пещерата',tips:['Тук всяко заклинание е въпрос. Мисли спокойно, времето спира, докато отговаряш.','Пазителят е най-силен, когато се ядоса. Пий отвара 🧪 с H, ако здравето ти падне.','Светещите скали крият 🪨 звезден камък.']},
  geo:{n:'Земите на Географията',sky:'#163f5e',fog:'#2a6487',gr:'#6fbf5a',rk:'#6b5a3a',sea:'#1f6fb0',pl:'#e6d3a3',g:'🧭',gn:'Изследователят Гео',tips:['Картата е като рисунка на Земята отгоре. Север е винаги нагоре.','Планините са високи, равнините са ниски и равни. Погледни вулкана там!','Океаните покриват повече от 2/3 от Земята.']},
  nature:{n:'Лабораторията на Природата',sky:'#0c1538',fog:'#1a2a5c',gr:'#3f9f78',rk:'#3a4a6a',sea:'#1a3a7a',pl:'#cfe8e0',g:'🔬',gn:'Професор Искра',tips:['Всеки учен първо наблюдава, после пита „защо?“.','Светлината пътува по права линия. Затова има сенки.','Планетите обикалят около Слънцето. Виж ги как се въртят над нас!']},
  bel:{n:'Градът на Буквите',sky:'#3a1426',fog:'#5e2440',gr:'#e9d8b8',rk:'#8a5a3a',sea:'#5a2a6a',pl:'#fff4dc',g:'🪶',gn:'Перото Буквичка',tips:['Думите са тухлички: корен, представка, наставка, окончание.','Когато четеш на глас, мозъкът запомня два пъти по-добре.','Опитай да кажеш синоним на всяка дума, която чуеш днес.']},
@@ -299,7 +300,7 @@ async function openWorld(reg,from,pos){reg=reg&&reg!=='academy'&&REALM[reg]?reg:
  W={mons,grace:3,chests,dm,dest:null,stuck:0,T,r,scene,cam,box,me,P,raf:0,keys:{},joy:{x:0,y:0},yaw,vy:0,py:0,near:null,coins,last:performance.now(),anim,dust,globe,pet,col,glow,t:0,reg,ac,lim:LIM,mt,ride:!!mt,bc,tg:null,ex,sun:(()=>{scene.add(sun.target);return sun})(),pitch:.5,zoom:15,sites,proj:[],fx:W.fx,php:0,pmax:0,en:0,cd:0,dcd:0,inv:0,shk:0,spawn:{x:0,z:0}};W.pmax=100+lvl(api().S().xp)*10;W.php=W.pmax;W.spawn={x:me.position.x,z:me.position.z};{const QU=ac?['Светът е огромен. Какво ли се крие зад хълмовете?','Чудовищата бродят. Знанието е твоят меч!','Осем тайни места чакат да ги откриеш!']:['Пази се! Тук живее '+(mons.find(m=>m.boss)?.f.n||'нещо голямо')+'…','Всяко място тук пази тайна. Намери ги всички!','Учи, бий се, събирай. Царството чака своя герой!'];const tc=document.createElement('div');tc.className='wTitle';tc.innerHTML=`<b>${ac?'🏰 Академията':esc(RM.n)}</b><span>${esc(QU[Math.floor(Math.random()*QU.length)])}</span>`;box.append(tc);setTimeout(()=>tc.remove(),4200)}
  const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();W.ro=new ResizeObserver(size);W.ro.observe(box);
  /* input */
- W.kd=e=>{if(!W)return;if(document.querySelector('.nkMenu,.nkSheet'))return;const k=e.key.toLowerCase();if(k==='shift')W.keys.shift=1;if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){W.dest=null;W.dm.visible=false}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)&&!/input|textarea/i.test(e.target.tagName)){W.keys[k]=1;e.preventDefault()}if(k===' '&&!e.repeat&&!/button/i.test(e.target.tagName))jump();if(k==='m'&&W.mt)toggleRide();if((k==='enter'||k==='e')&&W.near&&!/button/i.test(e.target.tagName)){e.preventDefault();enter(W.near)}if(!/input|textarea/i.test(e.target.tagName)&&!W.qOpen){if(k==='f'){e.preventDefault();cast(false)}else if(k==='q'){e.preventDefault();powerQ()}else if(k==='r'){e.preventDefault();dash()}}if(k==='escape'){e.preventDefault();if(!W.box.querySelector('.wTalk').hidden){hideTalk();return}closeWorld();if(!ac)openWorld('academy',reg);else api().draw()}};
+ W.kd=e=>{if(!W)return;if(document.querySelector('.nkMenu,.nkSheet'))return;const k=e.key.toLowerCase();if(k==='shift')W.keys.shift=1;if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){W.dest=null;W.dm.visible=false}if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)&&!/input|textarea/i.test(e.target.tagName)){W.keys[k]=1;e.preventDefault()}if(k===' '&&!e.repeat&&!/button/i.test(e.target.tagName))jump();if(k==='m'&&W.mt)toggleRide();if((k==='enter'||k==='e')&&W.near&&!/button/i.test(e.target.tagName)){e.preventDefault();enter(W.near)}if(!/input|textarea/i.test(e.target.tagName)&&!W.qOpen){if(k==='f'){e.preventDefault();powerQ(true)}else if(k==='b'){e.preventDefault();openBag()}else if(k==='h'){e.preventDefault();drink()}else if(k==='q'){e.preventDefault();powerQ()}else if(k==='r'){e.preventDefault();dash()}}if(k==='escape'){e.preventDefault();if(!W.box.querySelector('.wTalk').hidden){hideTalk();return}closeWorld();if(!ac)openWorld('academy',reg);else api().draw()}};
  W.ku=e=>{if(W)W.keys[e.key.toLowerCase()]=0};addEventListener('keydown',W.kd,true);addEventListener('keyup',W.ku,true);
  let drag=null;cv.addEventListener('pointerdown',e=>{cv.focus();drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;W.yaw-=(e.clientX-drag.x)*.008;W.pitch=Math.max(-.25,Math.min(1.3,(W.pitch??.5)+(e.clientY-drag.y)*.006));drag.x=e.clientX;drag.y=e.clientY});cv.addEventListener('wheel',e=>{e.preventDefault();W.zoom=Math.max(6,Math.min(45,(W.zoom||15)*(e.deltaY>0?1.1:.9)))},{passive:false});cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||Math.abs(e.clientX-d.x0)>6||Math.abs(e.clientY-d.y0)>6||performance.now()-d.t>450)return;walkTo(e,cv)});cv.addEventListener('pointercancel',()=>drag=null);
  const jy=box.querySelector('.wJoy'),kn=jy.querySelector('i');let jp=null;
@@ -315,21 +316,21 @@ async function openWorld(reg,from,pos){reg=reg&&reg!=='academy'&&REALM[reg]?reg:
  W.raf=requestAnimationFrame(loop)}
 function toggleRide(){if(!W?.mt)return;W.ride=!W.ride;W.mt.visible=W.ride;SND(W.ride?700:400,.12);POP(W.ride?'Яздиш! По-бързо 💨':'Слезе от ездитното')}
 /* who should the beacon point at? */
-function pickTarget(){if(!W)return null;const q=window.nkQuest,t=q?.target?.();
+function pickTarget(){if(!W)return null;const rt=rqTarget();if(rt)return rt;const q=window.nkQuest,t=q?.target?.();
  if(!W.ac){const les=W.P.filter(p=>p.t==='les'),s=api().S(),nx=les.find(p=>!s.log?.[p.k])||les.slice().sort((a,b)=>api().stars(a.les)-api().stars(b.les))[0];
   if(t&&t.t!=='sub'&&t.t!=='les'&&t.t!=='guide')return W.P.find(p=>p.t==='home');return W.tgLes||nx||null}
  if(!t)return null;if(t.t==='npc')return W.P.find(p=>p.t==='npc'&&p.id===t.id);if(t.t==='sub')return W.P.find(p=>p.t==='sub'&&p.id===t.id&&p.cnt)||W.P.find(p=>p.t==='sub'&&p.cnt);return W.P.find(p=>p.t===t.t)||null}
 function beacon(quiet){if(!W)return;W.tg=pickTarget();W.bc.visible=!!W.tg;if(W.tg){W.bc.position.x=W.tg.x;W.bc.position.z=W.tg.z;if(!quiet)POP('✨ Следвай светлината!')}W.box.querySelector('.wArr').hidden=!W.tg;const sp=W.box.querySelector('.wArr span');if(sp)sp.textContent=W.tg?W.tg.n:''}
 function marks(){if(!W)return;const q=window.nkQuest?.cur?.();W.P.forEach(p=>{if(!p.mk)return;p.mk.visible=p.t==='guide'||(q&&q.g===p.id)})}
 /* talking to guides, robots and friends */
-function showTalk(p){if(!W)return;const tb=W.box.querySelector('.wTalk');let d;
+function showTalk(p){if(!W)return;if(p.id==='rq'){rqTalk();return}const tb=W.box.querySelector('.wTalk');let d;
  if(p.t==='npc')d=window.nkQuest?.talk(p.id)||{g:{n:p.n,i:p.i},txt:'Здравей!',btns:[]};
  else if(p.t==='friend'){const S2=p.S||{},n=Object.keys(S2.log||{}).length,cr=Object.keys(S2.cr||{}).length;d={g:{n:p.n,i:p.i},txt:`Здрасти! Аз съм ${p.n}. Ниво ${p.lv}, ${p.xp} XP, ${n} ${n===1?'урок':'урока'} и ${cr} ${cr===1?'кристал':'кристала'}. Хайде да видим кой ще стигне първи до следващото ниво!`,btns:[['players','Всички играчи 👥']]};window.nkQuest?.bump('talk')}
  else{const RM=realmOf(p.id),les=W.P.filter(x=>x.t==='les'),s=api().S(),nx=les.find(x=>!s.log?.[x.k]),weak=les.slice().sort((a,b)=>api().stars(a.les)-api().stars(b.les))[0],tip=RM.tips[Math.floor(Math.random()*RM.tips.length)];
   const go=nx||weak;W.tgLes=go;window.nkQuest?.bump('talk');
   const m=window.nkQuest?.mastery?.(p.id),mt=m&&m.max?`Тук си ${m.rank[0]} ${m.rank[1]} (⭐ ${m.got} от ${m.max}).${m.next?` Още звезди и ставаш ${m.next[0]} ${m.next[1]} (+${m.next[3]} 🪙).`:''} `:'';
   d={g:{n:RM.gn,i:RM.g},txt:`Добре дошла в ${RM.n}! ${tip} ${mt}`+(nx?`Следващият ти урок тук е „${nx.n}“. Ела, ще ти покажа олтара му!`:go?`Мина всички уроци тук! Най-малко звезди имаш на „${go.n}“. Хайде да ги вдигнем до ★★★!`:''),btns:go?[['les:'+go.k,'Отвори урока 📖'],['go','Покажи ми пътя ✨']]:[]}}
- tb.innerHTML=`<i>${esc(d.g.i)}</i><div><b>${esc(d.g.n)}</b><p>${esc(d.txt)}</p><div class="bt">${d.btns.map(([k,t])=>`<button type="button" data-tk="${esc(k)}">${esc(t)}</button>`).join('')}<button type="button" class="alt" data-tk="x">Чао 👋</button></div></div>`;tb.hidden=false;tb.querySelector('button')?.focus();DING(1)}
+ tb.innerHTML=`<i>${esc(d.g.i)}</i><div><b>${esc(d.g.n)}</b><p>${esc(d.txt)}</p><div class="bt">${d.btns.map(([k,t])=>`<button type="button" data-tk="${esc(k)}">${esc(t)}</button>`).join('')}<button type="button" class="alt" data-tk="x">Чао 👋</button></div></div>`;tb.hidden=false;tb.onclick=null;typeP(tb.querySelector('p'));tb.querySelector('button')?.focus();DING(1)}
 function hideTalk(){const tb=W?.box.querySelector('.wTalk');if(tb)tb.hidden=true;W?.box.querySelector('canvas')?.focus?.()}
 function talkClick(e){const b=e.target.closest('button[data-tk]');if(!b||!W)return;const k=b.dataset.tk,q=window.nkQuest;
  if(k==='x'){hideTalk();return}
@@ -363,7 +364,7 @@ function realmFar(T,scene,id,anim,col,R,IR){const E={geo:['🌋','🏔️','🧭
   else if(i%3===0){const rk=new T.Mesh(new T.DodecahedronGeometry(1+rnd()*1.6,0),pm);rk.position.set(x,.4,z);rk.castShadow=true;scene.add(rk);col.push({x,z,r:1.4})}
   else{const c=new T.Mesh(new T.ConeGeometry(1.2+rnd(),3+rnd()*3,6),tm);c.position.set(x,1.8,z);c.castShadow=true;scene.add(c);col.push({x,z,r:1})}}}
 /* monsters that walk the lands: touch one and a battle starts */
-const MON={academy:[['slime','Желатинко','#5bd07a'],['golem','Каменният голем','#8a8296'],['wraith','Сянката на забравата','#8a5bff']],
+const MON={dungeon:[['slime','Сенчестото желе','#5a3a8a'],['golem','Обсидиановият голем','#3a3048'],['wraith','Пазителят на пещерата','#b03a6a']],academy:[['slime','Желатинко','#5bd07a'],['golem','Каменният голем','#8a8296'],['wraith','Сянката на забравата','#8a5bff']],
  geo:[['slime','Лавено желе','#ff7a3a'],['golem','Скалният пазач','#8a6a4a'],['wraith','Мъглата на картите','#5ab0d0']],
  nature:[['slime','Зеленото желе','#7be08f'],['golem','Кристалният голем','#5be0e0'],['wraith','Тъмната мъглявина','#5a4aa0']],
  bel:[['slime','Мастиленото желе','#3a4ab0'],['golem','Големът от букви','#c9a46a'],['wraith','Сянката на правописа','#a04a7a']],
@@ -377,7 +378,7 @@ function placeMonsters(T,scene,zone,n,r0,r1,col,S){const mk=window.nkDuel?.foeMe
   const f={k:kd[0],n:kd[1],col:kd[2],hp:MST[kd[0]][0],hit:MST[kd[0]][1]},g=mk(T,f);g.scale.setScalar(.85);const lb=label(T,f.n,'⚔️ Докосни за битка','#a3203a');lb.scale.multiplyScalar(.6);lb.position.y=4.6;g.add(lb);g.position.set(x,0,z);scene.add(g);out.push({id,f,g,hx:x,hz:z,tx:x,tz:z,nt:0,t:rnd()*6})}
  return out}
 /* ---------- a bigger world: wild lands and places to discover ---------- */
-const WILD={academy:{tr:['#3f8f3a','#4fa84a','#2f7a3a','#c06a9a'],rk:'#8a8296',fl:['#ff8ad8','#ffd34e','#7ad0ff'],
+const WILD={dungeon:{tr:['#3a2a5a','#4a2a6a','#2a1d4a'],rk:'#3a3248',fl:['#7fd0ff','#b08cff'],sites:[['🦇','Гнездото на прилепите'],['💀','Залата на забравените'],['🕯️','Олтарът на свещите'],['🔮','Кристалното езеро'],['⛓️','Веригите на Пазителя'],['📜','Свитъкът на древните']]},academy:{tr:['#3f8f3a','#4fa84a','#2f7a3a','#c06a9a'],rk:'#8a8296',fl:['#ff8ad8','#ffd34e','#7ad0ff'],
   sites:[['🗿','Каменният кръг на мъдростта'],['🏚️','Старата кула на звездобройците'],['🌳','Дървото на хиляда въпроса'],['⛲','Изворът на паметта'],['🏰','Руините на първата академия'],['🌉','Мостът над мъглата'],['🍄','Гъбената поляна'],['🔮','Кристалната пещера']]},
  geo:{tr:['#2f7a3a','#6a8a3a','#3a6a2a'],rk:'#8a6a4a',fl:['#ff7a3a','#ffd34e'],sites:[['🌋','Огненият връх'],['🧭','Камъкът на четирите посоки'],['🏜️','Пясъчната дюна'],['🗺️','Таблото на картографа'],['🏝️','Малкият остров'],['❄️','Ледената пещера']]},
  nature:{tr:['#3fa84a','#2f9a6a','#7be08f'],rk:'#5a7a6a',fl:['#ff8ad8','#7ad0ff','#ffd34e'],sites:[['🔭','Обсерваторията'],['🧪','Лабораторията в гората'],['🦋','Пеперудената градина'],['🌱','Семенната оранжерия'],['🪐','Камъкът на планетите'],['🐝','Кошерът']]},
@@ -475,7 +476,7 @@ function spawnMons(T,zone,n,r0,r1,col){const day=api().today(),S=ST();let s=[...
  if(zone!=='academy'){const b=S.boss||{};if(b[zone]!==day){let bx=0,bz=0;for(let t=0;t<60;t++){const a=rnd()*6.28,r=r1*(.6+rnd()*.3);bx=Math.cos(a)*r;bz=Math.sin(a)*r;if(!col.some(c=>Math.hypot(c.x-bx,c.z-bz)<c.r+5))break}const kd=kinds[1];for(let i=col.length-1;i>=0;i--)if(Math.hypot(col[i].x-bx,col[i].z-bz)<6)col.splice(i,1);out.push(mkMon(T,{k:kd[0],n:kd[1]+' Великан',col:kd[2],hp:420,hit:14,sp:2.4,lv:8},zone+':boss',bx,bz,true))}}
  return out}
 function nearMon(range){const me=W.me;let best=null,bd=range;const fx=Math.sin(me.rotation.y),fz=Math.cos(me.rotation.y);W.mons.forEach(m=>{if(m.dead)return;const dx=m.g.position.x-me.position.x,dz=m.g.position.z-me.position.z,d=Math.hypot(dx,dz);const facing=(dx*fx+dz*fz)/(d||1);const score=d-facing*4;if(d<range&&score<bd){bd=score;best=m}});return best}
-function cast(power){if(!W||W.dead)return;const T=W.T,me=W.me;if(!power&&W.cd>0)return;W.cd=power?0:.42;const tgt=nearMon(power?24:20);SFX[power?'power':'cast']();
+function cast(power){if(!W||W.dead)return;W.castT=.4;const T=W.T,me=W.me;if(!power&&W.cd>0)return;W.cd=power?0:.42;const tgt=nearMon(power?24:20);SFX[power?'power':'cast']();
  const col=power?'#ffd34e':(ST().eq.robe&&item(ST().eq.robe)?.c)||'#9a7aff';const pm=new T.Mesh(new T.SphereGeometry(power?.8:.38,12,8),new T.MeshBasicMaterial({color:col}));const glow=new T.Mesh(new T.SphereGeometry(power?1.5:.75,12,8),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false}));pm.add(glow);
  pm.position.set(me.position.x+Math.sin(me.rotation.y)*1,me.position.y+2.2,me.position.z+Math.cos(me.rotation.y)*1);W.scene.add(pm);
  if(tgt){const a=Math.atan2(tgt.g.position.x-me.position.x,tgt.g.position.z-me.position.z);me.rotation.y=a}
@@ -485,12 +486,12 @@ function u_arm(){const u=W.me.userData;if(u.armR){u.armR.rotation.x=-2.4;W.armT=
 function dmgMon(m,d,crit,fromPeer){if(!W||m.dead)return;m.hp-=d;setBar(m.hb,m.hp/m.max);const p=m.g.position;floatTxt(W.T,(crit?'💥':'')+d,crit?'#ffd34e':'#fff',p.x,m.boss?7:4.8,p.z,crit);burst(W.T,p.x,2,p.z,m.f.col,crit?18:8);SFX.hit();
  m.g.traverse(o=>{if(o.material&&o.material.emissive){o.userData.em0=o.userData.em0??o.material.emissiveIntensity;o.material.emissive.set('#ffffff');o.material.emissiveIntensity=.9}});m.flash=.12;
  const me=W.me,ka=Math.atan2(p.x-me.position.x,p.z-me.position.z),kb=m.boss?.4:1.6;p.x+=Math.sin(ka)*kb;p.z+=Math.cos(ka)*kb;
- if(!fromPeer){W.en=Math.min(100,(W.en||0)+(crit?0:14));coop('hit',{id:m.id,hp:m.hp})}
+ if(!fromPeer){coop('hit',{id:m.id,hp:m.hp})}
  if(m.hp<=0)killMon(m,fromPeer)}
 function killMon(m,fromPeer){m.dead=1;m.respawn=m.boss?1e9:75;const p=m.g.position;burst(W.T,p.x,2,p.z,m.f.col,m.boss?60:26);burst(W.T,p.x,2,p.z,'#ffd34e',m.boss?30:10);SFX.kill();shake(m.boss?.9:.35);
  const S=ST();const near=Math.hypot(p.x-W.me.position.x,p.z-W.me.position.z)<40;if(fromPeer&&!near)return;
  const coins=m.boss?120:6+m.f.lv*3;addTok(coins,m.boss?'Босът е победен!':'');XPw(m.boss?60:8+m.f.lv*2);floatTxt(W.T,'+'+coins+' 🪙','#ffd34e',p.x,6,p.z,true);
- try{window.nkQuest?.bump('wild')}catch(_){}
+ try{window.nkQuest?.bump('wild')}catch(_){}if(!fromPeer)rqKill(m);
  if(!fromPeer){const now=performance.now();W.streak=now-(W.lastK||0)<7000?(W.streak||1)+1:1;W.lastK=now;const SL={2:'🔥 Двоен удар!',3:'⚡ Тройна победа!',4:'🌪️ Неудържима!',5:'👑 ЛЕГЕНДАРНО!'};if(W.streak>1){const t=SL[Math.min(5,W.streak)];floatTxt(W.T,t,'#ff9a3a',p.x,8.4,p.z,true);if(W.streak>=3){addTok(W.streak*2,'бонус за серия');shake(.5)}}}
  if(m.boss){S.boss=S.boss||{};S.boss[W.reg]=api().today();save();confetti();SFX.boss();POP(`👑 Победи ${m.f.n}! +${coins} 🪙`);loot(m,'epic')}else loot(m);
  if(!fromPeer)coop('kill',{id:m.id})}
@@ -517,7 +518,7 @@ function bossBar(m,show){let b=W.box.querySelector('.wBoss');if(!show){if(b)b.hi
 function projTick(dt){for(let i=W.proj.length-1;i>=0;i--){const p=W.proj[i];p.t+=dt;const o=p.o;let hit=null;
   if(p.tgt&&!p.tgt.dead){const tp=p.tgt.g.position,dx=tp.x-o.position.x,dz=tp.z-o.position.z,dy=(p.tgt.boss?3:1.6)-o.position.y,d=Math.hypot(dx,dz,dy);const sp=(p.power?20:26)*dt;if(d<1.2+(p.tgt.boss?1.5:0))hit=p.tgt;else{o.position.x+=dx/d*sp;o.position.z+=dz/d*sp;o.position.y+=dy/d*sp}}
   else{o.position.x+=p.dx*24*dt;o.position.z+=p.dz*24*dt;if(!p.peer)W.mons.forEach(m=>{if(!hit&&!m.dead&&Math.hypot(m.g.position.x-o.position.x,m.g.position.z-o.position.z)<(m.boss?3:1.5))hit=m})}
-  if(hit&&!p.peer){const lv=lvl(api().S().xp),base=p.power?40+lv*2:8+lv,crit=!p.power&&Math.random()<.15;const d=Math.round(base*(crit?2:1)*(.85+Math.random()*.3));dmgMon(hit,d,crit||p.power);
+  if(hit&&!p.peer){const lv=lvl(api().S().xp),base=p.power?40+lv*2:8+lv,crit=!p.power&&Math.random()<.15;const d=Math.round(base*(crit?2:1)*(ST().wand?1.3:1)*(.85+Math.random()*.3));dmgMon(hit,d,crit||p.power);
    if(p.power){W.mons.forEach(m=>{if(m!==hit&&!m.dead&&Math.hypot(m.g.position.x-hit.g.position.x,m.g.position.z-hit.g.position.z)<8)dmgMon(m,Math.round(d*.6),true)});shake(.6);burst(W.T,hit.g.position.x,2,hit.g.position.z,'#ffd34e',40)}}
   if(hit||p.t>1.4){if(hit&&p.peer)burst(W.T,o.position.x,o.position.y,o.position.z,p.col,8);W.scene.remove(o);W.proj.splice(i,1)}}}
 function fxTick(dt){for(let i=W.fx.length-1;i>=0;i--){const f=W.fx[i];f.t+=dt;const o=f.o;if(f.ring){const s=1+f.t*14;o.scale.set(s,s,s);o.material.opacity=Math.max(0,.8-f.t)}else if(f.g){o.position.x+=f.vx*dt;o.position.z+=f.vz*dt;f.vy-=18*dt;o.position.y=Math.max(.1,o.position.y+f.vy*dt);o.rotation.x+=dt*8}else{o.position.y+=f.vy*dt;if(o.material)o.material.opacity=Math.max(0,1-f.t/f.life)}
@@ -526,16 +527,16 @@ function fxTick(dt){for(let i=W.fx.length-1;i>=0;i--){const f=W.fx[i];f.t+=dt;co
  if(W.armT>0&&(W.armT-=dt)<=0&&W.me.userData.armR)W.me.userData.armR.rotation.x=0}
 function dash(){if(!W||W.dead||(W.dcd||0)>0)return;W.dcd=1.1;W.inv=Math.max(W.inv,.35);const a=W.me.rotation.y;W.kb={x:Math.sin(a)*34,z:Math.cos(a)*34,t:.16};SFX.dash();burst(W.T,W.me.position.x,.5,W.me.position.z,'#cfd8ff',10)}
 /* the knowledge spell: answer a question to blast everything around the target */
-function powerQ(){if(!W||W.dead||W.qOpen)return;if((W.en||0)<100){POP('🔮 Зареди енергия: удряй чудовища с ⚡ (F)');return}
- const sub=W.reg==='academy'?null:W.reg,ids=[];(api().LES||[]).filter(l=>!sub||l.s===sub).forEach(l=>(window.atlasLessons?.[l.k]?.qz||[]).forEach((_,i)=>ids.push(l.k+':'+i)));if(!ids.length){W.en=0;cast(true);return}
+function powerQ(zap){if(!W||W.dead||W.qOpen)return;if(zap&&!nearMon(20)){POP('⚔️ Заклинанията работят само в битка. Приближи се до чудовище!');return}if(!zap&&(W.en||0)<100){POP('🔮 Отговори вярно 3 пъти (⚡ F), за да заредиш голямото заклинание');return}
+ const sub=W.reg==='academy'||W.reg==='dungeon'?null:W.reg,S0=ST();let ids=[];const add=f=>(api().LES||[]).filter(f).forEach(l=>(window.atlasLessons?.[l.k]?.qz||[]).forEach((_,i)=>ids.push(l.k+':'+i)));add(l=>(!sub||l.s===sub)&&S0.log?.[l.k]);if(ids.length<4)add(l=>!sub||l.s===sub);if(!ids.length)add(()=>true);if(!ids.length){if(!zap)W.en=0;cast(!zap);return}
  const id=ids[Math.floor(Math.random()*ids.length)],[k,qi]=[id.split(':')[0],+id.split(':')[1]],q=window.atlasLessons[k].qz[qi],txt=s=>String(s).replace(/<[^>]*>/g,'');W.qOpen=1;W.slow=1;
- const box=document.createElement('div');box.className='wPQ';box.setAttribute('role','dialog');box.innerHTML=`<p class="k">🌟 Заклинание на знанието · отговори, за да го изстреляш!</p><p class="q"></p><div class="o"></div><i class="tm"><u></u></i>`;box.querySelector('.q').textContent=txt(q[0]);
+ const box=document.createElement('div');box.className='wPQ';box.setAttribute('role','dialog');box.innerHTML=`<p class="k">${zap?'⚡ Мълния · отговори вярно, за да удариш!':'🌟 Голямото заклинание на знанието!'}</p><p class="q"></p><div class="o"></div><i class="tm"><u></u></i>`;box.querySelector('.q').textContent=txt(q[0]);
  q[1].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=txt(t);b.onclick=()=>done(i);box.querySelector('.o').append(b)});W.box.append(box);box.querySelector('button')?.focus();
  const T0=performance.now(),LIM=12000,tm=setInterval(()=>{const r=1-(performance.now()-T0)/LIM;box.querySelector('u').style.width=Math.max(0,r*100)+'%';if(r<=0)done(-1)},100);
  function done(i){clearInterval(tm);if(!W||!box.isConnected)return;const ok=i===q[2];box.querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('r');else if(j===i)b.classList.add('w')});
-  const S=api().S();if(ok){W.en=0;XPw(5);setTimeout(()=>{box.remove();W.qOpen=0;W.slow=0;cast(true);W.php=Math.min(W.pmax,W.php+20)},450)}else{W.en=40;SFX.wrong();S.miss=S.miss||{};S.miss[id]=[k,qi];api().save();const ex=document.createElement('p');ex.className='x';ex.textContent='✗ Верният отговор: '+txt(q[1][q[2]])+(q[3]?' · '+txt(q[3]):'');box.append(ex);setTimeout(()=>{box.remove();if(W){W.qOpen=0;W.slow=0}},2600)}}}
-function combatHud(){let h=W.box.querySelector('.wCb');if(!h){h=document.createElement('div');h.className='wCb';h.innerHTML=`<div class="hp"><b>❤️</b><span><u></u></span><small></small></div><div class="en"><b>🔮</b><span><u></u></span></div><div class="bt"><button type="button" class="cZap" aria-label="Мълния (F)">⚡<small>F</small></button><button type="button" class="cPow" aria-label="Заклинание на знанието (Q)">🌟<small>Q</small></button><button type="button" class="cDash" aria-label="Скок напред (R)">💨<small>R</small></button></div><div class="wFlash"></div>`;W.box.append(h);
-  h.querySelector('.cZap').onclick=e=>{e.stopPropagation();cast(false)};h.querySelector('.cPow').onclick=e=>{e.stopPropagation();powerQ()};h.querySelector('.cDash').onclick=e=>{e.stopPropagation();dash()};
+  const S=api().S();if(ok&&zap){XPw(2);W.en=Math.min(100,(W.en||0)+34);setTimeout(()=>{box.remove();W.qOpen=0;W.slow=0;W.cd=0;cast(false);if(W.en>=100)POP('🌟 Голямото заклинание е готово! Натисни Q')},380)}else if(ok){W.en=0;XPw(5);setTimeout(()=>{box.remove();W.qOpen=0;W.slow=0;cast(true);W.php=Math.min(W.pmax,W.php+20)},450)}else{W.en=zap?Math.max(0,(W.en||0)-20):40;if(zap)setTimeout(()=>{const m=W&&nearMon(20);if(m)hurt(m)},2700);SFX.wrong();S.miss=S.miss||{};S.miss[id]=[k,qi];api().save();const ex=document.createElement('p');ex.className='x';ex.textContent='✗ Верният отговор: '+txt(q[1][q[2]])+(q[3]?' · '+txt(q[3]):'');box.append(ex);setTimeout(()=>{box.remove();if(W){W.qOpen=0;W.slow=0}},2600)}}}
+function combatHud(){let h=W.box.querySelector('.wCb');if(!h){h=document.createElement('div');h.className='wCb';h.innerHTML=`<div class="hp"><b>❤️</b><span><u></u></span><small></small></div><div class="en"><b>🔮</b><span><u></u></span></div><div class="bt"><button type="button" class="cZap" aria-label="Заклинание с отговор (F)">⚡<small>F</small></button><button type="button" class="cPow" aria-label="Заклинание на знанието (Q)">🌟<small>Q</small></button><button type="button" class="cDash" aria-label="Скок напред (R)">💨<small>R</small></button></div><div class="wFlash"></div>`;W.box.append(h);
+  h.querySelector('.cZap').onclick=e=>{e.stopPropagation();powerQ(true)};h.querySelector('.cPow').onclick=e=>{e.stopPropagation();powerQ()};h.querySelector('.cDash').onclick=e=>{e.stopPropagation();dash()};
   const fl=h.querySelector('.wFlash');W.box.append(fl)}
  h.querySelector('.hp u').style.width=(W.php/W.pmax*100)+'%';h.querySelector('.hp small').textContent=Math.ceil(W.php)+' / '+W.pmax;h.querySelector('.en u').style.width=(W.en||0)+'%';h.querySelector('.cPow').classList.toggle('ready',(W.en||0)>=100);h.classList.toggle('low',W.php<W.pmax*.3)}
 /* co-op: hits and kills are shared with the other player in the same realm */
@@ -573,11 +574,11 @@ function loop(now){if(!W)return;const {T,me,cam}=W,dt=Math.min(.05,(now-W.last)/
   me.position.x=nx;me.position.z=nz;const ta=Math.atan2(vx,vz);let da=ta-me.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));me.rotation.y+=da*Math.min(1,dt*12);if(talking&&mv>3)hideTalk()}
  if(W.dest){const pp=W.pp||{x:0,z:0};W.stuck=Math.hypot(me.position.x-pp.x,me.position.z-pp.z)<dt*1.5?W.stuck+dt:0;W.pp={x:me.position.x,z:me.position.z};if(W.stuck>.6){W.dest=null;W.dm.visible=false;W.stuck=0}}
  if(W.kb&&W.kb.t>0){W.kb.t-=dt;let nx=me.position.x+W.kb.x*dt,nz=me.position.z+W.kb.z*dt;const d0=Math.hypot(nx,nz);if(d0>W.lim){nx*=W.lim/d0;nz*=W.lim/d0}me.position.x=nx;me.position.z=nz}W.dcd=Math.max(0,(W.dcd||0)-dt);
- chestTick(dt);if(!W.qOpen)monTick(dt);if(!W)return;projTick(dt);fxTick(dt);siteTick();extrasTick(dt);combatHud();hud(dt);
+ chestTick(dt);if(!W.qOpen)monTick(dt);if(!W)return;projTick(dt);fxTick(dt);siteTick();extrasTick(dt);combatHud();hud(dt);rpgTick(dt);
  W.vy-=22*dt;W.py=Math.max(0,W.py+W.vy*dt);if(W.py===0)W.vy=0;
  const riding=W.ride&&W.mt,mi=riding?MOUNT[ST().eq.mount]:null,bob=riding&&mi.fly?Math.sin(W.t*3)*.18+.5:0,ry=riding?mi.h+bob:0;me.position.y=W.py+ry;
  if(W.mt){W.mt.visible=!!riding;if(riding){W.mt.position.set(me.position.x,W.py+bob,me.position.z);W.mt.rotation.y=me.rotation.y;const w=W.mt.userData.wings;if(w){const f=Math.sin(W.t*(mv>.1?12:4))*.5;w[0].rotation.y=f;w[1].rotation.y=-f}}}
- const u=me.userData,sw=!riding&&mv>.1&&W.py===0?Math.sin(W.t*11)*.7:0;u.legL.rotation.x=riding?-.9:sw;u.legR.rotation.x=riding?-.9:-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;u.head.position.y=2.05+(mv>.1&&!riding?Math.abs(Math.sin(W.t*11))*.05:Math.sin(W.t*2)*.02);if(me.userData.halo)me.userData.halo.rotation.z+=dt;
+ const u=me.userData,sw=!riding&&mv>.1&&W.py===0?Math.sin(W.t*11)*.7:0;u.legL.rotation.x=riding?-.9:sw;u.legR.rotation.x=riding?-.9:-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;if(W.castT>0){W.castT-=dt;u.armR.rotation.x=-2.5;u.armL.rotation.x=-.6}u.head.position.y=2.05+(mv>.1&&!riding?Math.abs(Math.sin(W.t*11))*.05:Math.sin(W.t*2)*.02);if(me.userData.halo)me.userData.halo.rotation.z+=dt;
  const pit=W.pitch??.5,zd=(W.zoom||15)*(riding?1.15:1),hd=Math.cos(pit)*zd,tx=me.position.x+Math.sin(W.yaw)*hd,tz=me.position.z+Math.cos(W.yaw)*hd,ty=Math.max(.8,me.position.y+2.6+Math.sin(pit)*zd);cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*7);cam.position.z+=(tz-cam.position.z)*Math.min(1,dt*7);cam.position.y+=(ty-cam.position.y)*Math.min(1,dt*7);cam.lookAt(me.position.x,me.position.y+2.6+(pit<0?-pit*6:0),me.position.z);if(W.sun){W.sun.position.set(me.position.x+20,me.position.y+40,me.position.z+15);W.sun.target.position.set(me.position.x,0,me.position.z);W.sun.target.updateMatrixWorld()}
  W.glow.position.set(me.position.x,me.position.y+2.5,me.position.z);
  if(W.pet){const p=W.pet.position,bx=me.position.x-Math.sin(me.rotation.y)*1.6+Math.cos(me.rotation.y)*1.2,bz=me.position.z-Math.cos(me.rotation.y)*1.6-Math.sin(me.rotation.y)*1.2;p.x+=(bx-p.x)*Math.min(1,dt*4);p.z+=(bz-p.z)*Math.min(1,dt*4);p.y=1.4+me.position.y*.6+Math.sin(W.t*4)*.18}
@@ -672,6 +673,138 @@ function deco(){const tp=A.querySelector('.nkTop');if(tp&&!tp.querySelector('.nk
 const prev=window.nkAfter;window.nkAfter=()=>{try{prev?.()}catch(_){}try{deco();sync()}catch(e){console.error(e)}};
 new MutationObserver(()=>{try{deco()}catch(_){}}).observe(A,{childList:true});
 setInterval(()=>{try{sync()}catch(_){}},1500);
+/* ---------- RPG layer: walk-in portals, a guiding trail, level-up moments, the bag ---------- */
+function swirlTex(T,c1,c2){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,8,128,128,128);g.addColorStop(0,'#ffffff');g.addColorStop(.35,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,256,256);
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=7;for(let k=0;k<5;k++){x.beginPath();for(let t=0;t<1;t+=.01){const a=k/5*Math.PI*2+t*7,r=t*120;x.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}x.stroke()}return new T.CanvasTexture(c)}
+const TT=['Новак','Ученичка','Откривателка','Отличничка','Звезда на класа','Гений','Легенда'],ttl=lv=>TT[Math.min(lv-1,TT.length-1)]||'';
+function rpgInit(){const T=W.T,R=W.rpg={portals:[],trail:[],tt:0,arm:false,lv:lvl(ST().xp)};
+ W.P.forEach(p=>{if(!((p.t==='sub'&&p.cnt)||p.t==='home'))return;let x=p.x,z=p.z;
+  if(p.t==='sub'){const d=Math.hypot(p.x,p.z)||1;x=p.x-p.x/d*4.4;z=p.z-p.z/d*4.4}
+  const g=new T.Group();g.position.set(x,0,z);g.lookAt(p.t==='sub'?0:x,0,p.t==='sub'?0:z+1);W.scene.add(g);
+  if(p.t==='sub'){const ring=new T.Mesh(new T.TorusGeometry(1.75,.22,10,40),new T.MeshStandardMaterial({color:p.c,emissive:p.c,emissiveIntensity:.6,metalness:.5,roughness:.3}));ring.position.y=2.1;const disc=new T.Mesh(new T.CircleGeometry(1.6,40),new T.MeshBasicMaterial({map:swirlTex(T,p.c,'#1a0b3a'),transparent:true,opacity:.92,side:T.DoubleSide}));disc.position.y=2.1;
+   const base=new T.Mesh(new T.CylinderGeometry(1.9,2.2,.25,24),new T.MeshStandardMaterial({color:'#efe6d6'}));base.position.y=.12;g.add(ring,disc,base);
+   const sparks=[];for(let k=0;k<10;k++){const sp=new T.Mesh(new T.OctahedronGeometry(.09,0),new T.MeshBasicMaterial({color:'#fff6c0'}));g.add(sp);sparks.push(sp)}R.portals.push({p,x,z,g,disc,sparks})}
+  else{const disc=new T.Mesh(new T.CircleGeometry(1.9,40),new T.MeshBasicMaterial({map:swirlTex(T,'#f2c14e','#3a1d8a'),transparent:true,opacity:.9,side:T.DoubleSide}));disc.position.y=2.6;g.add(disc);R.portals.push({p,x:p.x,z:p.z,g,disc,sparks:[]})}});
+ const gm=new T.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthWrite:false});
+ for(let k=0;k<16;k++){const m=new T.Mesh(new T.OctahedronGeometry(.28,0),gm.clone());m.scale.y=.5;m.visible=false;W.scene.add(m);R.trail.push(m)}
+ bagBtn();rqWorld();if(W.reg==='dungeon')caveDecor();const bt=W.box.querySelector('.wCb .bt');if(bt&&!bt.querySelector('.cPot')){const b=document.createElement('button');b.type='button';b.className='cPot';b.setAttribute('aria-label','Отвара (H)');b.innerHTML='🧪<small>0</small>';b.onclick=e=>{e.stopPropagation();drink()};bt.prepend(b)}}
+function caveDecor(){const T=W.T,sc=W.scene,lim=(W.lim||150);if(sc.fog){sc.fog.near=18;sc.fog.far=150}sc.traverse(o=>{if(o.isHemisphereLight||o.isAmbientLight)o.intensity*=.35;else if(o.isDirectionalLight)o.intensity*=.45});
+ let sd=97;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const rk=new T.MeshStandardMaterial({color:'#2a2238',flatShading:true});
+ const st=new T.InstancedMesh(new T.ConeGeometry(1,1,6),rk,160),m4=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),sv=new T.Vector3();
+ for(let k=0;k<160;k++){const a=rnd()*6.28,d=14+rnd()*(lim-14),h=2+rnd()*7,w=.6+rnd()*1.6;v.set(Math.cos(a)*d,h/2,Math.sin(a)*d);sv.set(w,h,w);m4.compose(v,q,sv);st.setMatrixAt(k,m4)}sc.add(st);
+ const cols=['#7fd0ff','#b08cff','#ff7ad8','#8ef0b5'];for(let k=0;k<36;k++){const a=rnd()*6.28,d=12+rnd()*(lim-16),c=cols[k%4],g=new T.Group();for(let j=0;j<4;j++){const cr=new T.Mesh(new T.OctahedronGeometry(.3+rnd()*.5,0),new T.MeshBasicMaterial({color:c}));cr.scale.y=2.2;cr.position.set((rnd()-.5)*1.4,.6+rnd()*.6,(rnd()-.5)*1.4);cr.rotation.z=(rnd()-.5)*.8;g.add(cr)}g.position.set(Math.cos(a)*d,0,Math.sin(a)*d);sc.add(g);if(k%6===0){const l=new T.PointLight(c,1.2,26);l.position.set(g.position.x,3,g.position.z);sc.add(l)}}
+ for(let k=0;k<14;k++){const a=k/14*6.28,d=30+(k%3)*22,g=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.12,.16,2.6,6),new T.MeshStandardMaterial({color:'#5a3a1a'}));pole.position.y=1.3;const fl=new T.Mesh(new T.ConeGeometry(.3,.7,8),new T.MeshBasicMaterial({color:'#ffb03a'}));fl.position.y=2.9;g.add(pole,fl);g.position.set(Math.cos(a)*d,0,Math.sin(a)*d);sc.add(g);W.anim.push({o:fl,k:'pulse'});fl.material.transparent=true}}
+function rpgTick(dt){if(!W)return;if(!W.rpg)rpgInit();const R=W.rpg,me=W.me,px=me.position.x,pz=me.position.z;
+ /* portals spin, sparkle and pull you in */
+ let nearest=1e9;R.portals.forEach(o=>{o.disc.rotation.z-=dt*1.6;o.sparks.forEach((s,k)=>{const a=W.t*1.4+k/o.sparks.length*6.28;s.position.set(Math.cos(a)*1.9,2.1+Math.sin(a)*1.9,Math.sin(W.t*3+k)*.3);s.rotation.y+=dt*4});
+  const d=Math.hypot(px-o.x,pz-o.z);nearest=Math.min(nearest,d);if(o.dun){o.disc.visible=!!ST().dun;o.lock.visible=!ST().dun}if(R.arm&&!R.go&&d<1.7&&!W.dead){if(o.dun&&!ST().dun){if(!R.lockMsg){R.lockMsg=1;say({n:'Древната руна',i:'🔒'},['Порталът е запечатан с древна руна. Помогни на Майстор Боян на площада, за да я отвориш.'])}}else{R.go=1;travel(o.p)}}if(o.dun&&d>4)R.lockMsg=0});
+ if(nearest>4.5)R.arm=true;
+ /* the glowing path toward your next goal */
+ R.tt-=dt;const tg=W.tg;const far=tg&&Math.hypot(tg.x-px,tg.z-pz)>7;R.trail.forEach((m,k)=>{if(!far){m.visible=false;return}const dx=tg.x-px,dz=tg.z-pz,L=Math.hypot(dx,dz),s=3+k*2.6;if(s>L-3){m.visible=false;return}m.visible=true;m.position.set(px+dx/L*s,.35+Math.sin(W.t*4-k*.6)*.12,pz+dz/L*s);m.rotation.y+=dt*3;const w=(Math.sin(W.t*5-k*.55)+1)/2;m.material.opacity=.35+w*.6;m.scale.setScalar(.8+w*.5).y*=.5});
+ /* level up */
+ const lv=lvl(ST().xp);if(lv>R.lv){R.lv=lv;levelUp(lv)}
+ rqNodes(dt);const pc=W.box.querySelector('.cPot small');if(pc)pc.textContent=ST().res?.potion||0;
+ const bb=W.box.querySelector('.wBag small');if(bb){const n=Object.values(ST().loot||{}).reduce((a,b)=>a+b,0);bb.textContent=n||'';bb.hidden=!n}}
+function travel(p){const o=document.createElement('div');o.className='wTravel';o.innerHTML=`<i></i><i></i><b>${esc(p.i||'✨')}</b><span>${esc(p.t==='home'?'Към Академията…':'Към '+(p.sn||p.n||'новия свят')+'…')}</span>`;document.body.append(o);SFX.disc();
+ setTimeout(()=>{if(W)enter(p)},650);setTimeout(()=>o.classList.add('out'),1350);setTimeout(()=>o.remove(),2000)}
+function levelUp(lv){if(!W)return;const T=W.T,me=W.me;SFX.power();setTimeout(()=>SFX.disc(),250);try{confetti()}catch(_){}
+ for(let k=0;k<3;k++){const r=new T.Mesh(new T.TorusGeometry(1,.12,8,40),new T.MeshBasicMaterial({color:['#ffd84a','#b08cff','#7fe0ff'][k],transparent:true,opacity:.9,depthWrite:false}));r.rotation.x=Math.PI/2;r.position.set(me.position.x,.3+k*.9,me.position.z);W.scene.add(r);W.fx.push({o:r,t:0,life:1.2+k*.2,ring:1})}
+ const sp=(window.nkQuest?.SPELLS||[]).find(x=>x.lv===lv);
+ const o=document.createElement('div');o.className='wLvUp';o.innerHTML=`<small>Ново ниво!</small><b>⭐ ${lv}</b><span>${esc(ttl(lv)||'')}</span>${sp?`<em>Отключи заклинание: ${esc(sp.i||'✨')} ${esc(sp.n)}</em>`:''}`;W.box.append(o);setTimeout(()=>o.remove(),4200);W.php=W.pmax=100+lv*10}
+/* the bag: a bottom-right button that opens your adventure book */
+function bagBtn(){if(W.box.querySelector('.wBag'))return;const b=document.createElement('button');b.type='button';b.className='wBag';b.setAttribute('aria-label','Раница (B)');b.innerHTML='🎒<small hidden></small>';b.addEventListener('click',()=>openBag());W.box.append(b)}
+let BG={tab:'items'};
+function openBag(tab){if(!W)return;BG.tab=tab||BG.tab;W.box.querySelector('.wBook')?.remove();const s=ST(),A2=api(),lv=lvl(s.xp);
+ const tabs=[['items','🎒','Вещи'],['cards','🎴','Карти'],['les','📚','Уроци'],['cr','💎','Кристали'],['spells','✨','Заклинания'],['quests','📜','Мисии']];
+ const own=ITEMS.filter(x=>s.inv?.[x.id]||(x.p===0&&x.c!=='decor'));
+ let right='';
+ if(BG.tab==='items'){right=CATS.map(([c,i,n])=>{const L=own.filter(x=>x.c===c);if(!L.length)return'';return `<h4>${i} ${n}</h4><div class="bkG">${L.map(x=>{const on=s.eq[x.c]===x.id;return `<button type="button" class="bkI${on?' on':''}" data-bke="${x.id}" title="${esc(x.n)}">${x.v?`<i class="sw" style="background:${x.sw||x.v}"></i>`:`<i>${x.i}</i>`}<span>${esc(x.n)}</span>${on?'<em>✓</em>':''}</button>`}).join('')}</div>`}).join('')+`<p class="bkT">Още неща ще намериш в 🛍️ магазина в Академията.</p>`}
+ if(BG.tab==='cards'){const L=Object.entries(s.loot||{});right=L.length?LRAR.slice().reverse().map(([rk,rn,rc])=>{const C=L.filter(([id])=>id.endsWith(':'+rk));if(!C.length)return'';return `<h4 style="color:${rc}">${rn}</h4><div class="bkG">${C.map(([id,n])=>{const [rg,mk]=id.split(':');const f=(typeof MST2!=='undefined'&&MST2[mk])||{};return `<div class="bkC r-${rk}" style="--rc:${rc}"><i>${esc(f.i||'👾')}</i><span>${esc(f.n||mk)}</span><small>${esc(rg==='academy'?'Академията':(REALM[rg]?.n||rg))}</small>${n>1?`<em>×${n}</em>`:''}</div>`}).join('')}</div>`}).join(''):'<p class="bkT">Още нямаш карти. Победи чудовища в света. Те пускат карти: обикновени, редки, епични и легендарни!</p>'}
+ if(BG.tab==='les'){const L=A2.LES||[];right=`<div class="bkL">${L.map(l=>{const st=A2.stars?A2.stars(l):0,done=s.log?.[l.k];return `<button type="button" class="${done?'done':''}" data-bkl="${esc(l.k)}"><b>${esc(l.n||l.t||l.k)}</b><span>${done?'★'.repeat(st)+'☆'.repeat(Math.max(0,3-st)):'🔒 Още не е учен'}</span></button>`}).join('')}</div>`}
+ if(BG.tab==='cr'){right=`<div class="bkG">${CR.map(c=>{const got=s.cr?.[c.id];return `<div class="bkC${got?'':' off'}" style="--rc:${got?c.col:'#777'}"><i>${got?'💎':'❔'}</i><span>${esc(c.n)}</span><small>${esc(got?'Намерен!':c.how)}</small></div>`}).join('')}</div>`}
+ const eqI=['costume','robe','hat','hair','pet','mount'].map(c=>item(s.eq[c])).filter(Boolean);
+ const bk=document.createElement('div');bk.className='wBook';bk.innerHTML=`<div class="bk"><div class="pg l"><h3>📖 Книгата на ${esc(A2.prof?.().n||'магьосника')}</h3>
+  <div class="bkHero"><b>⭐ Ниво ${lv}</b><span>${esc(ttl(lv)||'')}</span><div class="xp"><u style="width:${(s.xp||0)%100}%"></u></div><small>${(s.xp||0)%100}/100 XP · 🪙 ${s.tok||0} · ❤️ ${Math.round(W.php)}/${W.pmax}</small></div>
+  <div class="bkRes">${['wood','herb','stone'].map(r=>`<span>${RES[r][0]} ${s.res?.[r]||0}</span>`).join('')}<span>🧪 ${s.res?.potion||0}</span>${s.wand?'<span>✨ Жезъл</span>':''}</div><div class="bkEq">${eqI.map(x=>`<span title="${esc(x.n)}">${x.v?`<i class="sw" style="background:${x.sw||x.v}"></i>`:x.i}</span>`).join('')}</div>
+  <nav>${tabs.map(([k,i,n])=>`<button type="button" data-bkt="${k}" aria-selected="${k===BG.tab}">${i} ${n}</button>`).join('')}</nav></div>
+  <div class="pg r">${right}</div><button type="button" class="bkX" aria-label="Затвори">✕</button></div>`;
+ W.box.append(bk);SND(330,.08);
+ bk.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===bk||t?.classList.contains('bkX')){bk.remove();return}if(!t)return;const d=t.dataset;
+  if(d.bkt){if(d.bkt==='spells'||d.bkt==='quests'){bk.remove();window.nkQuest?.menu(d.bkt);return}openBag(d.bkt);bk.querySelector?.('.pg.r');return}
+  if(d.bke){const it=item(d.bke),S=ST();if(!it)return;if(S.eq[it.c]===it.id&&['pet','mount','costume'].includes(it.c))S.eq[it.c]=null;else S.eq[it.c]=it.id;save();redress();DING(1);openBag();return}
+  if(d.bkl){bk.remove();const k=d.bkl;closeWorld();openLes(k)}})}
+function redress(){if(!W)return;const old=W.me,nm=avatar(W.T,look(ST().eq));nm.position.copy(old.position);nm.rotation.copy(old.rotation);W.scene.remove(old);W.scene.add(nm);W.me=nm}
+/* ---------- the story: Master Boyan's quests, things to gather, the dungeon ---------- */
+const RES={wood:['🪵','дърва'],herb:['🌿','билки'],stone:['🪨','звезден камък']};
+const BOYAN={n:'Майстор Боян',i:'🔨'};
+const RQ=[
+ {id:'wood',t:'Мостът над мъглата',intro:['Ох, слава на звездите, че дойде, млада магьоснице!','Снощи бурята счупи Моста над мъглата. Без него никой не може да стигне до Пещерата на Забравените знания.','Казват, че там Пазителят е заключил най-старите тайни на Академията… Донеси ми 6 🪵 дърва от гората и ще поправя моста!'],step:{k:'res',r:'wood',n:6},done:'Прекрасни дърва! Чуваш ли чука? Тук-тук-тук! Мостът е готов!',rw:{tok:40,xp:20}},
+ {id:'rune',t:'Руната на знанието',intro:['Мостът е готов! Но… вратата на пещерата е запечатана с древна руна.','Руната се отваря само за магьосник, който научи нещо ново. Мини един урок в някоя от кулите и руната ще засвети!'],step:{k:'learn',n:1},done:'Виж! Руната свети с твоята светлина! Пещерата е отворена. Търси тъмния вихър с прилепите 🦇. Светлата пътечка ще те заведе.',rw:{tok:50,xp:30,unlock:1}},
+ {id:'herb',t:'Отвари за пещерата',intro:['Чакай! Преди да влезеш: вътре е тъмно и чудовищата хапят.','Събери 5 🌿 лечебни билки. От тях ще ти сваря 2 вълшебни отвари ❤️. Пиеш ги с H или с бутона 🧪.'],step:{k:'res',r:'herb',n:5},done:'Ммм, мирише на мента и звезден прах! Ето ти 2 отвари.',rw:{tok:30,xp:20,potion:2}},
+ {id:'hunt',t:'Изпитанието на магията',intro:['Сега да видим колко силна е твоята магия.','Победи 5 чудовища. Запомни: всяко заклинание тръгва само с верен отговор. Колкото повече знаеш, толкова по-силна ставаш!'],step:{k:'kill',n:5},done:'Браво! Пет верни отговора, пет мълнии! Ти си истински магьосник на знанието.',rw:{tok:60,xp:40}},
+ {id:'boss',t:'Пазителят на пещерата',intro:['Време е. Влез в Пещерата на Забравените знания.','Дълбоко вътре те чака Пазителят. Победи го и тайните ще бъдат твои!'],step:{k:'dboss',n:1},done:'НЕВЕРОЯТНО! Победи Пазителя! Цялото село ще говори за теб. Вземи тази галактическа боя за коса. Само героите я носят!',rw:{tok:150,xp:80,item:'h_galaxy'}},
+ {id:'wand',t:'Звездният жезъл',intro:['Имам още една мечта… да ти изкова Звезден жезъл.','Донеси ми 4 🪨 звезден камък от светещите скали. С него заклинанията ти ще удрят по-силно!'],step:{k:'res',r:'stone',n:4},done:'Готово! Звездният жезъл е твой. Заклинанията ти вече удрят с 30% по-силно! ✨',rw:{tok:60,xp:40,wand:1}},
+ {id:'daily',t:'Помощ за селото (всеки ден)',rep:1,intro:['Селото винаги има нужда от помощ, героино!','Днешната задача: донеси 4 🪵 дърва и 3 🌿 билки и научи един урок.'],step:{k:'multi'},done:'Благодаря ти! Ела пак утре. Ще имам нова задача.',rw:{tok:50,xp:30}}];
+const learnN=S=>Object.values(S.log||{}).reduce((a,g)=>a+(g.times||0),0);
+function rqState(){const S=ST();S.rq=S.rq||{i:0,st:'new'};S.res=S.res||{};if(S.rq.i>=RQ.length)S.rq.i=RQ.length-1;return S.rq}
+function rqCur(){const r=rqState();const q=RQ[r.i];if(q.rep&&ST().rqd===api().today())return null;return q}
+function rqProg(){const S=ST(),r=rqState(),q=rqCur();if(!q||r.st!=='active')return null;const st=q.step;
+ if(st.k==='res')return {have:Math.min(st.n,S.res[st.r]||0),n:st.n,lbl:RES[st.r][0]+' '+RES[st.r][1]};
+ if(st.k==='learn')return {have:Math.min(st.n,learnN(S)-(r.base||0)),n:st.n,lbl:'📖 урок'};
+ if(st.k==='kill')return {have:Math.min(st.n,(S.kills||0)-(r.base||0)),n:st.n,lbl:'⚔️ чудовища'};
+ if(st.k==='dboss')return {have:S.dboss?1:0,n:1,lbl:'👹 Пазителя'};
+ if(st.k==='multi'){const a=Math.min(4,S.res.wood||0),b=Math.min(3,S.res.herb||0),c=Math.min(1,learnN(S)-(r.base||0));return {have:a+b+c,n:8,lbl:`🪵 ${a}/4 · 🌿 ${b}/3 · 📖 ${c}/1`,multi:1}}}
+const rqReady=()=>{const p=rqProg();return p&&p.have>=p.n};
+function rqTalk(){const q=rqCur(),r=rqState(),S=ST();
+ if(!q){say(BOYAN,['Днес ми помогна достатъчно, героино! Почини си, научи нещо интересно и ела утре. 🌙']);return}
+ if(r.st==='new'){say(BOYAN,q.intro,[['acc','Приемам! ⚔️'],['x','По-късно']]);return}
+ if(rqReady()){say(BOYAN,[q.done],[['claim','Вземи наградата 🎁']]);return}
+ const p=rqProg();say(BOYAN,[`Как върви „${q.t}“? Имаш ${p.lbl.includes('/')?p.lbl:p.have+' от '+p.n+' '+p.lbl}. Светлата пътечка ще ти покаже накъде!`],[['x','Отивам! 🏃‍♀️']])}
+function rqAction(k){const r=rqState(),q=RQ[r.i],S=ST();
+ if(k==='acc'){r.st='active';r.base=q.step.k==='kill'?(S.kills||0):learnN(S);save();SFX.disc();POP('📜 Нова задача: '+q.t);hideTalk();beacon(true);return}
+ if(k==='claim'&&rqReady()){const st=q.step;if(st.k==='res')S.res[st.r]-=st.n;if(st.k==='multi'){S.res.wood-=4;S.res.herb-=3}
+  const w=q.rw;if(w.tok)addTok(w.tok,'Задачата е изпълнена!');if(w.xp)XPw(w.xp);if(w.potion)S.res.potion=(S.res.potion||0)+w.potion;if(w.unlock)S.dun=1;if(w.wand)S.wand=1;if(w.item){S.inv[w.item]=1}
+  if(q.rep)S.rqd=api().today();r.i=Math.min(RQ.length-1,r.i+1);r.st=q.rep?'new':'new';save();SFX.power();try{confetti()}catch(_){}
+  const o=document.createElement('div');o.className='wLvUp q';o.innerHTML=`<small>Задачата е изпълнена!</small><b>📜 ${esc(q.t)}</b><span>${w.tok?`+${w.tok} 🪙 `:''}${w.xp?`+${w.xp} XP `:''}${w.potion?`+${w.potion} 🧪 `:''}${w.item?`+ ${esc(item(w.item)?.n||'')}`:''}${w.unlock?' · 🦇 Пещерата е отворена!':''}${w.wand?' · ✨ Звезден жезъл':''}</span>`;W.box.append(o);setTimeout(()=>o.remove(),4000);
+  hideTalk();setTimeout(()=>{if(W&&rqCur())rqTalk()},2200);beacon(true);return}
+ hideTalk()}
+function rqKill(m){const S=ST();S.kills=(S.kills||0)+1;if(W.reg==='dungeon'&&m.boss)S.dboss=1;save()}
+function rqTarget(){if(!W||!W.rpg)return null;const r=rqState(),q=rqCur();if(!q)return null;const by=W.rpg.boyan;
+ if(r.st==='new'||rqReady())return W.ac&&by?by.p:(W.ac?null:W.P.find(p=>p.t==='home'));
+ const st=q.step,me=W.me.position;
+ if(st.k==='res'||st.k==='multi'){const want=st.k==='res'?st.r:((ST().res.wood||0)<4?'wood':'herb');const ns=W.rpg.nodes.filter(n=>!n.got&&n.r===want).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));if(ns[0])return {x:ns[0].x,z:ns[0].z,n:RES[want][0]+' '+RES[want][1]}}
+ if(st.k==='dboss'){if(W.reg==='dungeon'){const b=W.mons.find(m=>m.boss&&!m.dead);return b?{x:b.g.position.x,z:b.g.position.z,n:'👹 Пазителят'}:null}const dp=W.rpg.portals.find(o=>o.p.id==='dungeon');return dp?{x:dp.x,z:dp.z,n:'🦇 Пещерата'}:null}
+ if(st.k==='kill'){const m=W.mons.filter(m=>!m.dead&&!m.boss).sort((a,b)=>Math.hypot(a.g.position.x-me.x,a.g.position.z-me.z)-Math.hypot(b.g.position.x-me.x,b.g.position.z-me.z))[0];return m?{x:m.g.position.x,z:m.g.position.z,n:'⚔️ '+m.f.n}:null}
+ return null}
+function rqHud(){let h=W.box.querySelector('.wRQ');if(!h){h=document.createElement('button');h.type='button';h.className='wRQ';h.addEventListener('click',()=>{const by=W.rpg?.boyan;if(by&&Math.hypot(by.p.x-W.me.position.x,by.p.z-W.me.position.z)<6)rqTalk();else{beacon();}});W.box.append(h)}
+ const q=rqCur(),r=rqState(),p=rqProg();
+ if(!q){h.innerHTML='<small>📜 Задачи</small><b>Утре Боян ще има нова задача 🌙</b>';return}
+ h.innerHTML=r.st==='new'?`<small>📜 Нова задача!</small><b>❗ Говори с ${BOYAN.i} ${BOYAN.n}</b>`:rqReady()?`<small>📜 ${esc(q.t)}</small><b>✅ Върни се при ${BOYAN.n}!</b>`:`<small>📜 ${esc(q.t)}</small><b>${p.multi?p.lbl:`${p.lbl}: ${p.have} / ${p.n}`}</b><i><u style="width:${p.have/p.n*100}%"></u></i>`}
+function say(who,pages,btns=[]){if(!W)return;const tb=W.box.querySelector('.wTalk');let pg=0;W.talkBy=who;
+ const draw=()=>{const last=pg>=pages.length-1;tb.innerHTML=`<i>${esc(who.i)}</i><div><b>${esc(who.n)}</b><p></p><div class="bt">${last?btns.map(([k,t])=>`<button type="button" data-rq="${k}">${esc(t)}</button>`).join('')+(btns.length?'':'<button type="button" data-rq="x" class="alt">Добре 👋</button>'):'<button type="button" data-rq="next">Нататък ▶</button>'}</div><em class="pgN">${pages.length>1?(pg+1)+' / '+pages.length:''}</em></div>`;tb.hidden=false;typeP(tb.querySelector('p'),pages[pg]);tb.querySelector('button')?.focus()};
+ tb.onclick=e=>{const b=e.target.closest('button[data-rq]');if(!b){const p=tb.querySelector('p');if(p&&p.dataset.full&&p.textContent!==p.dataset.full){p.textContent=p.dataset.full;clearInterval(p._t)}return}e.stopPropagation();const k=b.dataset.rq;if(k==='next'){pg++;draw();SND(520,.05);return}tb.onclick=null;if(k==='x'){hideTalk();return}rqAction(k)};draw();DING(1)}
+function typeP(p,txt){if(!p)return;txt=txt??p.textContent;p.dataset.full=txt;if(calm()){p.textContent=txt;return}p.textContent='';let i=0;clearInterval(p._t);p._t=setInterval(()=>{i+=2;p.textContent=txt.slice(0,i);if(i%8===0)SND(880+Math.random()*200,.02);if(i>=txt.length){clearInterval(p._t);p.textContent=txt}},22)}
+function rqWorld(){const T=W.T,R=W.rpg,S=ST(),day=api().today();S.rs=S.rs&&S.rs.d===day?S.rs:{d:day};
+ /* Master Boyan, near the plaza */
+ if(W.ac){const g=avatar(T,look({skin:'s3',robe:'r_sun',hair:'h_black',hat:'hat_none'}));g.scale.setScalar(1.15);g.position.set(11,0,-15);g.rotation.y=-.6;W.scene.add(g);const mk=txtSprite(T,'❗','#ffd34e',1.6);mk.position.y=3.9;g.add(mk);const lb=label(T,BOYAN.n,'Задачи и приключения','#a0662a');lb.position.y=5.4;g.add(lb);const p={t:'npc',id:'rq',i:BOYAN.i,n:BOYAN.n,x:11,z:-15,door:{x:11,z:-15}};W.P.push(p);R.boyan={g,mk,p}}
+ /* things to gather */
+ let sd=[...(W.reg||'a')].reduce((a,c)=>a*31+c.charCodeAt(0),7)%233280;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const lim=(W.lim||150)-12;
+ const mk={wood:()=>{const g=new T.Group();for(let k=0;k<3;k++){const l=new T.Mesh(new T.CylinderGeometry(.28,.28,1.6,8),new T.MeshStandardMaterial({color:'#8a5a2e'}));l.rotation.z=Math.PI/2;l.rotation.y=k*.5;l.position.y=.3+k*.4*(k===2?1:0)+(k===1?.3:0);l.position.x=k===2?0:(k-.5)*.6;g.add(l)}return g},
+  herb:()=>{const g=new T.Group();const b=new T.Mesh(new T.IcosahedronGeometry(.6,0),new T.MeshStandardMaterial({color:'#3fa85a',flatShading:true}));b.position.y=.5;g.add(b);['#ff8ad8','#fff3a0','#ffffff'].forEach((c,k)=>{const f=new T.Mesh(new T.SphereGeometry(.12,6,6),new T.MeshBasicMaterial({color:c}));f.position.set(Math.cos(k*2)*.45,.85,Math.sin(k*2)*.45);g.add(f)});return g},
+  stone:()=>{const g=new T.Group();const r=new T.Mesh(new T.DodecahedronGeometry(.75,0),new T.MeshStandardMaterial({color:'#5a6a9a',flatShading:true}));r.position.y=.55;g.add(r);for(let k=0;k<3;k++){const c=new T.Mesh(new T.OctahedronGeometry(.22,0),new T.MeshBasicMaterial({color:'#9fe8ff'}));c.position.set(Math.cos(k*2.1)*.5,.9+k*.1,Math.sin(k*2.1)*.5);g.add(c)}return g}};
+ const cnt=W.reg==='dungeon'?{stone:10,herb:6}:W.ac?{wood:22,herb:14,stone:10}:{wood:8,herb:6,stone:5};R.nodes=[];
+ Object.entries(cnt).forEach(([r,n])=>{for(let k=0;k<n;k++){const a=rnd()*6.28,d=24+rnd()*(lim-24),x=Math.cos(a)*d,z=Math.sin(a)*d,id=(W.reg||'a')+r+k;if(S.rs[id])continue;const g=mk[r]();g.position.set(x,0,z);const gl=new T.Mesh(new T.RingGeometry(.9,1.15,24),new T.MeshBasicMaterial({color:r==='wood'?'#ffd34e':r==='herb'?'#8ef0b5':'#7fe0ff',transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.05;g.add(gl);W.scene.add(g);R.nodes.push({r,id,x,z,g,gl})}});
+ /* the dungeon portal (locked until the rune quest) */
+ if(W.ac){const a=-2.2,d=58;const p={t:'sub',id:'dungeon',cnt:1,i:'🦇',sn:'Пещерата на Забравените знания',n:'Пещерата на Забравените знания',c:'#6a3fc1',x:Math.cos(a)*d,z:Math.sin(a)*d};const g=new T.Group();g.position.set(p.x,0,p.z);g.lookAt(0,0,0);W.scene.add(g);
+  const arch=new T.Mesh(new T.TorusGeometry(2.6,.6,8,20,Math.PI),new T.MeshStandardMaterial({color:'#3a3248',flatShading:true}));arch.position.y=.2;const disc=new T.Mesh(new T.CircleGeometry(2.1,40),new T.MeshBasicMaterial({map:swirlTex(T,'#6a3fc1','#05020c'),transparent:true,opacity:.95,side:T.DoubleSide}));disc.position.y=2.2;
+  const lock=txtSprite(T,'🔒','#fff',2);lock.position.y=2.4;const lb=label(T,p.n,S.dun?'Подземие · бос':'Заключено','#6a3fc1');lb.position.y=6;g.add(arch,disc,lock,lb);lock.visible=!S.dun;disc.visible=!!S.dun;
+  R.portals.push({p,x:p.x,z:p.z,g,disc,sparks:[],dun:1,lock})}}
+function rqNodes(dt){const R=W.rpg,me=W.me.position,S=ST();R.nodes?.forEach(n=>{if(n.got){n.t+=dt;n.g.position.y+=dt*6;n.g.scale.multiplyScalar(1-dt*2.5);if(n.t>.5&&n.g.parent){W.scene.remove(n.g)}return}n.gl.material.opacity=.45+Math.sin(W.t*3+n.x)*.3;
+  if(Math.hypot(n.x-me.x,n.z-me.z)<1.9){n.got=1;n.t=0;S.rs[n.id]=1;S.res=S.res||{};S.res[n.r]=(S.res[n.r]||0)+1;save();SFX.coin();floatTxt(W.T,'+1 '+RES[n.r][0],'#fff3a0',n.x,3,n.z,true);if(rqReady())POP('✅ Готово! Върни се при '+BOYAN.n)}});
+ if(R.boyan){const r=rqState(),rd=rqReady();R.boyan.mk.visible=!!rqCur()&&(r.st==='new'||rd);R.boyan.mk.position.y=3.9+Math.sin(W.t*3)*.2}
+ R.bt=(R.bt||0)-dt;if(R.bt<0){R.bt=1;rqHud();beacon(true)}}
+function drink(){const S=ST();if(!W||!(S.res?.potion>0)){POP('🧪 Нямаш отвари. Майстор Боян ги прави от 🌿 билки.');return}if(W.php>=W.pmax){POP('❤️ Здравето ти е пълно');return}S.res.potion--;save();W.php=Math.min(W.pmax,W.php+60);SFX.power();floatTxt(W.T,'+60 ❤️','#8ef0b5',W.me.position.x,4,W.me.position.z,true)}
+
 window.nkWorld={openLes,REALM,realmOf,items:()=>ITEMS,beacon:()=>{beacon();marks()},inWorld:()=>!!W,_w:()=>W,open:openWorld,shop:()=>{SH={cat:'robe',try:null};shop()},cave,close:closeWorld,lib:{need3,renderer,disposeAll,avatar,look,ST,sprite,label,emojiTex,confetti,mountMesh,MOUNT,item,DEF,lvl}};
 if(!A.hidden)try{deco()}catch(_){}
 }
