@@ -15,6 +15,7 @@ const str=(v,n=40)=>typeof v==='string'?v.slice(0,n):'';
 function mine(){const a=api(),S=a.S(),W=WL()?._w?.(),eq=S.eq||{},p=a.prof?.()||{};
  const o={g:1,who:a.who(),n:str(p.n,24),i:str(p.i,8),lv:Math.floor((S.xp||0)/100)+1,eq:{skin:eq.skin||null,robe:eq.robe||null,hair:eq.hair||null,hat:eq.hat||null,pet:eq.pet||null,mount:eq.mount||null,costume:eq.costume||null},reg:null,on:!A.hidden};
  if(W){o.reg=W.reg;o.x=+W.me.position.x.toFixed(2);o.z=+W.me.position.z.toFixed(2);o.y=+W.py.toFixed(2);o.r=+W.me.rotation.y.toFixed(2);o.ride=!!(W.ride&&W.mt);o.mv=Math.hypot(W.keys.w||W.keys.s||W.keys.a||W.keys.d||W.keys.arrowup||W.keys.arrowdown||W.keys.arrowleft||W.keys.arrowright?1:0,W.joy.x,W.joy.y)>0?1:0}
+ try{const ext=window.nkGame?.live?.();if(ext)Object.assign(o,ext)}catch(_){}
  if(myEm)o.em=myEm;return o}
 function push(){if(!room)return;const o=mine(),s=JSON.stringify(o);if(s===last)return;last=s;room.presence({atlas:o}).catch(()=>{})}
 /* the others, in my world */

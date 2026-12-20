@@ -55,7 +55,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797807721';
+const V='?v=1797808060';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 const glb=(url,prog)=>GL[url]||(GL[url]=new Promise((ok,no)=>{loader=loader||new T.GLTFLoader();loader.load(url+V,ok,prog,e=>{delete GL[url];no(e)})}));
@@ -376,7 +376,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  cv.addEventListener('pointerdown',pDown);addEventListener('pointermove',pMove);addEventListener('pointerup',pUp);cv.addEventListener('wheel',e=>{e.preventDefault();G.dist=clamp(G.dist*(e.deltaY>0?1.1:.9),6,34)},{passive:false});
  const joy=ui.querySelector('.gJoy');if(joy)joyInit(joy);
  resize();await travel(ST().g2.land&&land(ST().g2.land)&&(ST().g2.land==='hub'||landLes(land(ST().g2.land)).length)?ST().g2.land:'hub',true);
- G.last=performance.now();G.raf=requestAnimationFrame(loop);
+ G.last=performance.now();G.raf=requestAnimationFrame(loop);roomP();
  if(!ST().g2.picked)setTimeout(pickHero,500);else if(!ST().g2.intro)setTimeout(()=>talkBoyan(true),600)}
 function pickHero(){if(!G)return;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gBook" style="--c:#d94c9a;text-align:center"><h2>Кой ще бъдеш?</h2><p class="tx">Избери героя си. Можеш да го смениш по-късно от чантата 🎒.</p><div class="gHeroes">${HEROES.map(h=>`<button type="button" data-ph="${h.id}"><i>${h.i}</i>${esc(h.n)}</button>`).join('')}</div></div>`;G.root.append(ov);
  G.busy={key:()=>{},esc:()=>{}};ov.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;const s=ST();s.g2.hero=b.dataset.ph;s.g2.heroes[s.g2.hero]=1;s.g2.picked=1;save();ov.remove();await swapHero(s.g2.hero);G.busy=null;if(!s.g2.intro)setTimeout(()=>talkBoyan(true),700)})}
@@ -396,7 +396,7 @@ function scene(ld){const [a,b]=ld.sky,[g1,g2]=ld.g,dk='#1c1638';const bld=ld.id=
  <path d="M470 700Q500 600 540 545" stroke="#e6d39c" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>
  <text x="500" y="250" text-anchor="middle" font-size="120">${ld.i}</text></svg>`}
 async function travel(id,first){const f=G.ui.querySelector('.gFade'),nl=land(id);f.innerHTML=scene(nl)+`<div class="tc"><b>${esc(nl.n)}</b><p>💡 ${esc(TIPS[Math.floor(Math.random()*TIPS.length)])}</p></div>`;if(!first){f.style.opacity=1;snd('open');await new Promise(r=>setTimeout(r,900))}
- if(G.L){G.scene.remove(G.L.group);G.L.mons.length=0}
+ if(G.L){G.scene.remove(G.L.group);G.L.mons.length=0}clearPeers();
  const L=G.L=buildLand(id);G.scene.add(L.group);G.scene.fog=new T.Fog(new T.Color(L.ld.sky[1]).convertSRGBToLinear(),110,360);G.hemi.color.set(L.ld.sky[1]);
  const sp=G.from&&L.portals.find(p=>p.to===G.from)||null;let x=L.spawn.x,z=L.spawn.z;if(sp){const a=sp.ry;x=sp.x+Math.sin(a)*7;z=sp.z+Math.cos(a)*7}
  G.me.o.position.set(x,L.H(x,z),z);G.me.o.rotation.y=sp?sp.ry:Math.PI;G.yaw=G.me.o.rotation.y+Math.PI;G.vy=0;G.jy=0;G.move=null;G.from=id;
@@ -541,7 +541,7 @@ async function guardian(s){const p=s.g.position,a=Math.atan2(G.me.o.position.x-p
   if(G.L.castle&&pct(G.L.ld)>=1&&!ST().g2.saved[G.L.id])setTimeout(async()=>{await spawnBoss(G.L);toast(`👑 ${G.L.ld.foe} излезе от замъка!<div style="font-size:14px;font-weight:600">Всички светилища светят. Иди и върни кристала!</div>`,4000);goal(true)},1800);
   return {big:won?'🏆':'💪',h:won?'Пазителят е победен!':'Почти успя!',p:won?`${score} от ${n} верни. +${tok} 🪙`+(mastered()>mb?' · Чудовищата наоколо станаха по-силни, но и ти също!':''):`${score} от ${n} верни. За ★★ трябват поне ${Math.ceil(n*.75)}. Прочети свитъка още веднъж и опитай пак.`,stars:after,unlock:ns,again:!won?()=>lessonCards(s):null}}})}
 function battleMon(m){if(m.st==='dead'||G.busy)return;if(m.boss)return bossBattle(m);const qs=qpool(G.L.ld.sub,40);if(!qs.length)return;const f=foeStats();m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;
- battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){const t=8+tier()*2;gain(0,t,m.g.o.position);return {big:'✨',h:'Победа!',p:`Скелетът се разпадна. +${t} 🪙 · Всеки отговор е повторение, а повторението пази знанието.`}}return null}})}
+ battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){const t=8+tier()*2;gain(0,t,m.g.o.position);try{if([...(G.others?.values()||[])].some(o=>o.r&&o.r.o.position.distanceTo(G.me.o.position)<25))RM?.emit?.('g2help',{land:G.L.id,n:api().prof?.()?.n||''})}catch(e){}return {big:'✨',h:'Победа!',p:`Скелетът се разпадна. +${t} 🪙 · Всеки отговор е повторение, а повторението пази знанието.`}}return null}})}
 function bossBattle(m){const qs=qpool(G.L.ld.sub,60),f=foeStats(true);m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;G.maxHp=maxHp();G.hp=G.maxHp;
  battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST();s.g2.saved[G.L.id]=1;save();gain(0,120,m.g.o.position);G.L.boss=null;tint();goal(true);
   setTimeout(()=>{snd('win');play(G.me,'cheer',{once:true})},300);
@@ -591,6 +591,22 @@ function openForge(){if(!G||G.busy)return;const ov=document.createElement('div')
   if(k==='w')g.eq.w=id;else g.eq.a=id;save();G.maxHp=maxHp();G.hp=Math.min(G.maxHp,G.hp+(k==='a'?x.hp:0));hud();play(G.me,'cheer',{once:true});draw()});
  G.busy={key:()=>{},esc:fin};prompt(null);draw()}
 
+/* ---------- playing together: the other players' heroes, live ---------- */
+let RM=null;const roomP=()=>RM?Promise.resolve(RM):(async()=>{try{RM=await window.claude?.use?.('room');RM?.on?.('g2help',e=>{if(!G?.L||e?.data?.land!==G.L.id||e.sameTab)return;gain(0,5,G.me.o.position);toast(`🤝 ${esc(String(e.data.n||'Приятел').slice(0,24))} победи чудовище близо до теб. +5 🪙`)})}catch(e){RM=null}return RM})();
+const others=()=>(RM?.peers?.()||[]).filter(p=>!p.sameTab&&p.presence?.atlas?.v2&&p.presence.atlas.on!==false);
+const PM={idle:'idle',walk:'walk',run:'run',cast:'cast',hit:'hit',cheer:'cheer',jump:'jump',use:'use',die:'die'};
+function syncPeers(){if(!G?.L)return;G.others=G.others||new Map();const seen=new Set();
+ for(const p of others()){const a=p.presence.atlas,hero=HEROES.some(h=>h.id===a.hero)?a.hero:'mage';if(a.land!==G.L.id)continue;seen.add(p.peer);let o=G.others.get(p.peer);
+  if(o&&o.hero!==hero){if(o.r)G.scene.remove(o.r.o);G.others.delete(p.peer);o=null}
+  if(!o){o={hero,a};G.others.set(p.peer,o);const L=G.L;getRig(hero).then(r=>{if(!G||G.others.get(p.peer)!==o||G.L!==L)return;o.r=r;r.o.position.set(+a.x||0,L.H(+a.x||0,+a.z||0),+a.z||0);G.scene.add(r.o);const lb=label('🟢 '+String(a.n||'Приятел').slice(0,24),'Ниво '+(+a.lv||1),'#8dffb0');lb.position.y=2.9;lb.scale.multiplyScalar(.55);r.o.add(lb);play(r,'idle')});
+   if(!G.hello?.has(p.peer)){(G.hello=G.hello||new Set()).add(p.peer);toast(`🟢 ${esc(String(a.n||'Приятел').slice(0,24))} е тук, в ${esc(G.L.ld.n)}!`)}}
+  o.a=a}
+ for(const [k,o] of G.others)if(!seen.has(k)){if(o.r)G.scene.remove(o.r.o);G.others.delete(k)}}
+function peersTick(dt){if(!G?.others)return;for(const o of G.others.values()){if(!o.r)continue;const r=o.r,a=o.a,x=+a.x||0,z=+a.z||0,ob=r.o;const k=Math.min(1,dt*8);ob.position.x+=(x-ob.position.x)*k;ob.position.z+=(z-ob.position.z)*k;ob.position.y=G.L.H(ob.position.x,ob.position.z)+(+a.y>0?+a.y:0);let d=(+a.r||0)-ob.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));ob.rotation.y+=d*k;
+ const mv=PM[a.mv]||'idle';if(['cast','hit','cheer','jump','use'].includes(mv)){if(r.name!==mv&&!r.lock)play(r,mv,{once:true})}else play(r,mv);r.mx.update(dt)}}
+function clearPeers(){if(G?.others){for(const o of G.others.values())if(o.r)G.scene.remove(o.r.o);G.others.clear()}}
+const liveInfo=()=>{if(!G?.L||!G.me)return null;const p=G.me.o.position;return {v2:1,land:G.L.id,hero:ST().g2.hero,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+(G.jy||0).toFixed(2),r:+G.me.o.rotation.y.toFixed(2),mv:G.me.name||'idle'}};
+
 /* ---------- big map ---------- */
 let mapImg={};
 function mapBase(L){if(mapImg[L.id])return mapImg[L.id];const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);const c1=new T.Color(L.ld.g[0]),c2=new T.Color(L.ld.g[1]),c=new T.Color(),sand=new T.Color('#e6d39c');
@@ -605,10 +621,11 @@ function drawMap(x,W,H,cx,cz,sc,big){const L=G.L,base=mapBase(L),w2=p=>[(p.x-cx)
  if(L.shop){em(L.shop,'🛍️',big?20:11);txt(L.shop,'Магазин',20)}if(L.forge){em(L.forge,'🔨',big?20:11);txt(L.forge,'Ковачница',20)}if(L.arena){em(L.arena,'⚔️',big?20:11);txt(L.arena,'Арена',20)}
  L.npcs.forEach(n=>{dot(n,big?6:4,'#ffd65a','#000');txt(n,n.nm,-12)});
  L.mons.forEach(m=>{if(m.st==='dead')return;dot(m,m.boss?(big?12:7):(big?5:3.5),m.boss?'#b06bff':'#ff4d5e','#300')});
+ G.others?.forEach(o=>{if(!o.r)return;const q=o.r.o.position;dot(q,big?8:5,'#3ddc84','#fff');txt(q,'🟢 '+String(o.a.n||'Приятел').slice(0,20),-14)});
  if(G.goalP){const[a,b]=w2(G.goalP),t=performance.now()/300;x.beginPath();x.arc(a,b,(big?14:9)+Math.sin(t)*3,0,7);x.lineWidth=3;x.strokeStyle='#ffd65a';x.stroke()}
  const me=G.me.o,[a,b]=w2(me.position);x.save();x.translate(a,b);x.rotate(-me.rotation.y+Math.PI);x.beginPath();x.moveTo(0,-(big?12:9));x.lineTo(big?8:6,big?8:6);x.lineTo(0,big?4:3);x.lineTo(-(big?8:6),big?8:6);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#2a2150';x.stroke();x.restore()}
-function openMap(){if(!G||G.busy)return;const L=G.L,ov=document.createElement('div');ov.className='gMap';const lands=LANDS.map(l=>{const n=landLes(l).length,sv=ST().g2.saved[l.id];return `<button type="button" data-ml="${l.id}" class="${l.id===L.id?'cur':''}" ${l.sub&&!n?'disabled':''}><b>${l.i} ${esc(l.n)}</b><small>${l.id==='hub'?'Селото':!n?'🔒 Скоро':sv?'💎 Спасена':Math.round(pct(l)*100)+'% · '+n+(n===1?' урок':' урока')}</small></button>`}).join('');
- ov.innerHTML=`<div class="hd"><b>🗺️ ${esc(L.ld.i+' '+L.ld.n)}</b><button class="gB s" type="button" data-mz="1">＋</button><button class="gB s" type="button" data-mz="-1">－</button><button class="gB s" type="button" data-mc="1">◎ При мен</button><button class="gB" type="button" data-mx="1">✕ Затвори</button></div><canvas></canvas><div class="lg">🌀 портал · 📖 урок · ★ научен урок · 🔴 чудовище · 🟣 Сянката · 🟡 жълт кръг = твоята цел · Влачи, за да разглеждаш. Натисни урок, за да го направиш цел.</div><div class="lands">${lands}</div>`;
+function openMap(){if(!G||G.busy)return;const L=G.L,ov=document.createElement('div');ov.className='gMap';const lands=LANDS.map(l=>{const n=landLes(l).length,sv=ST().g2.saved[l.id];return `<button type="button" data-ml="${l.id}" class="${l.id===L.id?'cur':''}" ${l.sub&&!n?'disabled':''}><b>${l.i} ${esc(l.n)}</b><small>${others().filter(p=>p.presence.atlas.land===l.id).map(p=>'🟢 '+esc(String(p.presence.atlas.n||'').slice(0,16))+' · ').join('')}${l.id==='hub'?'Селото':!n?'🔒 Скоро':sv?'💎 Спасена':Math.round(pct(l)*100)+'% · '+n+(n===1?' урок':' урока')}</small></button>`}).join('');
+ ov.innerHTML=`<div class="hd"><b>🗺️ ${esc(L.ld.i+' '+L.ld.n)}</b><button class="gB s" type="button" data-mz="1">＋</button><button class="gB s" type="button" data-mz="-1">－</button><button class="gB s" type="button" data-mc="1">◎ При мен</button><button class="gB" type="button" data-mx="1">✕ Затвори</button></div><canvas></canvas><div class="lg">🌀 портал · 📖 урок · ★ научен урок · 🔴 чудовище · 🟣 Сянката · 🟢 приятел · 🟡 жълт кръг = твоята цел · Влачи, за да разглеждаш. Натисни урок, за да го направиш цел.</div><div class="lands">${lands}</div>`;
  G.root.append(ov);const cv=ov.querySelector('canvas'),x=cv.getContext('2d');let cx=G.me.o.position.x,cz=G.me.o.position.z,sc=0,drag=null,raf=0;
  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;if(!sc)sc=Math.min(cv.width,cv.height)/300};size();
  const draw=()=>{if(!G||!ov.isConnected)return;drawMap(x,cv.width,cv.height,cx,cz,sc,true);raf=requestAnimationFrame(draw)};draw();
@@ -660,7 +677,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>180)c.position.x=-180});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
@@ -672,12 +689,12 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
  if(!G.camP)G.camP=cp.clone();G.camP.lerp(cp,Math.min(1,dt*(G.battleCam?3:8)));G.cam.position.copy(G.camP);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake;G.cam.position.y+=(Math.random()-.5)*G.shake}G.cam.lookAt(tgt);
  G.sun.position.set(p.x+40,p.y+70,p.z+25);G.sun.target.position.copy(p);
  /* prompt, goal and minimap, a few times a second */
- G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();drawMini()}
+ G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();syncPeers();drawMini()}
  G.R.render(G.scene,G.cam)}
 function drawMini(){const cv=G.ui.querySelector('.gMiniW canvas'),x=cv.getContext('2d');x.save();drawMap(x,cv.width,cv.height,G.me.o.position.x,G.me.o.position.z,2.2,false);
  if(G.goalP){const dx=G.goalP.x-G.me.o.position.x,dz=G.goalP.z-G.me.o.position.z,d=Math.hypot(dx,dz);if(d*2.2>cv.width/2-14){const a=Math.atan2(dz,dx),r=cv.width/2-16;x.translate(cv.width/2+Math.cos(a)*r,cv.height/2+Math.sin(a)*r);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.fillStyle='#ffd65a';x.fill();x.strokeStyle='#2a1a00';x.lineWidth=2;x.stroke()}}x.restore()}
 
-window.nkGame={open,close,_g:()=>G,_rig:n=>getRig(n),_play:play};
+window.nkGame={open,close,live:liveInfo,_g:()=>G,_rig:n=>getRig(n),_play:play,_room:r=>{RM=r}};
 
 /* ---------- the entrance in Nikol's portal ---------- */
 const btn=()=>{if(A.hidden)return;const hi=A.querySelector('.nkHi');if(!hi||A.querySelector('.nkNewG'))return;const b=document.createElement('button');b.type='button';b.className='nkNewG';b.innerHTML='<i>🧙‍♀️</i><span><small>Ново · истински 3D герои, кратки уроци, битки с отговори</small><b>Приключението на знанието</b></span><em>Играй ›</em>';b.addEventListener('click',open);hi.after(b);css()};
