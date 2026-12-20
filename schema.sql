@@ -4,7 +4,7 @@
 create table if not exists public.members (email text primary key, profile text not null unique);
 insert into public.members(email, profile) values
   ('YOUR_EMAIL@example.com', 'krisg'),
-  ('NIKOL_EMAIL@example.com', 'nikol')
+  ('aikidokris36@abv.bg', 'nikol')
 on conflict (email) do update set profile = excluded.profile;
 alter table public.members enable row level security;
 create policy "members read self" on public.members for select to authenticated
