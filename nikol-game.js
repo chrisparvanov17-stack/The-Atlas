@@ -107,7 +107,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797896403';
+const V='?v=1797896465';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -2080,7 +2080,7 @@ const WEAR={top:[['def','Основна туника','🙂'],['tee','Тенис
  wings:[['def','Като героя','🙂'],['off','Без криле','🚫'],['on','Крилца на фея','🦋',90]],
  pearls:[['def','Като героя','🙂'],['off','Без перли','🚫'],['on','Перли','📿',50]]};
 const WCOL={pink:{hue:335,sk:['#f3a3bd','#f6b2c8','#f7b8cc'],tu:'#ffadc6',bo:'#ee8fae'},blue:{hue:205,sk:['#7fb8ff','#a9d2ff','#e3f1ff'],tu:'#cfe6ff',bo:'#5c8fe0'},green:{hue:140,sk:['#7fdc8f','#b6f0a8','#fff6c9'],tu:'#d8ffd0',bo:'#4fb46a'},purple:{hue:275,sk:['#b98cff','#d3b6ff','#f1e6ff'],tu:'#e4d2ff',bo:'#9a63f0'},gold:{hue:45,sk:['#f7d36a','#fbe39a','#fff4cf'],tu:'#fff0b8',bo:'#e0a830'},red:{hue:355,sk:['#e8505b','#f07a82','#ffd6d9'],tu:'#ffc2c7',bo:'#c0303c'},mint:{hue:165,sk:['#7fe0c4','#b4f0de','#effff9'],tu:'#d2fff2',bo:'#3fb894'},dark:{dark:1,sk:['#3a3352','#4a4266','#8a7fb0'],tu:'#6c5f96',bo:'#2a2440'}};
-const wear=()=>{const g=ST().g2;if(!g.wown){g.wown={};for(const k in (g.wear||{}))g.wown[k+':'+g.wear[k]]=1}return g.wear||(g.wear={})};
+const wear=()=>{const g=ST().g2;if(!g.wown){g.wown={};for(const k in (g.wear||{}))g.wown[k+':'+g.wear[k]]=1}if(!g.dressRef){g.dressRef=1;let back=0;[['ice',120],['petti',150],['royal',200]].forEach(([v,pr])=>{if(g.wown['dress:'+v]){back+=pr;delete g.wown['dress:'+v]}});if(g.wear&&g.wear.dress)delete g.wear.dress;if(back){ST().tok=(ST().tok||0)+back;setTimeout(()=>{try{toast(`👗 Роклите вече са готови костюми. Върнахме ти ${back} 🪙 за купените рокли.`,5000)}catch(e){}},1500)}try{save()}catch(e){}}return g.wear||(g.wear={})};
 function wearSt(hero,w0){if(hero!=='classic')return null;const w=w0||wear(),base=STYLE[hero]||{};if(!Object.values(w).some(v=>v&&v!=='def'))return null;const w2=w;const st=Object.assign({},base),c=WCOL[w.col];
  const dress=null;st.top=w.top&&w.top!=='def'?w.top:null;st.bot=w.bot&&w.bot!=='def'?w.bot:null;st.shoe=w.shoe&&w.shoe!=='def'?w.shoe:null;if(c&&!c.dark)st.tc=c.sk[0];if(c&&c.dark)st.tc='#3a3352';
  if(dress==='none'){delete st.skirt;delete st.gown;delete st.tulle;delete st.bows;delete st.short}
@@ -2127,7 +2127,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9&&!(m.calm>performance.now())){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);ghostTick(dt);itemsTick();treasureTick();dungeonTick();motesTick(dt);funTick(dt);if((G.t|0)!==G.ut){G.ut=G.t|0;unlTick();pagTick();foodTick();ghostFights();autoJoin();climbTick()}petTick(dt);actTick(dt);mountTick();const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);ghostTick(dt);itemsTick();treasureTick();dungeonTick();motesTick(dt);funTick(dt);if((G.t|0)!==G.ut){G.ut=G.t|0;if(!G2().dressRef)wear();unlTick();pagTick();foodTick();ghostFights();autoJoin();climbTick()}petTick(dt);actTick(dt);mountTick();const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>320)c.position.x=-320});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
