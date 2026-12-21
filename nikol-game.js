@@ -55,7 +55,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797848205';
+const V='?v=1797849403';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 const glb=(url,prog)=>GL[url]||(GL[url]=new Promise((ok,no)=>{loader=loader||new T.GLTFLoader();loader.load(url+V,ok,prog,e=>{delete GL[url];no(e)})}));
@@ -166,7 +166,7 @@ function shrineLook(s){const st=api().stars(s.l),lk=locked(s);if(s.lb)s.g.remove
 /* ---------- building one land ---------- */
 function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646+1;const L=makeH(ld,sd);L.ld=ld;L.id=id;L.group=new T.Group();L.col=[];L.spots=[];L.mons=[];L.npcs=[];L.anim=[];L.portals=[];L.shrines=[];L.boss=null;
  const r=L.rnd,add=(o,x,z,ry=0,y)=>{if(!o)return null;o.position.set(x,y??L.H(x,z),z);o.rotation.y=ry;L.group.add(o);return o},solid=(x,z,rr)=>L.col.push({x,z,r:rr});
- const free=(x,z,d=7)=>L.pathD(x,z)>d&&L.flats.every(f=>Math.hypot(x-f.x,z-f.z)>f.r+4)&&Math.hypot(x,z)<126&&(!L.lake||Math.hypot(x-L.lake.x,z-L.lake.z)>L.lake.r+3)&&L.col.every(c=>Math.hypot(x-c.x,z-c.z)>c.r+1.5);
+ const free=(x,z,d=7)=>L.pathD(x,z)>d&&L.flats.every(f=>Math.hypot(x-f.x,z-f.z)>f.r+4)&&Math.hypot(x,z)<126&&(!L.lake||Math.hypot(x-L.lake.x,z-L.lake.z)>L.lake.r+3)&&L.col.every(c=>Math.hypot(x-c.x,z-c.z)>c.r+1.5);L.free=free;
  const B=n=>KIT[`building_${n}_${ld.b}`]?`building_${n}_${ld.b}`:`building_${n}_blue`;
  const house=(n,x,z,ry,s=5)=>{const o=kit(KIT[B(n)]?B(n):`building_${n}_blue`,s);if(!o)return null;add(o,x,z,ry);solid(x,z,o.userData.r*.85);return o};
  if(id==='hub'){
@@ -227,7 +227,7 @@ function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCod
  const npc=async(model,x,z,nm,ico,lines,act)=>{const g=await getRig(model);g.o.scale.setScalar(1);g.o.position.set(x,L.H(x,z),z);g.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(g.o);play(g,'idle');const lb=label(ico+' '+nm,null,'#ffe27a');lb.position.set(0,3.4,0);g.o.add(lb);const n={g,x,z,nm,ico,lines,act,lb};L.npcs.push(n);solid(x,z,.8);return n};
  L.ready=(async()=>{
   if(id==='hub'){await npc('knight',4,9,'Майстор Боян','🛡️',null,'boyan');await npc('rogue',L.shop.x-3,L.shop.z-2,'Търговката Ива','🛍️',['Добре дошла в моя магазин! Тук можеш да смениш героя си.'],'shop');await npc('barbarian',L.forge.x,L.forge.z,'Ковачът Митко','🔨',['Здравей, юначке! При мен ще намериш по-силни оръжия и брони. Научените уроци отключват по-добрата екипировка.'],'forge');await npc('rogue_hooded',L.arena.x+3,L.arena.z-2,'Треньорът Груди','⚔️',['Арената е място за повторение. Пет въпроса от научените уроци. Готова ли си?'],'arena')}
-  else{const v=L.village;const tn=await npc(['nature','math','hist'].includes(ld.id)?'knight':'mage',v.x+4,v.z+3,SCHOOL[ld.sub]?.t||'Учителят','🎓',null,'trainer');tn.bang=label('❗',null,'#ffe27a');tn.bang.position.set(0,4.6,0);tn.bang.visible=false;tn.g.o.add(tn.bang)}
+  else{const v=L.village;const tn=await npc(['nature','math','hist'].includes(ld.id)?'knight':'mage',v.x+4,v.z+3,SCHOOL[ld.sub]?.t||'Учителят','🎓',null,'trainer');tn.bang=label('❗',null,'#ffe27a');const qd=QDEF[ld.id];if(qd){const qn=await npc(qd.model,v.x-6,v.z+5,qd.nm,qd.ico,null,'quest');qn.bang=label('❗',null,'#7ae0ff');qn.bang.position.set(0,4.6,0);qn.bang.visible=false;qn.g.o.add(qn.bang)}tn.bang.position.set(0,4.6,0);tn.bang.visible=false;tn.g.o.add(tn.bang)}
   /* wandering monsters in subject lands */
   if(ld.sub){const types=['skeleton_minion','skeleton_rogue','skeleton_mage','skeleton_minion'];const n=6+landLes(ld).length;
    for(let i=0,tries=0;i<n&&tries<300;tries++){const a=r()*Math.PI*2,d=25+r()*95,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,6)||Math.hypot(x-L.spawn.x,z-L.spawn.z)<30||L.shrines.some(s=>Math.hypot(x-s.x,z-s.z)<14))continue;const m=await spawnMon(L,types[i%types.length],x,z);i++}
@@ -251,6 +251,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gGoal{background:rgba(20,16,40,.66);backdrop-filter:blur(6px);border:2px solid rgba(255,214,90,.7);border-radius:16px;padding:8px 14px;min-height:44px;text-align:left}
 #nkG .gGoal small{display:block;font-size:12px;color:#ffd65a;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 #nkG .gGoal b{font-size:16px}
+#nkG .gGoal .gQ{display:block;font-style:normal;font-size:13px;font-weight:700;color:#bfe8ff;margin-top:3px;border-top:1px solid rgba(255,255,255,.18);padding-top:3px}
 #nkG .gMiniW{position:absolute;right:14px;top:14px;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,214,90,.85);box-shadow:0 6px 20px rgba(0,0,0,.35);background:#234;padding:0}
 #nkG .gMiniW canvas{width:100%;height:100%;display:block}
 #nkG .gMiniW span{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(20,16,40,.75);border-radius:9px;padding:1px 8px;font-size:12px;font-weight:800}
@@ -366,7 +367,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  const hemi=new T.HemisphereLight('#dff1ff','#5d6b3a',.7),sun=new T.DirectionalLight('#fff3d6',1.15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0006;scene.add(hemi,sun,sun.target);
  Object.assign(G,{R,scene,cam,sun,hemi,cv});
  G.me=await getRig(ST().g2.hero);scene.add(G.me.o);play(G.me,'idle');
- const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b></button></div>
+ const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b><em class="gQ" hidden></em></button></div>
  <button class="gMiniW" type="button" data-g="map" aria-label="Голяма карта (M)"><canvas width="300" height="300"></canvas><span>🗺️ M</span></button>
  <div class="gStat"><div class="gLv" title="Ниво"><b></b></div><div><div class="gHp" aria-label="Живот"></div><div class="gCoin"></div></div></div>
  <button class="gBag" type="button" data-g="bag" aria-label="Чанта (B)">🎒<small>B</small></button>
@@ -418,6 +419,7 @@ function gain(xp,tok,pos){const s=ST(),l0=lvl();s.xp+=xp;if(tok){s.tok+=tok;s.to
 function goalCalc(){const s=ST(),L=LESS(),plan=(s.plan?.keys||[]).map(k=>L.find(l=>l.k===k)).filter(l=>l&&!ok2(l));
  if(!s.g2.intro)return {txt:'Говори с Майстор Боян на площада',land:'hub',kind:'npc',key:'boyan',hint:'Новата история'};
  if(plan.length){const l=plan[0];return {txt:`Научи „${l.n}“`,hint:'📅 За училище',land:landOf(l.k)?.id,kind:'shrine',key:l.k}}
+ const cq=G?.L&&QDEF[G.L.id]?qState(G.L.id):'none';if(cq==='ready')return {txt:`Вземи наградата от ${QDEF[G.L.id].nm}`,hint:'📜 Квест',land:G.L.id,kind:'npc',key:'quest'};
  const tl=LANDS.find(ld=>ld.sub&&teachable(ld).length);if(tl)return {txt:`Иди при ${SCHOOL[tl.sub].t} за ново заклинание`,hint:`🎓 ${tl.n}`,land:tl.id,kind:'npc',key:'trainer'};
  const ready=LANDS.find(ld=>ld.sub&&!s.g2.saved[ld.id]&&landLes(ld).length&&pct(ld)>=1);if(ready)return {txt:`Победи ${ready.foe}`,hint:`⚔️ ${ready.n}`,land:ready.id,kind:'boss'};
  const cur=G?.L?.ld?.sub,l=L.find(l=>!ok2(l)&&l.s===cur)||L.find(l=>!ok2(l));if(l)return {txt:`Научи „${l.n}“ и вземи ★★`,hint:`${landOf(l.k)?.i||''} ${landOf(l.k)?.n||''}`,land:landOf(l.k)?.id,kind:'shrine',key:l.k};
@@ -477,6 +479,7 @@ function talk(ico,nm,lines,done,btns){if(!G)return;let i=0,typing=null;const box
  G.busy={key:k=>{if(k==='e'||k==='enter'||k===' ')next()},esc:fin};show();prompt(null)}
 function talkNpc(n){const L=G.L;play(n.g,'use',{once:true});n.g.o.rotation.y=Math.atan2(G.me.o.position.x-n.x,G.me.o.position.z-n.z);
  if(n.act==='trainer')return openTrainer(n);
+ if(n.act==='quest')return talkQuest(n);
  if(n.act==='boyan')return talkBoyan();
  if(n.act==='forge')return talk(n.ico,n.nm,n.lines,null,[['🔨 Покажи екипировката',()=>openForge()],['Не сега']]);
  if(n.act==='shop')return talk(n.ico,n.nm,n.lines,null,[['Покажи героите',()=>openBag('hero')],['Не сега']]);
@@ -582,7 +585,7 @@ async function guardian(s){const p=s.g.position,a=Math.atan2(G.me.o.position.x-p
   if(G.L.castle&&pct(G.L.ld)>=1&&!ST().g2.saved[G.L.id])setTimeout(async()=>{await spawnBoss(G.L);toast(`👑 ${G.L.ld.foe} излезе от замъка!<div style="font-size:14px;font-weight:600">Всички светилища светят. Иди и върни кристала!</div>`,4000);goal(true)},1800);
   return {big:won?'🏆':'💪',h:won?'Пазителят е победен!':'Почти успя!',p:won?`${score} от ${n} верни. +${tok} 🪙`+(mastered()>mb?' · Чудовищата наоколо станаха по-силни, но и ти също!':'')+(tch?` · 🎓 ${SCHOOL[G.L.ld.sub]?.t} в селото има ново заклинание за теб!`:''):`${score} от ${n} верни. За ★★ трябват поне ${Math.ceil(n*.75)}. Прочети свитъка още веднъж и опитай пак.`,stars:after,unlock:ns,again:!won?()=>lessonCards(s):null}}})}
 function battleMon(m){if(m.st==='dead'||G.busy)return;if(m.boss)return bossBattle(m);const qs=qpool(G.L.ld.sub,40);if(!qs.length)return;const f=foeStats();m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;
- battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){const t=8+tier()*2;gain(0,t,m.g.o.position);try{if([...(G.others?.values()||[])].some(o=>o.r&&o.r.o.position.distanceTo(G.me.o.position)<25))RM?.emit?.('g2help',{land:G.L.id,n:api().prof?.()?.n||''})}catch(e){}return {big:'✨',h:'Победа!',p:`Скелетът се разпадна. +${t} 🪙 · Всеки отговор е повторение, а повторението пази знанието.`}}return null}})}
+ battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){questEv('kill');const t=8+tier()*2;gain(0,t,m.g.o.position);try{if([...(G.others?.values()||[])].some(o=>o.r&&o.r.o.position.distanceTo(G.me.o.position)<25))RM?.emit?.('g2help',{land:G.L.id,n:api().prof?.()?.n||''})}catch(e){}return {big:'✨',h:'Победа!',p:`Скелетът се разпадна. +${t} 🪙 · Всеки отговор е повторение, а повторението пази знанието.`}}return null}})}
 function bossBattle(m){const qs=qpool(G.L.ld.sub,60),f=foeStats(true);m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;G.maxHp=maxHp();G.hp=G.maxHp;
  battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST();s.g2.saved[G.L.id]=1;save();gain(0,120,m.g.o.position);G.L.boss=null;tint();goal(true);
   setTimeout(()=>{snd('win');play(G.me,'cheer',{once:true})},300);
@@ -622,6 +625,53 @@ function cast(m,sp,dmg,hit){const me=G.me.o;play(G.me,'cast',{once:true,ts:1.2})
 function strike(m,soft,dmg=1){play(m.g,'cast',{once:true});setTimeout(()=>{if(!G)return;snd('hurt');play(G.me,'hit',{once:true});if(!soft){G.hp=Math.max(0,G.hp-dmg);hud()}floatAt(G.me.o.position.clone().add(new T.Vector3(0,2,0)),soft?'💭':`-${dmg} ❤️`,'#ff7a8a');G.shake=.35},420)}
 function lose(m){play(G.me,'die',{once:true,hold:true});toast('💫 Падна! Връщаш се при портала. Нищо не губиш. Купи по-силна броня при ковача или научи нов урок за ново заклинание.',3600);m.st='wander';setTimeout(()=>{if(!G)return;G.hp=G.maxHp;G.me.lock=0;G.me.name='';const L=G.L;G.me.o.position.set(L.spawn.x,L.H(L.spawn.x,L.spawn.z),L.spawn.z);play(G.me,'idle');G.busy=null;hud()},2000)}
 function respawn(m){const L=G.L;setTimeout(()=>{if(G?.L===L&&L.ld.sub)spawnMon(L,m.type,m.home.x,m.home.z).then(n=>play(n.g,'spawn',{once:true}))},45000)}
+
+/* ---------- villager quests: small tasks that lead to the next lesson ---------- */
+const QDEF={
+ geo:{nm:'Капитан Вълчо',ico:'⚓',model:'barbarian',it:'🧭',itn:'части от компаса',itc:'#7ae0ff',n:5,
+  hi:'Ахой, малка изследователко! Бурята разпиля частите на моя компас из цялата земя. Без него корабът ми не може да тръгне.'},
+ nature:{nm:'Баба Билка',ico:'🌿',model:'rogue',it:'🌿',itn:'лечебни билки',itc:'#7bdc6a',n:6,
+  hi:'Ох, детето ми, Забравата изсуши градината ми. Ще ми помогнеш ли да събера лечебни билки из гората?'},
+ bel:{nm:'Поетът Стихо',ico:'📜',model:'rogue',it:'📜',itn:'изгубени страници',itc:'#ffd9a8',n:5,
+  hi:'Вятърът отнесе страниците на новата ми приказка! Без тях историята няма край. Ще ги намериш ли?'},
+ math:{nm:'Сметчо Търговецът',ico:'🧮',model:'barbarian',it:'🔢',itn:'числови кристала',itc:'#d8b4ff',n:5,
+  hi:'Моите числови кристали се разпиляха! Без тях не мога да броя стоката си. Помогни ми да ги събера.'},
+ hist:{nm:'Пазителят на свитъци',ico:'🏺',model:'rogue',it:'🏺',itn:'древни монети',itc:'#ffcf6a',n:5,
+  hi:'В тази земя са заровени древни монети от времето на царете. Събери ги, за да ги покажем в музея!'},
+ eng:{nm:'Mr. Tom the Postman',ico:'✉️',model:'rogue',it:'✉️',itn:'изгубени писма',itc:'#9ad0ff',n:5,
+  hi:'Hello! Аз съм пощальонът. Вятърът разпиля писмата ми. Ще ми помогнеш ли да ги намеря?'}};
+const QS=()=>{const g=ST().g2;return g.q=g.q||{}};
+const qOfLand=id=>{const q=QS();return q[id]=q[id]||{st:0,n:0}};
+const nextLes=ld=>landLes(ld).find(l=>!ok2(l));
+const today2=()=>new Date().toISOString().slice(0,10);
+function qStep(id){const q=qOfLand(id),d=QDEF[id],ld=land(id);if(!d)return null;
+ if(q.st===0)return {k:'get',txt:`Събери ${d.n} ${d.itn} ${d.it}`,need:d.n,rew:30};
+ if(q.st===1)return {k:'kill',txt:'Победи 3 чудовища в тази земя',need:3,rew:40};
+ if(q.st===2){const l=nextLes(ld);if(l)return {k:'les',txt:`Научи „${l.n}“ с ★★`,need:1,rew:60,l};q.st=3}
+ if(q.daily===today2())return null;
+ return {k:'kill',txt:'Задача за деня: победи 5 чудовища',need:5,rew:25,daily:1}}
+function qState(id){const q=qOfLand(id),st=qStep(id);if(!st)return 'none';if(!q.on)return 'offer';const done=st.k==='les'?ok2(st.l):q.n>=st.need;return done?'ready':'active'}
+function talkQuest(n){const id=G.L.id,d=QDEF[id],q=qOfLand(id),st=qStep(id),state=qState(id);
+ if(state==='none')return talk(d.ico,d.nm,['Благодаря ти за всичко! Днес нямам повече задачи. Ела пак утре!']);
+ if(state==='offer'){const lines=q.st===0?[d.hi,`Намери ${d.n} ${d.itn} ${d.it}. Светят и се въртят из земята. Картата (M) ще ти помогне.`]:q.st===1?['Ти си истинска героиня! Но чудовищата на Забравата плашат хората в селото.','Победи 3 от тях. Всеки верен отговор е заклинание!']:q.st===2?[`Чух, че в светилището наблизо има урок: „${st.l.n}“.`,'Научи го с ★★ и знанието ще върне цветовете на земята. Ще те наградя щедро!']:['Чудовищата пак се събраха край селото.','Победи 5 от тях днес и ще ти дам награда.'];
+  return talk(d.ico,d.nm,lines,null,[['✅ Приемам!',()=>{q.on=1;q.n=0;save();snd('open');toast(`📜 Нов квест: ${st.txt}`,2600);questTick(true);goal(true)}],['По-късно']])}
+ if(state==='active')return talk(d.ico,d.nm,[st.k==='les'?`Светилището на „${st.l.n}“ те чака. Следвай златния лъч!`:`Още малко! ${st.txt}: ${q.n} от ${st.need}.`]);
+ /* ready: reward */
+ const r=st.rew;talk(d.ico,d.nm,[q.st===0?'Ура! Всички части са тук! Ти си най-добрата изследователка!':q.st===1?'Селото отново е спокойно. Благодаря ти!':q.st===2?'Невероятно! Знанието светна отново. Гордея се с теб!':'Чудесна работа днес!',`Ето наградата ти: +${r} 🪙 и опит.`],()=>{
+  if(st.daily)q.daily=today2();else q.st++;q.on=0;q.n=0;save();gain(40,r,n.g.o.position);play(G.me,'cheer',{once:true});snd('win');clearItems();questTick(true);goal(true)})}
+function questEv(k){if(!G?.L)return;const id=G.L.id,q=qOfLand(id),st=qStep(id);if(!QDEF[id]||!st||!q.on||st.k!==k)return;if(q.n<st.need){q.n++;save();if(q.n>=st.need)toast(`✅ Квестът е готов! Върни се при ${QDEF[id].ico} ${QDEF[id].nm}.`,2600);questTick(true)}}
+function clearItems(){const L=G?.L;if(L?.items){L.items.forEach(i=>L.group.remove(i.o));L.items=null}}
+function spawnItems(L){const d=QDEF[L.id],q=qOfLand(L.id);L.items=[];if(!L.free)return;let r=(L.id.length*7919+(q.st+1)*104729)%2147483647||7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+ for(let k=0,t=0;k<d.n-q.n&&t<400;t++){const a=rnd()*Math.PI*2,dd=20+rnd()*100,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(!L.free(x,z,3)||L.items.some(i=>Math.hypot(i.x-x,i.z-z)<18))continue;
+  const o=new T.Group();const gem=new T.Mesh(new T.OctahedronGeometry(.55,0),new T.MeshStandardMaterial({color:d.itc,emissive:d.itc,emissiveIntensity:.6,roughness:.3}));gem.position.y=1.3;o.add(gem);const gl=glow(d.itc,3);gl.position.y=1.3;o.add(gl);const lb=label(d.it,null,'#fff');lb.position.y=2.6;lb.scale.multiplyScalar(.45);o.add(lb);
+  o.position.set(x,L.H(x,z),z);L.group.add(o);L.items.push({o,gem,x,z});k++}}
+function questTick(force){const L=G?.L;if(!L||!QDEF[L.id])return;const q=qOfLand(L.id),st=qStep(L.id),state=qState(L.id);
+ const n=L.npcs.find(n=>n.act==='quest');if(n?.bang){n.bang.visible=state==='offer'||state==='ready';}
+ const el=G.ui.querySelector('.gQ');if(el){const show=q.on&&st;el.hidden=!show;if(show)el.textContent=state==='ready'?`📜 Готово! Върни се при ${QDEF[L.id].nm}`:`📜 ${st.txt}${st.k==='les'?'':` · ${q.n}/${st.need}`}`}
+ if(q.on&&st?.k==='get'&&state==='active'&&!L.items)spawnItems(L);
+}
+function itemsTick(){const L=G?.L;if(!L?.items)return;const p=G.me.o.position,t=performance.now()/1000;for(const i of [...L.items]){i.gem.rotation.y=t*2;i.gem.position.y=1.3+Math.sin(t*2+i.x)*.25;
+  if(Math.hypot(p.x-i.x,p.z-i.z)<2.6){L.group.remove(i.o);L.items.splice(L.items.indexOf(i),1);snd('coin');floatAt(p.clone().add(new T.Vector3(0,2,0)),`+1 ${QDEF[L.id].it}`,'#bfe8ff');questEv('get')}}}
 
 /* ---------- the school teacher ---------- */
 function openTrainer(n){if(!G||G.busy)return;const ld=G.L.ld,sc=SCHOOL[ld.sub];if(!sc)return;const tot=landLes(ld).length;
@@ -732,7 +782,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);itemsTick();const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>180)c.position.x=-180});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
@@ -744,7 +794,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
  if(!G.camP)G.camP=cp.clone();G.camP.lerp(cp,Math.min(1,dt*(G.battleCam?3:8)));G.cam.position.copy(G.camP);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake;G.cam.position.y+=(Math.random()-.5)*G.shake}G.cam.lookAt(tgt);
  G.sun.position.set(p.x+40,p.y+70,p.z+25);G.sun.target.position.copy(p);
  /* prompt, goal and minimap, a few times a second */
- G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();syncPeers();trainerTick();drawMini()}
+ G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();syncPeers();trainerTick();questTick();drawMini()}
  G.R.render(G.scene,G.cam)}
 function drawMini(){const cv=G.ui.querySelector('.gMiniW canvas'),x=cv.getContext('2d');x.save();drawMap(x,cv.width,cv.height,G.me.o.position.x,G.me.o.position.z,2.2,false);
  if(G.goalP){const dx=G.goalP.x-G.me.o.position.x,dz=G.goalP.z-G.me.o.position.z,d=Math.hypot(dx,dz);if(d*2.2>cv.width/2-14){const a=Math.atan2(dz,dx),r=cv.width/2-16;x.translate(cv.width/2+Math.cos(a)*r,cv.height/2+Math.sin(a)*r);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.fillStyle='#ffd65a';x.fill();x.strokeStyle='#2a1a00';x.lineWidth=2;x.stroke()}}x.restore()}
