@@ -58,10 +58,17 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797850473';
+const V='?v=1797851463';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
-const glb=(url,prog)=>GL[url]||(GL[url]=new Promise((ok,no)=>{loader=loader||new T.GLTFLoader();loader.load(url+V,ok,prog,e=>{delete GL[url];no(e)})}));
+/* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
+const PV='?p=1';/* bump only when the models change */const PACK='atlas-g2-pack'+PV;const hasCache=()=>typeof caches!=='undefined';
+async function packed(url){if(!hasCache())return false;try{const c=await caches.open(PACK);return !!(await c.match(url+PV))}catch(_){return false}}
+async function getBuf(url){if(hasCache()){try{const c=await caches.open(PACK);let r=await c.match(url+PV);if(!r){const f=await fetch(url+PV);if(!f.ok)throw new Error(url);await c.put(url+PV,f.clone());r=f}return await r.arrayBuffer()}catch(e){}}const f=await fetch(url+PV);if(!f.ok)throw new Error(url);return f.arrayBuffer()}
+const glb=(url)=>GL[url]||(GL[url]=(async()=>{const buf=await getBuf(url);loader=loader||new T.GLTFLoader();return await new Promise((ok,no)=>loader.parse(buf,'',ok,no))})().catch(e=>{delete GL[url];throw e}));
+const PACKFILES=()=>['assets/world/world.glb',...CHARS.map(n=>'assets/chars/'+n+'.glb')];
+async function packReady(){if(!hasCache())return true;for(const u of PACKFILES())if(!await packed(u))return false;return true}
+function cleanPacks(){if(!hasCache())return;caches.keys().then(ks=>ks.forEach(k=>{if(k.startsWith('atlas-g2-pack')&&k!==PACK)caches.delete(k)})).catch(()=>{})}
 const CHARS=['mage','knight','rogue_hooded','barbarian','skeleton_minion','skeleton_warrior','skeleton_mage','skeleton_rogue','rogue'];
 let KIT=null;
 async function loadAll(onp){await libs();let done=0;const all=['world',...CHARS];const tick=()=>onp?.(++done/all.length);
@@ -261,6 +268,16 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gGoal{background:rgba(20,16,40,.66);backdrop-filter:blur(6px);border:2px solid rgba(255,214,90,.7);border-radius:16px;padding:8px 14px;min-height:44px;text-align:left}
 #nkG .gGoal small{display:block;font-size:12px;color:#ffd65a;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 #nkG .gGoal b{font-size:16px}
+#nkG .gXp{margin:4px 0 12px;font-size:14px}#nkG .gXp .bar{height:10px;border-radius:6px;background:#e7dcc6;overflow:hidden;margin-top:5px}#nkG .gXp .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),#ffd65a)}
+#nkG .gSpG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#nkG .gSpC{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px;border-radius:16px;background:#f6efe1;border:2px solid #e3d6bd;color:#2a2340;min-height:44px;cursor:pointer}
+#nkG .gSpC .art{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff 0,var(--c) 55%,#2a2340 100%);box-shadow:0 0 18px var(--c)}
+#nkG .gSpC .art i{font-style:normal;font-size:46px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#nkG .gSpC.can .art{animation:gSpPulse 1.2s ease-in-out infinite}#nkG .gSpC.can{border-color:var(--c)}#nkG .gSpC.lock{opacity:.55;cursor:default}#nkG .gSpC.lock .art{filter:grayscale(.85)}
+#nkG .gSpC b{font-size:15px}#nkG .gSpC small{font-size:12px;line-height:1.3;color:#5a5070}#nkG .gSpC em{font-style:normal;font-weight:800;font-size:13px;color:#7b4cc9}
+@keyframes gSpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#nkG .gSpC.can .art{animation:none}}
+
 #nkG .gInv{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:30;background:rgba(20,16,40,.9);border:2px solid #7ae0ff;border-radius:16px;padding:10px 14px;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;max-width:min(360px,92vw)}
 #nkG .gInv div{display:flex;gap:8px}
 
@@ -363,6 +380,23 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gJoy{position:absolute;left:24px;bottom:100px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none}
 #nkG .gJoy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
 #nkG .gJump{position:absolute;right:104px;bottom:24px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.18);font-size:24px}
+@media (pointer:coarse){#nkG kbd{display:none}}
+/* phones: everything smaller and tighter so the world stays visible */
+@media (max-width:640px),(max-height:520px){
+#nkG .gCard{border-radius:18px;padding:14px 14px;max-height:calc(100% - 8px)}#nkG .gOv{padding:6px}
+#nkG .gCard h2{font-size:20px;margin:4px 0}#nkG .gCard .tx,#nkG .gCard .rem{font-size:15px!important;line-height:1.4}#nkG .gCard p{font-size:14px}
+#nkG .gBook .tabs{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 8px}#nkG .gBook .tabs button{flex:none;padding:6px 10px;font-size:13px;min-height:36px}
+#nkG .gBat{padding:10px 10px;border-radius:16px;bottom:6px;width:calc(100% - 12px);max-height:62%;overflow:auto}
+#nkG .gBat .top{font-size:12px}#nkG .gSp{gap:4px;margin-bottom:6px}#nkG .gSp button{min-width:54px;padding:4px 5px;font-size:10px;border-width:2px}#nkG .gSp button i{font-size:20px}#nkG .gSp button span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nkG .gBat h3,#nkG .gBat .q{font-size:16px!important}#nkG .gAns button{min-height:42px;font-size:14px;padding:8px}
+#nkG .gTalk{bottom:6px;width:calc(100% - 12px);min-height:0;padding:10px 12px 10px 12px;border-radius:16px}#nkG .gTalk .pt{display:none}#nkG .gTalk p{font-size:15px}
+#nkG .gGoalW{left:8px;top:8px;max-width:calc(100% - 120px)}#nkG .gGoal{padding:5px 9px;border-radius:12px;min-height:0}#nkG .gGoal small{font-size:10px}#nkG .gGoal b{font-size:13px;line-height:1.25}#nkG .gGoal .gQ{font-size:11px}
+#nkG .gMiniW{width:92px!important;height:92px!important;right:8px;top:8px}
+#nkG .gBag{width:56px;height:56px;font-size:26px;right:10px;bottom:10px}
+#nkG .gSpC .art{width:58px;height:58px}#nkG .gSpC .art i{font-size:32px}#nkG .gSpG{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}#nkG .gSpC{padding:7px}#nkG .gSpC small{display:none}
+#nkG .gMap .hd{flex-wrap:wrap;gap:4px;padding:6px}#nkG .gMap .hd .gB{padding:6px 9px;font-size:13px;min-height:36px}#nkG .gMap .lg{font-size:11px;padding:4px 8px}#nkG .gMap .lands{max-height:90px}
+#nkG .gInv{top:60px}#nkG.inBat .gMiniW{display:none}#nkG .gToast{font-size:15px!important;padding:8px 12px!important}
+}
 @media (max-width:640px){#nkG .gMiniW{width:110px;height:110px}#nkG .gGoalW{max-width:calc(100% - 140px)}#nkG .gGoal b{font-size:14px}#nkG .gCard h2{font-size:23px}#nkG .gCard .tx,#nkG .gCard .rem{font-size:17px}#nkG .gAns{grid-template-columns:1fr}#nkG .gTalk{padding-left:18px;padding-top:70px}#nkG .gTalk .pt{width:52px;height:52px;font-size:28px;top:10px}}
 .nkNewG{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:16px 18px;border:0;border-radius:22px;cursor:pointer;color:#fff;text-align:left;background:linear-gradient(120deg,#2b1d6b,#6b3fd1 55%,#ff8a5b);box-shadow:0 10px 30px rgba(80,40,160,.35);font:inherit}
 .nkNewG i{font-size:42px;font-style:normal}.nkNewG b{display:block;font-size:20px}.nkNewG small{display:block;opacity:.9}.nkNewG em{margin-left:auto;font-style:normal;background:#ffd65a;color:#2a1a00;font-weight:900;border-radius:14px;padding:8px 14px;white-space:nowrap}
@@ -370,9 +404,12 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 
 /* ---------- open and close ---------- */
 async function open(){if(G)return;css();const root=document.createElement('div');root.id='nkG';root.setAttribute('role','application');root.setAttribute('aria-label','Новото приключение');
- root.innerHTML=`<div class="gLoad"><div><div style="font-size:64px">🧙‍♀️</div><b style="font-size:22px">Отваряме портала…</b><div class="bar"><i></i></div><p style="opacity:.7;font-size:14px;margin-top:12px">Първият път зарежда около 6 MB</p></div></div>`;document.body.append(root);document.body.style.overflow='hidden';
+ root.innerHTML=`<div class="gLoad"><div><div style="font-size:64px">🧙‍♀️</div><b style="font-size:22px">Отваряме портала…</b><div class="bar"><i></i></div><p style="opacity:.7;font-size:14px;margin-top:12px">Подготвяме света…</p></div></div>`;document.body.append(root);document.body.style.overflow='hidden';
  G={root,keys:{},joy:{x:0,y:0},busy:null,t:0,hp:maxHp(),maxHp:maxHp(),yaw:0,pitch:.42,dist:13,cam:null,goalT:0,regen:0};
- try{await loadAll(p=>{const b=root.querySelector('.gLoad .bar i');if(b)b.style.width=Math.round(p*100)+'%'})}catch(e){console.error('nkGame load',e);root.querySelector('.gLoad').innerHTML='<div><b>Не успях да заредя играта.</b><p>Провери интернета и опитай пак.</p><button class="gB" type="button" data-gx="1">Затвори</button></div>';root.querySelector('[data-gx]').onclick=close;return}
+ cleanPacks();if(!await packReady()){const L0=root.querySelector('.gLoad');L0.innerHTML=`<div style="max-width:420px;padding:0 18px"><div style="font-size:64px">🎒</div><b style="font-size:24px">Изтегли играта</b><p style="font-size:16px;line-height:1.5;margin:10px 0 16px">Преди първото приключение изтегли пакета с героите и световете (около 7 MB). После играта тръгва веднага и не засича, дори при слаб интернет.</p><button class="gB" type="button" data-pk="1" style="font-size:18px;padding:12px 22px">⬇️ Изтегли пакета</button> <button class="gB s" type="button" data-gx="1">По-късно</button></div>`;
+  L0.querySelector('[data-gx]').onclick=close;await new Promise(res=>L0.querySelector('[data-pk]').onclick=res);if(!G)return;
+  L0.innerHTML=`<div><div style="font-size:64px">⬇️</div><b style="font-size:22px">Изтегляме пакета…</b><div class="bar"><i></i></div><p class="pp" style="opacity:.75;font-size:14px;margin-top:12px">0%</p></div>`}
+ try{await loadAll(p=>{const b=root.querySelector('.gLoad .bar i');if(b)b.style.width=Math.round(p*100)+'%';const pp=root.querySelector('.gLoad .pp');if(pp)pp.textContent=Math.round(p*100)+'%'})}catch(e){console.error('nkGame load',e);root.querySelector('.gLoad').innerHTML='<div><b>Не успях да заредя играта.</b><p>Провери интернета и опитай пак.</p><button class="gB" type="button" data-gx="1">Затвори</button></div>';root.querySelector('[data-gx]').onclick=close;return}
  if(!G)return;
  const cv=document.createElement('canvas');cv.className='gC';root.prepend(cv);
  const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -534,54 +571,63 @@ function lessonCards(s){const L=window.atlasLessons[s.k],steps=L.steps||[],qs=qO
 
 /* ---------- growth: spells, gear and monsters that get stronger with you ---------- */
 const SPELLS=[
- {id:'spark',n:'Искра',i:'⚡',m:1,cd:0,need:0,c:'#ffe27a',d:'Бърз удар. Винаги готова.'},
- {id:'fire',n:'Огнена топка',i:'🔥',m:2,cd:2,need:1,c:'#ff7a3a',d:'Двоен удар.'},
- {id:'shield',n:'Щит',i:'🛡️',m:1,cd:3,need:2,c:'#7ad7ff',d:'Удар и щит: следващата грешка не те наранява.',fx:'shield'},
- {id:'heal',n:'Лечение',i:'💚',m:.5,cd:3,need:3,c:'#6cff9a',d:'Малък удар и връща 2 сърца.',fx:'heal'},
- {id:'ice',n:'Ледено копие',i:'❄️',m:2.5,cd:3,need:5,c:'#bfefff',d:'Силен удар.'},
- {id:'star',n:'Звездопад',i:'🌟',m:4,cd:4,need:7,c:'#fff3a0',d:'Много силен удар.'},
- {id:'dragon',n:'Драконов дъх',i:'🐉',m:6,cd:5,need:10,c:'#ff4d6d',d:'Най-силното заклинание.'}];
+ {id:'spark',a:'bolt',n:'Искра',i:'⚡',m:1,cd:0,need:0,c:'#ffe27a',d:'Бърз удар. Винаги готова.'},
+ {id:'fire',a:'bolt',n:'Огнена топка',i:'🔥',m:2,cd:2,need:1,c:'#ff7a3a',d:'Двоен удар.'},
+ {id:'shield',a:'wave',n:'Щит',i:'🛡️',m:1,cd:3,need:2,c:'#7ad7ff',d:'Удар и щит: следващата грешка не те наранява.',fx:'shield'},
+ {id:'heal',a:'wave',n:'Лечение',i:'💚',m:.5,cd:3,need:3,c:'#6cff9a',d:'Малък удар и връща 2 сърца.',fx:'heal'},
+ {id:'ice',a:'storm',n:'Ледено копие',i:'❄️',m:2.5,cd:3,need:5,c:'#bfefff',d:'Силен удар.'},
+ {id:'star',a:'storm',n:'Звездопад',i:'🌟',m:4,cd:4,need:7,c:'#fff3a0',d:'Много силен удар.'},
+ {id:'dragon',a:'summon',n:'Драконов дъх',i:'🐉',m:6,cd:5,need:10,c:'#ff4d6d',d:'Най-силното заклинание.'}];
 const WEAP=[{id:'w0',n:'Дървено оръжие',i:'🪵',atk:1,p:0,need:0},{id:'w1',n:'Желязно оръжие',i:'⚔️',atk:2,p:60,need:1},{id:'w2',n:'Кристално оръжие',i:'💎',atk:3,p:160,need:3},{id:'w3',n:'Огнено оръжие',i:'🔥',atk:4,p:320,need:5},{id:'w4',n:'Звездно оръжие',i:'🌟',atk:6,p:600,need:8}];
 const ARM=[{id:'a0',n:'Пътнически дрехи',i:'👕',hp:0,p:0,need:0},{id:'a1',n:'Кожена броня',i:'🦺',hp:1,p:50,need:1},{id:'a2',n:'Верижна ризница',i:'⛓️',hp:2,p:140,need:3},{id:'a3',n:'Кристална броня',i:'💠',hp:3,p:300,need:5},{id:'a4',n:'Драконова броня',i:'🐲',hp:5,p:550,need:8}];
 const mastered=()=>LESS().filter(ok2).length;
 /* every subject school has a teacher who teaches its own spells as you master its lessons */
+const SP=(id,n,i,a,m,cd,xp,c,d,fx,k)=>({id,n,i,a,m,cd,xp,c,d,fx,k:k||1});
+/* a: bolt (a magic shot), summon (a creature flies at the foe), swarm (many little creatures), storm (strikes from the sky), wave (a ring of power), quake (the ground shakes) */
 const SCHOOL={
  geo:{t:'Учителката Мира Компас',sp:[
-  {id:'g1',n:'Вихрушка на ветровете',i:'🌪️',m:1.5,cd:1,need:1,c:'#9fe8ff',d:'Вятър от четирите посоки. Удар ×1.5.'},
-  {id:'g2',n:'Вълна от океана',i:'🌊',m:2,cd:2,need:2,c:'#3fa8ff',d:'Удар ×2 и зашеметява: следващата грешка не те наранява.',fx:'stun'},
-  {id:'g3',n:'Вулканично изригване',i:'🌋',m:3,cd:3,need:3,c:'#ff6a2a',d:'Удар ×3.'},
-  {id:'g4',n:'Земетресение',i:'🗺️',m:4.5,cd:4,need:4,c:'#c89b5a',d:'Цялата земя се тресе. Удар ×4.5.'}]},
+  SP('g1','Вихрушка','🌪️','wave',1.5,1,20,'#9fe8ff','Вятърът от четирите посоки се завърта около врага.'),
+  SP('g2','Морската змия','🐍','summon',2,2,80,'#3fa8ff','Синя змия изскача от вълните и захапва. Зашеметява врага.','stun'),
+  SP('g3','Гръмотевичният орел','🦅','summon',2.5,3,160,'#ffe066','Орел от мълнии се спуска от облаците.'),
+  SP('g4','Вулканът','🌋','quake',3.5,4,260,'#ff6a2a','Земята се отваря и бълва огън.'),
+  SP('g5','Повелителят на океана','🐋','summon',5,5,400,'#2f7fff','Огромен кит се надига и стоварва вълна.')]},
  nature:{t:'Учителят Горан Листов',sp:[
-  {id:'n1',n:'Бодлив бръшлян',i:'🌿',m:1.5,cd:1,need:1,c:'#7bdc6a',d:'Удар ×1.5.'},
-  {id:'n2',n:'Цветен прашец',i:'🌸',m:1,cd:2,need:2,c:'#ffa8d8',d:'Малък удар и връща 2 сърца.',fx:'heal'},
-  {id:'n3',n:'Рояк пчели',i:'🐝',m:2.5,cd:3,need:3,c:'#ffd23a',d:'Удар ×2.5 и зашеметява.',fx:'stun'},
-  {id:'n4',n:'Пазителят на гората',i:'🌳',m:4.5,cd:4,need:4,c:'#2f9a46',d:'Древното дърво удря ×4.5.'}]},
+  SP('n1','Бодлив бръшлян','🌿','bolt',1.5,1,20,'#7bdc6a','Бодливи лиани се увиват около врага.'),
+  SP('n2','Рояк пчели','🐝','swarm',2,2,80,'#ffd23a','Цял рояк жужи и жили. Зашеметява.','stun'),
+  SP('n3','Мъдрата сова','🦉','summon',1,3,160,'#c9a77a','Совата лекува 2 сърца и клъвва врага.','heal'),
+  SP('n4','Горският вълк','🐺','summon',3,3,260,'#9aa4b8','Сребърен вълк скача от храстите.'),
+  SP('n5','Древният ент','🌳','quake',5,5,400,'#2f9a46','Вековното дърво тропва с корени.')]},
  bel:{t:'Учителката Вера Перова',sp:[
-  {id:'b1',n:'Летяща буква',i:'🔤',m:1.5,cd:1,need:1,c:'#ffd9a8',d:'Удар ×1.5.'},
-  {id:'b2',n:'Вълшебна запетая',i:'✒️',m:1.5,cd:2,need:2,c:'#b28cff',d:'Удар и щит: следващата грешка не те наранява.',fx:'shield'},
-  {id:'b3',n:'Приказен дракон',i:'📖',m:3,cd:3,need:3,c:'#ff8a5a',d:'Дракон излиза от книгата. Удар ×3.'},
-  {id:'b4',n:'Буря от думи',i:'💬',m:4.5,cd:4,need:4,c:'#ffef7a',d:'Удар ×4.5.'}]},
+  SP('b1','Летяща буква','🔤','bolt',1.5,1,20,'#ffd9a8','Буквите летят като стрели.'),
+  SP('b2','Мастиленият октопод','🐙','summon',2,2,80,'#7a5cff','Октопод пръска мастило. Щит за следващата грешка.','shield'),
+  SP('b3','Еднорогът на приказките','🦄','summon',1,3,160,'#ffa8e8','Еднорогът лекува 2 сърца и рита с копито.','heal'),
+  SP('b4','Буря от думи','💬','storm',3,3,260,'#ffef7a','Думи падат от небето като градушка.'),
+  SP('b5','Приказният дракон','🐉','summon',5,5,400,'#ff5a3a','Дракон излиза от книгата и бълва огън.')]},
  math:{t:'Учителят Числен',sp:[
-  {id:'m1',n:'Плюс-стрела',i:'➕',m:1.5,cd:1,need:1,c:'#7ae0ff',d:'Удар ×1.5.'},
-  {id:'m2',n:'Умножение',i:'✖️',m:2,cd:2,need:2,c:'#ff7ab8',d:'Удар ×2.'},
-  {id:'m3',n:'Дроб-щит',i:'➗',m:1.5,cd:3,need:3,c:'#a8ffcf',d:'Удар и щит.',fx:'shield'},
-  {id:'m4',n:'Безкрайност',i:'♾️',m:5,cd:5,need:4,c:'#d8b4ff',d:'Най-силното числово заклинание. Удар ×5.'}]},
+  SP('m1','Плюс-стрела','➕','bolt',1.5,1,20,'#7ae0ff','Стрела, която събира щетите.'),
+  SP('m2','Мълниеносната змия','🐍','summon',2,2,80,'#ffe14a','Змия от мълнии съска и удря. Зашеметява.','stun'),
+  SP('m3','Гръмотевица','⚡','storm',3,3,160,'#fff27a','Три мълнии се стоварват от небето.'),
+  SP('m4','Кристалният голем','🗿','summon',2,3,260,'#a8ffcf','Голем от кристал удря и те пази. Щит.','shield'),
+  SP('m5','Безкрайността','♾️','wave',5,5,400,'#d8b4ff','Безкраен кръг от светлина.')]},
  hist:{t:'Учителят Летописец',sp:[
-  {id:'h1',n:'Рицарски меч',i:'🗡️',m:1.5,cd:1,need:1,c:'#d8dde8',d:'Удар ×1.5.'},
-  {id:'h2',n:'Щитът на хана',i:'🛡️',m:1.5,cd:2,need:2,c:'#ffcf6a',d:'Удар и щит.',fx:'shield'},
-  {id:'h3',n:'Катапулт',i:'🏰',m:3,cd:3,need:3,c:'#b9946a',d:'Удар ×3.'},
-  {id:'h4',n:'Легендата оживява',i:'👑',m:4.5,cd:4,need:4,c:'#ffd700',d:'Удар ×4.5.'}]},
+  SP('h1','Рицарски меч','🗡️','bolt',1.5,1,20,'#d8dde8','Летящ меч от светлина.'),
+  SP('h2','Конницата на хана','🐎','swarm',2,2,80,'#c8955a','Призрачни коне препускат през врага.'),
+  SP('h3','Катапултът','🪨','storm',3,3,160,'#b9946a','Камъни падат от небето.'),
+  SP('h4','Лъвът на царя','🦁','summon',3,3,260,'#ffc23a','Златен лъв реве и скача. Зашеметява.','stun'),
+  SP('h5','Легендата оживява','👑','wave',5,5,400,'#ffd700','Духовете на царете се надигат.')]},
  eng:{t:'Teacher Ellie',sp:[
-  {id:'e1',n:'Word Spark',i:'🔠',m:1.5,cd:1,need:1,c:'#9ad0ff',d:'Удар ×1.5.'},
-  {id:'e2',n:'Hello Wave',i:'👋',m:1,cd:2,need:2,c:'#ffd0a8',d:'Малък удар и връща 2 сърца.',fx:'heal'},
-  {id:'e3',n:'Big Ben Bell',i:'🔔',m:2.5,cd:3,need:3,c:'#ffe27a',d:'Удар ×2.5 и зашеметява.',fx:'stun'},
-  {id:'e4',n:'Dragon Roar',i:'🐲',m:4.5,cd:4,need:4,c:'#ff5a5a',d:'Удар ×4.5.'}]}};
+  SP('e1','Word Spark','🔠','bolt',1.5,1,20,'#9ad0ff','Английски думи летят като искри.'),
+  SP('e2','Hello Fox','🦊','summon',2,2,80,'#ff9a4a','Хитра лисица скача и хапе.'),
+  SP('e3','Big Ben Bell','🔔','wave',2,3,160,'#ffe27a','Камбаната бие и зашеметява.','stun'),
+  SP('e4','Royal Owl','🦉','summon',1,3,260,'#c9a77a','Кралската сова лекува 2 сърца.','heal'),
+  SP('e5','Dragon Roar','🐲','summon',5,5,400,'#3fd06a','Зелен дракон реве на английски!')]}};
 const ALLSP=()=>[...SPELLS,...Object.values(SCHOOL).flatMap(x=>x.sp)];
 const findSp=id=>ALLSP().find(x=>x.id===id);
 const landMastered=ld=>landLes(ld).filter(ok2).length;
-const spNeed=(ld,x)=>Math.max(1,Math.min(x.need,landLes(ld).length||x.need));
+const schoolXP=ld=>landLes(ld).reduce((a,l)=>a+(api().S().log?.[l.k]?.pts||0),0);
+const spNeed=(ld,x)=>x.xp;
 const learned=()=>{const g=ST().g2;return g.learned=g.learned||{}};
-const teachable=ld=>{const sc=SCHOOL[ld.sub];if(!sc||!landLes(ld).length)return [];return sc.sp.filter(x=>!learned()[x.id]&&landMastered(ld)>=spNeed(ld,x))};
+const teachable=ld=>{const sc=SCHOOL[ld.sub];if(!sc||!landLes(ld).length)return [];return sc.sp.filter(x=>!learned()[x.id]&&schoolXP(ld)>=x.xp)};
 const tier=()=>mastered()+Math.floor(lvl()/5);
 const gear=()=>{const g=ST().g2;g.eq=g.eq||{w:'w0',a:'a0'};g.own=g.own||{w0:1,a0:1};return {w:WEAP.find(x=>x.id===g.eq.w)||WEAP[0],a:ARM.find(x=>x.id===g.eq.a)||ARM[0]}};
 const maxHp=()=>5+gear().a.hp;
@@ -636,8 +682,26 @@ function battle(o){const m=o.foe,me=G.me.o;G.move=null;Object.keys(G.keys).forEa
    else{if(shield&&!o.soft){const st=shield===2;shield=0;floatAt(me.position.clone().add(new T.Vector3(0,2.2,0)),st?'💫 Зашеметен!':'🛡️ Блок!','#7ad7ff');if(!st)play(m.g,'cast',{once:true})}else strike(m,o.soft,m.dmg||1);
     const nx=box.querySelector('.nx');nx.innerHTML='<button class="gB" type="button">Разбрах ›</button>';nx.firstChild.onclick=()=>{if(G.hp<=0&&!o.soft)finish(false);else ask()};G.busy.key=k=>{if(k==='enter'||k===' '||k==='e')nx.firstChild.click()}}})};
  G.busy={key:k=>{const j='qwertyui'.indexOf(k);if(j>=0){const s=spellsOwned()[j];if(s)pickSp(s.id);return}qh?.key(k)},esc:()=>{}};prompt(null);setTimeout(ask,m.g.name==='spawn'?900:200)}
-function cast(m,sp,dmg,hit){const me=G.me.o;play(G.me,'cast',{once:true,ts:1.2});snd('cast');setTimeout(()=>{if(!G)return;const big=Math.min(2.4,1+sp.m*.25),orb=glow(sp.c,1.6*big),core=glow('#ffffff',.7*big);orb.add(core);const from=me.position.clone().add(new T.Vector3(0,1.6,0)),to=m.g.o.position.clone().add(new T.Vector3(0,1.4*m.s,0));orb.position.copy(from);G.scene.add(orb);let t=0;
- const f=()=>{t+=.06;orb.position.lerpVectors(from,to,t);orb.position.y+=Math.sin(t*Math.PI)*1.2;if(t<1&&G)requestAnimationFrame(f);else{G?.scene.remove(orb);if(!G)return;snd('hit');play(m.g,'hit',{once:true});floatAt(to,`-${dmg} ${sp.i}`,sp.c);const b=glow(sp.c,5*big);b.position.copy(to);G.scene.add(b);let s=1;const ff=()=>{s-=.08;b.material.opacity=s;b.scale.setScalar(5*big+(1-s)*4);if(s>0&&G)requestAnimationFrame(ff);else G?.scene.remove(b)};ff();if(sp.m>=2.5)G.shake=.25;hit()}};f()},380)}
+const emoTex={};function emo(ch,sz=3){const k=ch;let t=emoTex[k];if(!t){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,128,140);t=emoTex[k]=new T.CanvasTexture(cv)}const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.setScalar(sz);return sp}
+const fade=(o,ms,done)=>{const t0=performance.now();const f=()=>{if(!G){return}const k=(performance.now()-t0)/ms;if(k>=1){G.scene.remove(o);done?.();return}o.material&&(o.material.opacity=1-k);requestAnimationFrame(f)};f()};
+function boom(at,c,big=1){const b=glow(c,5*big);b.position.copy(at);G.scene.add(b);let s=1;const ff=()=>{s-=.07;b.material.opacity=Math.max(0,s);b.scale.setScalar(5*big+(1-s)*5*big);if(s>0&&G)requestAnimationFrame(ff);else G?.scene.remove(b)};ff()}
+function fly(o,from,to,ms,arc,done,spin){G.scene.add(o);const t0=performance.now();const f=()=>{if(!G)return;const t=Math.min(1,(performance.now()-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;o.position.lerpVectors(from,to,e);o.position.y+=Math.sin(e*Math.PI)*arc;if(spin)o.material.rotation=e*Math.PI*2*spin;if(t<1)requestAnimationFrame(f);else done()};f()}
+/* show a spell for fun, at the teacher or in the book */
+function showSpell(x,o,done){const at=o.position.clone().add(new T.Vector3(0,2,0)),cr=emo(x.i,4.5);cr.position.copy(at);G.scene.add(cr);boom(at,x.c,1.4);snd('cast');let t0=performance.now();const f=()=>{if(!G)return;const t=(performance.now()-t0)/1600;cr.position.y=at.y+1+Math.sin(t*Math.PI)*2.2;cr.material.rotation=Math.sin(t*9)*.25;cr.scale.setScalar(4.5+Math.sin(t*Math.PI)*2);if(t<1)requestAnimationFrame(f);else{boom(cr.position,x.c,1.6);G.scene.remove(cr);done()}};f()}
+function cast(m,sp,dmg,hit){const me=G.me.o;play(G.me,'cast',{once:true,ts:1.2});snd('cast');const a=sp.a||'bolt',big=Math.min(2.4,1+sp.m*.25);
+ const from=me.position.clone().add(new T.Vector3(0,1.6,0)),to=m.g.o.position.clone().add(new T.Vector3(0,1.4*m.s,0));
+ const land=()=>{if(!G)return;snd('hit');play(m.g,'hit',{once:true});floatAt(to,`-${dmg} ${sp.i}`,sp.c);boom(to,sp.c,big);if(sp.m>=2.5||a==='quake')G.shake=a==='quake'?.6:.25;hit()};
+ setTimeout(()=>{if(!G)return;
+  if(a==='summon'){const cr=emo(sp.i,2.4*big);const st=me.position.clone().add(new T.Vector3(-Math.cos(me.rotation.y)*2,3.2,Math.sin(me.rotation.y)*2));cr.position.copy(st);boom(st,sp.c,1);cr.scale.setScalar(.1);G.scene.add(cr);let t0=performance.now();
+   const grow=()=>{if(!G)return;const k=Math.min(1,(performance.now()-t0)/380);cr.scale.setScalar(2.4*big*(k<1?k*1.15:1));cr.position.y=st.y+Math.sin(k*Math.PI)*.6;if(k<1)requestAnimationFrame(grow);else fly(cr,cr.position.clone(),to.clone().add(new T.Vector3(0,.4,0)),520,2.5,()=>{land();fade(cr,450)})};grow()}
+  else if(a==='swarm'){let n=0;for(let i=0;i<6;i++){const cr=emo(sp.i,1.2);const st=from.clone().add(new T.Vector3((Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3));setTimeout(()=>{if(!G)return;fly(cr,st,to.clone().add(new T.Vector3((Math.random()-.5)*1.4,(Math.random()-.5)*1.4,(Math.random()-.5)*1.4)),480+Math.random()*200,1.5+Math.random()*2,()=>{fade(cr,300);if(++n===6)land()})},i*70)}}
+  else if(a==='storm'){let n=0;const k=3;for(let i=0;i<k;i++)setTimeout(()=>{if(!G)return;const sx=to.x+(Math.random()-.5)*2.2,sz=to.z+(Math.random()-.5)*2.2;const cr=emo(sp.i,1.8);const g=glow(sp.c,2.2);cr.add(g);fly(cr,new T.Vector3(sx,to.y+16,sz),new T.Vector3(sx,to.y-.4,sz),260,0,()=>{boom(cr.position,sp.c,.9);G.scene.remove(cr);G.shake=.15;if(++n===k)land()})},i*170)}
+  else if(a==='wave'){const ring=new T.Mesh(new T.TorusGeometry(1,.18,8,40),new T.MeshBasicMaterial({color:sp.c,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.copy(me.position).add(new T.Vector3(0,.6,0));G.scene.add(ring);const ic=emo(sp.i,1.6);G.scene.add(ic);const d=me.position.distanceTo(m.g.o.position)+1;let t0=performance.now();
+   const f=()=>{if(!G)return;const t=Math.min(1,(performance.now()-t0)/650);ring.scale.setScalar(.5+t*d);ring.material.opacity=1-t*.6;ic.position.copy(me.position).lerp(m.g.o.position,t).add(new T.Vector3(0,2.2+Math.sin(t*Math.PI),0));if(t<1)requestAnimationFrame(f);else{G.scene.remove(ring);fade(ic,300);land()}};f()}
+  else if(a==='quake'){const base=m.g.o.position.clone();let n=0;for(let i=0;i<3;i++)setTimeout(()=>{if(!G)return;const r=new T.Mesh(new T.RingGeometry(.5,1.1,32),new T.MeshBasicMaterial({color:sp.c,transparent:true,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.copy(base).add(new T.Vector3(0,.15,0));G.scene.add(r);G.shake=.35;let t0=performance.now();const f=()=>{if(!G)return;const t=Math.min(1,(performance.now()-t0)/500);r.scale.setScalar(1+t*5);r.material.opacity=1-t;if(t<1)requestAnimationFrame(f);else G.scene.remove(r)};f();if(++n===3){const cr=emo(sp.i,3.2*big);fly(cr,base.clone().add(new T.Vector3(0,-2,0)),base.clone().add(new T.Vector3(0,2.4,0)),420,0,()=>{land();fade(cr,500)})}},i*180)}
+  else{const orb=glow(sp.c,1.6*big),core=glow('#ffffff',.7*big);orb.add(core);const ic=emo(sp.i,1.1*big);orb.add(ic);orb.position.copy(from);G.scene.add(orb);let t=0;
+   const f=()=>{t+=.06;orb.position.lerpVectors(from,to,t);orb.position.y+=Math.sin(t*Math.PI)*1.2;if(t<1&&G)requestAnimationFrame(f);else{G?.scene.remove(orb);land()}};f()}
+ },380)}
 function strike(m,soft,dmg=1){play(m.g,'cast',{once:true});setTimeout(()=>{if(!G)return;snd('hurt');play(G.me,'hit',{once:true});if(!soft){G.hp=Math.max(0,G.hp-dmg);hud()}floatAt(G.me.o.position.clone().add(new T.Vector3(0,2,0)),soft?'💭':`-${dmg} ❤️`,'#ff7a8a');G.shake=.35},420)}
 function lose(m){play(G.me,'die',{once:true,hold:true});toast('💫 Падна! Връщаш се при портала. Нищо не губиш. Купи по-силна броня при ковача или научи нов урок за ново заклинание.',3600);m.st='wander';setTimeout(()=>{if(!G)return;G.hp=G.maxHp;G.me.lock=0;G.me.name='';const L=G.L;G.me.o.position.set(L.spawn.x,L.H(L.spawn.x,L.spawn.z),L.spawn.z);play(G.me,'idle');G.busy=null;hud()},2000)}
 function respawn(m){const L=G.L;setTimeout(()=>{if(G?.L===L&&L.ld.sub)spawnMon(L,m.type,m.home.x,m.home.z).then(n=>play(n.g,'spawn',{once:true}))},45000)}
@@ -738,12 +802,13 @@ function openTrainer(n){if(!G||G.busy)return;const ld=G.L.ld,sc=SCHOOL[ld.sub];i
  if(!tot)return talk('🎓',sc.t,['Още нямаме уроци в това училище. Щом се появят, ела при мен!']);
  const g2=ST().g2,first=!g2.metT?.[ld.id];if(first){g2.metT={...(g2.metT||{}),[ld.id]:1};save()}
  const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gBook" style="--c:${ld.c}"></div>`;G.root.append(ov);const c=ov.querySelector('.gCard');snd('open');const fin=()=>{ov.remove();G.busy=null;hud()};
- const draw=()=>{const L=learned(),have=landMastered(ld),tl=teachable(ld).length;
-  c.innerHTML=`<div class="kk"><span>🎓 ${esc(sc.t)}</span><button class="gB s" type="button" data-fx="1">✕</button></div><h2>Училището на ${esc(ld.n)}</h2><p class="tx" style="font-size:16px">${first?`Добре дошла в моето училище! Аз пазя заклинанията на тази земя. Всеки урок оттук, научен с ★★, те прави по-умна, а аз ще те уча на все по-силна магия.`:tl?'Виждам, че си научила нещо ново! Готова ли си за нова магия?':'Научи следващия урок по пътя и ела пак. Имам още много за теб!'}<br><small>Научени уроци тук: <b>${have} от ${tot}</b> с ★★</small></p>
-  <div class="gLes">${sc.sp.map(x=>{const nd=spNeed(ld,x),own=L[x.id],can=!own&&have>=nd;return `<button type="button" ${can?`data-tl="${x.id}"`:'disabled'} style="${can?`box-shadow:0 0 0 3px ${x.c};`:''}${!own&&!can?'opacity:.55':''}"><span>${x.i} <b>${esc(x.n)}</b><small>${esc(x.d)}${x.cd?` Почива ${x.cd} въпроса.`:''}</small></span><span class="s">${own?'✓ Научено':can?'✨ Научи':`🔒 ${nd} ${nd===1?'урок':'урока'} ★★`}</span></button>`}).join('')}</div>`;
-  c.querySelector('[data-fx]').onclick=fin;c.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const x=findSp(b.dataset.tl);learned()[x.id]=1;save();ov.style.display='none';
-   play(n.g,'cast',{once:true,ts:1.2});setTimeout(()=>{if(!G)return;play(G.me,'cheer',{once:true});snd('win');const g=glow(x.c,6);g.position.copy(G.me.o.position).add(new T.Vector3(0,1.4,0));G.scene.add(g);let k=1;const f=()=>{k-=.03;g.material.opacity=Math.max(0,k);g.scale.setScalar(6+(1-k)*6);if(k>0&&G)requestAnimationFrame(f);else G?.scene.remove(g)};f();
-    toast(`✨ Ново заклинание: ${x.i} <b>${esc(x.n)}</b><div style="font-size:14px;font-weight:600">Вече е в лентата със заклинания в битка.</div>`,3600);ov.style.display='';draw()},700)})};
+ const draw=()=>{const L=learned(),xp=schoolXP(ld),tl=teachable(ld).length,nx=sc.sp.find(x=>!L[x.id]&&xp<x.xp),top=sc.sp[sc.sp.length-1].xp;
+  c.innerHTML=`<div class="kk"><span>🎓 ${esc(sc.t)}</span><button class="gB s" type="button" data-fx="1">✕</button></div><h2>Училището на ${esc(ld.n)}</h2><p class="tx" style="font-size:16px">${first?`Добре дошла в моето училище! Тук живеят магическите същества на ${esc(ld.n)}. Всеки урок оттук ти дава знание (XP), а със знанието можеш да ги призоваваш.`:tl?'Знанието ти порасна! Едно ново същество е готово да те последва.':'Учи уроците по пътя, за да събереш още знание. Съществата те чакат!'}</p>
+  <div class="gXp"><span>📚 Знание в това училище: <b>${xp} XP</b>${nx?` · следващото същество при ${nx.xp} XP`:''}</span><div class="bar"><i style="width:${Math.min(100,xp/top*100)}%"></i></div></div>
+  <div class="gSpG">${sc.sp.map(x=>{const own=L[x.id],can=!own&&xp>=x.xp;return `<button type="button" class="gSpC ${own?'own':can?'can':'lock'}" ${can?`data-tl="${x.id}"`:own?`data-tp="${x.id}"`:'disabled'} style="--c:${x.c}"><span class="art"><i>${x.i}</i></span><b>${esc(x.n)}</b><small>${esc(x.d)}</small><em>${own?'✓ Твое · натисни за показ':can?'✨ Научи':`🔒 ${x.xp} XP`}</em></button>`}).join('')}</div>`;
+  c.querySelector('[data-fx]').onclick=fin;c.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const x=findSp(b.dataset.tp);ov.style.display='none';showSpell(x,n.g.o,()=>{ov.style.display=''})});c.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{const x=findSp(b.dataset.tl);learned()[x.id]=1;save();ov.style.display='none';
+   play(n.g,'cast',{once:true,ts:1.2});showSpell(x,n.g.o,()=>{});setTimeout(()=>{if(!G)return;play(G.me,'cheer',{once:true});snd('win');const g=glow(x.c,6);g.position.copy(G.me.o.position).add(new T.Vector3(0,1.4,0));G.scene.add(g);let k=1;const f=()=>{k-=.03;g.material.opacity=Math.max(0,k);g.scale.setScalar(6+(1-k)*6);if(k>0&&G)requestAnimationFrame(f);else G?.scene.remove(g)};f();
+    toast(`✨ Ново заклинание: ${x.i} <b>${esc(x.n)}</b><div style="font-size:14px;font-weight:600">Вече е в лентата със заклинания в битка.</div>`,3600);ov.style.display='';draw()},2200)})};
  G.busy={key:()=>{},esc:fin};prompt(null);draw()}
 function trainerTick(){const n=G?.L?.npcs?.find(n=>n.act==='trainer');if(n?.bang)n.bang.visible=teachable(G.L.ld).length>0}
 
@@ -808,7 +873,7 @@ function openBag(tab='hero'){if(!G||G.busy)return;const ov=document.createElemen
  const fin=()=>{ov.remove();G.busy=null};
  const draw=()=>{const s=ST(),tabs=[['hero','🧙 Герой'],['sp','✨ Заклинания'],['les','📖 Уроци'],['cr','💎 Кристали'],['st','📜 История'],['help','❔ Как се играе']];
   let body='';if(tab==='hero')body=`<p>Ниво <b>${lvl()}</b> · ${esc(rank())} · 🪙 <b>${s.tok}</b></p><div class="gHeroes">${HEROES.map(h=>{const own=s.g2.heroes[h.id];return `<button type="button" data-hh="${h.id}" class="${s.g2.hero===h.id?'on':''}"><i>${h.i}</i>${esc(h.n)}<small>${s.g2.hero===h.id?'✓ Избран':own?'Избери':'🪙 '+h.p}</small></button>`}).join('')}</div><h4>Екипировка</h4><div class="gLes"><div>${gear().w.i} ${esc(gear().w.n)} · удар ${gear().w.atk} ⚔️</div><div>${gear().a.i} ${esc(gear().a.n)} · ${maxHp()} ❤️</div></div><p style="font-size:14px;opacity:.75;margin-top:12px">По-силна екипировка има при Ковача Митко в селото. Жетоните идват от уроци, битки и Арената.</p>`;
-  else if(tab==='sp')body=`<p>В битка избираш заклинание, а верният отговор го изстрелва. Всяко училище има учител в селото си, който те учи на своите заклинания, когато научиш уроците му с ★★.</p>${LANDS.filter(ld=>SCHOOL[ld.sub]).map(ld=>`<h4 style="margin:10px 0 4px">${ld.i} ${esc(ld.n)} · 🎓 ${esc(SCHOOL[ld.sub].t)}</h4><div class="gLes">${SCHOOL[ld.sub].sp.map(x=>{const ok=learned()[x.id];return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d):teachable(ld).includes(x)?'✨ Готово! Иди при учителя.':`🔒 ${spNeed(ld,x)} ${spNeed(ld,x)===1?'урок':'урока'} с ★★ тук`}</div>`}).join('')}</div>`).join('')}<h4 style="margin:10px 0 4px">🏫 Академия</h4><div class="gLes">${SPELLS.map(x=>{const ok=mastered()>=x.need;return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d)+(x.cd?` (почива ${x.cd} въпроса)`:''):`🔒 Научи ${x.need} ${x.need===1?'урок':'урока'} с ★★`}</div>`}).join('')}</div>`;
+  else if(tab==='sp')body=`<p>В битка избираш заклинание, а верният отговор го изстрелва. Всяко училище има учител в селото си. Уроците от тази земя ти дават знание (XP), а със знанието учителят те учи да призоваваш магически същества.</p>${LANDS.filter(ld=>SCHOOL[ld.sub]).map(ld=>`<h4 style="margin:10px 0 4px">${ld.i} ${esc(ld.n)} · 🎓 ${esc(SCHOOL[ld.sub].t)}</h4><div class="gLes">${SCHOOL[ld.sub].sp.map(x=>{const ok=learned()[x.id];return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d):teachable(ld).includes(x)?'✨ Готово! Иди при учителя.':`🔒 ${x.xp} XP знание (сега ${schoolXP(ld)})`}</div>`}).join('')}</div>`).join('')}<h4 style="margin:10px 0 4px">🏫 Академия</h4><div class="gLes">${SPELLS.map(x=>{const ok=mastered()>=x.need;return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d)+(x.cd?` (почива ${x.cd} въпроса)`:''):`🔒 Научи ${x.need} ${x.need===1?'урок':'урока'} с ★★`}</div>`}).join('')}</div>`;
   else if(tab==='les')body=LANDS.filter(l=>landLes(l).length).map(l=>`<h4>${l.i} ${esc(l.n)} ${s.g2.saved[l.id]?'💎':''}</h4><div class="gLes">${landLes(l).map(x=>{const st=api().stars(x);return `<button type="button" data-hl="${x.k}"><span>${esc(x.ico||'')} ${esc(x.n)}</span><span class="s">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`}).join('')}</div>`).join('')+'<p style="font-size:14px;opacity:.75">Натисни урок, за да те заведе до светилището му.</p>';
   else if(tab==='st')body=`<p>Историята на Звездното селце. Майстор Боян на площада ти дава всяка следваща глава.</p><div class="gLes">${CH.map((c,i)=>`<div style="opacity:${i<=chI()?1:.45}"><b>${i<chI()?'✅':i===chI()?'📜':'🔒'} Глава ${i+1}: ${esc(c.t)}</b> · ${i<chI()?'Завършена':i===chI()?esc(c.txt)+` (${Math.min(c.n(),c.need)}/${c.need})`:'Още е скрита'}</div>`).join('')}</div>`;
   else if(tab==='cr')body=`<p>Върни всичките 6 кристала, за да станеш Архимаг.</p><div class="gCr">${LANDS.filter(l=>l.sub).map(l=>`<div class="${s.g2.saved[l.id]?'on':''}"><i>💎</i>${esc(l.n)}<br><small>${s.g2.saved[l.id]?'Спасена':landLes(l).length?Math.round(pct(l)*100)+'%':'Скоро'}</small></div>`).join('')}</div>`;
