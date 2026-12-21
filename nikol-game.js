@@ -107,7 +107,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797895165';
+const V='?v=1797895391';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -723,6 +723,31 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gMode button i{font-style:normal;font-size:24px}#nkG .gMode button small{font-weight:600;font-size:11px;opacity:.7}
 #nkG .gMode button.on{border-color:#7b4cc9;background:#efe6ff;box-shadow:0 0 0 3px #7b4cc933}
 #nkG .gModeN{font-size:13px;background:#fff3d6;border-radius:10px;padding:8px;margin:10px 0}
+#nkG .gSubA{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#nkG .gSubA button{position:relative;font-weight:900;font-size:16px;min-height:54px;padding:10px;color:#2a2340;cursor:pointer}
+#nkG .gSubA button kbd,#nkG .gTime button kbd{font:inherit;font-size:11px;opacity:.55;margin-right:5px}
+#nkG .gSubA.gMath{background:linear-gradient(#3b2f4a,#251c33);border-radius:16px;padding:12px;border:3px solid #6b5a85}
+#nkG .gSubA.gMath button{background:linear-gradient(135deg,#d9c8ff,#9d7bff);border:none;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);color:#1d1238;box-shadow:inset 0 -6px 0 #0003}
+#nkG .gSubA.gMath button:hover{filter:brightness(1.12)}
+#nkG .gSubA.gBel button{background:#fffdf3;border:2px dashed #8a6a3a;border-radius:6px;font-family:Georgia,serif;font-style:italic;transform:rotate(-1deg)}
+#nkG .gSubA.gBel button:nth-child(2n){transform:rotate(1.2deg)}
+#nkG .gSubA.gHist button{background:linear-gradient(#e7dcc4,#cbb994);border:3px solid #8f7a55;border-radius:10px 10px 4px 4px;font-family:Georgia,serif;letter-spacing:.3px;box-shadow:0 4px 0 #6b5a3a}
+#nkG .gSubA.gEng button{background:#e9f6ff;border:3px solid #3a8fd8;border-radius:22px 22px 22px 6px}
+#nkG .gSubA.gEng button:nth-child(2n){border-radius:22px 22px 6px 22px;background:#fff3fb;border-color:#e86aa0}
+#nkG .gSubA button.ok{background:#dff6e4!important;border-color:#2e9e5b!important;color:#1d4a2a}
+#nkG .gSubA button.no{background:#fde3e3!important;border-color:#d64545!important;color:#5a1d1d}
+#nkG .gCmp.gNat{background:radial-gradient(circle,#e4f7d4,#b9e2a0);border-color:#6aa84f}
+#nkG .gCmp.gNat .rose{animation:gSway 3s ease-in-out infinite}
+@keyframes gSway{50%{transform:rotate(6deg) scale(1.08)}}
+#nkG .gCmp.gNat button{border-color:#8bc37a;border-radius:24px}
+#nkG .gBlank{display:inline-block;min-width:70px;border-bottom:3px solid #8a6a3a;color:#8a6a3a;text-align:center}
+#nkG .gBlank.on{color:#2e9e5b;border-color:#2e9e5b;font-style:italic;animation:gBlk .5s both}
+@keyframes gBlk{from{opacity:0;transform:translateY(-12px)}to{opacity:1}}
+#nkG .gTime{position:relative;height:150px;margin-top:10px;background:linear-gradient(#f6ecd6,#e6d4ad);border:3px solid #b99a5a;border-radius:14px}
+#nkG .gTime .ln{position:absolute;left:4%;right:4%;top:50%;height:6px;background:#8a6a3a;border-radius:3px}
+#nkG .gTime button{position:absolute;transform:translateX(-50%);background:#fffdf3;border:3px solid #8a6a3a;border-radius:12px;padding:8px 10px;font-weight:900;font-size:14px;color:#2a2340;white-space:nowrap}
+#nkG .gTime button.ok{background:#dff6e4;border-color:#2e9e5b}#nkG .gTime button.no{background:#fde3e3;border-color:#d64545}
+@media (max-width:560px){#nkG .gSubA{gap:6px;margin-top:6px}#nkG .gSubA button{font-size:13px;min-height:42px;padding:6px}#nkG .gTime{height:120px}#nkG .gTime button{font-size:12px;padding:5px 7px}}
 #nkG .gFloat.big{font-size:42px}#nkG .gFloat.huge{font-size:48px;white-space:nowrap;animation:gUpH 1.7s forwards}@keyframes gUpH{0%{transform:scale(.4)}15%{transform:scale(1.25)}30%{transform:scale(1)}to{transform:translateY(-60px);opacity:0}}
 #nkG .gFoe .gWind{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(255,40,60,.85);font-weight:800;font-size:14px;animation:gPulseW .6s infinite alternate}#nkG .gFoe .gWind i{display:block;height:4px;margin-top:4px;background:#fff;border-radius:2px;animation:gWindT 8s linear forwards}@keyframes gWindT{from{width:100%}to{width:0}}@keyframes gPulseW{to{background:rgba(255,90,40,.95)}}
 #nkG .gFoe .gCombo{margin-top:6px;font-weight:900;color:#ffd23a;text-shadow:0 0 10px rgba(255,160,0,.8)}
@@ -1015,9 +1040,18 @@ const geoAt=t=>{const x=String(t).toLowerCase();return GEOP.find(g=>x.includes(g
 const GEOMAP=`<svg class="gMapBg" viewBox="0 0 300 150" preserveAspectRatio="none"><defs><pattern id="gmG" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0V25H0" fill="none" stroke="#ffffff22" stroke-width=".6"/></pattern></defs><rect width="300" height="150" fill="#5aa9d6"/><rect width="300" height="150" fill="url(#gmG)"/><g fill="#c9b27a" stroke="#8f7a45" stroke-width="1"><path d="M30 20 Q60 8 98 18 Q112 30 96 48 Q84 58 76 64 Q60 60 50 50 Q34 40 30 20Z"/><path d="M88 66 Q104 62 114 74 Q112 96 100 118 Q92 116 90 100 Q84 84 88 66Z"/><path d="M146 22 Q160 14 178 20 Q174 34 160 40 Q148 38 146 22Z"/><path d="M176 16 Q220 6 266 18 Q280 34 262 54 Q240 62 214 60 Q196 54 180 44 Q172 30 176 16Z"/><path d="M148 50 Q170 44 186 54 Q190 76 176 98 Q166 104 160 92 Q150 74 148 50Z"/><path d="M246 88 Q262 82 278 90 Q278 104 262 108 Q248 104 246 88Z"/><path d="M40 140 Q150 128 260 140 L260 150 L40 150Z"/></g></svg>`;
 function geoFight(q,el,ord){const pl=ord.map(i=>geoAt(q.a[i]));if(pl.every(Boolean)&&new Set(pl).size===pl.length){return `<div class="gGeoK">🗺️ Карта на изследователя: цели се в правилното място!</div><p class="q">${fr(q.q)}</p><div class="gGMap">${GEOMAP}${ord.map((i,j)=>`<button type="button" data-qa="${i}" class="gPin ${pl[j][3]}" style="left:${pl[j][1]/3}%;top:${pl[j][2]/1.5}%"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`}
  const pos=['n','e','s','w'];return `<div class="gGeoK">🧭 Компасът на изследователя</div><p class="q">${fr(q.q)}</p><div class="gCmp"><i class="rose">🧭</i>${ord.map((i,j)=>`<button type="button" data-qa="${i}" class="c${pos[j]}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`}
-function qCard(q,el,cb,col,bat){if(G)G.curQ=q;const cb0=cb;cb=r=>{if(!r&&G?.L?.ld?.pagoda)G.L.pw=(G.L.pw||0)+1;cb0(r)};const ord=shuffle(q.a.map((t,i)=>i));const geo=bat&&ord.length<=4&&subOf(G?.L?.ld)==='geo';if(geo){el.innerHTML=(q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':'')+geoFight(q,el,ord);el.classList.add('gGeoQ')}else el.innerHTML=`${q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':''}<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
+const SUBF={math:{k:'⛏️ Мината на числата: разбий правилния кристал!',cls:'gMath',hit:'💥'},nature:{k:'🌳 Дървото на живота: накарай правилното цвете да цъфне!',cls:'gNat',ctr:'🌳',hit:'🌸'},bel:{k:'🪶 Перото на думите: впиши правилната дума!',cls:'gBel',hit:'✒️'},hist:{k:'🏺 Плочите на времето: избери правилната плочка!',cls:'gHist',hit:'🏛️'},eng:{k:'💬 Островът на думите: кажи го правилно!',cls:'gEng',hit:'⭐'}};
+const isYear=t=>/^\s*(\d{1,4})\s*(г\.?)?\s*(пр\.?\s*Хр\.?)?\s*$/i.test(String(t).replace(/<[^>]+>/g,''));
+const yearV=t=>{const x=String(t),n=parseInt(x.match(/\d+/)[0]);return /пр/i.test(x)?-n:n};
+function subFight(sub,q,ord){const f=SUBF[sub];let qq=fr(q.q),body;
+ if(sub==='hist'&&ord.every(i=>isYear(q.a[i]))){const vs=ord.map(i=>yearV(q.a[i])),mn=Math.min(...vs),mx=Math.max(...vs),sp=Math.max(1,mx-mn),rk=vs.map(v=>vs.filter(x=>x<v).length);body=`<div class="gTime"><i class="ln"></i>${ord.map((i,j)=>`<button type="button" data-qa="${i}" style="left:${14+72*(vs[j]-mn)/sp}%;top:${rk[j]%2?62:8}%"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div>`;return `<div class="gGeoK">⏳ Лентата на времето: посочи правилната година!</div><p class="q">${qq}</p>${body}<div class="gFbW"></div>`}
+ if(sub==='bel'&&/_{2,}|\.{3}|…/.test(q.q))qq=fr(q.q).replace(/_{2,}|\.{3}|…/,'<span class="gBlank">____</span>');
+ if(f.ctr){const pos=['n','e','s','w'];body=`<div class="gCmp ${f.cls}"><i class="rose">${f.ctr}</i>${ord.map((i,j)=>`<button type="button" data-qa="${i}" class="c${pos[j]}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div>`}
+ else body=`<div class="gSubA ${f.cls}">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div>`;
+ return `<div class="gGeoK">${f.k}</div><p class="q">${qq}</p>${body}<div class="gFbW"></div>`}
+function qCard(q,el,cb,col,bat){if(G)G.curQ=q;const cb0=cb;cb=r=>{if(!r&&G?.L?.ld?.pagoda)G.L.pw=(G.L.pw||0)+1;cb0(r)};const ord=shuffle(q.a.map((t,i)=>i));const sbj=bat&&ord.length<=4?subOf(G?.L?.ld):null,geo=sbj==='geo'||!!SUBF[sbj];if(geo){el.innerHTML=(q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':'')+(sbj==='geo'?geoFight(q,el,ord):subFight(sbj,q,ord));el.classList.add('gGeoQ')}else el.innerHTML=`${q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':''}<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
  const pick=i=>{if(done)return;done=true;const right=i===q.c;el.querySelectorAll('[data-qa]').forEach(b=>{const v=+b.dataset.qa;if(v===q.c)b.classList.add('ok');else if(v===i)b.classList.add('no');b.disabled=true});
-  if(geo&&right){const b=el.querySelector(`[data-qa="${i}"]`);b&&b.insertAdjacentHTML('beforeend','<i class="gHitX">📍</i>')}el.querySelector('.gFbW').innerHTML=`<div class="gFb ${right?'ok':'no'}">${right?'✅ Точно така!':'❌ Правилният отговор е: <b>'+fr(q.a[q.c])+'</b>'}${q.e?'<br>'+fr(q.e):''}</div>`;cb(right)};
+  if(geo&&right){const b=el.querySelector(`[data-qa="${i}"]`);b&&b.insertAdjacentHTML('beforeend',`<i class="gHitX">${SUBF[sbj]?.hit||'📍'}</i>`);const bl=el.querySelector('.gBlank');if(bl){bl.textContent=q.a[q.c];bl.classList.add('on')}}el.querySelector('.gFbW').innerHTML=`<div class="gFb ${right?'ok':'no'}">${right?'✅ Точно така!':'❌ Правилният отговор е: <b>'+fr(q.a[q.c])+'</b>'}${q.e?'<br>'+fr(q.e):''}</div>`;cb(right)};
  el.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>pick(+b.dataset.qa));return {key:k=>{const n=+k;if(n>=1&&n<=ord.length)pick(ord[n-1])}}}
 
 /* ---------- lesson as short cards ---------- */
