@@ -6,6 +6,8 @@
 const CFG=window.ATLAS_CONFIG||{};
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true},realtime:{params:{eventsPerSecond:20}}});
 window.atlasSB=sb;
+/* web.js resolves this once the player list is known, so saved data follows every profile */
+{let r;window.atlasReady=new Promise(x=>r=x);window.atlasReadyDone=r;setTimeout(r,9000)}
 let session=null,readyRes;const ready=new Promise(r=>readyRes=r);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

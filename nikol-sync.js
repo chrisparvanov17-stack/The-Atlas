@@ -6,7 +6,7 @@
 const A=document.getElementById('nkApp'),P=document.getElementById('nkPick'),api=()=>window.nkApi;
 if(A&&P&&window.nkApi){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const WHOS=Object.keys(api().PROF);
+let WHOS=Object.keys(api().PROF);
 let DB=null,act=0,sent='',busy=false;const REM={};
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{if(!A.hidden)act=Date.now()},true));
 const key=()=>api().prof().key,path=w=>'kids/'+w;
@@ -18,7 +18,7 @@ setInterval(()=>{const r=raw();if(!DB||r===sent)return;if(Date.now()-act<15000){
 function settle(){const w=api().who(),d=REM[w],S=api().S();if(d){if(!S.upd||d.upd>S.upd)adopt(d);else if(S.upd>d.upd)push()}else if(DB&&REM._loaded&&Object.keys(S.log||{}).length){S.upd=S.upd||Date.now();api().save();push()}sent=raw()}
 addEventListener('nk:profile',()=>{sent=raw();settle()});
 (async()=>{try{
- if(!window.claude?.use)return;const db=await claude.use('db');if(!db)return;DB=db;
+ if(!window.claude?.use)return;await (window.atlasReady||0);WHOS=Object.keys(api().PROF);const db=await claude.use('db');if(!db)return;DB=db;
  await Promise.all(WHOS.map(async w=>{const sn=await db.doc(path(w)).get().catch(()=>null);if(sn?.exists)REM[w]=sn.data()}));REM._loaded=1;
  settle();addBtn();
  WHOS.forEach(w=>db.doc(path(w)).onSnapshot(sn=>{if(!sn.exists)return;REM[w]=sn.data();if(api().who()===w&&REM[w].upd>(api().S().upd||0))adopt(REM[w]);addBtn();if(document.querySelector('.nkRep'))report()},()=>{}));

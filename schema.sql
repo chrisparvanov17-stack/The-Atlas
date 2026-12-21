@@ -52,3 +52,30 @@ grant select on public.members to authenticated;
 grant select, insert, update, delete on public.docs to authenticated;
 grant execute on function public.is_member() to authenticated;
 grant execute on function public.my_profile() to authenticated;
+
+-- 6) Open sign-up (2026-12-21): any signed-in email can create its own profile.
+--    The profile id is made here on the server; names and badges are visible to players, emails are not.
+alter table public.members add column if not exists name text;
+alter table public.members add column if not exists icon text;
+create or replace function public.join_atlas(p_name text, p_icon text) returns text
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(auth.jwt()->>'email'); p text;
+begin
+  if e is null or e = '' then raise exception 'not signed in'; end if;
+  select profile into p from members where email = e;
+  if p is not null then return p; end if;
+  if coalesce(trim(p_name), '') = '' then raise exception 'name required'; end if;
+  p := 'p' || substr(md5(e || clock_timestamp()::text), 1, 10);
+  insert into members(email, profile, name, icon) values (e, p, left(trim(p_name), 24), left(coalesce(p_icon, ''), 8));
+  return p;
+end $$;
+create or replace function public.list_players() returns table(profile text, name text, icon text)
+language sql stable security definer set search_path = public as $$
+  select profile, name, icon from public.members where public.is_member()
+$$;
+revoke all on function public.join_atlas(text, text) from public, anon;
+revoke all on function public.list_players() from public, anon;
+grant execute on function public.join_atlas(text, text) to authenticated;
+grant execute on function public.list_players() to authenticated;
+update public.members set name = 'Никол', icon = '🦄' where profile = 'nikol' and name is null;
+update public.members set name = 'Kris', icon = '🧙' where profile = 'krisg' and name is null;
