@@ -58,7 +58,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797862023';
+const V='?v=1797862705';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -91,7 +91,7 @@ async function getRig(name){const h=HEROES.find(x=>x.id===name),file=h?.base||na
  const M=name.startsWith('skeleton')?SX:HX;return {o,mx,acts,M,cur:null,name:'',lock:0}}
 /* hero looks made from the base models: recoloured clothes, dresses, crowns, hair and wings */
 const STYLE={
- princess:{hue:335,skirt:['#f3a3bd','#f6b2c8','#f7b8cc'],short:1,tulle:'#ffadc6',bows:'#ee8fae',pearls:1,updo:1,crown:'#ffd24a',hair:'#1d1517'},
+ princess:{hue:335,gown:1,skirt:['#f3a3bd','#f6b2c8','#f7b8cc'],short:1,tulle:'#ffadc6',bows:'#ee8fae',pearls:1,updo:1,crown:'#ffd24a',hair:'#1d1517'},
  fairy:{hue:140,skirt:['#7fdc8f','#b6f0a8','#fff6c9'],short:1,flowers:1,wings:1,hair:'#8a4b2a'},
  icequeen:{hue:200,skirt:['#8fd3ff','#d9f1ff','#ffffff'],crown:'#dff4ff',ice:1,hair:'#f4f8ff'},
  ninja:{dark:1},
@@ -127,11 +127,21 @@ function viking(o,st,{head,chest,hips,wp}){const hd=wp('head'),ch=wp('chest'),hp
  mt.children.forEach(m=>m.castShadow=true);mt.position.set(ch.x,ch.y+.32,ch.z);o.add(mt);chest.attach(mt);
  const cp=new T.Mesh(new T.CylinderGeometry(.55,.85,1.5,18,1,true,Math.PI*.6,Math.PI*.8),cape);cp.position.set(ch.x,ch.y-.35,ch.z-.12);cp.castShadow=true;o.add(cp);chest.attach(cp);
  const bk=new T.Mesh(new T.CylinderGeometry(.13,.13,.05,18),silver);bk.rotation.x=Math.PI/2;bk.position.set(hp.x,hp.y+.18,hp.z+.4);o.add(bk);hips.attach(bk)}
+/* strapless satin gown: bare arms and legs, a smooth pink bodice and pink heels */
+const GOWNT={};function gownMap(map,kind){const k=kind;if(GOWNT[k])return GOWNT[k];const im=map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,cv.width,cv.height),a=d.data,SK=[247,197,162],HE=[238,150,178];
+ for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],skin=Math.abs(r-SK[0])+Math.abs(g-SK[1])+Math.abs(b-SK[2])<70;if(skin)continue;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510;
+  let o=SK;if(kind==='leg'&&r>g&&g>=b&&l<.55&&mx-mn>25)o=HE;else if(kind==='leg'&&l<.2)o=HE;a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2]}
+ x.putImageData(d,0,0);const t=new T.CanvasTexture(cv);t.flipY=map.flipY;t.encoding=map.encoding;t.wrapS=map.wrapS;t.wrapT=map.wrapT;return GOWNT[k]=t}
+function gown(o,st){o.traverse(m=>{if(!m.isMesh||!m.material?.map)return;const n=m.name||'';
+ if(/Body/.test(n)){m.material=new T.MeshStandardMaterial({color:LC(st.skirt[0]),roughness:.28,metalness:.18,skinning:!!m.isSkinnedMesh});m.userData.gown=1}
+ else if(/Arm/.test(n)){m.material=m.material.clone();m.material.map=gownMap(m.material.map,'arm');m.userData.gown=1}
+ else if(/Leg/.test(n)){m.material=m.material.clone();m.material.map=gownMap(m.material.map,'leg');m.userData.gown=1}})}
 function dressUp(o,st){o.updateMatrixWorld(true);const get=n=>o.getObjectByName(n),wp=n=>{const v=new T.Vector3();get(n)?.getWorldPosition(v);return v};
- if(st.hue!=null||st.dark)o.traverse(m=>{if(m.isMesh&&m.material?.map){m.material=m.material.clone();try{m.material.map=recolor(m.material.map,st)}catch(e){}}});
+ if(st.gown)gown(o,st);
+ if(st.hue!=null||st.dark)o.traverse(m=>{if(m.isMesh&&m.material?.map&&!m.userData.gown){m.material=m.material.clone();try{m.material.map=recolor(m.material.map,st)}catch(e){}}});
  const hips=get('hips'),head=get('head'),chest=get('chest');if(st.viking&&head&&chest&&hips){viking(o,st,{head,chest,hips,wp});return}if(!hips||!st.skirt&&!st.hair)return;
  const satin=c=>new T.MeshStandardMaterial({color:LC(c),roughness:.3,metalness:st.ice?.35:.15,side:T.DoubleSide});
- if(st.skirt){const hp=wp('hips'),top=hp.y+.24,H=(top-.1)*(st.short?.62:1),[c1,c2,c3]=st.skirt,sk=new T.Group();
+ if(st.skirt){const hp=wp('hips'),top=hp.y+.24,H=(top-.1)*(st.gown?.48:st.short?.62:1),[c1,c2,c3]=st.skirt,sk=new T.Group();
   const t1=new T.Mesh(new T.CylinderGeometry(.36,.56,H*.5,24,1,true),satin(c1));t1.position.y=-H*.25;
   const lace=new T.Mesh(new T.TorusGeometry(.56,.035,8,36),satin(c3));lace.rotation.x=Math.PI/2;lace.position.y=-H*.5;
   const t2=new T.Mesh(new T.CylinderGeometry(.54,st.short?.66:.74,H*.5,28,1,true),satin(c2));t2.position.y=-H*.75;
@@ -151,7 +161,7 @@ function dressUp(o,st){o.updateMatrixWorld(true);const get=n=>o.getObjectByName(
   if(st.flowers){const fl=new T.Group();for(let i=0;i<9;i++){const a=i/9*Math.PI*2,f=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshStandardMaterial({color:LC(['#ff7ab8','#fff27a','#ffffff'][i%3]),roughness:.5}));f.position.set(Math.cos(a)*.42,0,Math.sin(a)*.42);fl.add(f)}fl.position.set(hd.x,hd.y+.92,hd.z);fl.rotation.x=-.15;o.add(fl);head.attach(fl)}
   if(st.hair){const hm=new T.MeshStandardMaterial({color:LC(st.hair),roughness:.55,side:T.DoubleSide}),hg=new T.Group();
    const cap=new T.Mesh(new T.SphereGeometry(.5,20,14,0,Math.PI*2,0,Math.PI*.55),hm);cap.scale.set(1.06,.9,1.04);cap.position.y=.5;hg.add(cap);
-   const back=new T.Mesh(new T.CylinderGeometry(.56,.6,.85,18,1,true,Math.PI*.5,Math.PI),hm);back.position.y=.14;hg.add(back);if(st.updo){back.scale.y=.55;back.position.y=.3;const bun=new T.Mesh(new T.SphereGeometry(.3,16,12),hm);bun.position.set(0,1.02,-.12);hg.add(bun);const ring=new T.Mesh(new T.TorusGeometry(.2,.05,8,20),new T.MeshStandardMaterial({color:'#fbf6ec',roughness:.3}));ring.rotation.x=Math.PI/2-.3;ring.position.set(0,.86,-.08);hg.add(ring)}else{const tail=new T.Mesh(new T.SphereGeometry(.22,12,10),hm);tail.position.set(0,.2,-.46);hg.add(tail);const bun=new T.Mesh(new T.SphereGeometry(.24,14,10),hm);bun.position.set(0,.62,-.5);hg.add(bun)}const nape=new T.Mesh(new T.SphereGeometry(.5,18,12,Math.PI*.5,Math.PI,Math.PI*.4,Math.PI*.35),hm);nape.position.y=.5;nape.scale.set(1.1,1,1.12);hg.add(nape);
+   const back=new T.Mesh(new T.CylinderGeometry(.56,.6,.85,18,1,true,Math.PI*.5,Math.PI),hm);back.position.y=.14;hg.add(back);if(st.updo){back.scale.y=.55;back.position.y=.3;const bun=new T.Mesh(new T.SphereGeometry(.3,16,12),hm);bun.position.set(0,1.02,-.12);hg.add(bun);const ring=new T.Mesh(new T.TorusGeometry(.2,.05,8,20),new T.MeshStandardMaterial({color:'#fbf6ec',roughness:.3}));ring.rotation.x=Math.PI/2-.3;ring.position.set(0,.86,-.08);hg.add(ring)}else{const tail=new T.Mesh(new T.SphereGeometry(.22,12,10),hm);tail.position.set(0,.2,-.46);hg.add(tail);const bun=new T.Mesh(new T.SphereGeometry(.24,14,10),hm);bun.position.set(0,.62,-.5);hg.add(bun)}const nape=new T.Mesh(new T.SphereGeometry(.5,18,12,Math.PI*.5,Math.PI,Math.PI*.4,Math.PI*.35),hm);nape.position.y=.5;nape.scale.set(1.1,1,1.12);if(!st.updo)hg.add(nape);
    for(const sx of[-1,1]){const lk=new T.Mesh(new T.CylinderGeometry(st.updo?.05:.09,st.updo?.03:.07,st.updo?.45:.6,8),hm);lk.position.set(sx*.44,st.updo?.22:.28,.18);if(st.updo)lk.rotation.z=sx*.15;hg.add(lk)}
    hg.children.forEach(m=>m.castShadow=true);hg.position.set(hd.x,hd.y,hd.z-.02);o.add(hg);head.attach(hg)}}
  if(st.wings&&chest){const c=wp('chest'),wg=new T.Group(),wm=new T.MeshStandardMaterial({color:LC('#c9f7ff'),transparent:true,opacity:.6,side:T.DoubleSide,emissive:'#3fa0c0',emissiveIntensity:.25,depthWrite:false});
@@ -788,7 +798,7 @@ const circTex={};function circMap(c){if(circTex[c])return circTex[c];const N=512
  x.lineWidth=3;for(const off of[0,Math.PI]){x.beginPath();for(let i=0;i<=3;i++){const a=off+i/3*Math.PI*2-Math.PI/2;const px=C+Math.cos(a)*150,py=C+Math.sin(a)*150;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.moveTo(C+Math.cos(a)*60,C+Math.sin(a)*60);x.lineTo(C+Math.cos(a)*150,C+Math.sin(a)*150);x.stroke()}
  const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;return circTex[c]=t}
-function circOn(a,b,want,c){circOff();if(!G)return;const R=want/2+2.6,mid=a.clone().lerp(b,.5),g=new T.Group(),mat=new T.MeshBasicMaterial({map:circMap(c),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+function circOn(a,b,want,c){circOff();if(!G)return;const R=want/2+4.2,mid=a.clone().lerp(b,.5),g=new T.Group(),mat=new T.MeshBasicMaterial({map:circMap(c),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
  const pl=new T.Mesh(new T.PlaneGeometry(R*2,R*2),mat);pl.rotation.x=-Math.PI/2;g.add(pl);const glw=glow(c,R*2.2);glw.material.opacity=.35;glw.position.y=.2;g.add(glw);
  for(const [p,cc] of[[a,'#7ad7ff'],[b,'#ff6b6b']]){const sp=new T.Mesh(new T.RingGeometry(.8,1.05,36),new T.MeshBasicMaterial({color:cc,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));sp.rotation.x=-Math.PI/2;sp.position.set(p.x-mid.x,.04,p.z-mid.z);g.add(sp)}
  g.position.set(mid.x,Math.max(G.L.H(mid.x,mid.z),G.L.H(a.x,a.z),G.L.H(b.x,b.z))+.08,mid.z);g.scale.setScalar(.01);G.scene.add(g);G.circ={g,pl,t:0}}
@@ -800,7 +810,7 @@ function circTick(dt){const c=G?.circ;if(!c)return;c.t+=dt;c.g.scale.setScalar(M
   if(hide&&o.visible){o.visible=false;c.hid.push(o)}}}
 function battle(o){const m=o.foe,me=G.me.o;G.move=null;Object.keys(G.keys).forEach(k=>G.keys[k]=0);G.maxHp=maxHp();G.hp=Math.min(G.hp,G.maxHp);
  const face=()=>{me.rotation.y=Math.atan2(m.g.o.position.x-me.position.x,m.g.o.position.z-me.position.z);m.g.o.rotation.y=Math.atan2(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z)};
- const d=Math.hypot(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z),want=o.boss?7:4.2;if(o.guest&&o.guest.ax!=null){const a=+o.guest.ax+(Math.random()<.5?-1:1)*(.4+Math.random()*.35);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}else if(d<want-.5||d>want+3){const a=Math.atan2(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}
+ const d=Math.hypot(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z),want=o.boss?9.5:6.5;if(o.guest&&o.guest.ax!=null){const a=+o.guest.ax+(Math.random()<.5?-1:1)*(.4+Math.random()*.35);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}else if(d<want-.5||d>want+3){const a=Math.atan2(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}
  face();play(G.me,'idle');play(m.g,'idle');G.battleCam={m};circOn(me.position,m.g.o.position,want,o.c||'#7b4cc9');G.root.classList.add('inBat');G.L.shrines.forEach(s=>{if(s.lb)s.lb.visible=false});
  const foeUi=document.createElement('div');foeUi.className='gFoe';G.root.append(foeUi);const bar=()=>{foeUi.innerHTML=`<b>${o.boss?'👑 ':''}${esc(m.nm)} <small>· ниво ${m.lv||1}</small></b><div class="bar"><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></div><small>${Math.max(0,Math.ceil(m.hp))} / ${m.max}</small>`};bar();
  const box=document.createElement('div');box.className='gBat';box.style.setProperty('--c',o.c||'#7b4cc9');G.root.append(box);
@@ -1260,7 +1270,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
  if(!G.busy&&G.hp<G.maxHp){G.regen+=dt;if(G.regen>15){G.regen=0;G.hp++;hud()}}
  /* camera */
  const tgt=G.battleCam?p.clone().lerp(G.battleCam.m.g.o.position,.5).add(new T.Vector3(0,-1.4,0)):p.clone().add(new T.Vector3(0,1.7,0));
- let dist=G.dist,pitch=G.pitch,yaw=G.yaw;if(G.battleCam){const m=G.battleCam.m.g.o.position,a=Math.atan2(m.x-p.x,m.z-p.z);yaw=a+Math.PI/2;dist=G.battleCam.m.boss?20:14;pitch=.66}
+ let dist=G.dist,pitch=G.pitch,yaw=G.yaw;if(G.battleCam){const m=G.battleCam.m.g.o.position,a=Math.atan2(m.x-p.x,m.z-p.z);yaw=a+Math.PI/2;dist=G.battleCam.m.boss?25:19;pitch=.66}
  const cp=new T.Vector3(tgt.x+Math.sin(yaw)*Math.cos(pitch)*dist,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(yaw)*Math.cos(pitch)*dist);const gy=L.H(cp.x,cp.z)+1.2;if(cp.y<gy)cp.y=gy;
  if(!G.camP)G.camP=cp.clone();G.camP.lerp(cp,Math.min(1,dt*(G.battleCam?3:8)));G.cam.position.copy(G.camP);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake;G.cam.position.y+=(Math.random()-.5)*G.shake}G.cam.lookAt(tgt);
  G.sun.position.set(p.x+40,p.y+70,p.z+25);G.sun.target.position.copy(p);
