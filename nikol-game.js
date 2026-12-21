@@ -58,7 +58,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797852363';
+const V='?v=1797853682';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -306,7 +306,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gTalk p{margin:0 0 10px;font-size:18px;min-height:48px}
 #nkG .gTalk .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #nkG .gB{background:#ffd65a;color:#2a1a00;font-weight:900;border-radius:14px;padding:10px 18px;min-height:44px}
-#nkG .gB.s{background:rgba(255,255,255,.14);color:#fff}
+#nkG .gB.s{background:rgba(255,255,255,.14);color:#fff}#nkG .gCard .gB.s{background:#eee5d5;color:#2a2340}
 #nkG .gOv{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,24,.55);backdrop-filter:blur(3px);padding:16px}
 #nkG .gCard{width:min(620px,100%);max-height:calc(100% - 20px);overflow:auto;background:#fffaf0;color:#2a2340;border-radius:26px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:left;animation:gCard .3s}
 @keyframes gCard{from{transform:translateY(20px) scale(.96);opacity:0}}
@@ -364,6 +364,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gMap .lands button.cur{border-color:#ffd65a}#nkG .gMap .lands button:disabled{opacity:.4;cursor:default}
 #nkG .gMap .lands small{display:block;font-size:12px;opacity:.8}
 #nkG .gMap .lg{font-size:12px;opacity:.8;padding:0 14px 8px;background:#1c1638}
+#nkG .gBook>.kk{position:sticky;top:-22px;z-index:3;background:#fffaf0;margin:-22px -24px 0;padding:14px 24px 8px;display:flex;justify-content:space-between;align-items:center}#nkG .gBook>.kk [data-hx]{min-width:48px;min-height:44px;font-size:20px;border-radius:14px}#nkG .gOv:has(.gBook){padding-top:max(16px,env(safe-area-inset-top))}
 #nkG .gBook .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 #nkG .gBook .tabs button{background:#eee5d5;color:#2a2340;border-radius:12px;padding:8px 12px;font-weight:800;min-height:40px}
 #nkG .gBook .tabs button.on{background:var(--c);color:#fff}
@@ -385,7 +386,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 @media (max-width:640px),(max-height:520px){
 #nkG .gCard{border-radius:18px;padding:14px 14px;max-height:calc(100% - 8px)}#nkG .gOv{padding:6px}
 #nkG .gCard h2{font-size:20px;margin:4px 0}#nkG .gCard .tx,#nkG .gCard .rem{font-size:15px!important;line-height:1.4}#nkG .gCard p{font-size:14px}
-#nkG .gBook .tabs{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 8px}#nkG .gBook .tabs button{flex:none;padding:6px 10px;font-size:13px;min-height:36px}
+#nkG .gBook>.kk{top:-14px;margin:-14px -14px 0;padding:10px 14px 6px}#nkG .gBook .tabs{flex-wrap:nowrap;overflow-x:auto;margin:4px 0 8px}#nkG .gBook .tabs button{flex:none;padding:6px 10px;font-size:13px;min-height:36px}
 #nkG .gBat{padding:10px 10px;border-radius:16px;bottom:6px;width:calc(100% - 12px);max-height:62%;overflow:auto}
 #nkG .gBat .top{font-size:12px}#nkG .gSp{gap:4px;margin-bottom:6px}#nkG .gSp button{min-width:54px;padding:4px 5px;font-size:10px;border-width:2px}#nkG .gSp button i{font-size:20px}#nkG .gSp button span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nkG .gBat h3,#nkG .gBat .q{font-size:16px!important}#nkG .gAns button{min-height:42px;font-size:14px;padding:8px}
@@ -882,7 +883,7 @@ function openMap(){if(!G||G.busy)return;const L=G.L,ov=document.createElement('d
 
 /* ---------- the bag ---------- */
 function openBag(tab='hero'){if(!G||G.busy)return;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gBook" style="--c:#7b4cc9"></div>`;G.root.append(ov);const c=ov.querySelector('.gCard');snd('open');
- const fin=()=>{ov.remove();G.busy=null};
+ const fin=()=>{ov.remove();G.busy=null};ov.addEventListener('click',e=>{if(e.target===ov)fin()});
  const draw=()=>{const s=ST(),tabs=[['hero','🧙 Герой'],['sp','✨ Заклинания'],['les','📖 Уроци'],['cr','💎 Кристали'],['st','📜 История'],['help','❔ Как се играе']];
   let body='';if(tab==='hero')body=`<p>Ниво <b>${lvl()}</b> · ${esc(rank())} · 🪙 <b>${s.tok}</b></p><div class="gHeroes">${HEROES.map(h=>{const own=s.g2.heroes[h.id];return `<button type="button" data-hh="${h.id}" class="${s.g2.hero===h.id?'on':''}"><i>${h.i}</i>${esc(h.n)}<small>${s.g2.hero===h.id?'✓ Избран':own?'Избери':'🪙 '+h.p}</small></button>`}).join('')}</div><h4>Екипировка</h4><div class="gLes"><div>${gear().w.i} ${esc(gear().w.n)} · удар ${gear().w.atk} ⚔️</div><div>${gear().a.i} ${esc(gear().a.n)} · ${maxHp()} ❤️</div></div><p style="font-size:14px;opacity:.75;margin-top:12px">По-силна екипировка има при Ковача Митко в селото. Жетоните идват от уроци, битки и Арената.</p>`;
   else if(tab==='sp')body=`<p>В битка избираш заклинание, а верният отговор го изстрелва. Всяко училище има учител в селото си. Уроците от тази земя ти дават знание (XP), а със знанието учителят те учи да призоваваш магически същества.</p>${LANDS.filter(ld=>SCHOOL[ld.sub]).map(ld=>`<h4 style="margin:10px 0 4px">${ld.i} ${esc(ld.n)} · 🎓 ${esc(SCHOOL[ld.sub].t)}</h4><div class="gLes">${SCHOOL[ld.sub].sp.map(x=>{const ok=learned()[x.id];return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d):teachable(ld).includes(x)?'✨ Готово! Иди при учителя.':`🔒 ${x.xp} XP знание (сега ${schoolXP(ld)})`}</div>`}).join('')}</div>`).join('')}<h4 style="margin:10px 0 4px">🏫 Академия</h4><div class="gLes">${SPELLS.map(x=>{const ok=mastered()>=x.need;return `<div style="opacity:${ok?1:.5}"><b>${x.i} ${esc(x.n)}</b> · ${ok?esc(x.d)+(x.cd?` (почива ${x.cd} въпроса)`:''):`🔒 Научи ${x.need} ${x.need===1?'урок':'урока'} с ★★`}</div>`}).join('')}</div>`;
@@ -890,7 +891,7 @@ function openBag(tab='hero'){if(!G||G.busy)return;const ov=document.createElemen
   else if(tab==='st')body=`<p>Историята на Звездното селце. Майстор Боян на площада ти дава всяка следваща глава.</p><div class="gLes">${CH.map((c,i)=>`<div style="opacity:${i<=chI()?1:.45}"><b>${i<chI()?'✅':i===chI()?'📜':'🔒'} Глава ${i+1}: ${esc(c.t)}</b> · ${i<chI()?'Завършена':i===chI()?esc(c.txt)+` (${Math.min(c.n(),c.need)}/${c.need})`:'Още е скрита'}</div>`).join('')}</div>`;
   else if(tab==='cr')body=`<p>Върни всичките 6 кристала, за да станеш Архимаг.</p><div class="gCr">${LANDS.filter(l=>l.sub).map(l=>`<div class="${s.g2.saved[l.id]?'on':''}"><i>💎</i>${esc(l.n)}<br><small>${s.g2.saved[l.id]?'Спасена':landLes(l).length?Math.round(pct(l)*100)+'%':'Скоро'}</small></div>`).join('')}</div>`;
   else body=`<div class="gLes"><div><b>🚶 Ходене:</b> WASD или стрелките · Shift за тичане · Space за скок. Можеш и просто да натиснеш на земята.</div><div><b>🖱️ Камера:</b> влачи с мишката, колелцето приближава.</div><div><b>✋ Действие:</b> E или натисни жълтия бутон долу.</div><div><b>🗺️ Карта:</b> M или кръгчето горе вдясно.</div><div><b>📜 Урок:</b> първо четеш свитъка (теорията), после идва практиката: битка с пазителя.</div><div><b>⚡ Битки:</b> избери заклинание (Q, W, E…), после отговори (1–4). Верният отговор го изстрелва.</div><div><b>💪 Растеш:</b> всеки научен урок прави чудовищата по-силни. Купи по-добро оръжие и броня при ковача.</div></div>`;
-  c.innerHTML=`<div class="kk"><span>🎒 Чантата</span><button class="gB s" type="button" data-hx="1">✕</button></div><div class="tabs">${tabs.map(([k,n])=>`<button type="button" data-ht="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}`};
+  c.innerHTML=`<div class="kk"><span>🎒 Чантата</span><button class="gB s" type="button" data-hx="1" aria-label="Затвори">✕ Затвори</button></div><div class="tabs">${tabs.map(([k,n])=>`<button type="button" data-ht="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}`};
  c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=ST();if(d.hx)fin();if(d.ht){tab=d.ht;draw()}
   if(d.hh){const h=HEROES.find(x=>x.id===d.hh);if(!s.g2.heroes[h.id]){if(s.tok<h.p){toast(`Трябват ти още ${h.p-s.tok} 🪙`);return}s.tok-=h.p;s.g2.heroes[h.id]=1;snd('coin')}s.g2.hero=h.id;s.g2.picked=1;save();await swapHero(h.id);draw()}
   if(d.hl){const ld=landOf(d.hl);fin();if(ld&&ld.id!==G.L.id){await travel(ld.id)}const sh=G.L.shrines.find(x=>x.k===d.hl);if(sh){G.goalP={x:sh.x,z:sh.z};G.beam.visible=true;G.beam.position.set(sh.x,G.L.H(sh.x,sh.z)+30,sh.z);G.move={x:sh.x,z:sh.z,then:{kind:'shrine',s:sh}}}}});
