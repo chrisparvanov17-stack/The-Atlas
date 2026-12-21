@@ -103,7 +103,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797887424';
+const V='?v=1797887789';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -181,9 +181,9 @@ function creature(name){const [k,cc]=name.split(':'),def=CRE[k]||CRE.cr_slime,c=
   else if(a==='cheer'){b.position.y+=Math.abs(Math.sin(u*7))*.5;if(u>1.4)r.act=''}
   else b.position.z=0}};
  return r}
-async function getRig(name){if(String(name).startsWith('cr_'))return creature(name);const h=HEROES.find(x=>x.id===name),file=h?.base||name;const gl=await glb('assets/chars/'+file+'.glb');const o=T.SkeletonUtils.clone(gl.scene);
+async function getRig(name,wst){if(String(name).startsWith('cr_'))return creature(name);const h=HEROES.find(x=>x.id===name),file=h?.base||name;const gl=await glb('assets/chars/'+file+'.glb');const o=T.SkeletonUtils.clone(gl.scene);
  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});
- if(h)o.traverse(m=>{if(h.hide.includes(m.name))m.visible=false});if(STYLE[name])dressUp(o,STYLE[name]);
+ if(h)o.traverse(m=>{if(h.hide.includes(m.name))m.visible=false});const st0=wst||STYLE[name];if(wst)o.traverse(m=>{if(wst.showCape&&/_Cape$/.test(m.name))m.visible=true;if(wst.noCape&&/_Cape$/.test(m.name))m.visible=false;if(wst.noHat&&['Mage_Hat','Knight_Helmet','Barbarian_Hat'].includes(m.name))m.visible=false});if(st0)dressUp(o,st0);
  const mx=new T.AnimationMixer(o),acts={};gl.animations.forEach(c=>acts[c.name]=mx.clipAction(c));
  const M=name.startsWith('skeleton')?SX:HX;return {o,mx,acts,M,cur:null,name:'',lock:0}}
 /* hero looks made from the base models: recoloured clothes, dresses, crowns, hair and wings */
@@ -236,17 +236,17 @@ function gown(o,st){o.traverse(m=>{if(!m.isMesh||!m.material?.map)return;const n
 function dressUp(o,st){o.updateMatrixWorld(true);const get=n=>o.getObjectByName(n),wp=n=>{const v=new T.Vector3();get(n)?.getWorldPosition(v);return v};
  if(st.gown)gown(o,st);
  if(st.hue!=null||st.dark)o.traverse(m=>{if(m.isMesh&&m.material?.map&&!m.userData.gown){m.material=m.material.clone();try{m.material.map=recolor(m.material.map,st)}catch(e){}}});
- const hips=get('hips'),head=get('head'),chest=get('chest');if(st.viking&&head&&chest&&hips){viking(o,st,{head,chest,hips,wp});return}if(!hips||!st.skirt&&!st.hair)return;
+ const hips=get('hips'),head=get('head'),chest=get('chest');if(st.viking&&head&&chest&&hips){viking(o,st,{head,chest,hips,wp});if(!st.skirt)return}if(!hips||!st.skirt&&!st.hair)return;
  const satin=c=>new T.MeshStandardMaterial({color:LC(c),roughness:.3,metalness:st.ice?.35:.15,side:T.DoubleSide});
- if(st.skirt){const hp=wp('hips'),top=hp.y+.24,H=(top-.1)*(st.gown?.48:st.short?.62:1),[c1,c2,c3]=st.skirt,sk=new T.Group();
+ if(st.skirt){const hp=wp('hips'),top=hp.y+.24,H=(top-.1)*(st.long?1.02:st.gown?.48:st.short?.62:1),[c1,c2,c3]=st.skirt,sk=new T.Group();
   const t1=new T.Mesh(new T.CylinderGeometry(.36,.56,H*.5,24,1,true),satin(c1));t1.position.y=-H*.25;
   const lace=new T.Mesh(new T.TorusGeometry(.56,.035,8,36),satin(c3));lace.rotation.x=Math.PI/2;lace.position.y=-H*.5;
-  const t2=new T.Mesh(new T.CylinderGeometry(.54,st.short?.66:.74,H*.5,28,1,true),satin(c2));t2.position.y=-H*.75;
+  const t2=new T.Mesh(new T.CylinderGeometry(.54,st.long?1:st.short?.66:.74,H*.5,28,1,true),satin(c2));t2.position.y=-H*.75;
   const lace2=new T.Mesh(new T.TorusGeometry(st.short?.66:.74,.045,8,40),satin(c3));lace2.rotation.x=Math.PI/2;lace2.position.y=-H;
   const bow=new T.Mesh(new T.SphereGeometry(.13,12,8),satin(c1));bow.scale.set(1.7,.8,.6);bow.position.set(0,-.02,-.36);
   const parts=[t1,t2,bow];if(!st.tulle)parts.push(lace,lace2);
-  if(st.tulle){const R0=st.short?.66:.74,tm=new T.MeshStandardMaterial({color:LC(st.tulle),roughness:.85,transparent:true,opacity:.9,side:T.DoubleSide});
-   for(let j=0;j<3;j++){const g=new T.CylinderGeometry(R0+.02+j*.05,R0+.1+j*.07,.1,48,1,true),pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),a=Math.atan2(z,x),w=1+.06*Math.sin(a*14+j);pa.setX(i,x*w);pa.setZ(i,z*w)}g.computeVertexNormals();const r=new T.Mesh(g,tm);r.position.y=-H-.03-j*.065;parts.push(r)}
+  if(st.tulle){const R0=st.long?1:st.short?.66:.74,tm=new T.MeshStandardMaterial({color:LC(st.tulle),roughness:.85,transparent:true,opacity:.9,side:T.DoubleSide});
+   for(let j=0;j<(st.long?5:3);j++){const g=new T.CylinderGeometry(R0+.02+j*.05,R0+.1+j*.07,.1,48,1,true),pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),a=Math.atan2(z,x),w=1+.06*Math.sin(a*14+j);pa.setX(i,x*w);pa.setZ(i,z*w)}g.computeVertexNormals();const r=new T.Mesh(g,tm);r.position.y=-H-.03-j*.065;parts.push(r)}
    if(st.bows){const bm=satin(st.bows);for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2+.3,bw=new T.Group();for(const sx of[-1,1]){const lp=new T.Mesh(new T.SphereGeometry(.075,10,8),bm);lp.scale.set(1.4,.9,.45);lp.position.x=sx*.09;lp.rotation.z=sx*.35;bw.add(lp);const tl=new T.Mesh(new T.BoxGeometry(.035,.16,.012),bm);tl.position.set(sx*.04,-.1,0);tl.rotation.z=sx*.3;bw.add(tl)}bw.add(new T.Mesh(new T.SphereGeometry(.035,8,6),bm));const rr=R0-.02;bw.position.set(Math.sin(a)*rr,-H+.06,Math.cos(a)*rr);bw.rotation.y=a;parts.push(bw)}}}
   parts.forEach(m=>{m.castShadow=true;sk.add(m)});sk.position.set(hp.x,top,hp.z);o.add(sk);hips.attach(sk)}
  if(head){const hd=wp('head');
@@ -770,7 +770,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.3,1500);
  const hemi=new T.HemisphereLight('#dff1ff','#5d6b3a',.7),sun=new T.DirectionalLight('#fff3d6',1.15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0006;scene.add(hemi,sun,sun.target);
  Object.assign(G,{R,scene,cam,sun,hemi,cv});try{const q0=+localStorage.getItem('nkG.q')||0;if(q0)setTimeout(()=>setQ(q0),0)}catch(e){}
- G.me=await getRig(ST().g2.hero);applyLook(G.me);scene.add(G.me.o);play(G.me,'idle');
+ G.me=await getRig(ST().g2.hero,wearSt(ST().g2.hero));applyLook(G.me);scene.add(G.me.o);play(G.me,'idle');
  const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b><em class="gQ" hidden></em><em class="gQ gA" hidden></em></button></div>
  <button class="gMiniW" type="button" data-g="map" aria-label="Голяма карта (M)"><canvas width="300" height="300"></canvas><span>🗺️ M</span></button>
  <div class="gStat"><div class="gLv" title="Ниво"><b></b></div><div><div class="gHp" aria-label="Живот"></div><div class="gCoin"></div></div></div>
@@ -785,7 +785,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  if(!ST().g2.picked)setTimeout(pickHero,500);else if(!ST().g2.intro)setTimeout(()=>talkBoyan(true),600)}
 function pickHero(){if(!G)return;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gBook" style="--c:#d94c9a;text-align:center"><h2>Кой ще бъдеш?</h2><p class="tx">Избери героя си. Можеш да го смениш по-късно от чантата 🎒.</p><div class="gHeroes">${HEROES.map(h=>`<button type="button" data-ph="${h.id}"><i>${h.i}</i>${esc(h.n)}</button>`).join('')}</div></div>`;G.root.append(ov);
  G.busy={key:()=>{},esc:()=>{}};ov.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;const s=ST();s.g2.hero=b.dataset.ph;s.g2.heroes[s.g2.hero]=1;s.g2.picked=1;save();ov.remove();await swapHero(s.g2.hero);G.busy=null;if(!s.g2.intro)setTimeout(()=>talkBoyan(true),700)})}
-async function swapHero(id){const old=G.me,pos=old.o.position.clone(),ry=old.o.rotation.y;G.scene.remove(old.o);G.me=await getRig(id);applyLook(G.me);G.me.o.position.copy(pos);G.me.o.rotation.y=ry;G.scene.add(G.me.o);play(G.me,'cheer',{once:true});hud()}
+async function swapHero(id){const old=G.me,pos=old.o.position.clone(),ry=old.o.rotation.y;G.scene.remove(old.o);G.me=await getRig(id,wearSt(id));applyLook(G.me);G.me.o.position.copy(pos);G.me.o.rotation.y=ry;G.scene.add(G.me.o);play(G.me,'cheer',{once:true});hud()}
 function close(){if(!G)return;cancelAnimationFrame(G.raf);removeEventListener('keydown',onKey);removeEventListener('keyup',onKeyUp);removeEventListener('resize',resize);removeEventListener('pointermove',pMove);removeEventListener('pointerup',pUp);
  try{G.scene?.traverse(o=>{o.geometry?.dispose?.()});G.R?.dispose();G.R?.forceContextLoss?.()}catch(e){}
  G.root.remove();G=null;document.body.style.overflow=A.hidden?'':'hidden';save();try{api().draw()}catch(e){}if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search)}
@@ -1694,7 +1694,7 @@ function openBag(tab='inv'){if(!G||G.busy)return;const ov=document.createElement
   <div class="tmPages ${tab==='inv'?'inv':''}"><div class="pg l">${tab==='inv'?bagLeft()+'<!--':''}<div class="ic">${ti[0]}</div><h2>${esc(ti[1])}</h2><p class="sub">${esc(ti[2])}</p><div class="orn">❦</div><div class="who"><i>${h.i}</i><b>${esc(myN())}</b><small>Ниво ${lvl()} · ${esc(rank())}</small><span>🪙 ${s.tok} · 🔮 ${allRunes()} руни · 💎 ${Object.keys(s.g2.saved||{}).length}/6</span></div>${tab==='inv'?'-->':''}<div class="pn">— ${ix*2+1} —</div></div><div class="pg r${flip?' flip'+(flip<0?' back':''):''}">${body}<div class="pn">— ${ix*2+2} —</div></div></div>
   <div class="tmFoot"><button type="button" data-hp="-1" ${ix<=0?'disabled':''}>◀ Назад</button><span>Страница ${ix+1} от ${tabs.length} · ← → обръщат</span><button type="button" data-hp="1" ${ix>=tabs.length-1?'disabled':''}>Напред ▶</button></div>`;flip=0};
  const turn=dir=>{const T2=['inv','tst','par','bd','hero','sp','les','cr','st','help'],i=T2.indexOf(tab)+dir;if(i<0||i>=T2.length)return;tab=T2[i];flip=dir;snd('open');draw()};
- c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=ST();if(d.hx)fin();if(d.hp){turn(+d.hp);return}if(d.it){sel=d.it;snd('open');draw();return}if(d.dk){const g=s.g2;if(d.dk==='auto'){delete g.deck;save();snd('open');draw();return}if(d.dk==='spark'){toast('⚡ Искра винаги е в тестето.');return}let dk=Array.isArray(g.deck)&&g.deck.length?g.deck.slice():spellsOwned().map(x=>x.id).filter(x=>x!=='spark');if(dk.includes(d.dk))dk=dk.filter(x=>x!==d.dk);else{if(dk.length>=7){toast('🃏 Тестето е пълно: 7 карти. Махни една първо.');return}dk.push(d.dk)}g.deck=dk;save();snd('coin');draw();return}if(d.rot){G.prevA=((G.prevA||0)+(+d.rot)*Math.PI/4)%(Math.PI*2);snd('open');draw();return}if(d.hs||d.hc){const L=look();if(d.hs)L.hs=d.hs;if(d.hc){L.hc=d.hc;if(L.hs==='def')L.hs='short'}save();snd('coin');await swapHero(s.g2.hero);draw();return}if(d.iuse){fin();useToy(d.iuse);return}if(d.iflt){flt=d.iflt;sel=null;snd('open');draw();return}if(d.ieq){const [k,id]=d.ieq.split(':'),x=(k==='w'?WEAP:ARM).find(y=>y.id===id);if(k==='w')s.g2.eq.w=id;else s.g2.eq.a=id;save();G.maxHp=maxHp();G.hp=Math.min(G.maxHp,G.hp||G.maxHp);hud();snd('win');play(G.me,'cheer',{once:true});toast(`${x.i} ${esc(x.n)} е с теб!`);draw();return}if(d.ht){const T2=['inv','tst','par','bd','hero','sp','les','cr','st','help'];flip=T2.indexOf(d.ht)<T2.indexOf(tab)?-1:1;tab=d.ht;snd('open');draw()}if(d.tdel){s.g2.tests=(s.g2.tests||[]).filter(t=>t.id!==d.tdel);save();draw();goal(true)}if(d.tadd){const t=c.querySelector('[name=tt]').value.trim()||'Контролно',dd=c.querySelector('[name=td]').value,ks=[...c.querySelectorAll('.gTL input:checked')].map(x=>x.value);if(!dd||!ks.length){toast('Избери дата и поне един урок');return}s.g2.tests=s.g2.tests||[];s.g2.tests.push({id:'t'+Date.now(),t,d:dd,keys:ks});save();snd('win');toast(`📅 Записано: ${esc(t)}`);draw();goal(true)}if(d.imnt){s.g2.mount=s.g2.mount===d.imnt?null:d.imnt;save();mountSet();draw()}if(d.hmus){s.g2.mute=!s.g2.mute;save();draw()}if(d.ipet){s.g2.pet=s.g2.pet===d.ipet?null:d.ipet;save();petSet();draw()}if(d.hgo==='shop'){fin();openShop()}
+ c.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=ST();if(d.hx)fin();if(d.hp){turn(+d.hp);return}if(d.it){sel=d.it;snd('open');draw();return}if(d.dk){const g=s.g2;if(d.dk==='auto'){delete g.deck;save();snd('open');draw();return}if(d.dk==='spark'){toast('⚡ Искра винаги е в тестето.');return}let dk=Array.isArray(g.deck)&&g.deck.length?g.deck.slice():spellsOwned().map(x=>x.id).filter(x=>x!=='spark');if(dk.includes(d.dk))dk=dk.filter(x=>x!==d.dk);else{if(dk.length>=7){toast('🃏 Тестето е пълно: 7 карти. Махни една първо.');return}dk.push(d.dk)}g.deck=dk;save();snd('coin');draw();return}if(d.rot){G.prevA=((G.prevA||0)+(+d.rot)*Math.PI/4)%(Math.PI*2);snd('open');draw();return}if(d.wr){const [k,v]=d.wr.split(':');const w=wear();if(k==='reset')ST().g2.wear={};else w[k]=v;save();snd('coin');await swapHero(s.g2.hero);draw();return}if(d.hs||d.hc){const L=look();if(d.hs)L.hs=d.hs;if(d.hc){L.hc=d.hc;if(L.hs==='def')L.hs='short'}save();snd('coin');await swapHero(s.g2.hero);draw();return}if(d.iuse){fin();useToy(d.iuse);return}if(d.iflt){flt=d.iflt;sel=null;snd('open');draw();return}if(d.ieq){const [k,id]=d.ieq.split(':'),x=(k==='w'?WEAP:ARM).find(y=>y.id===id);if(k==='w')s.g2.eq.w=id;else s.g2.eq.a=id;save();G.maxHp=maxHp();G.hp=Math.min(G.maxHp,G.hp||G.maxHp);hud();snd('win');play(G.me,'cheer',{once:true});toast(`${x.i} ${esc(x.n)} е с теб!`);draw();return}if(d.ht){const T2=['inv','tst','par','bd','hero','sp','les','cr','st','help'];flip=T2.indexOf(d.ht)<T2.indexOf(tab)?-1:1;tab=d.ht;snd('open');draw()}if(d.tdel){s.g2.tests=(s.g2.tests||[]).filter(t=>t.id!==d.tdel);save();draw();goal(true)}if(d.tadd){const t=c.querySelector('[name=tt]').value.trim()||'Контролно',dd=c.querySelector('[name=td]').value,ks=[...c.querySelectorAll('.gTL input:checked')].map(x=>x.value);if(!dd||!ks.length){toast('Избери дата и поне един урок');return}s.g2.tests=s.g2.tests||[];s.g2.tests.push({id:'t'+Date.now(),t,d:dd,keys:ks});save();snd('win');toast(`📅 Записано: ${esc(t)}`);draw();goal(true)}if(d.imnt){s.g2.mount=s.g2.mount===d.imnt?null:d.imnt;save();mountSet();draw()}if(d.hmus){s.g2.mute=!s.g2.mute;save();draw()}if(d.ipet){s.g2.pet=s.g2.pet===d.ipet?null:d.ipet;save();petSet();draw()}if(d.hgo==='shop'){fin();openShop()}
   if(d.hh){const h=HEROES.find(x=>x.id===d.hh);if(!s.g2.heroes[h.id]){if(s.tok<h.p){toast(`Трябват ти още ${h.p-s.tok} 🪙`);return}s.tok-=h.p;s.g2.heroes[h.id]=1;snd('coin')}s.g2.hero=h.id;s.g2.picked=1;save();await swapHero(h.id);draw()}
   if(d.hl){const ld=landOf(d.hl);fin();if(ld&&ld.id!==G.L.id){await travel(ld.id)}const sh=G.L.shrines.find(x=>x.k===d.hl);if(sh){G.goalP={x:sh.x,z:sh.z};G.beam.visible=true;G.beam.position.set(sh.x,G.L.H(sh.x,sh.z)+30,sh.z);G.move={x:sh.x,z:sh.z,then:{kind:'shrine',s:sh}}}}});
  G.busy={key:k=>{if(k==='b')fin();if(k==='arrowright')turn(1);if(k==='arrowleft')turn(-1)},esc:fin};prompt(null);draw()}
@@ -1835,9 +1835,9 @@ const HSTY=[['def','Като героя','🙂'],['short','Къса','💇'],['l
 const HCOL=['#1d1517','#4a2a1a','#8a4b2a','#c9772e','#e8c26a','#f4f0e6','#e04a3a','#ff7ab8','#9b5cff','#3fa8ff','#3fbf7f'];
 const look=()=>{const g=ST().g2;return g.look||(g.look={hs:'def',hc:'#4a2a1a'})};
 function applyLook(rig){try{const L=look(),o=rig.o;rig.dress=L.hs+L.hc;if(L.hs==='def')return;o.updateMatrixWorld(true);const head=o.getObjectByName('head');if(!head)return;
- o.traverse(m=>{if(['Mage_Hat','Knight_Helmet','Barbarian_Hat'].includes(m.name))m.visible=false;if(m.userData?.hair)m.visible=false});
+ const hood=['ninja','rogue_hooded','barbarian'].includes(ST().g2.hero);o.traverse(m=>{if(['Mage_Hat','Knight_Helmet','Barbarian_Hat'].includes(m.name))m.visible=false;if(m.userData?.hair)m.visible=false});
  const hd=new T.Vector3();head.getWorldPosition(hd);const hm=new T.MeshStandardMaterial({color:LC(L.hc),roughness:.5,side:T.DoubleSide}),hg=new T.Group(),S=(r,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),hm);m.position.set(x,y,z);m.scale.set(sx,sy,sz);hg.add(m);return m};
- const cap=new T.Mesh(new T.SphereGeometry(.5,22,14,0,Math.PI*2,0,Math.PI*.56),hm);cap.scale.set(1.07,.92,1.06);cap.position.y=.5;hg.add(cap);
+ const cap=new T.Mesh(new T.SphereGeometry(.5,24,16,0,Math.PI*2,0,Math.PI*.55),hm);cap.scale.set(1.13,1.1,1.11);cap.position.y=.5;hg.add(cap);
  const back=(h,y)=>{const b=new T.Mesh(new T.CylinderGeometry(.57,.62,h,20,1,true,Math.PI*.5,Math.PI),hm);b.position.y=y;hg.add(b);return b};
  if(L.hs==='short'){back(.35,.36)}
  if(L.hs==='long'){back(1.05,.02);for(const sx of[-1,1]){const lk=new T.Mesh(new T.CylinderGeometry(.11,.08,.95,8),hm);lk.position.set(sx*.47,.02,.12);hg.add(lk)}}
@@ -1847,8 +1847,33 @@ function applyLook(rig){try{const L=look(),o=rig.o;rig.dress=L.hs+L.hc;if(L.hs==
  if(L.hs==='curly'){back(.55,.25);for(let i=0;i<26;i++){const a=i/26*Math.PI*2,b=.25+(i%3)*.35;S(.16,Math.cos(a)*.52*Math.cos(b*.6),.5+Math.sin(b)*.42,Math.sin(a)*.52*Math.cos(b*.6))}}
  if(L.hs==='spiky'){back(.3,.38);for(let i=0;i<9;i++){const a=i/9*Math.PI*2,c=new T.Mesh(new T.ConeGeometry(.12,.45,6),hm);c.position.set(Math.cos(a)*.3,.95,Math.sin(a)*.3);c.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6);hg.add(c)}const top=new T.Mesh(new T.ConeGeometry(.13,.5,6),hm);top.position.y=1.08;hg.add(top)}
  if(L.hs==='mohawk'){cap.scale.set(.98,.6,1);for(let i=0;i<7;i++){const c=new T.Mesh(new T.ConeGeometry(.1,.5-Math.abs(i-3)*.05,6),hm);c.position.set(0,1-Math.abs(i-3)*.03,.36-i*.12);hg.add(c)}}
- hg.children.forEach(m=>m.castShadow=true);hg.position.set(hd.x,hd.y,hd.z-.02);o.add(hg);head.attach(hg);rig.hairG=hg}catch(e){console.warn(e)}}
-function hairUi(){const L=look();return `<h4>💇 Прическа</h4><div class="gHair">${HSTY.map(([k,n,i])=>`<button type="button" data-hs="${k}" class="${L.hs===k?'on':''}"><i>${i}</i>${esc(n)}</button>`).join('')}</div><h4>🎨 Цвят на косата</h4><div class="gHc">${HCOL.map(c=>`<button type="button" data-hc="${c}" class="${L.hc===c?'on':''}" style="--hc:${c}" aria-label="цвят"></button>`).join('')}</div><p style="font-size:13px;opacity:.75">Безплатно е. Шапката и шлемът се свалят, за да се вижда прическата.</p>`}
+ if(hood){hg.remove(cap);hg.children.slice().forEach(m=>{if(m.position.y>.45||m.geometry?.type==='CylinderGeometry'&&m.geometry.parameters.radiusTop>.5)hg.remove(m)})}hg.children.forEach(m=>m.castShadow=true);hg.position.set(hd.x,hd.y,hd.z-.02);o.add(hg);head.attach(hg);rig.hairG=hg}catch(e){console.warn(e)}}
+/* the wardrobe: dress, colour, headwear, cape and wings, mixed freely on any hero */
+const WEAR={dress:[['def','Като героя','🙂'],['none','Без пола','👖'],['short','Къса рокля','👗'],['petti','Бална рокля с фусти','👸'],['fairy','Рокля на фея','🧚'],['ice','Ледена рокля','❄️']],
+ col:[['def','Като героя','🎨'],['pink','Розово','🌸'],['blue','Синьо','💎'],['green','Зелено','🍀'],['purple','Лилаво','🔮'],['gold','Златно','⭐'],['dark','Тъмно','🌑']],
+ head:[['def','Като героя','🙂'],['none','Нищо','🚫'],['crown','Златна корона','👑'],['icecrown','Ледена корона','❄️'],['flowers','Венец от цветя','🌼']],
+ cape:[['def','Като героя','🙂'],['on','С пелерина','🦸'],['off','Без пелерина','🚫']],
+ wings:[['def','Като героя','🙂'],['on','Крилца','🦋'],['off','Без криле','🚫']],
+ pearls:[['def','Като героя','🙂'],['on','Перли','📿'],['off','Без перли','🚫']]};
+const WCOL={pink:{hue:335,sk:['#f3a3bd','#f6b2c8','#f7b8cc'],tu:'#ffadc6',bo:'#ee8fae'},blue:{hue:205,sk:['#7fb8ff','#a9d2ff','#e3f1ff'],tu:'#cfe6ff',bo:'#5c8fe0'},green:{hue:140,sk:['#7fdc8f','#b6f0a8','#fff6c9'],tu:'#d8ffd0',bo:'#4fb46a'},purple:{hue:275,sk:['#b98cff','#d3b6ff','#f1e6ff'],tu:'#e4d2ff',bo:'#9a63f0'},gold:{hue:45,sk:['#f7d36a','#fbe39a','#fff4cf'],tu:'#fff0b8',bo:'#e0a830'},dark:{dark:1,sk:['#3a3352','#4a4266','#8a7fb0'],tu:'#6c5f96',bo:'#2a2440'}};
+const wear=()=>{const g=ST().g2;return g.wear||(g.wear={})};
+function wearSt(hero){const w=wear(),base=STYLE[hero]||{};if(!Object.values(w).some(v=>v&&v!=='def'))return null;const st=Object.assign({},base),c=WCOL[w.col];
+ const dress=w.dress&&w.dress!=='def'?w.dress:null;
+ if(dress==='none'){delete st.skirt;delete st.gown;delete st.tulle;delete st.bows;delete st.short}
+ if(dress==='short'){Object.assign(st,{gown:1,short:1,tulle:'#ffadc6',bows:'#ee8fae',skirt:['#f3a3bd','#f6b2c8','#f7b8cc']});delete st.long}
+ if(dress==='petti'){Object.assign(st,{gown:1,long:1,tulle:'#ffe3ee',bows:'#ee8fae',skirt:['#f3a3bd','#f6b2c8','#f7b8cc']});delete st.short}
+ if(dress==='fairy'){Object.assign(st,{short:1,skirt:['#7fdc8f','#b6f0a8','#fff6c9']});delete st.gown;delete st.tulle;delete st.bows;delete st.long}
+ if(dress==='ice'){Object.assign(st,{ice:1,skirt:['#8fd3ff','#d9f1ff','#ffffff']});delete st.gown;delete st.tulle;delete st.bows;delete st.short;delete st.long}
+ if(c){if(c.dark){st.dark=1;delete st.hue}else{st.hue=c.hue;delete st.dark}if(st.skirt)st.skirt=c.sk.slice();if(st.tulle)st.tulle=c.tu;if(st.bows)st.bows=c.bo}
+ const hd=w.head&&w.head!=='def'?w.head:null;if(hd){delete st.crown;delete st.flowers;st.noHat=1;if(hd==='crown'){st.crown='#ffd24a';delete st.ice}if(hd==='icecrown')st.crown='#dff4ff';if(hd==='flowers')st.flowers=1}
+ if(hd==='icecrown')st.ice=1;
+ if(w.cape==='on')st.showCape=1;if(w.cape==='off')st.noCape=1;
+ if(w.wings==='on')st.wings=1;if(w.wings==='off')delete st.wings;
+ if(w.pearls==='on')st.pearls=1;if(w.pearls==='off')delete st.pearls;
+ return st}
+function wearUi(){const w=wear(),row=(k,t)=>`<h4>${t}</h4><div class="gHair">${WEAR[k].map(([v,n,i])=>`<button type="button" data-wr="${k}:${v}" class="${(w[k]||'def')===v?'on':''}"><i>${i}</i>${esc(n)}</button>`).join('')}</div>`;
+ return `<h4 style="margin-top:14px">👗 Гардероб</h4><p style="font-size:13px;opacity:.75;margin:0 0 6px">Смесвай свободно, с всеки герой. Безплатно е.</p>${row('dress','Рокля')}${row('col','Цвят на дрехите')}${row('head','На главата')}${row('cape','Пелерина')}${row('wings','Криле')}${row('pearls','Огърлица')}<div style="margin-top:8px"><button type="button" class="gB s" data-wr="reset:def">↺ Като героя</button></div>`}
+function hairUi(){const L=look();return `<h4>💇 Прическа</h4><div class="gHair">${HSTY.map(([k,n,i])=>`<button type="button" data-hs="${k}" class="${L.hs===k?'on':''}"><i>${i}</i>${esc(n)}</button>`).join('')}</div><h4>🎨 Цвят на косата</h4><div class="gHc">${HCOL.map(c=>`<button type="button" data-hc="${c}" class="${L.hc===c?'on':''}" style="--hc:${c}" aria-label="цвят"></button>`).join('')}</div><p style="font-size:13px;opacity:.75">Безплатно е. Шапката и шлемът се свалят, за да се вижда прическата. С качулка или викингски шлем се вижда само косата отдолу.</p>${wearUi()}`}
 
 /* ---------- the frame loop ---------- */
 const V3=()=>new T.Vector3();
