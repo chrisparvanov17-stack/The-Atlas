@@ -58,7 +58,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797854230';
+const V='?v=1797854478';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -420,7 +420,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  const hemi=new T.HemisphereLight('#dff1ff','#5d6b3a',.7),sun=new T.DirectionalLight('#fff3d6',1.15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0006;scene.add(hemi,sun,sun.target);
  Object.assign(G,{R,scene,cam,sun,hemi,cv});
  G.me=await getRig(ST().g2.hero);scene.add(G.me.o);play(G.me,'idle');
- const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b><em class="gQ" hidden></em></button></div>
+ const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b><em class="gQ" hidden></em><em class="gQ gA" hidden></em></button></div>
  <button class="gMiniW" type="button" data-g="map" aria-label="Голяма карта (M)"><canvas width="300" height="300"></canvas><span>🗺️ M</span></button>
  <div class="gStat"><div class="gLv" title="Ниво"><b></b></div><div><div class="gHp" aria-label="Живот"></div><div class="gCoin"></div></div></div>
  <button class="gBag" type="button" data-g="bag" aria-label="Чанта (B)">🎒<small>B</small></button>
@@ -450,10 +450,10 @@ function scene(ld){const [a,b]=ld.sky,[g1,g2]=ld.g,dk='#1c1638';const bld=ld.id=
  <path d="M470 700Q500 600 540 545" stroke="#e6d39c" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>
  <text x="500" y="250" text-anchor="middle" font-size="120">${ld.i}</text></svg>`}
 async function travel(id,first){const f=G.ui.querySelector('.gFade'),nl=land(id);f.innerHTML=scene(nl)+`<div class="tc"><b>${esc(nl.n)}</b><p>💡 ${esc(TIPS[Math.floor(Math.random()*TIPS.length)])}</p></div>`;if(!first){f.style.opacity=1;snd('open');await new Promise(r=>setTimeout(r,900))}
- if(G.L){G.scene.remove(G.L.group);G.L.mons.length=0}clearPeers();
+ if(G.L){(G.L.amb||[]).forEach(x=>G.scene.remove(x));G.scene.remove(G.L.group);G.L.mons.length=0}clearPeers();
  const L=G.L=buildLand(id);G.scene.add(L.group);G.scene.fog=new T.Fog(new T.Color(L.ld.sky[1]).convertSRGBToLinear(),L.ld.cave?30:110,L.ld.cave?150:360);G.hemi.color.set(L.ld.sky[1]);
  const sp=G.from&&L.portals.find(p=>p.to===G.from)||null;let x=L.spawn.x,z=L.spawn.z;if(sp){const a=sp.ry;x=sp.x+Math.sin(a)*7;z=sp.z+Math.cos(a)*7}
- G.me.o.position.set(x,L.H(x,z),z);G.me.o.rotation.y=sp?sp.ry:Math.PI;G.yaw=G.me.o.rotation.y+Math.PI;G.vy=0;G.jy=0;G.move=null;G.from=id;lanterns();spawnTreasure(L);if(!G.pet&&ST().g2.pet)petSet();else if(G.pet)G.pet.position.copy(G.me.o.position);
+ G.me.o.position.set(x,L.H(x,z),z);G.me.o.rotation.y=sp?sp.ry:Math.PI;G.yaw=G.me.o.rotation.y+Math.PI;G.vy=0;G.jy=0;G.move=null;G.from=id;lanterns();spawnTreasure(L);spawnAct(L);if(!G.pet&&ST().g2.pet)petSet();else if(G.pet)G.pet.position.copy(G.me.o.position);
  const s=ST();s.g2.land=id;save();await L.ready;if(G?.L!==L)return;
  tint();hud();goal(true);title(L.ld.i+' '+L.ld.n,id==='hub'?'Твоят дом между световете':`${Math.round(pct(L.ld)*100)}% спасено`+(s.g2.saved[id]?' · 💎 кристалът е върнат':''));
  if(!first)setTimeout(()=>{f.style.opacity=0},700)}
@@ -687,7 +687,7 @@ function battle(o){const m=o.foe,me=G.me.o;G.move=null;Object.keys(G.keys).forEa
    else{if(shield&&!o.soft){const st=shield===2;shield=0;floatAt(me.position.clone().add(new T.Vector3(0,2.2,0)),st?'💫 Зашеметен!':'🛡️ Блок!','#7ad7ff');if(!st)play(m.g,'cast',{once:true})}else strike(m,o.soft,m.dmg||1);
     const nx=box.querySelector('.nx');nx.innerHTML='<button class="gB" type="button">Разбрах ›</button>';nx.firstChild.onclick=()=>{if(G.hp<=0&&!o.soft)finish(false);else ask()};G.busy.key=k=>{if(k==='enter'||k===' '||k==='e')nx.firstChild.click()}}})};
  G.busy={key:k=>{const j='qwertyui'.indexOf(k);if(j>=0){const s=spellsOwned()[j];if(s)pickSp(s.id);return}qh?.key(k)},esc:()=>{}};prompt(null);setTimeout(ask,m.g.name==='spawn'?900:200)}
-const emoTex={};function emo(ch,sz=3){const k=ch;let t=emoTex[k];if(!t){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,128,140);t=emoTex[k]=new T.CanvasTexture(cv)}const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.setScalar(sz);return sp}
+const emoTex={};function emo(ch,sz=3){const k=ch;let t=emoTex[k];if(!t){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.lineWidth=14;x.strokeStyle='#4a2a00';if(/^[\p{L}\p{N}+π]+$/u.test(ch))x.strokeText(ch,128,140);x.fillText(ch,128,140);t=emoTex[k]=new T.CanvasTexture(cv)}const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.setScalar(sz);return sp}
 const fade=(o,ms,done)=>{const t0=performance.now();const f=()=>{if(!G){return}const k=(performance.now()-t0)/ms;if(k>=1){G.scene.remove(o);done?.();return}o.material&&(o.material.opacity=1-k);requestAnimationFrame(f)};f()};
 function boom(at,c,big=1){const b=glow(c,5*big);b.position.copy(at);G.scene.add(b);let s=1;const ff=()=>{s-=.07;b.material.opacity=Math.max(0,s);b.scale.setScalar(5*big+(1-s)*5*big);if(s>0&&G)requestAnimationFrame(ff);else G?.scene.remove(b)};ff()}
 function fly(o,from,to,ms,arc,done,spin){G.scene.add(o);const t0=performance.now();const f=()=>{if(!G)return;const t=Math.min(1,(performance.now()-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;o.position.lerpVectors(from,to,e);o.position.y+=Math.sin(e*Math.PI)*arc;if(spin)o.material.rotation=e*Math.PI*2*spin;if(t<1)requestAnimationFrame(f);else done()};f()}
@@ -775,6 +775,42 @@ function openShop(){if(!G)return;G.busy=null;const ov=document.createElement('di
  G.busy={key:()=>{},esc:fin};prompt(null);draw()}
 function petSet(){if(!G)return;if(G.pet){G.scene.remove(G.pet);G.pet=null}const id=ST().g2.pet;const x=PETS.find(p=>p.id===id);if(!x)return;G.pet=emo(x.i,1.5);G.pet.position.copy(G.me.o.position).add(new T.Vector3(1.5,1.6,1.5));G.scene.add(G.pet)}
 function petTick(dt){if(!G?.pet)return;const me=G.me.o,a=me.rotation.y,t=performance.now()/1000;const want=new T.Vector3(me.position.x-Math.sin(a)*1.8+Math.cos(a)*1.2,me.position.y+1.4+Math.sin(t*3)*.2,me.position.z-Math.cos(a)*1.8-Math.sin(a)*1.2);if(G.pet.position.distanceTo(want)>30)G.pet.position.copy(want);else G.pet.position.lerp(want,Math.min(1,dt*4))}
+
+/* ---------- every land has its own activity and its own air ---------- */
+const ACT={
+ geo:{n:'Компасна експедиция',i:'🚩',kind:'q',it:'🚩',k:5,txt:'Намери флаговете на откривателя и отговори на въпроса при всеки'},
+ nature:{n:'Цветята на гората',i:'🌸',kind:'q',it:'🌸',k:5,txt:'Намери вълшебните цветя. Всяко пита нещо за природата'},
+ bel:{n:'Изгубените букви',i:'🔤',kind:'word',word:'ПРИКАЗКА',txt:'Събери буквите и подреди изгубената дума'},
+ math:{n:'Числовите камъни',i:'🔢',kind:'order',nums:[3,8,12,17,21,30],txt:'Стъпи на камъните от най-малкото към най-голямото число'},
+ hist:{n:'Древните монети',i:'🪙',kind:'q',it:'🏺',k:5,txt:'Намери древните амфори'},
+ eng:{n:'Word hunt',i:'💬',kind:'q',it:'💬',k:5,txt:'Find the talking bubbles'}};
+const AMB={hub:['✨','🕊️'],geo:['🕊️','🧭','☁️'],nature:['🦋','🐝','🍃','🌼'],bel:['🪶','📜','✒️','🔤'],math:['➕','✖️','➗','7','3','π'],hist:['🏺','🪶'],eng:['💬','🔤']};
+const actSt=id=>{const g=ST().g2;g.act=g.act||{};let a=g.act[id];if(!a||a.d!==today2())a=g.act[id]={d:today2(),got:[],done:0};return a};
+function spawnAct(L){if(L.actG){L.group.remove(L.actG)}L.actS=[];L.amb=[];const ld=L.ld,A=ACT[ld.sub];
+ const am=AMB[ld.sub||(ld.cave?'':'hub')]||[];for(let i=0;i<(am.length?18:0);i++){const sp=emo(am[i%am.length],1+Math.random()*.8);sp.material.opacity=.85;sp.userData={a:Math.random()*6,r:6+Math.random()*26,h:2+Math.random()*7,v:.2+Math.random()*.4};G.scene.add(sp);L.amb.push(sp)}
+ if(!A||!L.free||ld.cave||!landLes(ld).length)return;const st=actSt(L.id);const g=new T.Group();L.actG=g;L.group.add(g);
+ let r=(L.id.charCodeAt(0)*91+L.id.length*7)%2147483647||5;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+ const items=A.kind==='word'?[...A.word].map((ch,i)=>({ch,id:i})):A.kind==='order'?A.nums.map((n,i)=>({ch:String(n),id:i})):Array.from({length:A.k},(_,i)=>({ch:A.it,id:i}));
+ const pts=[];for(let t=0;pts.length<items.length&&t<800;t++){const a=rnd()*Math.PI*2,d=(A.kind==='order'?18:30)+rnd()*(A.kind==='order'?30:120),x=Math.cos(a)*d,z=Math.sin(a)*d;if(!L.free(x,z,3)||pts.some(p=>Math.hypot(p.x-x,p.z-z)<(A.kind==='order'?9:22)))continue;pts.push({x,z})}
+ items.forEach((it,i)=>{const p=pts[i];if(!p||st.got.includes(it.id))return;const o=new T.Group();
+  if(A.kind==='order'){const stn=new T.Mesh(new T.CylinderGeometry(1.6,1.9,.5,10),new T.MeshStandardMaterial({color:0x8d86a6,roughness:.8}));stn.position.y=.25;stn.receiveShadow=true;o.add(stn)}
+  const sp=emo(it.ch,A.kind==='q'?2.2:2.6);sp.position.y=A.kind==='order'?1.8:1.6;o.add(sp);const gl=glow(ld.c,3);gl.position.y=1.5;o.add(gl);
+  o.position.set(p.x,L.H(p.x,p.z),p.z);g.add(o);L.actS.push({o,sp,x:p.x,z:p.z,...it})})}
+function actTick(dt){const L=G?.L;if(!L)return;const t=performance.now()/1000,me=G.me.o.position;
+ (L.amb||[]).forEach(sp=>{const u=sp.userData;u.a+=dt*u.v*.3;sp.position.set(me.x+Math.cos(u.a)*u.r,(L.H?L.H(me.x,me.z):0)+u.h+Math.sin(t+u.r)*.6,me.z+Math.sin(u.a)*u.r)});
+ if(!L.actS?.length||G.busy)return;const A=ACT[L.ld.sub];
+ for(const a of L.actS){a.sp.position.y=(A.kind==='order'?1.8:1.6)+Math.sin(t*2+a.x)*.2;if(Math.hypot(me.x-a.x,me.z-a.z)<2.6){actHit(a);break}}}
+function actClaim(a){const L=G.L,A=ACT[L.ld.sub],st=actSt(L.id);st.got.push(a.id);L.actS.splice(L.actS.indexOf(a),1);a.o.parent?.remove(a.o);snd('coin');gain(4,2,G.me.o.position.clone().add(new T.Vector3(0,2,0)));
+ const tot=A.kind==='word'?A.word.length:A.kind==='order'?A.nums.length:A.k;
+ if(st.got.length>=tot&&!st.done){st.done=1;save();setTimeout(()=>{gain(25,45,G.me.o.position);snd('win');play(G.me,'cheer',{once:true});toast(`${A.i} ${A.n}: готово! +45 🪙${A.kind==='word'?` · Думата е „${A.word}“`:''}<div style="font-size:14px;font-weight:600">Утре ще има нова.</div>`,4000)},500)}else save();actHud()}
+function actHit(a){const L=G.L,A=ACT[L.ld.sub],st=actSt(L.id);
+ if(A.kind==='order'){const next=A.nums.find((n,i)=>!st.got.includes(i));if(Number(a.ch)!==next){if(!a.warn||performance.now()-a.warn>2500){a.warn=performance.now();snd('no');toast(`🔢 Първо намери камъка с по-малко число! Търси ${next}.`)}return}actClaim(a);return}
+ if(A.kind==='word'){actClaim(a);const w=[...A.word].map((ch,i)=>st.got.includes(i)?ch:'_').join(' ');toast(`🔤 ${w}`);return}
+ const q=qpool(L.ld.sub,8)[0];if(!q){actClaim(a);return}G.move=null;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard" style="--c:${L.ld.c}"><div class="kk"><span>${A.i} ${esc(A.n)}</span><span></span></div><div class="qW"></div><div class="nx" style="text-align:right;margin-top:8px"></div></div>`;G.root.append(ov);
+ const fin=()=>{ov.remove();G.busy=null};G.busy={key:k=>qh?.key(k),esc:()=>{fin();G.me.o.position.x+=3}};prompt(null);
+ const qh=qCard(q,ov.querySelector('.qW'),right=>{const nx=ov.querySelector('.nx');nx.innerHTML=`<button class="gB" type="button">${right?'Взимам го ✓':'Разбрах, ще опитам пак'}</button>`;nx.firstChild.onclick=()=>{fin();if(right)actClaim(a);else G.me.o.position.x+=3};snd(right?'coin':'no')},L.ld.c)}
+function actHud(){const el=G?.ui?.querySelector('.gA');if(!el)return;const L=G.L,A=ACT[L?.ld?.sub];if(!A||!L.actG){el.hidden=true;return}const st=actSt(L.id),tot=A.kind==='word'?A.word.length:A.kind==='order'?A.nums.length:A.k;el.hidden=false;
+ el.textContent=st.done?`${A.i} ${A.n}: готово за днес ✓`:A.kind==='word'?`${A.i} ${A.n}: ${[...A.word].map((ch,i)=>st.got.includes(i)?ch:'_').join('')}`:`${A.i} ${A.n}: ${st.got.length}/${tot} · ${A.txt}`}
 
 /* ---------- explore: hidden treasure chests far out in every land ---------- */
 const G2=()=>ST().g2;
@@ -944,7 +980,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);itemsTick();treasureTick();petTick(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);itemsTick();treasureTick();petTick(dt);actTick(dt);const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>180)c.position.x=-180});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
@@ -956,7 +992,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
  if(!G.camP)G.camP=cp.clone();G.camP.lerp(cp,Math.min(1,dt*(G.battleCam?3:8)));G.cam.position.copy(G.camP);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake;G.cam.position.y+=(Math.random()-.5)*G.shake}G.cam.lookAt(tgt);
  G.sun.position.set(p.x+40,p.y+70,p.z+25);G.sun.target.position.copy(p);
  /* prompt, goal and minimap, a few times a second */
- G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();syncPeers();trainerTick();questTick();drawMini()}
+ G.goalT-=dt;if(G.goalT<0){G.goalT=.25;if(!G.busy)prompt(nearest());if(!G.pick)goal();syncPeers();trainerTick();questTick();actHud();drawMini()}
  G.R.render(G.scene,G.cam)}
 function drawMini(){const cv=G.ui.querySelector('.gMiniW canvas'),x=cv.getContext('2d');x.save();drawMap(x,cv.width,cv.height,G.me.o.position.x,G.me.o.position.z,2.2,false);
  if(G.goalP){const dx=G.goalP.x-G.me.o.position.x,dz=G.goalP.z-G.me.o.position.z,d=Math.hypot(dx,dz);if(d*2.2>cv.width/2-14){const a=Math.atan2(dz,dx),r=cv.width/2-16;x.translate(cv.width/2+Math.cos(a)*r,cv.height/2+Math.sin(a)*r);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.fillStyle='#ffd65a';x.fill();x.strokeStyle='#2a1a00';x.lineWidth=2;x.stroke()}}x.restore()}
