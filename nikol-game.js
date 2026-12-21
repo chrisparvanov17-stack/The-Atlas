@@ -58,7 +58,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797869354';
+const V='?v=1797884158';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -446,6 +446,9 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 :is(#nkG .gBat,#nkG .gHandF) .gSp .gCard2 u{position:absolute;top:-8px;left:-8px;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffd65a 45%,#ff8a2e);color:#2a1400;font:900 12px/19px system-ui;text-decoration:none;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 :is(#nkG .gBat,#nkG .gHandF) .gSp .gCard2 .pw{position:absolute;bottom:4px;right:6px;font:800 9px system-ui;opacity:.9}:is(#nkG .gBat,#nkG .gHandF) .gSp .gCard2 .ky{position:absolute;top:4px;right:6px;font:800 9px system-ui;opacity:.55}
 :is(#nkG .gBat,#nkG .gHandF) .gSp .gCard2.on{transform:translateY(-8px) scale(1.06);border-color:#ffd65a;box-shadow:0 0 0 2px #ffd65a,0 0 18px var(--cc),0 6px 14px #0006}:is(#nkG .gBat,#nkG .gHandF) .gSp .gCard2.no{filter:grayscale(.85) brightness(.75);cursor:not-allowed;opacity:1}
+#nkG[data-lk~="mis"] [data-g="mis"],#nkG[data-lk~="bag"] [data-g="bag"],#nkG[data-lk~="fr"] [data-g="fr"],#nkG[data-lk~="fr"] .gOnl,#nkG[data-lk~="atk"] [data-g="atk"],#nkG[data-lk~="deck"] .gAura{display:none!important}
+@keyframes gNewP{50%{transform:scale(1.2);box-shadow:0 0 0 6px #ffd65a,0 0 34px #ffd65a}}#nkG .gNew{animation:gNewP .9s ease-in-out 8;z-index:30}
+#nkG .gAgain{margin-top:6px;font-weight:800;color:#7b4cc9}#nkG .gAgainT{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:10px;background:#efe4ff;color:#5b2fb0;font:800 12px system-ui}
 #nkG .tmPages.inv{grid-template-columns:40% 60%}#nkG .tmPages.inv::after{left:40%}
 #nkG .tmPages.inv .pg.l{background:radial-gradient(circle at 50% 30%,#fff6dc,#ead6a8 70%,#d9bf86);gap:8px}
 #nkG .doll{display:grid;grid-template-columns:70px 1fr 70px;grid-template-rows:1fr 1fr;gap:8px 4px;width:100%;align-items:center;margin-top:4px}
@@ -709,7 +712,7 @@ function openMissions(){if(!G||G.busy)return;const ov=document.createElement('di
 function onKey(e){if(!G)return;const k=e.key.toLowerCase();if(e.target.closest?.('input,textarea'))return;
  if(G.busy){if(G.busy.key)G.busy.key(k,e);if(k==='escape'&&G.busy.esc)G.busy.esc();return}
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' '].includes(k)){G.keys[k]=1;G.move=null;e.preventDefault()}
- if(k===' '&&!G.jy)jump();if(k==='e'||k==='enter')interact();if(k==='m')openMap();if(k==='j')openMissions();if(k==='b')openBag();if(k==='c')camToggle();if(k==='f')flex();if(k==='escape')close()}
+ if(k===' '&&!G.jy)jump();if(k==='e'||k==='enter')interact();if(k==='m')openMap();if(k==='j'&&has('mis'))openMissions();if(k==='b'&&has('bag'))openBag();if(k==='c')camToggle();if(k==='f'&&has('atk'))flex();if(k==='escape')close()}
 function onKeyUp(e){if(G)G.keys[e.key.toLowerCase()]=0}
 function jump(){if(G.jy||G.vy)return;G.vy=9;play(G.me,'jump',{once:true,ts:1.3})}
 let pd=null;
@@ -726,7 +729,7 @@ function joyInit(j){const k=j.querySelector('i');let id=null;const set=e=>{const
 function camToggle(){if(!G)return;const g=ST().g2;g.camFree=!g.camFree;save();camBtn();toast(g.camFree?'🎥 Свободна камера: върти я с пръст или мишка':'🎥 Камерата е заключена: следва героя отзад');}
 function camBtn(){const b=G?.ui?.querySelector('.gCamL');if(b)b.classList.toggle('free',!!ST().g2.camFree)}
 function onClick(e){const b=e.target.closest('[data-g]');if(!b||!G)return;const a=b.dataset.g;
- if(a==='exit')close();else if(a==='map')openMap();else if(a==='bag')openBag();else if(a==='cam')camToggle();else if(a==='atk')flex();else if(a==='fr')openFriends();else if(a==='goal'||a==='mis')openMissions();else if(a==='jump')jump();else if(a==='act')interact()}
+ if(a==='exit')close();else if(a==='map')openMap();else if(a==='bag')openBag();else if(a==='cam')camToggle();else if(a==='atk')flex();else if(a==='fr')openFriends();else if(a==='goal'||a==='mis'){if(has('mis'))openMissions();else toast('✨ Следвай златния лъч: той те води към следващата стъпка.')}else if(a==='jump')jump();else if(a==='act')interact()}
 
 /* ---------- what is near, and acting on it ---------- */
 function nearest(){const L=G.L,p=G.me.o.position;let best=null,bd=1e9;const chk=(d,t)=>{if(d<bd){bd=d;best=t}};
@@ -755,6 +758,7 @@ function talkNpc(n){const L=G.L;if(['shop','forge','arena'].includes(n.act)){con
  if(n.act==='trainer')return openTrainer(n);
  if(n.act==='quest')return talkQuest(n);
  if(n.act==='boyan')return talkBoyan();
+ if((n.act==='forge'||n.act==='shop')&&!has('shop'))return talk(n.ico,n.nm,n.act==='shop'?['Здравей! Аз съм Ива. Рафтовете ми още са празни.','Вземи първите си руни и ела пак: тогава ще имам отвари и любимци за теб!']:['Огънят в ковачницата едва гори.','Научи първите си уроци и ела пак: тогава ще ти изкова истинско оръжие!']);
  if(n.act==='forge')return talk(n.ico,n.nm,n.lines,null,[['🔨 Покажи екипировката',()=>openForge()],['Не сега']]);
  if(n.act==='shop')return talk(n.ico,n.nm,n.lines,null,[['🛒 Магазина',()=>openShop()],['🧙 Героите',()=>openBag('hero')],['Не сега']]);
  if(n.act==='arena'){const pool=qpool(null,5);if(!pool.length)return talk(n.ico,n.nm,['Първо научи поне един урок, после ела да тренираме!']);return talk(n.ico,n.nm,n.lines,null,[['⚔️ Да, започваме!',()=>arena()],['По-късно']])}
@@ -772,7 +776,7 @@ function talkBoyan(first){const s=ST();if(!s.g2.intro){return talk('🛡️','М
 /* ---------- questions ---------- */
 function qOf(k){const L=window.atlasLessons?.[k];return (L?.qz||[]).map(q=>({k,q:q[0],a:q[1],c:q[2],e:q[3]}))}
 function qpool(sub,n){const L=LESS().filter(l=>!sub||l.s===sub);const seen=L.filter(l=>api().S().log?.[l.k]);const use=seen.length?seen:L;return shuffle(use.flatMap(l=>qOf(l.k))).slice(0,n)}
-function qCard(q,el,cb,col){const ord=shuffle(q.a.map((t,i)=>i));el.innerHTML=`<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
+function qCard(q,el,cb,col){const ord=shuffle(q.a.map((t,i)=>i));el.innerHTML=`${q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':''}<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
  const pick=i=>{if(done)return;done=true;const right=i===q.c;el.querySelectorAll('[data-qa]').forEach(b=>{const v=+b.dataset.qa;if(v===q.c)b.classList.add('ok');else if(v===i)b.classList.add('no');b.disabled=true});
   el.querySelector('.gFbW').innerHTML=`<div class="gFb ${right?'ok':'no'}">${right?'✅ Точно така!':'❌ Правилният отговор е: <b>'+fr(q.a[q.c])+'</b>'}${q.e?'<br>'+fr(q.e):''}</div>`;cb(right)};
  el.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>pick(+b.dataset.qa));return {key:k=>{const n=+k;if(n>=1&&n<=ord.length)pick(ord[n-1])}}}
@@ -921,7 +925,7 @@ function battle(o){const m=o.foe,me=G.me.o;G.move=null;Object.keys(G.keys).forEa
  const ask=()=>{if(cp&&cp.ended)return;if(cp&&cp.hold>Date.now()){clearTimeout(cp.ht);cp.ht=setTimeout(ask,cp.hold-Date.now());return}if(cp&&cp.party[cp.cur]?.k!==cp.me){waitUi();return}if(o.soft&&qi>=o.qs.length){finish(score/o.qs.length>=.75);return}const q=o.qs[qi%o.qs.length];
   box.innerHTML=`<div class="top"><span>${esc(o.title)}</span><span class="tp">${topTxt()}</span><span class="gPot">${potBar()}</span>${o.soft||o.guest||(cp&&!cp.host)||(cp&&cp.party.length>=4)?'':'<button class="gB s gCall" type="button" data-call="1">📣 Покани приятели</button>'}</div>${cp&&cp.party.length>1?`<div class="gParty">🤝 Твой ред! Отбор: ${cp.party.map(p=>esc(p.n)).join(' · ')} · <small>Ако всички отговорят вярно, чудовището пропуска.</small></div>`:''}<div class="gSp"></div><div class="qW"></div><div class="nx" style="text-align:right;margin-top:8px"></div>`;drawHand();
   {const cb=box.querySelector('[data-call]');if(cb){if(cp&&Date.now()<(cp.calledT||0))cb.disabled=true;cb.onclick=e=>{e.stopPropagation();if(!cp){toast(others().length?'Приятелите ти влязоха след началото. Покани ги в следващата битка!':'Никой приятел не е онлайн сега.');return}cp.calledT=Date.now()+15000;cb.disabled=true;cpEmit({t:'call',fid:cp.fid,n:myN(),nm:m.nm,land:G.L.id,lv:m.lv||1});toast('📣 Поканата е изпратена!')}}}
-  qh=qCard(q,box.querySelector('.qW'),right=>{qh=null;qi++;asked++;try{o.onAns?.(q,right)}catch(e){}try{const g2=ST().g2,kk=qk(q);g2.miss=g2.miss||{};if(right){if(g2.miss[kk]>0)g2.miss[kk]--;if(!g2.miss[kk])delete g2.miss[kk]}else g2.miss[kk]=Math.min(9,(g2.miss[kk]||0)+1)}catch(e){}Object.keys(cds).forEach(k=>cds[k]=Math.max(0,cds[k]-1));
+  qh=qCard(q,box.querySelector('.qW'),right=>{qh=null;qi++;asked++;if(!right&&!o.soft&&!cp&&!q.again){o.qs=o.qs.slice();o.qs.splice(qi+1,0,Object.assign({},q,{again:1}));setTimeout(()=>{const fw=box.querySelector('.gFbW .gFb');if(fw)fw.insertAdjacentHTML('beforeend','<div class="gAgain">🔁 Запомни го: ще те попитам пак след малко.</div>')},0)}if(right&&q.again){aura=Math.min(AURA_MAX,aura+1);setTimeout(()=>toast('💡 Сега го знаеш! +1 ✨ аура',1900),300)}try{o.onAns?.(q,right)}catch(e){}try{const g2=ST().g2,kk=qk(q);g2.miss=g2.miss||{};if(right){if(g2.miss[kk]>0)g2.miss[kk]--;if(!g2.miss[kk])delete g2.miss[kk]}else g2.miss[kk]=Math.min(9,(g2.miss[kk]||0)+1)}catch(e){}Object.keys(cds).forEach(k=>cds[k]=Math.max(0,cds[k]-1));
    if(right){score++;streak++;let sp=hand.find(x=>x&&x.id===sel)||SPELLS[0];if(spCost(sp)>aura)sp=SPELLS[0];aura-=spCost(sp);handBack(sp);if(!o.soft){handEl.classList.add('used');cardReveal(sp)}aura=Math.min(AURA_MAX,aura+1+(streak>=3?1:0));const dmg=o.soft?1:Math.max(1,Math.round(gear().w.atk*sp.m));
     if(sp.fx==='heal'){G.hp=Math.min(G.maxHp,G.hp+2);hud();floatAt(me.position.clone().add(new T.Vector3(0,2.2,0)),'+2 ❤️','#6cff9a')}if(sp.fx==='shield'||sp.fx==='stun')shield=sp.fx==='stun'?2:1;
     sel='spark';
@@ -1467,6 +1471,19 @@ function motesTick(dt){if(!G?.me||!G.scene)return;if(!G.motes){glow('#fff',1);co
  const P=G.motes.geometry.attributes.position,a=P.array,t=G.t,c=G.me.o.position;for(let i=0;i<a.length;i+=3){a[i+1]+=dt*(.25+(i%7)*.06);a[i]+=Math.sin(t*.6+i)*dt*.35;a[i+2]+=Math.cos(t*.5+i)*dt*.3;
   if(a[i]-c.x>32)a[i]-=64;else if(a[i]-c.x<-32)a[i]+=64;if(a[i+2]-c.z>32)a[i+2]-=64;else if(a[i+2]-c.z<-32)a[i+2]+=64;if(a[i+1]>c.y+16||a[i+1]<c.y-3)a[i+1]=c.y-1}P.needsUpdate=true}
 
+/* ---------- a gentle start: new players get one thing at a time ---------- */
+const FEAT=[['mis',()=>ST().g2.intro,'📜 Мисиите','Натисни 📜 (или J), за да видиш всички мисии и да избереш накъде да тръгнеш.'],
+ ['bag',()=>mastered()>=1||ST().xp>=30,'🎒 Раницата','Тук са вещите ти, заклинанията и уроците. Натисни 🎒 (или B).'],
+ ['deck',()=>mastered()>=1,'✨ Тестето със заклинания','В битка избираш карта. Всеки верен отговор дава ✨ аура, а с нея идват по-силни карти.'],
+ ['shop',()=>mastered()>=2||Object.keys(ST().g2.learned||{}).length>=1,'🛒 Магазинът и ковачът','Ива вече продава отвари и любимци, а Ковачът Митко – оръжия и брони.'],
+ ['fr',()=>mastered()>=2,'👥 Приятелите','Виж кой играе сега и му помогни в битка.'],
+ ['atk',()=>mastered()>=3,'⚔️ Покажи сила','Натисни F за забавен силов жест пред приятелите.']];
+function unl(){const s=ST(),g=s.g2;if(!g.unl){g.unl=(g.intro||s.xp>0||mastered()>0||Object.keys(g.saved||{}).length)?{all:1}:{};save()}return g.unl}
+const has=f=>{const u=unl();return !!(u.all||u[f])};
+function unlTick(){if(!G?.root)return;const u=unl();if(u.all){if(G.root.dataset.lk)G.root.dataset.lk='';return}
+ if(!G.busy&&!G.battleCam&&(!G.unlT||performance.now()-G.unlT>7000)){const nw=FEAT.find(([f,ok])=>!u[f]&&ok());if(nw){const [f,,n,d]=nw;u[f]=1;G.unlT=performance.now();if(FEAT.every(([k])=>u[k]))u.all=1;save();snd('win');toast(`<div style="font-size:24px">🔓 Ново: ${n}</div><div style="font-size:14px;font-weight:600">${d}</div>`,5600);setTimeout(()=>{const b=G?.root?.querySelector(`[data-g="${f}"]`);if(b){b.classList.add('gNew');setTimeout(()=>b.classList.remove('gNew'),8000)}},50)}}
+ const lk=u.all?'':FEAT.filter(([f])=>!u[f]).map(x=>x[0]).join(' ');if(G.root.dataset.lk!==lk)G.root.dataset.lk=lk}
+
 /* ---------- the frame loop ---------- */
 const V3=()=>new T.Vector3();
 function setQ(l){if(!G?.R)return;G.q=l;try{localStorage.setItem('nkG.q',String(l))}catch(e){}const dpr=devicePixelRatio||1;G.R.setPixelRatio(l>=2?1:l>=1?Math.min(1.25,dpr):Math.min(2,dpr));if(G.sun){if(l>=2&&G.sun.shadow.mapSize.x>1024){G.sun.shadow.mapSize.set(1024,1024);G.sun.shadow.map?.dispose();G.sun.shadow.map=null}G.sun.castShadow=l<3}resize()}
@@ -1493,7 +1510,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   if(!G.busy&&dp<9){tx=p.x;tz=p.z;spd=4.6;anim='run';if(dp<1.9){battleMon(m);continue}}
   else{m.wt-=dt;if(m.wt<0){m.wt=3+Math.random()*4;const a=Math.random()*7,d=Math.random()*12;m.tx=m.home.x+Math.cos(a)*d;m.tz=m.home.z+Math.sin(a)*d;if(L.pathD(m.tx,m.tz)<5||(L.lake&&L.H(m.tx,m.tz)<-1)){m.tx=o.position.x;m.tz=o.position.z}}}
   const dx=tx-o.position.x,dz=tz-o.position.z,d=Math.hypot(dx,dz);if(d>.4){o.position.x+=dx/d*spd*dt;o.position.z+=dz/d*spd*dt;o.position.y=L.H(o.position.x,o.position.z);o.rotation.y=Math.atan2(dx,dz);play(m.g,anim)}else play(m.g,'idle');m.x=o.position.x;m.z=o.position.z}
- L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);itemsTick();treasureTick();dungeonTick();motesTick(dt);petTick(dt);actTick(dt);mountTick();const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
+ L.npcs.forEach(n=>n.g.mx.update(dt));G.me.mx.update(dt);peersTick(dt);itemsTick();treasureTick();dungeonTick();motesTick(dt);if((G.t|0)!==G.ut){G.ut=G.t|0;unlTick()}petTick(dt);actTick(dt);mountTick();const wg=G.me.o.userData.wings;if(wg)wg.children.forEach((w,i)=>{w.rotation.y=(i<2?1:-1)*(.5+Math.sin(G.t*(ml>0?16:6))*.3)});
  L.anim.forEach(f=>f(dt,G.t));L.clouds?.forEach((c,i)=>{c.position.x+=dt*(1+i%3*.5);if(c.position.x>320)c.position.x=-320});
  if(G.beam?.visible){G.beam.material.opacity=.16+.08*Math.sin(G.t*3);G.beam.rotation.y+=dt}
  /* regen out of battle */
