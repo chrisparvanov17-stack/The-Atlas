@@ -95,7 +95,7 @@ const landLes=ld=>ld.sub?LESS().filter(l=>l.s===ld.sub):[];
 const landOf=k=>LANDS.find(ld=>ld.sub&&ld.sub===LESS().find(l=>l.k===k)?.s);
 const pct=ld=>{const l=landLes(ld);return l.length?l.filter(ok2).length/l.length:0};
 const RANKS=['Ученичка','Чирак на знанието','Пазителка на кристал','Майсторка на земите','Велика магьосница','Архимаг'];
-const rank=()=>RANKS[Math.min(RANKS.length-1,Object.keys(ST().g2.saved).length)];
+const rank=()=>ST().g2.final?'Пазител на знанието':RANKS[Math.min(RANKS.length-1,Object.keys(ST().g2.saved).length)];
 
 /* ---------- sounds (tiny synth, no files) ---------- */
 let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
@@ -107,7 +107,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797896095';
+const V='?v=1797896403';
 const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);T=window.THREE;return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
@@ -767,6 +767,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gHome .its button i{font-style:normal;font-size:24px}#nkG .gHome .its button small{font-size:11px;color:#a0662a}
 #nkG .gHome .its button.on{border-color:#7b4cc9;background:#efe6ff}#nkG .gHome .its button.lk{border-style:dashed}
 #nkG .gHome .tp{font-size:12px;opacity:.75;margin:8px 0 0}
+#nkG .gCard.gEnd,#nkG .gCard.gEnd h2,#nkG .gCard.gEnd p{text-align:center}#nkG .gEnd{text-align:center;max-width:520px;background:radial-gradient(circle at 50% 0,#fff6d6,#fffaf0 60%)}#nkG .gEnd .big{font-size:72px;animation:gBlk .7s both}#nkG .gEnd .st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}#nkG .gEnd .st div{background:#f3ebff;border-radius:12px;padding:8px}#nkG .gEnd .st b{display:block;font-size:24px;color:#6b3cff}#nkG .gEnd .st small{font-size:11px}#nkG .gEnd .tp{font-size:13px;opacity:.75}
 #nkG .gFloat.big{font-size:42px}#nkG .gFloat.huge{font-size:48px;white-space:nowrap;animation:gUpH 1.7s forwards}@keyframes gUpH{0%{transform:scale(.4)}15%{transform:scale(1.25)}30%{transform:scale(1)}to{transform:translateY(-60px);opacity:0}}
 #nkG .gFoe .gWind{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(255,40,60,.85);font-weight:800;font-size:14px;animation:gPulseW .6s infinite alternate}#nkG .gFoe .gWind i{display:block;height:4px;margin-top:4px;background:#fff;border-radius:2px;animation:gWindT 8s linear forwards}@keyframes gWindT{from{width:100%}to{width:0}}@keyframes gPulseW{to{background:rgba(255,90,40,.95)}}
 #nkG .gFoe .gCombo{margin-top:6px;font-weight:900;color:#ffd23a;text-shadow:0 0 10px rgba(255,160,0,.8)}
@@ -921,7 +922,7 @@ async function travel(id,first){const f=G.ui.querySelector('.gFade'),nl=land(id)
  if(G.L){(G.L.amb||[]).forEach(x=>G.scene.remove(x));G.scene.remove(G.L.group);G.L.mons.length=0}clearPeers();
  const L=G.L=buildLand(id);G.scene.add(L.group);G.scene.fog=new T.Fog(new T.Color(L.ld.sky[1]).convertSRGBToLinear(),L.ld.cave?30:110,L.ld.cave?150:360);G.hemi.color.set(L.ld.sky[1]);
  const sp=G.from&&L.portals.find(p=>p.to===G.from)||null;let x=L.spawn.x,z=L.spawn.z;if(sp){const a=sp.ry;x=sp.x+Math.sin(a)*7;z=sp.z+Math.cos(a)*7}
- G.me.o.position.set(x,L.H(x,z),z);G.me.o.rotation.y=sp?sp.ry:Math.PI;G.yaw=G.me.o.rotation.y+Math.PI;G.vy=0;G.jy=0;G.move=null;G.from=id;lanterns();spawnTreasure(L);spawnAct(L);camBtn();voxBtn();if(L.id==='hub')L.ready.then(()=>spawnReview(L));if(!G.mountO&&ST().g2.mount)mountSet();if(L.id==='hub'&&giftReady()&&!G.giftT){G.giftT=1;setTimeout(()=>toast('🎁 Майстор Боян има подарък за теб днес! Иди при него на площада.',3500),2500)}if(!G.pet&&ST().g2.pet)petSet();else if(G.pet)G.pet.position.copy(G.me.o.position);
+ G.me.o.position.set(x,L.H(x,z),z);G.me.o.rotation.y=sp?sp.ry:Math.PI;G.yaw=G.me.o.rotation.y+Math.PI;G.vy=0;G.jy=0;G.move=null;G.from=id;lanterns();spawnTreasure(L);spawnAct(L);camBtn();voxBtn();if(L.id==='hub')L.ready.then(()=>{spawnReview(L);spawnFinal(L)});if(!G.mountO&&ST().g2.mount)mountSet();if(L.id==='hub'&&giftReady()&&!G.giftT){G.giftT=1;setTimeout(()=>toast('🎁 Майстор Боян има подарък за теб днес! Иди при него на площада.',3500),2500)}if(!G.pet&&ST().g2.pet)petSet();else if(G.pet)G.pet.position.copy(G.me.o.position);
  const s=ST();s.g2.land=id;save();await L.ready;if(G?.L!==L)return;
  tint();hud();goal(true);title(L.ld.i+' '+L.ld.n,id==='hub'?'Твоят дом между световете':`${Math.round(pct(L.ld)*100)}% спасено`+(s.g2.saved[id]?' · 💎 кристалът е върнат':''));
  if(!first)setTimeout(()=>{f.style.opacity=0},700)}
@@ -940,6 +941,7 @@ function gain(xp,tok,pos){const s=ST(),l0=lvl();s.xp+=xp;if(tok){s.tok+=tok;s.to
 function goalCalc(){const g=goalCalc0();try{if(g&&g.kind==='shrine'&&g.key){const ld=landOf(g.key),ls=ld?landLes(ld):[],i=ls.findIndex(l=>l.k===g.key),pv=i>0?ls[i-1]:null;if(pv&&ok2(pv)&&!(ST().g2.dngAll||{})['p_'+pv.k])return {txt:`Влез в пагодата „${pv.n}“ и отвори сандъка-загадка`,hint:'🏯 Запомни урока, преди да продължиш',land:ld.id,kind:'pag',key:pv.k}}}catch(e){}return g}
 function goalCalc0(){const s=ST(),L=LESS(),plan=(s.plan?.keys||[]).map(k=>L.find(l=>l.k===k)).filter(l=>l&&!ok2(l));
  if(!s.g2.intro)return {txt:'Говори с Майстор Боян на площада',land:'hub',kind:'npc',key:'boyan',hint:'Новата история'};
+ if(finalReady())return {txt:'Победи Забравата в последната битка!',hint:'👑 Финалът',land:'hub',kind:'final'};
  if(chReady())return {txt:'Върни се при Майстор Боян: главата е завършена!',hint:`📜 Глава ${chI()+1}`,land:'hub',kind:'npc',key:'boyan'};
  {const c=chNow();if(c&&chI()<2&&s.g2.chSeen>chI())return {txt:`${c.txt} (${c.n()}/${c.need})`,hint:`📜 Глава ${chI()+1}: ${c.t}`,land:chI()===0?'hub':(LANDS.find(l=>l.sub&&landLes(l).length)||{}).id,kind:chI()===0?'npc':'npc',key:chI()===0?(['shop','forge','arena'].find(a=>!s.g2.met?.[a])):'trainer'}}
  {const ts=testsSoon()[0];if(ts){const l=ts.keys.map(k=>L.find(x=>x.k===k)).find(l=>l&&!ok2(l));if(l)return {txt:`Вземи руна ${runeNo(l.k)}: „${l.n}“`,hint:`📅 ${ts.t}: ${daysTo(ts.d)===0?'днес!':daysTo(ts.d)===1?'утре':'след '+daysTo(ts.d)+' дни'}`,land:landOf(l.k)?.id,kind:'shrine',key:l.k}}}
@@ -957,6 +959,7 @@ function goalPos(g){const L=G.L;if(!g.land)return null;
  if(g.kind==='npc'){const n=L.npcs.find(n=>n.act===g.key);return n&&{x:n.x,z:n.z}}
  if(g.kind==='pag'){const p=L.portals.find(p=>p.to==='p_'+g.key);return p&&{x:p.x,z:p.z}}
  if(g.kind==='rev')return L.rev?{x:L.rev.x,z:L.rev.z}:{x:0,z:-48};
+ if(g.kind==='final')return L.fin?{x:L.fin.x??14,z:L.fin.z??-44}:{x:14,z:-44};
  if(g.kind==='arena')return L.arena;return null}
 function goal(force){if(!G?.L)return;if(G.pin&&pinDone()){G.pin=null;toast('✅ Мисията е изпълнена! Отвори 📜 Мисии за следващата.',2800)}const g=G.goal=G.pin||goalCalc(),p=G.goalP=goalPos(g);const el=G.ui.querySelector('.gGoal');
  el.querySelector('small').textContent=g.hint||'Цел';el.querySelector('b').textContent=(p?.via?`Влез в портала: ${p.via.i} ${p.via.n} · `:'')+g.txt;
@@ -1172,7 +1175,7 @@ async function guardian(s){const p=s.g.position,a=Math.atan2(G.me.o.position.x-p
   const ns=SPELLS.find(x=>x.need===mastered()&&mastered()>mb);const tch=teachable(G.L.ld).length&&mastered()>mb;
   if(G.L.castle&&pct(G.L.ld)>=1&&!ST().g2.saved[G.L.id])setTimeout(async()=>{await spawnBoss(G.L);toast(`👑 ${G.L.ld.foe} излезе от замъка!<div style="font-size:14px;font-weight:600">Всички светилища светят. Иди и върни кристала!</div>`,4000);goal(true)},1800);
   return {big:won?(gotRune?'🔮':'🏆'):'💪',h:won?(gotRune?`Руна ${runeNo(s.k)} е твоя!`:'Пазителят е победен!'):'Почти успя!',p:won?`${score} от ${n} верни. +${tok} 🪙`+(gotRune?(nx?` · Следващата се отвори: руна ${runeNo(nx.k)} „${nx.l?nx.l.n:nx.n}“.`:` · Събра всички руни тук! Замъкът се отваря.`):'')+(mastered()>mb?' · Чудовищата наоколо станаха по-силни, но и ти също!':'')+(tch?` · 🎓 ${SCHOOL[G.L.ld.sub]?.t} в селото има ново заклинание за теб!`:''):`${score} от ${n} верни. За ★★ трябват поне ${Math.ceil(n*.75)}. Прочети свитъка още веднъж и опитай пак.`,stars:after,unlock:ns,again:!won?()=>lessonCards(s):null}}})}
-function battleMon(m){if(m.st==='dead'||G.busy)return;if(m.review)return reviewBattle(m);if(m.boss)return bossBattle(m);const qs=qpool(subOf(G.L.ld),40);if(!qs.length)return;const f=foeStats();m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;
+function battleMon(m){if(m.st==='dead'||G.busy)return;if(m.review)return reviewBattle(m);if(m.final)return finalBattle(m);if(m.boss)return bossBattle(m);const qs=qpool(subOf(G.L.ld),40);if(!qs.length)return;const f=foeStats();m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;
  battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){questEv('kill');const t=8+tier()*2+(ST().g2.pet?2:0);gain(0,t,m.g.o.position);try{if([...(G.others?.values()||[])].some(o=>o.r&&o.r.o.position.distanceTo(G.me.o.position)<25))RM?.emit?.('g2help',{land:G.L.id,n:api().prof?.()?.n||''})}catch(e){}const fr=score>=n?befriend(m):'';return {big:fr?'🤝':'✨',h:fr?'Победа без грешка!':'Победа!',p:`${m.nm} е победен. +${t} 🪙${fr||(score<n?' · Победи без грешка и чудовището може да стане твой приятел!':'')}`}}return null}})}
 function bossBattle(m){if(m.cave)return caveBoss(m);const qs=qpool(subOf(G.L.ld),60),f=foeStats(true);m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;G.maxHp=maxHp();G.hp=G.maxHp;
  battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST();s.g2.saved[G.L.id]=1;save();gain(0,120,m.g.o.position);G.L.boss=null;tint();goal(true);
@@ -1927,6 +1930,22 @@ function fishing(){if(!G||G.busy)return;const L=G.L,me=G.me.o,box=document.creat
   got(f)};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='1'){st='lost';end()}else pull()});
  G.busy={key:k=>{if(k==='e'||k===' '||k==='enter')pull()},esc:()=>{st='lost';end()}};prompt(null);to=setTimeout(bite,2000+Math.random()*3500)}
+/* ---------- the final battle: once every land is saved, Забравата herself comes to the village ---------- */
+const finalLands=()=>LANDS.filter(ld=>ld.sub&&landLes(ld).length);
+const finalReady=()=>{const g=G2();return !!g.intro&&!g.final&&finalLands().length>0&&finalLands().every(ld=>g.saved?.[ld.id])};
+async function spawnFinal(L){if(!G||L!==G.L||L.id!=='hub'||L.fin||!finalReady())return;const m=await spawnMon(L,'skeleton_mage',14,-44,{boss:1,s:3.2,nm:'Забравата',sub:'👑 Последната битка'});m.final=1;L.fin=m;const gl=glow('#6b3cff',16);gl.position.y=3.4;m.g.o.add(gl);
+ const ring=new T.Mesh(new T.TorusGeometry(6,.25,8,48),new T.MeshBasicMaterial({color:'#9d7bff',transparent:true,opacity:.75}));ring.rotation.x=Math.PI/2;ring.position.set(14,L.H(14,-44)+.3,-44);L.group.add(ring);L.anim.push((dt,t)=>{ring.rotation.z+=dt*.6;ring.material.opacity=.5+Math.sin(t*2)*.25});
+ if(!G2().finSeen){G2().finSeen=1;save();setTimeout(()=>{if(G&&!G.busy)talk('🛡️','Майстор Боян',['Всички кристали са си у дома... но чуй! Небето потъмня.','Самата Забравата дойде в Звездното селце. Тя иска да изтрие всичко, което научи.','Това е последната битка. Използвай всичко, което знаеш: всеки урок е заклинание. Аз вярвам в теб!'])},1200)}goal(true)}
+function finalBattle(m){const qs=[];finalLands().forEach(ld=>qs.push(...qpool(ld.sub,10)));if(!qs.length)return;const f=foeStats(true);m.st='battle';m.hp=m.max=f.hp*2;m.dmg=f.dmg;m.lv=f.lv+3;G.maxHp=maxHp();G.hp=G.maxHp;
+ battle({foe:m,qs:shuffle(qs),title:'👑 Забравата: последната битка',boss:true,c:'#6b3cff',end:(score,n,won)=>{if(!won){m.st='guard';return {big:'💪',h:'Забравата устоя... този път',p:'Всяка битка я отслабва. Преговори уроците при кристалите и опитай пак!'}}
+  const s=ST(),g=s.g2;g.final=Date.now();s.tok=(s.tok||0)+300;g.wown=g.wown||{};g.wown['head:halo']=1;g.wown['head:crown']=1;g.dchestP=(g.dchestP||0)+1;save();gain(0,0,m.g.o.position);
+  setTimeout(()=>{snd('win');play(G.me,'cheer',{once:true});for(let i=0;i<6;i++)setTimeout(()=>sparks(G.me.o.position.clone().add(new T.Vector3((Math.random()-.5)*8,3+Math.random()*3,(Math.random()-.5)*8)),['#ffd24a','#9d7bff','#7ad7ff','#ff8ad8'][i%4],30,6),i*250)},300);
+  setTimeout(()=>{remove(m);if(G?.L)G.L.fin=null;goal(true)},1600);
+  const iv=setInterval(()=>{if(!G){clearInterval(iv);return}if(!G.busy){clearInterval(iv);ending()}},600);
+  return {big:'👑',h:'Забравата е победена!',p:'Знанието е спасено! +300 🪙, магически сандък, Златна корона и Светещ ореол в гардероба.'}}})}
+function ending(){const g=G2(),les=LESS().filter(l=>ok2(l)).length,stars=Object.values(g.pst||{}).reduce((a,b)=>a+b,0),cre=Object.keys(g.cre||{}).length;
+ talk('🛡️','Майстор Боян',['Ти го направи! Забравата се разпадна на хиляди звезди.','Всеки урок, който научи, вече свети в небето над селото. Никой не може да ти го отнеме.','Но запомни: Забравата обича да се връща. Тя ще идва всеки ден за преговор, а новите уроци от училище ще отварят нови руни и пагоди.','От днес ти си Пазител на знанието. Благодаря ти, юнако!'],()=>{
+  const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gEnd"><div class="big">🏆</div><h2>Глава първа е завършена!</h2><p>Звание: <b>Пазител на знанието</b></p><div class="st"><div><b>${les}</b><small>научени урока</small></div><div><b>${stars}</b><small>звезди от пагоди</small></div><div><b>${cre}</b><small>приятели-чудовища</small></div><div><b>${Object.keys(g.badges||{}).length}</b><small>значки</small></div></div><p class="tp">Приключението продължава: всяка нова глава от учебника става нова руна, пагода и битка.</p><button type="button" class="gB">Продължи да играеш ›</button></div>`;G.root.append(ov);G.busy={key:k=>{if(k==='enter'||k==='escape')fin()},esc:()=>fin()};const fin=()=>{ov.remove();G.busy=null};ov.querySelector('button').onclick=fin;snd('win')})}
 /* ---------- the hero's house: decorate it, show trophies, and visit friends' houses ---------- */
 const HOMEI={wall:['Стени',[['cream','Крем','🟨',0,'#f3e6c8'],['mint','Мента','🟩',0,'#cdeedd'],['pink','Розово','🌸',0,'#f7d3df'],['sky','Небесно','🩵',40,'#cfe6ff'],['night','Звездна нощ','🌌',80,'#2a2f5a']]],
  floor:['Под',[['wood','Дърво','🪵',0,'#b9824e'],['stone','Камък','🪨',0,'#a8a39a'],['rose','Розов мокет','🎀',40,'#e9a0b8'],['check','Шахматен','♟️',60,'#ffffff']]],
