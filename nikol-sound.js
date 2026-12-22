@@ -1,0 +1,129 @@
+/* The sound of game 2, made in code: a tune for every land, the air around you, footsteps, spells and hits.
+   Everything runs through one quiet mix, so nothing gets louder than the voice that reads the questions. */
+(()=>{
+let X=null,A=null,mix=null,mus=null,fx=null,air=null,rev=null,noise=null,cur=null,tm=0,seed=7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647,mf=m=>440*Math.pow(2,(m-69)/12);
+const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],LYD=[0,2,4,6,7,9,11],HIJ=[0,1,4,5,7,8,10];
+/* tunes: eighth notes as steps of the scale, two bars in each phrase; a dot is a rest. The order of the phrases is f */
+const TUNES={
+ hub:{b:88,r:60,s:MAJ,ch:[0,5,3,4],f:'AABA',A:'4.21 .2.4 5.42 1...',B:'7.65 .4.5 6.54 2...',lead:'harp',pad:1,bass:1},
+ geo:{b:104,r:62,s:DOR,ch:[0,6,3,0],f:'AABB',A:'4.45 6.54 3.34 5...',B:'7.76 5.45 6.53 4...',lead:'reed',pad:1,bass:1,perc:'soft'},
+ nature:{b:72,r:64,s:MAJ,ch:[0,3,5,4],f:'A.BA',A:'4... 6.54 2... ....',B:'7..6 5... 4..2 1...',lead:'flute',arp:1,pad:1},
+ bel:{b:84,r:57,s:MIN,ch:[0,3,6,4],f:'AABA',A:'7.98 7.5. 6.76 5...',B:'9.75 8.64 7.53 4...',lead:'box',arp:1,pad:1},
+ math:{b:96,r:59,s:LYD,ch:[0,1,5,4],f:'ABAC',A:'0246 7642 1357 8...',B:'2468 9864 3579 7...',C:'7531 0246 8642 0...',lead:'glass',pad:1},
+ hist:{b:92,r:62,s:HIJ,ch:[0,0,3,1],f:'AABA',A:'4.54 3210 2.32 1...',B:'7.87 5434 5.43 2101',lead:'lute',bass:1,perc:'hand'},
+ eng:{b:112,r:65,s:MAJ,ch:[0,4,5,3],f:'AABA',A:'4.24 5.4. 7.54 2...',B:'9.79 8.65 7.42 4...',lead:'wood',pad:0,bass:1,perc:'soft'},
+ cave:{b:58,r:50,s:MIN,ch:[0,5,0,6],f:'A..B',A:'7... ..8. .... 4...',B:'9... ..7. .... 5...',lead:'glass',drone:1},
+ pagoda:{b:76,r:62,s:[0,2,4,7,9],ch:[0,1,0,2],f:'A.BA',A:'4.32 1... 2.34 ....',B:'5.43 4... 3.21 0...',lead:'harp',drone:1},
+ fight:{b:126,r:57,s:MIN,ch:[0,0,5,6],f:'AABA',A:'7.7. 8.75 4.45 7...',B:'9.9. 8.76 7.65 4...',lead:'reed',bass:2,perc:'war',pad:1},
+ boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
+Object.values(TUNES).forEach(t=>'ABC'.split('').forEach(k=>{if(t[k])t[k]=t[k].replace(/ /g,'').split('').map(c=>c==='.'?null:+c)}));
+
+/* ---------- the desk: music, effects and air, a small room echo, a limiter ---------- */
+function desk(ctx){A=ctx;const g=(v,to)=>{const n=A.createGain();n.gain.value=v;n.connect(to);return n},lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.2;lim.connect(A.destination);
+ mix=g(.9,lim);mus=g(1,mix);fx=g(2.3,mix);air=g(1,mix);
+ const n=A.sampleRate*2;noise=A.createBuffer(1,n,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const il=A.sampleRate*1.7|0,im=A.createBuffer(2,il,A.sampleRate);for(let c=0;c<2;c++){const q=im.getChannelData(c);for(let i=0;i<il;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/il,3.2)}
+ const cv=A.createConvolver();cv.buffer=im;rev=g(.35,cv);cv.connect(mix)}
+const ready=()=>{if(!A){if(!X)return false;const c=X.audio();if(!c)return false;desk(c)}return A.state==='running'||A.constructor.name.startsWith('Offline')};
+/* one note: a wave, a shape in time, an optional filter */
+function note(to,t,f,d,v,o={}){const os=A.createOscillator(),g=A.createGain(),a=o.a??.005;os.type=o.w||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);if(o.det)os.detune.value=o.det;
+ let q=os;if(o.lp){const l=A.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(o.lp,t);if(o.lt)l.frequency.exponentialRampToValueAtTime(o.lt,t+d*.7);l.Q.value=o.q||.7;os.connect(l);q=l}
+ if(o.vib){const lf=A.createOscillator(),lg=A.createGain();lf.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*o.vib,t+d*.6);lf.connect(lg);lg.connect(os.frequency);lf.start(t);lf.stop(t+d+.1)}
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+Math.max(a,d-o.hold));g.gain.exponentialRampToValueAtTime(.0001,t+d);q.connect(g);g.connect(to);os.start(t);os.stop(t+d+.05);return g}
+function hiss(to,t,d,v,o={}){const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=o.k||'bandpass';b.Q.value=o.q||1;b.frequency.setValueAtTime(o.f||1000,t);if(o.to)b.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(o.a??.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(to);s.start(t,Math.random()*1.5);s.stop(t+d+.05);return g}
+
+/* ---------- instruments ---------- */
+const INS={
+ harp(b,t,f,d,v){note(b,t,f,1.5,v,{w:'triangle',lp:3200,lt:700});note(b,t,f*2,.7,v*.22)},
+ lute(b,t,f,d,v){note(b,t,f,.75,v*.6,{w:'sawtooth',lp:2600,lt:420,q:2});note(b,t,f,.9,v*.6,{w:'triangle'})},
+ box(b,t,f,d,v){note(b,t,f*2,1.3,v*.62);note(b,t,f*6.01,.32,v*.13)},
+ glass(b,t,f,d,v){note(b,t,f*2,1.9,v*.5,{a:.01});note(b,t,f*5.4,.6,v*.1);note(b,t,f*2.006,1.9,v*.28,{a:.02})},
+ wood(b,t,f,d,v){note(b,t,f,.42,v*1.1);note(b,t,f*3.93,.09,v*.35);hiss(b,t,.02,v*.25,{f:2200})},
+ flute(b,t,f,d,v){const l=Math.max(.35,d*1.05);note(b,t,f*2,l,v*.62,{a:.07,hold:.14,vib:.006});note(b,t,f*4,l*.9,v*.09,{a:.08,hold:.14});hiss(b,t,l*.6,v*.07,{f:f*4,q:4,a:.05})},
+ reed(b,t,f,d,v){const l=Math.max(.28,d);note(b,t,f,l,v*.36,{w:'sawtooth',a:.03,hold:.09,lp:1500,det:-6});note(b,t,f,l,v*.36,{w:'sawtooth',a:.03,hold:.09,lp:1500,det:7})},
+ horn(b,t,f,d,v){const l=Math.max(.3,d);note(b,t,f,l,v*.55,{w:'sawtooth',a:.05,hold:.1,lp:900});note(b,t,f/2,l,v*.4,{w:'triangle',a:.05,hold:.1})}};
+const DR={kick(b,t,v){note(b,t,120,.26,v,{to:42})},tom(b,t,v){note(b,t,190,.24,v,{to:88})},shk(b,t,v){hiss(b,t,.05,v,{f:6500,q:.8})},snr(b,t,v){hiss(b,t,.14,v,{f:1900,q:.6});note(b,t,180,.09,v*.6,{to:120})},rim(b,t,v){note(b,t,820,.05,v,{w:'triangle',to:500})},jing(b,t,v){hiss(b,t,.12,v,{f:8800,q:3});hiss(b,t,.12,v*.7,{f:6900,q:4})}};
+/* on the strong beats the tune leans on the chord under it */
+const lean=(T,ch,n)=>{const L=T.s.length;let b=n,bd=9;for(let q=-1;q<4;q++)for(const c of[0,2,4]){const v=ch+c+q*L-L;if(Math.abs(v-n)<bd){bd=Math.abs(v-n);b=v}}return b};
+const deg=(T,n)=>T.r+T.s[((n%T.s.length)+T.s.length)%T.s.length]+12*Math.floor(n/T.s.length);
+
+/* one eighth note of a tune */
+function step(c,t){const T=c.T,b=c.bus,i=c.i++,e8=30/T.b,k=i%8,bar=Math.floor(i/8),ch=T.ch[bar%4],part=T.f[Math.floor(bar/2)%T.f.length],P=T[part],fight=T.perc==='war';
+ if(P){const n=P[i%16];if(n!=null){let l=1;while(l<6&&P[(i%16+l)%16]==null&&i%16+l<16)l++;INS[T.lead](c.wet,t+rnd()*.008,mf(deg(T,k%4===0?lean(T,ch,n):n)),l*e8,.1*(k%4===0?1.1:.9))}}
+ if(k===0&&T.pad)for(const q of[0,2,4])note(c.wet,t,mf(deg(T,ch+q)-(fight?12:0)),e8*8.6,fight?.016:.02,{w:fight?'sawtooth':'triangle',a:fight?.08:.7,hold:.8,lp:fight?700:1300,det:q*2-4});
+ if(T.drone&&k===0&&bar%2===0){note(b,t,mf(T.r-12),e8*17,.055,{a:1.4,hold:1.6});note(b,t,mf(T.r-5),e8*17,.02,{w:'triangle',a:2,hold:1.6,lp:500})}
+ if(T.arp&&k%2===1)note(c.wet,t,mf(deg(T,ch+[0,2,4,7][(i>>1)%4])),.9,.026,{w:'triangle',lp:1800});
+ if(T.bass===1&&(k===0||k===5||k===4&&rnd()<.4))note(b,t,mf(deg(T,ch)-24),.5,.1,{w:'triangle',lp:600});
+ if(T.bass===2){const o=k%2?12:0;note(b,t,mf(deg(T,ch)-24+(k%4===3?o:0)),e8*.9,.085,{w:'sawtooth',lp:420,q:2})}
+ if(T.perc==='soft'){if(k===0||k===4)DR.kick(b,t,.09);if(k%2)DR.shk(b,t,.014);if(k===6)DR.rim(b,t,.03)}
+ if(T.perc==='hand'){if(k===0||k===5)DR.tom(b,t,.11);if(k===2||k===6||k===7&&rnd()<.5)DR.rim(b,t,.05);if(k%2)DR.shk(b,t,.01)}
+ if(fight){if(k===0||k===3||k===6)DR.kick(b,t,.17);if(k===4)DR.snr(b,t,.075);if(k===2||k===7)DR.tom(b,t,.075);DR.shk(b,t,k%2?.012:.02)}
+ if(c.xm&&k%2===0)DR.jing(b,t,k%4?.012:.02);
+ return e8}
+function begin(key,xm){const T=TUNES[key]||TUNES.hub,bus=A.createGain(),wet=A.createGain(),t=A.currentTime;bus.gain.setValueAtTime(.0001,t);bus.gain.linearRampToValueAtTime(1,t+(T.perc==='war'?.25:1.6));bus.connect(mus);wet.connect(bus);wet.connect(rev);cur={key,T,bus,wet,i:0,t:t+.12,xm}}
+function end(q=1){if(!cur)return;const c=cur,t=A.currentTime;cur=null;c.bus.gain.cancelScheduledValues(t);c.bus.gain.setTargetAtTime(0,t,q*.3);setTimeout(()=>{try{c.wet.disconnect();c.bus.disconnect()}catch(e){}},q*2400)}
+/* called a few times each second: keeps the tune half a second ahead */
+function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=key+(o.xm?'x':'');if(!cur||cur.key+(cur.xm?'x':'')!==k){end(key==='fight'||key==='boss'?.4:1);begin(key,o.xm)}
+ const now=A.currentTime;if(cur.t<now-.2)cur.t=now+.05;while(cur.t<now+(o.ahead||.7))cur.t+=step(cur,cur.t);
+ mus.gain.setTargetAtTime(o.vol??1,now,.25)}
+
+/* ---------- the air: wind, sea, birds, crickets, drops ---------- */
+let W=null,nx=0;
+function bed(){if(W)return W;const mk=(k,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=k;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);b.connect(g);g.connect(air);s.start();return {b,g}};return W={wind:mk('bandpass',420,.7),sea:mk('lowpass',650,.3)}}
+const AIR={hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1},nature:{wind:.014,birds:2},bel:{wind:.024,birds:.4},math:{wind:.008,chime:1},hist:{wind:.03},eng:{sea:.04,wind:.01,birds:1},cave:{wind:.008,drip:1},pagoda:{wind:.012,chime:.6}};
+const CALL={bird(t){const f=2300+rnd()*1700,n=2+rnd()*3|0;for(let i=0;i<n;i++)note(air,t+i*.13,f*(1+rnd()*.12),.09,.012,{to:f*(1.15+rnd()*.25),a:.015})},
+ gull(t){for(let i=0;i<2;i++)note(air,t+i*.34,1250,.28,.011,{w:'triangle',to:800,a:.05})},cricket(t){for(let i=0;i<9;i++)note(air,t+i*.055,4300,.03,.007,{a:.008})},
+ owl(t){note(air,t,410,.28,.02,{a:.06,to:380});note(air,t+.42,410,.55,.02,{a:.08,to:350})},drip(t){const f=900+rnd()*900;const g=note(air,t,f,.12,.035,{to:f*1.7});g.connect(rev)},chime(t){const f=mf(83+[0,2,4,7,9][rnd()*5|0]);const g=note(air,t,f,1.6,.012);g.connect(rev)}};
+function around(key,night,mute){if(!ready())return;const a=AIR[key]||AIR.hub,w=bed(),t=A.currentTime,v=mute?0:1,sw=.6+.4*Math.sin(t*.37)*Math.sin(t*.13+1);w.wind.g.gain.setTargetAtTime((a.wind||0)*sw*v,t,.8);w.wind.b.frequency.setTargetAtTime(330+260*sw,t,.8);w.sea.g.gain.setTargetAtTime((a.sea||0)*(.35+.65*Math.pow(.5+.5*Math.sin(t*.7),2))*v,t,.35);
+ if(mute||t<nx)return;nx=t+1.2+rnd()*3.4;const r=rnd();if(a.drip)CALL.drip(t);else if(a.chime&&r<a.chime*.5)CALL.chime(t);else if(night>.5){if(a.birds)r<.12?CALL.owl(t):CALL.cricket(t)}else if(a.gull&&r<.3)CALL.gull(t);else if(a.birds&&r<.4*a.birds+.15)CALL.bird(t)}
+
+/* ---------- footsteps ---------- */
+let foot=0;
+const GROUND={grass:[[900,.03,.09,.7]],snow:[[2600,.03,.11,.9],[700,.025,.08,.8]],stone:[[1700,.028,.035,1.6]],sand:[[1300,.026,.12,.5]],wood:[[420,.05,.05,2]]};
+function walk(g,run){if(!ready())return;const t=A.currentTime,v=run?1.25:.9;foot^=1;for(const [f,a,d,q] of GROUND[g]||GROUND.grass)hiss(fx,t,d,a*v*.55,{f:f*(foot?1:.88)*(1+rnd()*.12),q});note(fx,t,g==='stone'||g==='wood'?150:95,.05,.018*v,{to:55})}
+
+/* ---------- spells: every shape of magic has a voice of its own; p is its strength, 1 to 4 ---------- */
+const V={
+ zap(t,p){for(let i=0;i<2+p;i++){const s=t+i*.045;note(fx,s,1800-i*160,.09,.05,{w:'sawtooth',to:240,lp:5000});hiss(fx,s,.05,.07,{f:4200,q:.6})}hiss(fx,t+.12,.5+.1*p,.06*Math.min(2,p),{f:500,to:90,q:.4})},
+ fire(t,p){hiss(fx,t,.75,.12+.02*p,{f:350,to:1500,q:.5,a:.16});hiss(fx,t+.34,.7,.13,{f:900,to:140,q:.5});for(let i=0;i<7;i++)hiss(fx,t+.1+rnd()*.7,.02,.06,{f:2500+rnd()*2500})},
+ ice(t,p){[0,4,7,11,14].forEach((n,i)=>send(note(fx,t+i*.05,mf(86+n),.7,.035)));hiss(fx,t+.26,.22,.08,{f:6000,to:2500,q:1.2})},
+ wind(t,p){hiss(fx,t,1.1,.16,{f:300,to:1700,q:1.6,a:.4});hiss(fx,t+.45,.8,.1,{f:1500,to:260,q:1.4,a:.15})},
+ earth(t,p){note(fx,t,85,.9,.2,{to:32});hiss(fx,t,.9,.16,{k:'lowpass',f:420,to:80});for(let i=0;i<4+p;i++)note(fx,t+.12+i*.09,120+rnd()*70,.12,.08,{to:50})},
+ leaf(t,p){[0,4,7,9,12,16].forEach((n,i)=>send(note(fx,t+i*.07,mf(72+n),.5,.045,{w:'triangle'})));hiss(fx,t,.6,.03,{f:5200,q:.7,a:.2})},
+ star(t,p){for(let i=0;i<7;i++)send(note(fx,t+i*.075,mf(96-[0,2,4,7,9,12,14][i]),.5,.04));note(fx,t+.55,140,.5,.13,{to:50})},
+ beast(t,p){note(fx,t,150,.85,.12,{w:'sawtooth',to:62,lp:900,a:.09,vib:.09});note(fx,t+.02,98,.85,.1,{w:'sawtooth',to:46,lp:600,a:.09});hiss(fx,t,.75,.07,{f:700,to:260,q:.8,a:.12})},
+ dark(t,p){note(fx,t,220,.9,.07,{w:'sawtooth',to:92,lp:700,a:.1});note(fx,t,233,.9,.06,{w:'triangle',to:97,a:.1});hiss(fx,t+.2,.6,.05,{f:400,to:1200,q:3,a:.2})},
+ blade(t,p){hiss(fx,t,.17,.15,{f:1400,to:5200,q:1.3,a:.05});send(note(fx,t+.12,2350,.45,.03));note(fx,t+.12,3170,.3,.018)},
+ orb(t,p){for(let i=0;i<8;i++)send(note(fx,t+i*.06,mf(74+[0,3,7,10][i%4]+(i>3?12:0)),.22,.04,{w:'triangle'}))},
+ guard(t,p){[0,7,12].forEach((n,i)=>send(note(fx,t+i*.03,mf(60+n),1,.06,{w:'triangle',a:.05})));note(fx,t,300,.5,.05,{to:620})},
+ bell(t,p){[1,2.01,2.98,4.2].forEach((m,i)=>send(note(fx,t,392*m,1.8/(i*.6+1),.08/(i+1))))}};
+const send=g=>{g.connect(rev);return g};
+const VOICE={zig:'zap',embers:'fire',column:'earth',spikes:'ice',tornado:'wind',feathers:'wind',dust:'earth',rocks:'earth',vines:'leaf',leaves:'leaf',rainbow:'star',rain:'star',crowns:'star',beast:'beast',roar:'beast',ink:'dark',wall:'guard',dome:'guard',blade:'blade',orbit:'orb',inf:'orb',bell:'bell'};
+/* names: the effects of the spell, in the order they are drawn */
+function spell(names,p=1){if(!ready())return;const t=A.currentTime+.01,s=[...new Set(names.map(n=>VOICE[n]).filter(Boolean))].slice(0,2);if(!s.length)s.push('orb');s.forEach((k,i)=>V[k](t+i*.22,Math.min(4,Math.max(1,p|0))))}
+function charge(ms){if(!ready())return;const t=A.currentTime,d=ms/1000;note(fx,t,130,d,.05,{w:'sawtooth',to:780,lp:500,lt:4000,a:d*.8});hiss(fx,t,d,.07,{f:300,to:4200,q:1.5,a:d*.85});for(let i=0;i<6;i++)send(note(fx,t+d*i/6,mf(67+i*3),.18,.018+.004*i))}
+
+/* ---------- the small sounds of the game ---------- */
+const S={
+ cast(t){note(fx,t,520,.2,.07,{w:'triangle',to:1040});hiss(fx,t,.2,.03,{f:1800,to:5000})},
+ hit(t){note(fx,t,170,.16,.2,{to:52});hiss(fx,t,.1,.13,{f:1300,to:400,q:.6})},
+ hurt(t){note(fx,t,210,.24,.11,{w:'sawtooth',to:95,lp:1100});hiss(fx,t,.12,.09,{f:700,q:.6})},
+ coin(t){note(fx,t,988,.1,.06,{w:'triangle'});send(note(fx,t+.07,1319,.34,.07,{w:'triangle'}))},
+ win(t){[[0,60],[.11,64],[.22,67],[.33,72]].forEach(([d,n],i)=>{send(note(fx,t+d,mf(n+12),i===3?.9:.3,.09,{w:'triangle'}));note(fx,t+d,mf(n),i===3?.8:.25,.05,{w:'sawtooth',lp:1200,a:.02})})},
+ step(){walk('grass',0)},
+ open(t){hiss(fx,t,.13,.05,{f:1500,to:3800,q:.7,a:.03});note(fx,t+.03,520,.16,.045,{w:'triangle',to:700})},
+ no(t){note(fx,t,247,.16,.08,{w:'triangle'});note(fx,t+.13,196,.26,.08,{w:'triangle'})},
+ ok(t){note(fx,t,660,.12,.07,{w:'triangle'});send(note(fx,t+.09,990,.3,.07,{w:'triangle'}))}};
+function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);return true}
+
+/* phones allow sound only after a touch, and pause it when the page is hidden */
+function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
+/* what plays now, chosen from where the player is and what is happening */
+function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
+function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
+window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
+ start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,small,walk,spell,charge,
+ _test:{desk,TUNES,V,S,VOICE,step,begin:(k,xm)=>{begin(k,xm);return cur},cur:()=>cur}};
+})();
