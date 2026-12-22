@@ -16,7 +16,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- saved state (shared with the rest of Nikol's portal) ---------- */
 const ST=()=>{const s=api().S();const g=s.g2=s.g2||{};g.saved=g.saved||{};g.heroes=g.heroes||{};if(!g.hero)g.hero=api().who()==='krisg'?'knight':'mage';g.heroes[g.hero]=1;if(s.tok==null){s.tok=50;s.tokAll=50}s.xp=s.xp||0;return s};
 const save=()=>{try{api().save()}catch(e){}};
-const lvl=()=>Math.floor((ST().xp||0)/100)+1;
+const LVMAX=100,lvl=()=>Math.min(LVMAX,Math.floor((ST().xp||0)/100)+1);
 const LESS=()=>api().LES.filter(l=>window.atlasLessons?.[l.k]?.qz?.length);
 const ok2=l=>api().stars(l)>=2;
 const HEROES=[
@@ -109,7 +109,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797940777';
+const V='?v=1797941026';
 /* what nikol-life.js may use from the game */
 let NW=null;const LX={g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},
@@ -975,7 +975,7 @@ function tint(){if(!G?.L)return;const ld=G.L.ld;const p=ld.sub?(ST().g2.saved[ld
 function resize(){if(!G?.R)return;const w=G.root.clientWidth,h=G.root.clientHeight;G.R.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()}
 
 /* ---------- HUD ---------- */
-function hud(){if(!G?.ui)return;const s=ST(),x=s.xp%100;G.ui.querySelector('.gLv').style.setProperty('--p',x+'%');G.ui.querySelector('.gLv b').textContent=lvl();
+function hud(){if(!G?.ui)return;const s=ST(),x=lvl()>=LVMAX?100:s.xp%100;G.ui.querySelector('.gLv').style.setProperty('--p',x+'%');G.ui.querySelector('.gLv b').textContent=lvl();
  G.ui.querySelector('.gHp').innerHTML=G.maxHp>7?`❤️ ${G.hp} / ${G.maxHp}`:'❤️'.repeat(Math.max(0,G.hp))+`<i>${'🤍'.repeat(Math.max(0,G.maxHp-G.hp))}</i>`;G.ui.querySelector('.gCoin').textContent=`🪙 ${s.tok} · ${rank()}`+(s.g2.fishN?` · 🍗 ${s.g2.full||0}/5${fed()?' ⚡':''}`:'')}
 function toast(t,ms=2200){if(!G)return;let w=G.root.querySelector('.gToastW');if(!w){w=document.createElement('div');w.className='gToastW';G.root.append(w)}const d=document.createElement('div');d.className='gToast';d.innerHTML=t;w.append(d);while(w.children.length>2)w.firstChild.remove();setTimeout(()=>d.remove(),ms)}
 let titleT=0;function title(a,b){toast(`<div style="font-size:26px">${esc(a)}</div><div style="font-size:14px;opacity:.85;font-weight:600">${esc(b)}</div>`,2800)}
@@ -1906,7 +1906,7 @@ function bagLeft(){const s=ST(),g=s.g2,gr=gear(),pet=PETS.find(x=>x.id===g.pet),
  const st=(n,v,k,mx)=>`<div class="st"><span>${n}</span><b>${v}</b><span class="bar"><i style="width:${Math.max(3,Math.min(100,k/mx*100))}%"></i></span></div>`;
  const slot=(c,id,r,n)=>`<button type="button" class="slot ${c} ${id?'r-'+r:'em'}" ${id?`data-it="${id}"`:'data-hgo="shop"'} aria-label="${n}">${id?itImg(id):'＋'}<small>${n}</small></button>`;
  return `<div class="hdoll">${heroScene()}${slot('sw','w:'+gr.w.id,RAR[wi],'Оръжие')}${slot('sa','a:'+gr.a.id,RAR[ai],'Броня')}${slot('sp',pet&&'pet:'+pet.id,'r','Любимец')}${slot('sm',mt&&'m:'+mt.id,'e','Возило')}<div class="dnm"><b>${esc(myN())}</b><small>Ниво ${lvl()} · ${esc(rank())}</small></div></div>
- <div class="stats">${st('Сила',gr.w.atk,gr.w.atk,6)}${st('Живот',maxHp(),maxHp(),11)}${st('До следващо ниво',(s.xp%100)+'/100',s.xp%100,100)}${st('Руни',allRunes()+'/'+tot,allRunes(),tot)}</div>
+ <div class="stats">${st('Сила',gr.w.atk,gr.w.atk,6)}${st('Живот',maxHp(),maxHp(),11)}${lvl()>=LVMAX?st('Ниво','Макс',100,100):st('До следващо ниво',(s.xp%100)+'/100',s.xp%100,100)}${st('Руни',allRunes()+'/'+tot,allRunes(),tot)}</div>
  <div class="purse"><span>🪙 <b>${s.tok}</b></span><span>💎 <b>${Object.keys(g.saved||{}).length}</b>/6</span><span>🏅 <b>${Object.keys(g.badges||{}).length}</b></span></div>`}
 /* what is still waiting to be found, so the book shows what to look for */
 function bagHidden(){const g=ST().g2,o=[];TOYS.forEach(x=>{if(!(g.toys||{})[x.id])o.push({id:'toy:'+x.id,n:x.n,r:x.r,cat:'Вълшебна играчка',d:'Скрита е в някой сандък. Победи пазител на подземие или пагода.',lk:1})});PETS.forEach((x,i)=>{if(!(g.pets||{})[x.id])o.push({id:'pet:'+x.id,n:x.n,r:i>=5?'l':i>=3?'e':'r',cat:'Любимец',d:`При Ива в магазина: 🪙 ${x.p}${mastered()<x.need?`, след ${x.need} ${x.need===1?'руна':'руни'}`:''}.`,lk:1})});MOUNTS.forEach((x,i)=>{if(!(g.mounts||{})[x.id])o.push({id:'m:'+x.id,n:x.n,r:i>=2?'l':'e',cat:'Возило',d:`При Ива в магазина: 🪙 ${x.p}${mastered()<x.need?`, след ${x.need} ${x.need===1?'руна':'руни'}`:''}.`,lk:1})});return o}
@@ -1936,7 +1936,14 @@ const FEAT=[['mis',()=>ST().g2.intro,'📜 Мисиите','Натисни 📜 
  ['atk',()=>mastered()>=3,'⚔️ Покажи сила','Натисни F за забавен силов жест пред приятелите.']];
 function unl(){const s=ST(),g=s.g2;if(!g.unl){g.unl=(g.intro||s.xp>0||mastered()>0||Object.keys(g.saved||{}).length)?{all:1}:{};save()}return g.unl}
 const has=f=>{const u=unl();return !!(u.all||u[f])};
-function unlTick(){if(!G?.root)return;{const g=ST().g2;if(g&&!g.fixC1&&G.L&&!G.busy){g.fixC1=1;if(!g.dchestP&&Object.keys(g.dng||{}).length){const ks=Object.keys(g.dng||{});const id=ks.sort((a,b)=>String(g.dng[b]).localeCompare(String(g.dng[a])))[0]||('d_'+(LANDS.find(l=>!l.cave&&l.id!=='hub')?.id||'geo'));if(land(id)?.cave){g.dchestP={land:id};save();toast(`🎁 Подарък: в ${esc(land(id).n||'подземието')} те чака магически сандък, на мястото на пазителя. Това е сандъкът, който не се появи след битката с пазителя.`,6000)}}}}const u=unl();if(u.all){if(G.root.dataset.lk)G.root.dataset.lk='';return}
+/* Philip asked for these two players to be at the maximum level with everything unlocked (2026-12-22).
+   Their progress from before stays inside the save as g2.before. */
+const MAXED=['krisg','pfbb4f287c9'];
+function maxGrant(){const s=ST(),g=s.g2;if(g.max100||!MAXED.includes(api().who()))return false;const copy=JSON.stringify(s);s.xp=Math.max(s.xp||0,(LVMAX-1)*100);s.tok=Math.max(s.tok||0,5000);s.log=s.log||{};LESS().forEach(l=>{if(!ok2(l))s.log[l.k]={best:l.q||8,times:s.log[l.k]?.times||1,last:s.log[l.k]?.last||today2()}});
+ g.unl={all:1};g.intro=1;gear();[...WEAP,...ARM].forEach(x=>g.own[x.id]=1);g.eq.w=WEAP[WEAP.length-1].id;g.eq.a=ARM[ARM.length-1].id;HEROES.forEach(h=>g.heroes[h.id]=1);wear();for(const k in WEAR)WEAR[k].forEach(o=>{if(o[3])g.wown[k+':'+o[0]]=1});g.hown=g.hown||{};for(const k in HOMEI)HOMEI[k][1].forEach(o=>{if(o[3])g.hown[k+':'+o[0]]=1});
+ g.pets=g.pets||{};PETS.forEach(p=>g.pets[p.id]=1);g.mounts=g.mounts||{};MOUNTS.forEach(m=>g.mounts[m.id]=1);g.toys=g.toys||{};TOYS.forEach(t=>g.toys[t.id]=Math.max(3,g.toys[t.id]||0));Object.values(SCHOOL).forEach(c=>c.sp.forEach(x=>learned()[x.id]=1));LANDS.forEach(l=>{if(l.sub)g.saved[l.id]=g.saved[l.id]||1});
+ g.before=copy;g.max100=1;s.upd=Date.now();save();return true}
+function unlTick(){if(!G?.root)return;if(!G.busy&&!G.battleCam&&!G.L?.ld.cave&&maxGrant()){toast(`👑 Ниво ${LVMAX}: всичко е отключено!`,6000);snd('win');swapHero(G2().hero).then(()=>travel(G.L.id));return}{const g=ST().g2;if(g&&!g.fixC1&&G.L&&!G.busy){g.fixC1=1;if(!g.dchestP&&Object.keys(g.dng||{}).length){const ks=Object.keys(g.dng||{});const id=ks.sort((a,b)=>String(g.dng[b]).localeCompare(String(g.dng[a])))[0]||('d_'+(LANDS.find(l=>!l.cave&&l.id!=='hub')?.id||'geo'));if(land(id)?.cave){g.dchestP={land:id};save();toast(`🎁 Подарък: в ${esc(land(id).n||'подземието')} те чака магически сандък, на мястото на пазителя. Това е сандъкът, който не се появи след битката с пазителя.`,6000)}}}}const u=unl();if(u.all){if(G.root.dataset.lk)G.root.dataset.lk='';return}
  if(!G.busy&&!G.battleCam&&(!G.unlT||performance.now()-G.unlT>7000)){const nw=FEAT.find(([f,ok])=>!u[f]&&ok());if(nw){const [f,,n,d]=nw;u[f]=1;G.unlT=performance.now();if(FEAT.every(([k])=>u[k]))u.all=1;save();snd('win');toast(`<div style="font-size:24px">🔓 Ново: ${n}</div><div style="font-size:14px;font-weight:600">${d}</div>`,5600);setTimeout(()=>{const b=G?.root?.querySelector(`[data-g="${f}"]`);if(b){b.classList.add('gNew');setTimeout(()=>b.classList.remove('gNew'),8000)}},50)}}
  const lk=u.all?'':FEAT.filter(([f])=>!u[f]).map(x=>x[0]).join(' ');if(G.root.dataset.lk!==lk)G.root.dataset.lk=lk}
 

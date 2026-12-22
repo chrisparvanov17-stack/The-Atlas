@@ -30,7 +30,7 @@ function addBtn(){if(!REM.nikol||P.querySelector('.nkRepB'))return;const b=docum
 const TITLES=['Новак','Ученичка','Откривателка','Отличничка','Звезда на класа','Гений','Легенда'];
 const dayN=d=>Math.floor(Date.parse(d)/864e5);
 function report(){const R=REM.nikol;if(!R)return;let S;try{S=JSON.parse(R.s)}catch(_){return}
- const les=api().LES,lv=Math.floor((S.xp||0)/100)+1,today=api().today(),days=new Set(S.days||[]);
+ const les=api().LES,lv=Math.min(100,Math.floor((S.xp||0)/100)+1),today=api().today(),days=new Set(S.days||[]);
  let st=0,t=dayN(today);if(!days.has(today))t--;while(days.has(new Date(t*864e5).toISOString().slice(0,10))){st++;t--}
  const sr=Object.entries(S.sr||{}),mem=sr.filter(([,c])=>c.b>=3).length,miss=Object.values(S.miss||{});
  const row=l=>{const g=S.log?.[l.k],q=l.q||8,m=miss.filter(x=>x[0]===l.k).length,cards=sr.filter(([id])=>id.startsWith(l.k+':')),rem=cards.filter(([,c])=>c.b>=3).length,rc=S.rc?.[l.k];return {l,g,q,m,rem,n:cards.length,rc,score:g?g.best/q:0}};
