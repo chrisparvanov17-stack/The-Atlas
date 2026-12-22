@@ -25,8 +25,9 @@ function wheel(C,id){const g=new T.Group(),r=C.wr,w=C.ww,ty=mt('tyre','#101113',
  a(new T.LatheGeometry(pf,36),ty).rotation.z=Math.PI/2;const lip=a(new T.TorusGeometry(r*.7,.012,8,40),rim,w*.46);lip.rotation.y=Math.PI/2;const ba=a(new T.CylinderGeometry(r*.7,r*.7,w*.8,32,1,true),mt('barrel','#1a1b1e',.5,.5,{side:T.DoubleSide}),0);ba.rotation.z=Math.PI/2;
  const d=a(new T.CylinderGeometry(r*.52,r*.52,.02,28),disc,.02);d.rotation.z=Math.PI/2;const n=id==='gt'?10:5;for(let i=0;i<n;i++){for(const s of id==='gt'?[0]:[-1,1]){const h=new T.Group(),sp=new T.Mesh(new T.BoxGeometry(.028,r*.64,id==='gt'?.03:.032),rim);sp.position.set(w*.42,r*.36,0);sp.rotation.z=.14;h.rotation.x=i/n*Math.PI*2+s*.13;h.add(sp);g.add(h)}}
  const hb=a(new T.CylinderGeometry(.05,.06,.05,16),rim,w*.4);hb.rotation.z=Math.PI/2;return g}
-function build(id){const C=CARS[id];sky();const o=new T.Group(),B=new T.Group();o.add(B);o.scale.setScalar(K);
- const P=MT['p'+id]||(MT['p'+id]=new T.MeshPhysicalMaterial({color:lin(C.paint),roughness:id==='gt'?.32:.42,metalness:id==='gt'?.35:.05,clearcoat:1,clearcoatRoughness:.05,envMap:env,envMapIntensity:id==='gt'?1.9:.75})),G=mt('glass','#07090c',.06,.1,{envMapIntensity:1.25,side:T.DoubleSide}),bk=mt('trim','#0c0d0f',.55,.1),red=mt('red','#c8101c',.35,.1),chr=mt('chr','#c9ced3',.16,.95),led=mt('led','#ffffff',.2,0,{emissive:lin('#eaf4ff'),emissiveIntensity:1.7}),tl=mt('tail','#7a0008',.2,0,{emissive:lin('#ff1020'),emissiveIntensity:1.5}),M={p:P,g:G,k:bk};
+/* o: another paint and number plate, for the cars that are only on the race track */
+function build(id,o2){const C=Object.assign({},CARS[id],o2);sky();const o=new T.Group(),B=new T.Group();o.add(B);o.scale.setScalar(K);
+ const pk='p'+id+(o2?.paint||''),P=MT[pk]||(MT[pk]=new T.MeshPhysicalMaterial({color:lin(C.paint),roughness:id==='gt'?.32:.42,metalness:id==='gt'?.35:.05,clearcoat:1,clearcoatRoughness:.05,envMap:env,envMapIntensity:id==='gt'?1.9:.75})),G=mt('glass','#07090c',.06,.1,{envMapIntensity:1.25,side:T.DoubleSide}),bk=mt('trim','#0c0d0f',.55,.1),red=mt('red','#c8101c',.35,.1),chr=mt('chr','#c9ced3',.16,.95),led=mt('led','#ffffff',.2,0,{emissive:lin('#eaf4ff'),emissiveIntensity:1.7}),tl=mt('tail','#7a0008',.2,0,{emissive:lin('#ff1020'),emissiveIntensity:1.5}),M={p:P,g:G,k:bk};
  const add=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,to=B)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.castShadow=true;to.add(q);return q},box=(w,h,d,m,...a)=>add(new T.BoxGeometry(w,h,d),m,...a),two=f=>[-1,1].forEach(f),S=C.body,E=C.L+.02;
  /* the lower body in one skin */
  const side=(z,s)=>{const w=at(S,z,1),t=at(S,z,2),h=at(S,z,3),b=at(S,z,4),m=(h+b)/2;return [[0,t],[w*.45,t-.004],[w*.8,t-.03],[w*.955,h],[w,h-.1],[w*.985,m],[w*.95,b+.09],[w*.88,b],[0,b]].map(p=>[p[0]*s,p[1]])};
@@ -73,5 +74,7 @@ function anim(o,v,steer,dt){const u=o.userData.car;if(!u)return;const a=(v-u.v)/
 let E=null;
 function engine(AC,id,v,on){if(!AC||AC.state!=='running')return;if(!E){const g=AC.createGain(),f=AC.createBiquadFilter(),a=AC.createOscillator(),b=AC.createOscillator();a.type='sawtooth';b.type='square';f.type='lowpass';f.frequency.value=300;g.gain.value=0;a.connect(f);b.connect(f);f.connect(g);g.connect(AC.destination);a.start();b.start();E={g,f,a,b}}
  const C=CARS[id],t=AC.currentTime,s=C?Math.abs(v)/C.max:0,gear=Math.min(4,Math.floor(s*5)),r=C?(s*5-gear)*.55+.35+gear*.09:0,h=id==='gt'?62:88;E.g.gain.setTargetAtTime(on&&C?.012+.02*Math.min(1,s*2):0,t,.08);if(!C||!on)return;E.a.frequency.setTargetAtTime(h*(.6+r),t,.07);E.b.frequency.setTargetAtTime(h*(.6+r)*.5,t,.07);E.f.frequency.setTargetAtTime(220+r*700,t,.1)}
-window.nkCars={init(t,r){T=t;if(r)R=r;return this},CARS,build,anim,engine,K};
+/* at night the paint should not mirror a bright sky */
+function dim(k,c=1){for(const m of Object.values(MT))if(m.envMap){if(m.isMeshPhysicalMaterial){m.userData.co=m.userData.co||m.color.clone();m.color.copy(m.userData.co).multiplyScalar(c)}m.userData.ei=m.userData.ei??m.envMapIntensity;m.envMapIntensity=m.userData.ei*k}}
+window.nkCars={dim,init(t,r){T=t;if(r)R=r;return this},CARS,build,anim,engine,K};
 })();
