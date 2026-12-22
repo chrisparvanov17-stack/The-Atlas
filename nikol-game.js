@@ -107,7 +107,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797939081';
+const V='?v=1797939735';
 /* what nikol-life.js may use from the game */
 let NW=null;const LX={g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},
@@ -115,7 +115,7 @@ let NW=null;const LX={g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2()
  pool:L=>{const due=new Set(dueList()),q=dngPool(L.ld,0);return q.filter(x=>due.has(x.k)).concat(q.filter(x=>!due.has(x.k)))},
  hush(on){G.root.classList.toggle('lfHush',on);const t=on?Infinity:performance.now()+4000;G.L.mons.forEach(m=>{m.calm=t})},
  card(o){Object.keys(G.keys).forEach(k=>G.keys[k]=0);G.move=null;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard gKQ" style="--c:${o.c}"><div class="kh"><i>${o.ico}</i><div><b>${esc(o.t)}</b></div></div><div class="lfC">${o.html}</div></div>`;G.root.append(ov);snd('open');const close=()=>{ov.remove();G.busy=null};G.busy={esc:close};o.on(ov.querySelector('.lfC'),close)}};
-const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);if(!window.nkLook)await script('nikol-look.js'+V);if(!window.nkScenery)await script('nikol-scenery.js'+V);if(!window.nkBeasts)await script('nikol-beasts.js'+V);if(!window.nkPeople)await script('nikol-people.js'+V);if(!window.nkLife)await script('nikol-life.js'+V);if(!window.nkWorlds)await script('nikol-worlds.js'+V);T=window.THREE;NL=window.nkLook.init(T);NS=window.nkScenery.init(T,NL);window.nkBeasts.init(T);LF=window.nkLife.init(T,LX);NW=window.nkWorlds.init(T,NL,NS,{pos:()=>G?.me?.o?.position});window.nkPeople.init(T,getBuf);return T})().catch(e=>{LP=null;throw e}));
+const libs=()=>LP||(LP=(async()=>{if(!window.THREE)await script('vendor/three.min.js');if(!THREE.GLTFLoader)await script('vendor/GLTFLoader.js'+V);if(!THREE.SkeletonUtils)await script('vendor/SkeletonUtils.js'+V);if(!window.nkLook)await script('nikol-look.js'+V);if(!window.nkScenery)await script('nikol-scenery.js'+V);if(!window.nkBeasts)await script('nikol-beasts.js'+V);if(!window.nkPeople)await script('nikol-people.js'+V);if(!window.nkLife)await script('nikol-life.js'+V);if(!window.nkWorlds)await script('nikol-worlds.js'+V);if(!window.nkMap)await script('nikol-map.js'+V);T=window.THREE;NL=window.nkLook.init(T);NS=window.nkScenery.init(T,NL);window.nkBeasts.init(T);LF=window.nkLife.init(T,LX);MAP=window.nkMap.init(T,MX);NW=window.nkWorlds.init(T,NL,NS,{pos:()=>G?.me?.o?.position});window.nkPeople.init(T,getBuf);return T})().catch(e=>{LP=null;throw e}));
 const GL={};let loader=null;
 /* the game pack: the models are kept in the browser's cache, so the next start is instant and smooth */
 const PV='?p=1';/* bump only when the models change */const PACK='atlas-g2-pack'+PV;const hasCache=()=>typeof caches!=='undefined';
@@ -560,7 +560,8 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gInv div{display:flex;gap:8px}
 
 #nkG .gGoal .gQ{display:block;font-style:normal;font-size:13px;font-weight:700;color:#bfe8ff;margin-top:3px;border-top:1px solid rgba(255,255,255,.18);padding-top:3px}
-#nkG .gMiniW{position:absolute;right:14px;top:14px;width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,214,90,.85);box-shadow:0 6px 20px rgba(0,0,0,.35);background:#234;padding:0}
+@font-face{font-family:Philosopher;font-weight:700;font-display:swap;src:url(assets/fonts/ph-c.woff2) format('woff2');unicode-range:U+0400-04FF,U+2116}@font-face{font-family:Philosopher;font-weight:700;font-display:swap;src:url(assets/fonts/ph-l.woff2) format('woff2');unicode-range:U+0000-00FF,U+2010-2027}
+#nkG .gMiniW{position:absolute;right:14px;top:14px;width:150px;height:150px;border-radius:50%;overflow:hidden;border:5px solid #6b4423;outline:2px solid #d8a83c;box-shadow:0 6px 20px rgba(0,0,0,.45);background:#e6d2a0;padding:0}
 #nkG .gMiniW canvas{width:100%;height:100%;display:block}
 #nkG .gMiniW span{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(20,16,40,.75);border-radius:9px;padding:1px 8px;font-size:12px;font-weight:800}
 #nkG .gStat{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:10px;background:rgba(20,16,40,.62);border-radius:22px;padding:8px 14px 8px 8px}
@@ -862,15 +863,15 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gFoe .bar{height:18px;border-radius:10px;background:rgba(0,0,0,.5);border:2px solid #fff;overflow:hidden;margin-top:4px}
 #nkG .gFoe .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d7a,#ffb03a);transition:width .4s}
 #nkG .gRes{text-align:center}#nkG .gRes .big{font-size:64px;line-height:1}#nkG .gRes .st{font-size:44px;color:#ffb800;letter-spacing:4px}
-#nkG .gMap{position:absolute;inset:0;background:#0d0b1e;display:flex;flex-direction:column}
-#nkG .gMap .hd{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#1c1638;flex-wrap:wrap}
-#nkG .gMap .hd b{font-size:18px;margin-right:auto}
-#nkG .gMap canvas{flex:1;min-height:0;width:100%;cursor:grab;touch-action:none}
-#nkG .gMap .lands{display:flex;gap:8px;padding:10px 14px;overflow:auto;background:#1c1638}
-#nkG .gMap .lands button{flex:none;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;text-align:left;min-width:150px;border:2px solid transparent}
-#nkG .gMap .lands button.cur{border-color:#ffd65a}#nkG .gMap .lands button:disabled{opacity:.4;cursor:default}
-#nkG .gMap .lands small{display:block;font-size:12px;opacity:.8}
-#nkG .gMap .lg{font-size:12px;opacity:.8;padding:0 14px 8px;background:#1c1638}
+
+
+
+
+
+
+
+
+
 #nkG .gBook>.kk{position:sticky;top:-22px;z-index:3;background:#fffaf0;margin:-22px -24px 0;padding:14px 24px 8px;display:flex;justify-content:space-between;align-items:center}#nkG .gBook>.kk [data-hx]{min-width:48px;min-height:44px;font-size:20px;border-radius:14px}#nkG .gOv:has(.gBook){padding-top:max(16px,env(safe-area-inset-top))}
 #nkG .gBook .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 #nkG .gBook .tabs button{background:#eee5d5;color:#2a2340;border-radius:12px;padding:8px 12px;font-weight:800;min-height:40px}
@@ -902,7 +903,7 @@ function css(){if(document.getElementById('nkGcss'))return;const s=document.crea
 #nkG .gMiniW{width:92px!important;height:92px!important;right:8px;top:8px}
 #nkG .gBag{width:56px;height:56px;font-size:26px;right:10px;bottom:10px}#nkG .gCamL{width:44px;height:44px;font-size:20px;right:16px;bottom:74px}#nkG .gFr{width:44px;height:44px;font-size:20px;right:16px;bottom:126px}
 #nkG .gSpC .art{width:58px;height:58px}#nkG .gSpC .art i{font-size:32px}#nkG .gSpG{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}#nkG .gSpC{padding:7px}#nkG .gSpC small{display:none}
-#nkG .gMap .hd{flex-wrap:wrap;gap:4px;padding:6px}#nkG .gMap .hd .gB{padding:6px 9px;font-size:13px;min-height:36px}#nkG .gMap .lg{font-size:11px;padding:4px 8px}#nkG .gMap .lands{max-height:90px}
+
 #nkG .gInv{top:60px}#nkG.inBat .gMiniW{display:none}#nkG .gToast{font-size:15px!important;padding:8px 12px!important}
 }
 @media (max-width:640px){#nkG .gMiniW{width:110px;height:110px}#nkG .gGoalW{max-width:calc(100% - 140px)}#nkG .gGoal b{font-size:14px}#nkG .gCard h2{font-size:23px}#nkG .gCard .tx,#nkG .gCard .rem{font-size:17px}#nkG .gAns{grid-template-columns:1fr}#nkG .gTalk{padding-left:18px;padding-top:70px}#nkG .gTalk .pt{width:52px;height:52px;font-size:28px;top:10px}}
@@ -926,7 +927,7 @@ async function open(){if(G)return;css();const root=document.createElement('div')
  Object.assign(G,{R,scene,cam,sun,hemi,cv});try{const q0=+localStorage.getItem('nkG.q')||0;if(q0)setTimeout(()=>setQ(q0),0)}catch(e){}
  G.me=await getRig(ST().g2.hero,wearSt(ST().g2.hero));applyLook(G.me);scene.add(G.me.o);play(G.me,'idle');
  const ui=document.createElement('div');ui.className='gUi';ui.innerHTML=`<div class="gGoalW"><button class="gX" type="button" data-g="exit" aria-label="Изход">✕</button><button class="gGoal" type="button" data-g="goal"><small>Цел</small><b></b><em class="gQ" hidden></em><em class="gQ gA" hidden></em></button></div>
- <button class="gMiniW" type="button" data-g="map" aria-label="Голяма карта (M)"><canvas width="300" height="300"></canvas><span>🗺️ M</span></button>
+ <button class="gMiniW" type="button" data-g="map" aria-label="Голяма карта (M)"><canvas width="300" height="300"></canvas><span>Карта</span></button>
  <div class="gStat"><div class="gLv" title="Ниво"><b></b></div><div><div class="gHp" aria-label="Живот"></div><div class="gCoin"></div></div></div>
  <button class="gFr" type="button" data-g="fr" aria-label="Приятели"><span>👥</span><em></em></button><button class="gMisB" type="button" data-g="mis" aria-label="Мисии (J)">📜<small>J</small><em></em></button><button class="gAtk" type="button" data-g="atk" aria-label="Покажи сила (F)">⚔️<small>F</small></button><button class="gVoc" type="button" data-g="voc" aria-label="Гласове">🔊</button><button class="gCamL" type="button" data-g="cam" aria-label="Камера (C)">🎥<small>C</small></button><button class="gBag" type="button" data-g="bag" aria-label="Чанта (B)">🎒<small>B</small></button>
  ${matchMedia('(pointer: coarse)').matches?'<div class="gJoy"><i></i></div><button class="gJump" type="button" data-g="jump" aria-label="Скок">⤴</button>':''}<div class="gFade"></div>`;root.append(ui);G.ui=ui;
@@ -1832,35 +1833,14 @@ function clearPeers(){if(G?.others){for(const o of G.others.values()){if(o.r)G.s
 const liveInfo=()=>{if(!G?.L||!G.me)return null;const p=G.me.o.position;return {v2:1,lv:lvl(),n:api().prof?.()?.n||'',land:G.L.id,hero:ST().g2.hero,lk:look(),wr:wear(),pt:ST().g2.pet||'',x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+(G.jy||0).toFixed(2),r:+G.me.o.rotation.y.toFixed(2),mv:G.me.name||'idle'}};
 
 /* ---------- big map ---------- */
-let mapImg={};
-function mapBase(L){if(mapImg[L.id])return mapImg[L.id];const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N);const c1=new T.Color(L.ld.g[0]),c2=new T.Color(L.ld.g[1]),c=new T.Color(),sand=new T.Color('#e6d39c');
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const wx=(i/N-.5)*700,wz=(j/N-.5)*700,h=L.H(wx,wz),n=.5+.5*Math.sin(wx*.11+wz*.07);c.copy(c1).lerp(c2,n);const pd=L.pathD(wx,wz);if(pd<4.2)c.lerp(sand,.85);if(L.lake&&h<-1.1)c.set('#4fb6e8');if(h>6)c.lerp(new T.Color('#8b8f7c'),clamp((h-6)/14,0,.8));const k=(j*N+i)*4;im.data[k]=c.r*255;im.data[k+1]=c.g*255;im.data[k+2]=c.b*255;im.data[k+3]=255}
- x.putImageData(im,0,0);x.fillStyle='rgba(30,60,20,.35)';L.col.forEach(o=>{if(o.r>1.5){x.beginPath();x.arc((o.x/700+.5)*N,(o.z/700+.5)*N,o.r/520*N,0,7);x.fill()}});return mapImg[L.id]=cv}
-function drawMap(x,W,H,cx,cz,sc,big){const L=G.L,base=mapBase(L),w2=p=>[(p.x-cx)*sc+W/2,(p.z-cz)*sc+H/2];x.fillStyle='#16243a';x.fillRect(0,0,W,H);x.save();x.imageSmoothingEnabled=true;const s=700*sc;x.drawImage(base,W/2-(cx+260)*sc,H/2-(cz+260)*sc,s,s);x.restore();
- const dot=(p,r,f,st)=>{const[a,b]=w2(p);x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill();if(st){x.lineWidth=2;x.strokeStyle=st;x.stroke()}};const em=(p,t,sz)=>{const[a,b]=w2(p);x.font=`${sz}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,a,b)};
- const txt=(p,t,dy)=>{if(!big)return;const[a,b]=w2(p);x.font='700 13px system-ui';x.textAlign='center';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(t,a,b+dy);x.fillStyle='#fff';x.fillText(t,a,b+dy)};
- L.portals.forEach(p=>{dot(p,big?11:7,p.locked?'#666':land(p.to).c,'#fff');em(p,'🌀',big?14:9);txt(p,land(p.to).n,22)});
- L.shrines.forEach(s=>{const st=api().stars(s.l);dot(s,big?10:6,st>=2?L.ld.c:'#f4ecd8',st>=2?'#fff':L.ld.c);em(s,st>=2?'★':'📖',big?12:8);txt(s,s.l.n+' '+('★'.repeat(st)||'·'),22)});
- if(L.castle){em(L.castle,'🏰',big?26:14);txt(L.castle,'Замъкът',24)}if(L.village){em(L.village,'🏘️',big?22:12);txt(L.village,'Селото',22)}
- if(L.shop){em(L.shop,'🛍️',big?20:11);txt(L.shop,'Магазин',20)}if(L.forge){em(L.forge,'🔨',big?20:11);txt(L.forge,'Ковачница',20)}if(L.arena){em(L.arena,'⚔️',big?20:11);txt(L.arena,'Арена',20)}
- L.npcs.forEach(n=>{dot(n,big?6:4,'#ffd65a','#000');if(n.act!=='folk')txt(n,n.nm,-12)});LF.map(L,(o,t)=>em(o,t,big?18:12));
- L.mons.forEach(m=>{if(m.st==='dead')return;dot(m,m.boss?(big?12:7):(big?5:3.5),m.boss?'#b06bff':'#ff4d5e','#300')});
- G.others?.forEach(o=>{if(!o.r)return;const q=o.r.o.position;dot(q,big?8:5,'#3ddc84','#fff');txt(q,'🟢 '+String(o.a.n||'Приятел').slice(0,20),-14)});
- if(G.goalP){const[a,b]=w2(G.goalP),t=performance.now()/300;x.beginPath();x.arc(a,b,(big?14:9)+Math.sin(t)*3,0,7);x.lineWidth=3;x.strokeStyle='#ffd65a';x.stroke()}
- const me=G.me.o,[a,b]=w2(me.position);x.save();x.translate(a,b);x.rotate(-me.rotation.y+Math.PI);x.beginPath();x.moveTo(0,-(big?12:9));x.lineTo(big?8:6,big?8:6);x.lineTo(0,big?4:3);x.lineTo(-(big?8:6),big?8:6);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#2a2150';x.stroke();x.restore()}
-function openMap(){if(!G||G.busy)return;const L=G.L,ov=document.createElement('div');ov.className='gMap';const lands=LANDS.filter(l=>!l.cave||ST().g2.dngAll?.[l.id]).map(l=>{const n=landLes(l).length,sv=ST().g2.saved[l.id];return `<button type="button" data-ml="${l.id}" class="${l.id===L.id?'cur':''}" ${l.sub&&!n?'disabled':''}><b>${l.i} ${esc(l.n)}</b><small>${others().filter(p=>p.presence.atlas.land===l.id).map(p=>'🟢 '+esc(String(p.presence.atlas.n||'').slice(0,16))+' · ').join('')}${l.id==='hub'?'Селото':!n?'🔒 Скоро':sv?'💎 Спасена':Math.round(pct(l)*100)+'% · '+n+(n===1?' урок':' урока')}${!l.cave&&(l.sub?n:1)?` · 🧰 ${7-treasureLeft(l.id)}/7`:''}</small></button>`}).join('');
- ov.innerHTML=`<div class="hd"><b>🗺️ ${esc(L.ld.i+' '+L.ld.n)}</b><button class="gB s" type="button" data-mz="1">＋</button><button class="gB s" type="button" data-mz="-1">－</button><button class="gB s" type="button" data-mc="1">◎ При мен</button><button class="gB s" type="button" data-minv="1">📨 Покани</button><button class="gB" type="button" data-mx="1">✕ Затвори</button></div><canvas></canvas><div class="lg">🌀 портал · 📖 урок · ★ научен урок · 🔴 чудовище · 🟣 Сянката · 🟢 приятел · 🟡 жълт кръг = твоята цел · Влачи, за да разглеждаш. Натисни урок, за да го направиш цел.</div><div class="lands">${lands}</div>`;
- G.root.append(ov);const cv=ov.querySelector('canvas'),x=cv.getContext('2d');let cx=G.me.o.position.x,cz=G.me.o.position.z,sc=0,drag=null,raf=0;
- const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;if(!sc)sc=Math.min(cv.width,cv.height)/420};size();
- const draw=()=>{if(!G||!ov.isConnected)return;drawMap(x,cv.width,cv.height,cx,cz,sc,true);raf=requestAnimationFrame(draw)};draw();
- const fin=()=>{cancelAnimationFrame(raf);ov.remove();G.busy=null};
- cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx,cz,m:false};cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(!drag)return;const d=Math.min(2,devicePixelRatio||1),dx=(e.clientX-drag.x)*d,dy=(e.clientY-drag.y)*d;if(Math.hypot(dx,dy)>6)drag.m=true;cx=clamp(drag.cx-dx/sc,-350,350);cz=clamp(drag.cz-dy/sc,-350,350)});
- cv.addEventListener('pointerup',e=>{const dd=drag;drag=null;if(!dd||dd.m)return;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),wx=((e.clientX-r.left)*d-cv.width/2)/sc+cx,wz=((e.clientY-r.top)*d-cv.height/2)/sc+cz;
-  const s=L.shrines.find(s=>Math.hypot(s.x-wx,s.z-wz)<14/sc*2+3);if(s){G.pick={x:s.x,z:s.z};G.goalP={x:s.x,z:s.z};G.beam.position.set(s.x,L.H(s.x,s.z)+30,s.z);G.beam.visible=true;toast(`🎯 Цел: ${esc(s.l.n)}`)}});
- cv.addEventListener('wheel',e=>{e.preventDefault();sc=clamp(sc*(e.deltaY>0?.9:1.1),.6,12)},{passive:false});
- ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mx)fin();if(b.dataset.mz)sc=clamp(sc*(+b.dataset.mz>0?1.3:.77),.6,12);if(b.dataset.mc){cx=G.me.o.position.x;cz=G.me.o.position.z}if(b.dataset.minv)invite();if(b.dataset.ml&&b.dataset.ml!==L.id){fin();travel(b.dataset.ml)}});
- G.busy={key:k=>{if(k==='m')fin()},esc:fin};prompt(null)}
+/* drawn in nikol-map.js; this is what it may use from the game */
+let MAP=null;
+const MX={G:()=>G,g2:()=>G2(),save:()=>save(),esc,snd:k=>snd(k),toast:t=>toast(t),prompt:t=>prompt(t),land:id=>land(id),les:l=>landLes(l),stars:l=>api().stars(l),locked:s=>!!locked(s),pct:l=>pct(l),saved:id=>!!G2().saved?.[id],
+ life:L=>LF.D().site[L.id]||0,lifeMap:(L,f)=>LF.map(L,f),chests:id=>7-treasureLeft(id),dng:id=>!!G2().dngAll?.['d_'+id],lands:()=>LANDS.filter(l=>!l.cave),friends:id=>others().filter(p=>p.presence.atlas.land===id).map(p=>String(p.presence.atlas.n||'Приятел').slice(0,16)),travel:id=>travel(id),
+ aim(p){G.pick={x:p.x,z:p.z};G.goalP={x:p.x,z:p.z};G.beam.position.set(p.x,G.L.H(p.x,p.z)+30,p.z);G.beam.visible=true},
+ /* fast travel inside a land: only to places you have already found */
+ tp(p){const L=G.L,a=p.ry??Math.atan2(-p.x,-p.z),d=p.off||6,q=G.me.o.position,flash=G.ui.querySelector('.gFade');sparks(q.clone(),'#ffe27a',26,5);flash.innerHTML='';flash.style.opacity=1;snd('open');setTimeout(()=>{if(G?.L!==L)return;let x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;for(let i=0;i<12&&L.col.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+1);i++){const b=a+(i%2?1:-1)*(i+1)*.3;x=p.x+Math.sin(b)*(d+i*.6);z=p.z+Math.cos(b)*(d+i*.6)}q.set(x,L.H(x,z),z);G.me.o.rotation.y=Math.atan2(p.x-x,p.z-z);G.yaw=G.me.o.rotation.y+Math.PI;G.camP=null;G.move=null;if(G.pet)G.pet.position.copy(q);setTimeout(()=>{flash.style.opacity=0;sparks(q.clone(),'#ffe27a',26,5)},260)},520)}};
+function openMap(tab){MAP.open(tab)}
 
 /* ---------- the bag ---------- */
 const TOME={inv:['🎒','Вещите ми','Всичко, което носиш в приключението.','#b0702c'],tst:['📅','Контролни','Кажи на книгата кога е контролното и тя ще те подготви.','#2f6fd6'],par:['👪','За родителя','Колко учи героят и кои уроци да повтори.','#2f8f5b'],bd:['🏅','Значки','Награди за смелост, ум и упоритост.','#d4a017'],hero:['🧙','Героят','Кой си ти в Звездното селце.','#7b4cc9'],sp:['✨','Заклинания','Магията идва от знанието. Всяко училище има свои същества.','#c0458a'],les:['📖','Уроци','Всеки урок е руна. Вземи ги всичките.','#a0662a'],pal:['🐾','Приятели','Победи чудовище без нито една грешка и то може да стане твой приятел.','#2f9e6b'],cr:['💎','Кристали','Шестте кристала на знанието, които Забравата открадна.','#1b8a9a'],st:['📜','Историята','Хрониката на твоето приключение.','#8a5a2b'],help:['❔','Как се играе','Кратко ръководство за млади магьосници.','#5a6170']};
@@ -2181,8 +2161,7 @@ const SUN=()=>SUN.v||(SUN.v=new T.Vector3(.66,.52,.36).normalize());
 /* every land has its own sun, sky color and haze */
 function air(ld){const a=NW.air(ld);SUN().set(...(a?.sun||[.66,.52,.36])).normalize();if(!a?.fog)return;const c=(o,h)=>o.set(h).convertSRGBToLinear();G.scene.fog=new T.Fog(c(new T.Color(),a.fog),a.fn,a.ff);c(G.sun.color,a.sc);G.sun.intensity=a.si;c(G.hemi.color,a.hc);c(G.hemi.groundColor,a.hg);G.hemi.intensity=a.hi;if(G.post){G.post.ex=a.ex;G.post.sat=a.sat}}
 function draw3(sc,cam){if(G.post)G.post.render(sc,cam,sc===G.scene&&!G.L.ld.cave?SUN():null,G.q||0);else G.R.render(sc,cam)}
-function drawMini(){const cv=G.ui.querySelector('.gMiniW canvas'),x=cv.getContext('2d');x.save();drawMap(x,cv.width,cv.height,G.me.o.position.x,G.me.o.position.z,2.2,false);
- if(G.goalP){const dx=G.goalP.x-G.me.o.position.x,dz=G.goalP.z-G.me.o.position.z,d=Math.hypot(dx,dz);if(d*2.2>cv.width/2-14){const a=Math.atan2(dz,dx),r=cv.width/2-16;x.translate(cv.width/2+Math.cos(a)*r,cv.height/2+Math.sin(a)*r);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.fillStyle='#ffd65a';x.fill();x.strokeStyle='#2a1a00';x.lineWidth=2;x.stroke()}}x.restore()}
+function drawMini(){MAP.mini(G.ui.querySelector('.gMiniW canvas'));MAP.tick(G.L,G.me.o.position)}
 
 window.nkGame={heroes:HEROES.map(h=>({id:h.id,n:h.n,i:h.i})),open,close,live:liveInfo,_g:()=>G,_shot:a=>heroShot(a||0),_home:v=>openHome(v),_well:()=>weekGoal(),_swap:id=>swapHero(id),_qc:(q,el)=>qCard(q,el,()=>{},null,1),_cast:(m,id)=>cast(m,findSp(id),1,()=>{}),_rig:n=>oldRig(n),_play:play,_room:r=>{RM=r},_travel:id=>travel(id),_fight:m=>battleMon(m),_dChest:p=>dChest(p),_libs:()=>libs()};
 
