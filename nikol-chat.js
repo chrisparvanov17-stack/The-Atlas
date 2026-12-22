@@ -65,7 +65,8 @@ function toggle(o){open=o;P.hidden=!o;sel=0;msg='';view='chat';if(o){N.hidden=tr
 function read(){const l=msgs[msgs.length-1];if(l&&open&&view==='chat'&&l.id>seen())ls('atlas.chat.seen.'+uid(),l.id)}
 
 async function load(){if(!me||me.off||loading)return;loading=true;try{const {data,error}=await sb.from('chat_msgs').select('id,profile,name,icon,kind,body,created_at').order('id',{ascending:false}).limit(60);if(!error){msgs=(data||[]).reverse();if(open&&view==='chat')list()}badge()}finally{loading=false}}
-async function refresh(){try{me=await rpc('chat_me')}catch(_){return}if(!me)return;if(me.off)msgs=[];await load();if(open&&view==='chat')draw()}
+/* redraw only when something changed, so a message being typed is not lost */
+async function refresh(){const was=JSON.stringify(me);let m;try{m=await rpc('chat_me')}catch(_){return}if(!m)return;me=m;if(me.off)msgs=[];await load();if(open&&view==='chat'&&JSON.stringify(me)!==was){const v=P.querySelector('input[name=t]'),t=v?.value,f=v&&document.activeElement===v;draw();const n=P.querySelector('input[name=t]');if(n&&t)n.value=t;if(n&&f)n.focus()}}
 function live(){if(ch)return;ch=sb.channel('atlas-chat')
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_msgs'},({new:m})=>{if(!m?.id||!me||me.off||msgs.some(x=>x.id===m.id))return;msgs.push(m);msgs.sort((a,b)=>a.id-b.id);if(msgs.length>60)msgs.shift();if(open&&view==='chat')list();else{badge();note(m)}})
  .on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_msgs'},({old:m})=>{const n=msgs.length;msgs=msgs.filter(x=>x.id!==m?.id);if(msgs.length!==n){if(open&&view==='chat')list();badge()}})
