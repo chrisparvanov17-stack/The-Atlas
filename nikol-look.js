@@ -124,7 +124,7 @@ function broad(o,seed){const r=rng(seed),g=geom(),cy=o.y,B=[[0,cy+o.h*.5,0,1]];f
   const v=(p,q2)=>[x+(X[0]*p+Y[0]*q2)*s,y+(X[1]*p+Y[1]*q2)*s,z+(X[2]*p+Y[2]*q2)*s],nn=P=>nz(P[0],(P[1]-cy)*.9+o.R*.35,P[2]),ao=P=>Math.min(1.12,.3+.5*Math.hypot(P[0],(P[1]-cy)*.8,P[2])/o.R+.34*Math.max(0,Math.min(1,(P[1]-cy+o.h*.6)/(o.h*1.3)))),V=(p,q2)=>{const P=v(p,q2);return[P,nn(P),[(p+1)/2,(q2+1)/2],ao(P)]};
   const a1=V(-1,-1),b1=V(1,-1),c1=V(1,1),d1=V(-1,1);g.tri(a1,b1,c1,a1,c1,d1)}return g.done()}
 const KIND={};
-function kind(k){if(KIND[k])return KIND[k];let w,l,bk='bark',lt='leaves';
+function kind(k){if(KIND[k])return KIND[k];if(window.nkScenery&&/^(palm|cactus)/.test(k)){Object.assign(KIND,window.nkScenery.kinds());return KIND[k]}let w,l,bk='bark',lt='leaves';
  if(k==='pine'){w=wood([[.34,.07,11,0,-.4,0]]);l=conifer(12,3.5,1.7,10,41);lt='needles'}
  else if(k==='fir'){w=wood([[.26,.06,8,0,-.4,0]]);l=conifer(8.6,2.9,.7,8,77);lt='needles'}
  else if(k==='crown'){w=null;l=conifer(1,.24,0,9,19);lt='needles'}
@@ -135,12 +135,12 @@ function kind(k){if(KIND[k])return KIND[k];let w,l,bk='bark',lt='leaves';
 function leafMat(lt){return MAT['leaf'+lt]||(MAT['leaf'+lt]=patch(new T.MeshLambertMaterial({map:tex(lt),alphaTest:.36,side:T.DoubleSide,vertexColors:true}),{wind:'tree',leaf:1}))}
 function leafDepth(lt){return MAT['dep'+lt]||(MAT['dep'+lt]=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex(lt),alphaTest:.36,side:T.DoubleSide}))}
 const COL={pine:['#38612f','#2d5230','#456b32'],fir:['#3d6b34','#2f5a36','#54793a'],crown:['#2f5630','#38612f'],oak:['#6b9a35','#558432','#7fa63c'],birch:['#8fae3e','#7da03a','#a3b548'],bush:['#5a8a34','#6d9440'],
- autumn:['#c8702a','#b8502a','#d19a35','#a5432a'],violet:['#7d6bb5','#9a7cc4','#5f69a8']};
+ palm:['#6f9a38','#5d8a34','#86a544'],autumn:['#c8702a','#b8502a','#d19a35','#a5432a'],violet:['#7d6bb5','#9a7cc4','#5f69a8']};
 /* list: [{k,x,y,z,s,pal?}] ; split into squares of the map, so only what the camera sees is drawn */
 function trees(list,q=0){const G=new T.Group(),by={},r=rng(1234);list.forEach(t=>{const c=t.k+'|'+Math.floor((t.x+300)/120)+'|'+Math.floor((t.z+300)/120);(by[c]=by[c]||[]).push(t)});
  const D=new T.Object3D(),col=new T.Color();for(const c in by){const l=by[c],K=kind(l[0].k),ox=l.reduce((a,t)=>a+t.x,0)/l.length,oz=l.reduce((a,t)=>a+t.z,0)/l.length;let far=0,hi=0;l.forEach(t=>{far=Math.max(far,Math.hypot(t.x-ox,t.z-oz)+8*t.s);hi=Math.max(hi,Math.abs(t.y)+16*(t.sy||t.s))});
   for(const w of[1,0]){const src=w?K.w:K.l;if(!src)continue;const g=new T.BufferGeometry();for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);g.boundingSphere=new T.Sphere(new T.Vector3(ox,0,oz),Math.hypot(far,hi));
-   const m=new T.InstancedMesh(g,w?solidM('tr'+K.bk,K.bk):leafMat(K.lt),l.length);l.forEach((t,i)=>{D.position.set(t.x,t.y,t.z);D.rotation.set(t.rx||0,t.ry??(t.x*7.3+t.z*3.1)%6.28,0);D.scale.set(t.s,t.sy||t.s,t.s);D.updateMatrix();m.setMatrixAt(i,D.matrix);if(!w){const P=COL[t.pal]||COL[t.k];col.set(P[r()*P.length|0]).convertSRGBToLinear().multiplyScalar(1.15+r()*.45);m.setColorAt(i,col)}});
+   const m=new T.InstancedMesh(g,w?K.mt||solidM('tr'+K.bk,K.bk):leafMat(K.lt),l.length);l.forEach((t,i)=>{D.position.set(t.x,t.y,t.z);D.rotation.set(t.rx||0,t.ry??(t.x*7.3+t.z*3.1)%6.28,0);D.scale.set(t.s,t.sy||t.s,t.s);D.updateMatrix();m.setMatrixAt(i,D.matrix);if(!w){const P=COL[t.pal]||COL[t.k];col.set(P[r()*P.length|0]).convertSRGBToLinear().multiplyScalar(1.15+r()*.45);m.setColorAt(i,col)}});
    if(!w)m.customDepthMaterial=leafDepth(K.lt);m.castShadow=true;m.receiveShadow=true;m.raycast=()=>{};G.add(m)}}return G}
 
 /* ---------- thick grass in squares that follow the hero ---------- */
@@ -189,5 +189,5 @@ function stoneMat(u=1,v=1){const k='st'+u+'_'+v;if(!MAT[k]){const t=tex('stone')
 /* plain colors in the world were written for a screen, not for light: convert each once */
 function linear(root){const S=new Set();root.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.isMeshStandardMaterial&&!x.userData.lin&&!x.map&&!x.vertexColors)S.add(x)})});S.forEach(x=>{x.userData.lin=1;x.color.convertSRGBToLinear();x.emissive.convertSRGBToLinear();x.roughness=Math.max(x.roughness,.45)})}
 function rockMat(m){if(!MAT.rock){MAT.rock=m.clone();MAT.rock.color=lin('#8d8f83');MAT.rock.roughness=1;MAT.rock.userData.lin=1;patch(MAT.rock)}return MAT.rock}
-window.nkLook={rockMat,ridges,stoneMat,linear,init(t){T=t;return this},U,tex,building,hut,logPile,fence,yard,trees,grass,kitMat,post,patch};
+window.nkLook={builder,M,ACC,roof,addTex:(k,t)=>{TEX[k]=t},rockMat,ridges,stoneMat,linear,init(t){T=t;return this},U,tex,building,hut,logPile,fence,yard,trees,grass,kitMat,post,patch};
 })();
