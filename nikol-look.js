@@ -2,7 +2,7 @@
    Everything here is generated in code, so there is nothing extra to download. Used by nikol-game.js as window.nkLook. */
 (function(){
 let T=null;
-const U={t:{value:0},cut:{value:0},cutK:{value:.2},cam:{value:null}};
+const U={t:{value:0},cut:{value:0},cutK:{value:.2},cam:{value:null},snow:{value:0}};
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const TEX={},MAT={};
@@ -36,6 +36,17 @@ const PAINT={
 const tex=k=>TEX[k]||(TEX[k]=PAINT[k]());
 
 /* ---------- materials: wind, and a soft hole so nothing hides the hero from the camera ---------- */
+/* winter: snow lies on everything that faces the sky */
+function snowy(s,m,k=1){if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial)||m.skinning||m.transparent)return;s.uniforms.uSnow=U.snow;
+ s.vertexShader='varying vec4 vSn;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+ {mat4 sm=modelMatrix;
+#ifdef USE_INSTANCING
+ sm=sm*instanceMatrix;
+#endif
+ vSn=vec4((sm*vec4(transformed,1.)).xyz,normalize((sm*vec4(objectNormal,0.)).xyz).y);}`);
+ s.fragmentShader='uniform float uSnow;varying vec4 vSn;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`if(uSnow>0.){float sq=sin(vSn.x*.9+sin(vSn.z*.7)*1.3)*sin(vSn.z*1.1+sin(vSn.x*.5)*1.7);float sk=smoothstep(.3,.72,vSn.w+sq*.12);${k<1?'sk*=smoothstep(.0,.55,sin(vSn.x*3.1+sin(vSn.y*4.)*1.6)*sin(vSn.z*3.3+vSn.y*2.7)+.12);':''}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.59,.73),sk*uSnow*(.9+.08*sq)*${k.toFixed(2)});}
+#include <alphatest_fragment>`)}
+const snowOnly=m=>{const pv=m.onBeforeCompile;m.onBeforeCompile=s=>{pv.call(m,s);if(!/vSn/.test(s.vertexShader))snowy(s,m)};m.customProgramCacheKey=()=>'nksnow';return m};
 function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;if(!U.cam.value)U.cam.value=new T.Vector3();s.uniforms.uCam=U.cam;s.uniforms.uCut=U.cut;s.uniforms.uCutK=U.cutK;
   let v=s.vertexShader,f=s.fragmentShader;
   if(o.wind)v=v.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -51,7 +62,7 @@ function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;if(!U.cam.value)U
   f='uniform float uCut;uniform float uCutK;varying vec3 vVP;\n'+f.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  if(uCut>0.){float cz=-vVP.z;if(cz<uCut-1.4){float q=length(vVP.xy*vec2(1.,.85))/max(cz,.1);float h=max(smoothstep(uCutK*1.7,uCutK,q),smoothstep(3.6,2.,cz));if(h>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}`);
   if(o.leaf)f=f.replace(/\( gl_FrontFacing \) \?/g,'true ?');
-  s.vertexShader=v;s.fragmentShader=f};m.customProgramCacheKey=()=>'nkl'+JSON.stringify(o);return m}
+  s.vertexShader=v;s.fragmentShader=f;snowy(s,m,o.snow??1)};m.customProgramCacheKey=()=>'nkl'+JSON.stringify(o);return m}
 const solidM=(k,t,o={})=>MAT[k]||(MAT[k]=patch(new T.MeshStandardMaterial(Object.assign({map:t?tex(t):null,bumpMap:t?tex(t):null,bumpScale:.05,roughness:.96,userData:{lin:1}},o))));
 const M={plank:()=>solidM('plank','plank'),log:()=>solidM('log','bark'),thatch:()=>solidM('thatch','thatch',{bumpScale:.08}),stone:()=>solidM('stone','stone',{bumpScale:.08}),end:()=>solidM('end',null,{color:lin('#b98a55')}),dark:()=>solidM('dark',null,{color:lin('#1a100a')}),
  glow:()=>solidM('glow',null,{color:lin('#ff9a3c'),emissive:lin('#ff8a2c'),emissiveIntensity:1.1}),iron:()=>solidM('iron',null,{color:lin('#4a4a4c'),roughness:.55,metalness:.4}),
@@ -189,5 +200,5 @@ function stoneMat(u=1,v=1){const k='st'+u+'_'+v;if(!MAT[k]){const t=tex('stone')
 /* plain colors in the world were written for a screen, not for light: convert each once */
 function linear(root){const S=new Set();root.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.isMeshStandardMaterial&&!x.userData.lin&&!x.map&&!x.vertexColors)S.add(x)})});S.forEach(x=>{x.userData.lin=1;x.color.convertSRGBToLinear();x.emissive.convertSRGBToLinear();x.roughness=Math.max(x.roughness,.45)})}
 function rockMat(m){if(!MAT.rock){MAT.rock=m.clone();MAT.rock.color=lin('#8d8f83');MAT.rock.roughness=1;MAT.rock.userData.lin=1;patch(MAT.rock)}return MAT.rock}
-window.nkLook={builder,M,ACC,roof,addTex:(k,t)=>{TEX[k]=t},rockMat,ridges,stoneMat,linear,init(t){T=t;return this},U,tex,building,hut,logPile,fence,yard,trees,grass,kitMat,post,patch};
+window.nkLook={builder,M,ACC,roof,addTex:(k,t)=>{TEX[k]=t},rockMat,ridges,stoneMat,linear,init(t){T=t;return this},U,tex,building,hut,logPile,fence,yard,trees,grass,kitMat,post,patch,snowOnly};
 })();

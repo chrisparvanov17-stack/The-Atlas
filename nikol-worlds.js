@@ -49,7 +49,7 @@ const AIR={
  math:{sun:[-.45,.62,.55],sc:'#dfe2ff',si:1.7,hc:'#a79be0',hg:'#4a3f66',hi:1.15,sky:['#120e33','#6a4cb4'],fog:'#4c3c86',fn:50,ff:300,ex:1.34,sat:1.15,stars:1,cl:.25},
  hist:{sun:[.34,.88,.3],sc:'#fff3dc',si:2,hc:'#cfe0f0',hg:'#a8713c',hi:.75,sky:['#2f82c6','#f4dfae'],fog:'#e6cfa8',fn:80,ff:380,ex:1.04,sat:1.1,cl:.3},
  eng:{sun:[.35,.8,-.45],sc:'#e9f0f2',si:1.45,hc:'#c9d8de',hg:'#54664a',hi:1.35,sky:['#7e95a4','#cdd8da'],fog:'#b9c7c8',fn:26,ff:215,ex:1.2,sat:1.02,cl:1.3}};
-const air=ld=>ld.cave?null:AIR[ld.id]||null;
+const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||null;
 
 /* ---------- building parts ---------- */
 const mt=(c,k='plaster',o)=>NS.gmat(c,k,o),gold='#d8a83c';
