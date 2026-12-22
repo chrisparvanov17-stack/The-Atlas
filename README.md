@@ -1,5 +1,7 @@
 # The Atlas (website)
 
+Live at https://the-atlas-one.vercel.app
+
 Static site: no build step. Hosted on Vercel, logins, saving and live play on Supabase.
 
 ## Setup
