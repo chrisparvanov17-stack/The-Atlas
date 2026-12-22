@@ -33,8 +33,8 @@ function tick(dt){const V=X.view();if(!V?.L)return;fix();spin(V.pet,dt);if(V.bus
  t1+=dt;tHeal+=dt;if(X.running())tGift-=dt;if(t1<1)return;t1=0;const id=active(),k=id?power(id):0;if(!k)return;const L=V.L,me=X.me().position;
  if(id==='panda'&&V.hp<V.maxHp&&tHeal>=(k===2?25:60)){tHeal=0;V.hp=Math.min(V.maxHp,V.hp+1);X.hud();X.float({x:me.x,y:me.y+2.3,z:me.z},'+1 ❤️ 🐼')}
  else if(id==='cat'&&tGift<=0&&!L.ld.cave){tGift=100;const m=X.mats(),w=Math.random()<.5?'w':'s';m[w]+=k;const c=k===2&&Math.random()<.25;if(c)m.c++;X.save();X.snd('coin');LF.petJoy(V.pet);X.toast(`🎁 ${X.esc(name(id))} ти донесе ${w==='w'?'🪵':'🪨'} ${k}${c?' и 💎 1':''}!`,2600)}
- else if(id==='fox'){const c=(L.tc||[]).map(c=>({c,d:Math.hypot(c.x-me.x,c.z-me.z)})).sort((a,b)=>a.d-b.d)[0];if(c&&c.d<(k===2?130:55)&&c.d>6&&!told[c.c.id]){told[c.c.id]=1;LF.petJoy(V.pet);X.snd('open');X.toast(`🦊 ${X.esc(name(id))} надуши съкровище! ${X.dir(c.c.x-me.x,c.c.z-me.z)}, на ${Math.round(c.d)} крачки.`,4200)}}
- else if(id==='unicorn'){const v=X.guest();if(v&&!told[L.id+v.n]){told[L.id+v.n]=1;LF.petJoy(V.pet);const p=v.p;X.toast(`🌈 ${X.esc(name(id))} усети рядък гост: ${v.i} ${X.esc(v.n)}! ${X.dir(p.x-me.x,p.z-me.z)}.`,4200)}}}
+ else if(id==='fox'){const c=(L.tc||[]).map(c=>({c,d:Math.hypot(c.x-me.x,c.z-me.z)})).sort((a,b)=>a.d-b.d)[0];if(c&&c.d<(k===2?130:55)&&c.d>6&&!told[c.c.id]){told[c.c.id]=1;LF.petJoy(V.pet);X.snd('open');X.toast(`🦊 ${X.esc(name(id))} надуши съкровище ${X.dir(c.c.x-me.x,c.c.z-me.z)}, на ${Math.round(c.d)} крачки.`,4200)}}
+ else if(id==='unicorn'){const v=X.guest();if(v&&!told[L.id+v.n]){told[L.id+v.n]=1;LF.petJoy(V.pet);const p=v.p;X.toast(`🌈 ${X.esc(name(id))} усети рядък гост ${X.dir(p.x-me.x,p.z-me.z)}: ${v.i} ${X.esc(v.n)}.`,4200)}}}
 const speed=()=>1+[0,.08,.15][power('dragon')],aura=()=>power('owl'),light=()=>power('dragon');
 /* the pet's page in the hero book */
 function card(){fix();const id=active();if(!id)return '<div class="ptC no"><i>🐾</i><div><b>Още нямаш любимец с теб</b><small>Вземи си от магазина на Ива. Любимецът расте, когато отговаряш вярно.</small></div></div>';
