@@ -22,7 +22,7 @@ const topicList=()=>{try{return (window.atlasTopics?.()||[]).filter(t=>typeof t=
 const NG=()=>window.nkGame;
 const keep=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-const myName=()=>String(window.atlasMe?.n||window.nkApi?.prof?.()?.n||'Player').slice(0,20);
+const myName=()=>String(window.nkApi?.prof?.()?.n||'Player').slice(0,20);
 const myHero=()=>keep('kt.hero')||window.nkApi?.S?.()?.g2?.hero||'mage';
 const safeAt=k=>k>=10?LAD[9]:k>=5?LAD[4]:0;
 const wonAt=k=>k?LAD[k-1]:0;
@@ -76,7 +76,7 @@ const CSS=`#ktB{position:fixed;inset:0;z-index:10040;background:#0d0a1a;color:#f
 #ktB .kFact{background:#ffffff12;border-left:3px solid #ffcf4a;padding:8px 10px;border-radius:8px;margin-top:8px;font-size:14px}
 #ktB .kTurn{font-size:13px;color:#ffe08a;font-weight:700;display:flex;justify-content:space-between}
 #ktB .kHint{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#000a;padding:7px 14px;border-radius:20px;font-size:14px;pointer-events:none;white-space:nowrap}
-#ktB .kSit{position:absolute;left:50%;top:112px;transform:translateX(-50%)}
+#ktB .kSit{position:absolute;left:50%;bottom:150px;transform:translateX(-50%)}
 #ktB .kHero{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 #ktB .kHero button{background:#ffffff14;color:#fff;padding:5px 8px;font-size:13px}
 #ktB .kHero button.on{background:#5b46d6}
@@ -86,11 +86,11 @@ const CSS=`#ktB{position:fixed;inset:0;z-index:10040;background:#0d0a1a;color:#f
 #ktB .kSay{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:min(460px,70%);background:#2a0f3df0;border:1px solid #b06bff;color:#f3e6ff;padding:8px 14px;border-radius:16px;font-weight:700;font-size:15px;text-align:center;box-shadow:0 6px 20px #0008;pointer-events:none;transition:opacity .3s}
 #ktB .kSay:before{content:'🧙 The Riddle Sage';display:block;font-size:11px;color:#c99aff;font-weight:800;letter-spacing:.4px}
 #ktB .kSel{background:#2c2160;color:#fff;border:1px solid #6e5ed6;border-radius:10px;padding:7px 8px;font:inherit;max-width:100%}
-#ktB .kPic{display:flex;justify-content:center;margin:-4px 0 8px}#ktB .kPic img{max-height:96px;max-width:160px;width:auto;height:96px;border-radius:6px;box-shadow:0 2px 8px #0007}
+#ktB .kPic{display:flex;justify-content:center;margin:-4px 0 8px}#ktB .kPic svg{max-height:96px;max-width:160px;width:auto;height:96px;border-radius:6px;box-shadow:0 2px 8px #0007}
 #ktB .kLoad{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;background:#0d0a1a}
 @media (max-width:700px){#ktB .kLad{top:auto;bottom:auto;top:56px;right:6px;width:118px;font-size:11px;padding:4px}
  #ktB .kLad li{padding:1px 5px}#ktB .kPanel{bottom:6px;padding:10px;width:calc(100% - 12px)}#ktB .kQ{font-size:16px}
- #ktB .kAns{grid-template-columns:1fr}#ktB .kAns button{min-height:40px;padding:8px 10px}#ktB .kTitle{font-size:15px}}`;
+ #ktB .kAns{grid-template-columns:1fr}#ktB .kAns button{min-height:40px;padding:8px 10px}#ktB .kSit{bottom:200px}#ktB .kTitle{font-size:15px}}`;
 
 /* ---------- 3D hall ---------- */
 function sprite(T,txt,col='#fff',sub=''){const cv=document.createElement('canvas');cv.width=512;cv.height=sub?150:100;const x=cv.getContext('2d');x.font='800 48px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
@@ -241,7 +241,7 @@ function cur(g=K.game){return g&&g.pl[g.turn]}
 function nextTurn(){const g=K.full,n=g.pl.length;for(let s=1;s<=n;s++){const i=(g.turn+s)%n;if(!g.pl[i].out){g.turn=i;g.ph='ask';g.hide=[];g.votes=null;g.pick=null;g.t0=Date.now();return}}g.ph='end'}
 function qOf(p){return p.qs[p.k]}
 /* what everyone sees: the full game minus the question lists */
-function view(){const g=K.full;const hit=g.pl.reduce((a,p)=>a+p.k,0);return {t:'s',gid:g.gid,host:g.host,max:g.max,hp:Math.max(0,g.max-hit),topic:g.topic||'',turn:g.turn,ph:g.ph,hide:g.hide,votes:g.votes,pick:g.pick,why:g.why,t0:g.t0,el:Date.now()-g.t0,
+function view(){const g=K.full;const hit=g.pl.reduce((a,p)=>a+p.k,0);return {t:'s',gid:g.gid,host:g.host,max:g.max,hp:Math.max(0,g.max-hit),topic:g.topic||'',turn:g.turn,ph:g.ph,hide:g.hide,votes:g.votes,pick:g.pick,why:g.why,t0:g.t0,
  pl:g.pl.map(p=>({peer:p.peer,seat:p.seat,n:p.n,k:p.k,out:p.out,sum:p.sum,walk:p.walk,used:p.used})),q:g.ph==='end'?null:(()=>{const q=qOf(cur(g));return q?{q:q.q,o:q.o,c:q.c,svg:q.svg||'',a:g.ph==='rev'?q.a:null,f:g.ph==='rev'?q.f:null}:null})()}}
 function sfx(prev,v){if(v.max&&(v.ph!=='rev'||!prev||prev.ph==='rev'))hpBar(v.hp,v.max);
  if(prev&&prev.gid===v.gid&&prev.ph!=='rev'&&v.ph==='rev'){if(v.q&&v.q.o[v.pick]===v.q.a)sRight();else sWrong();fxReveal(v)}
@@ -266,7 +266,7 @@ function handle(m,from){const g=K.full;if(!g||m.gid&&m.gid!==g.gid||g.ph==='end'
   if(right){p.k++;p.sum=wonAt(p.k);if(p.k>=15){p.out=1}}else{p.out=1;p.sum=safeAt(p.k)}
   send();setTimeout(()=>{if(!K?.full||K.full.gid!==g.gid)return;if(g.pl.every(x=>x.out))g.ph='end';else if(right&&!p.out){g.ph='ask';g.hide=[];g.votes=null;g.pick=null;g.t0=Date.now();nextTurn()}else nextTurn();send()},3800);return}}
 function gotState(v,peer){if(K.full&&K.full.host===me&&v.host!==me&&K.full.ph!=='end')return;
- const prev=K.game;if(v.host===me&&!K.full)return;if(Number.isFinite(v.el))v.t0=Date.now()-v.el;K.game=v;
+ const prev=K.game;if(v.host===me&&!K.full)return;K.game=v;
  sfx(prev,v);draw()}
 function watchHost(){const g=K.game;if(!g||g.host===me||g.ph==='end')return;const here=(room?.peers()||[]).some(p=>p.peer===g.host);
  if(!here){clearTimeout(K.hostT);K.hostT=setTimeout(()=>{const g2=K?.game;if(g2&&g2.gid===g.gid&&!(room?.peers()||[]).some(p=>p.peer===g.host)){K.game={...g2,ph:'end',why:'The host left the table.'};draw()}},6000)}}
@@ -320,7 +320,7 @@ function draw(){if(!K)return;const B=K.B,P=B.querySelector('.kPanel'),lad=B.quer
  const tally=[0,0,0,0];if(g.votes)Object.values(g.votes).forEach(v=>tally[v]++);const tv=tally.reduce((a,b)=>a+b,0);
  const left=Math.max(0,90-Math.floor((Date.now()-g.t0)/1000));
  setH(P,'<div class="kTurn"><span>'+(mine?'🎤 Your turn':'🎤 '+esc(p.n)+'\'s turn')+' · for '+fmt(LAD[p.k])+(g.topic?' · '+esc(g.topic):'')+'</span><span class="kTime">'+(g.ph==='ask'?'⏳ '+left+'s':'')+'</span></div>'
-  +(q?'<div class="kQ">'+esc(q.q)+'</div>'+(q.svg?'<div class="kPic"><img alt="Flag to guess" src="data:image/svg+xml,'+encodeURIComponent(String(q.svg).replace(/^<svg(?![^>]*xmlns)/,'<svg xmlns="http://www.w3.org/2000/svg"'))+'"></div>':'')+'<div class="kAns">'+q.o.map((o,i)=>{let c='';if(g.hide.includes(i))c='gone';if(g.ph==='rev'){if(o===q.a)c='ok';else if(i===g.pick)c='no'}else if(i===g.pick)c='pk';
+  +(q?'<div class="kQ">'+esc(q.q)+'</div>'+(q.svg?'<div class="kPic">'+q.svg+'</div>':'')+'<div class="kAns">'+q.o.map((o,i)=>{let c='';if(g.hide.includes(i))c='gone';if(g.ph==='rev'){if(o===q.a)c='ok';else if(i===g.pick)c='no'}else if(i===g.pick)c='pk';
    return '<button class="'+c+'" data-a="'+i+'" '+(mine&&g.ph==='ask'||voting?'':'disabled')+'><b>'+'ABCD'[i]+'</b>'+esc(o)+(g.votes&&tv?'<i>'+Math.round(tally[i]/tv*100)+'%</i>':'')+'</button>'}).join('')+'</div>':'')
   +(voting?'<p>🗳️ '+esc(p.n)+' asks the table. Tap the answer you think is right.</p>':'')
   +(g.ph==='rev'&&q?'<div class="kFact">'+(q.o[g.pick]===q.a?'✅ Right! ':'❌ Not this time. The answer is <b>'+esc(q.a)+'</b>. ')+esc(q.f||'')+'</div>':'')
@@ -329,14 +329,13 @@ function draw(){if(!K)return;const B=K.B,P=B.querySelector('.kPanel'),lad=B.quer
 function lobbyH(){const s=[0,1,2,3].map(i=>{const o=seatOwner(i);return '<div class="'+(o===(me||'me')?'f':'')+'">🪑 '+(o?esc(nameOf(o===(me||'me')?me:o)):'<span style="opacity:.6">free</span>')+'</div>'}).join('');
  const hs=(NG()?.heroes||[]).map(h=>'<button data-hero="'+h.id+'" class="'+(h.id===K.hero?'on':'')+'">'+h.i+' '+esc(h.n)+'</button>').join('');
  return '<h3>The Riddle Sage’s Dungeon</h3><p>Sit at the Sage’s table (up to 4 heroes) and beat him together. Each right answer casts a spell at him and climbs one step toward <b>1,000,000</b>. A wrong answer lets him strike back. Steps 5 and 10 are safe.</p>'
-  +'<div class="kSeats">'+s+'</div><label style="font-size:13px">Questions: <select class="kSel" data-topic>'+['',...topicList()].map(t=>'<option value="'+esc(t)+'"'+(t===K.topic?' selected':'')+'>'+(t?esc(t):'All topics (the million)')+'</option>').join('')+'</select></label><div class="kRow"><button class="kBig" data-k="start" '+(K.seat<0?'disabled':'')+'>▶ Start the game</button>'+(K.seat>=0?'<button class="kGhost" data-k="stand">Stand up</button>':'<button class="kBig" data-k="sitany">🪑 Sit down</button>')+'</div>'
+  +'<div class="kSeats">'+s+'</div><label style="font-size:13px">Questions: <select class="kSel" data-topic>'+['',...topicList()].map(t=>'<option value="'+esc(t)+'"'+(t===K.topic?' selected':'')+'>'+(t?esc(t):'All topics (the million)')+'</option>').join('')+'</select></label><div class="kRow"><button class="kBig" data-k="start" '+(K.seat<0?'disabled':'')+'>▶ Start the game</button>'+(K.seat>=0?'<button class="kGhost" data-k="stand">Stand up</button>':'<span style="font-size:13px;opacity:.8">Sit down first (walk to a chair, or tap one).</span>')+'</div>'
   +'<details style="margin-top:8px" '+(K.heroOpen?'open':'')+'><summary style="cursor:pointer;font-size:13px">Your hero</summary><div class="kHero">'+hs+'</div></details>'}
 
 /* ---------- input ---------- */
 function onClick(e){const b=e.target.closest('button');if(!b||!K)return;e.stopPropagation();const k=b.dataset.k;
  if(k==='x'){close();return}
  if(k==='sit'){sit(K.near);return}
- if(k==='sitany'){const i=[1,2,0,3].find(j=>!seatOwner(j));if(i==null)toast('All four chairs are taken.');else sit(i);return}
  if(k==='stand'){stand();return}
  if(k==='start'){if(K.game&&K.game.ph!=='end'){toast('A round is already going.');return}startGame();return}
  if(k==='lobby'){K.lobby=1;K.full=null;K.game=null;draw();return}
