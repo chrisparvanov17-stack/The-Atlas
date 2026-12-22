@@ -109,7 +109,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797943053';
+const V='?v=1797943150';
 /* what nikol-life.js may use from the game */
 let NW=null,WN=null,FT=null,PL=null;const LX={relook:()=>applyLook(G.me),any:()=>{const o=[];LANDS.filter(l=>l.sub&&!l.cave&&landLes(l).length).forEach(l=>o.push(...dngPool(l,0).slice(0,12)));return shuffle(o)},pic:id=>itImg(id),toy:id=>TOYS.find(t=>t.id===id)?.n||'',g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},

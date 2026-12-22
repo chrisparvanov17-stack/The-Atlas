@@ -3,7 +3,7 @@
 let T=null,env=null,R=null;
 const K=1.4,lin=c=>new T.Color(c).convertSRGBToLinear(),MT={};
 const CARS={
- gt:{n:'Черното купе',i:'🏎️',d:'Дълго, ниско и бързо. Осемте цилиндъра се чуват из цялото селце.',max:25,acc:15,paint:'#07080a',plate:'CEKO 100',L:2.44,wb:[1.52,-1.42],wr:.355,ww:.27,tr:.86,
+ gt:{n:'Черното купе',i:'🏎️',d:'Дълго, ниско и бързо. Осемте цилиндъра се чуват из цялото селце.',max:25,acc:15,paint:'#15181f',plate:'CEKO 100',L:2.44,wb:[1.52,-1.42],wr:.355,ww:.27,tr:.86,
   /* z, half width, height of the top, height of the shoulder, bottom */
   body:[[-2.46,.66,.80,.70,.42],[-2.4,.84,.92,.80,.27],[-2.15,.95,1.0,.88,.2],[-1.42,1.0,1.02,.9,.17],[-.6,.955,.98,.86,.16],[.3,.94,.96,.83,.16],[.95,.95,.94,.82,.16],[1.52,.985,.87,.8,.17],[2.05,.94,.77,.7,.17],[2.34,.82,.66,.57,.19],[2.46,.6,.54,.46,.26]],
   top:[[-2.0,.60,1.0],[-1.5,.70,1.17],[-.95,.755,1.3],[-.35,.775,1.365],[.1,.77,1.34],[.55,.75,1.17],[1.05,.70,.93]],roof:[-1.3,.18],back:-1.3},
@@ -26,7 +26,7 @@ function wheel(C,id){const g=new T.Group(),r=C.wr,w=C.ww,ty=mt('tyre','#101113',
  const d=a(new T.CylinderGeometry(r*.52,r*.52,.02,28),disc,.02);d.rotation.z=Math.PI/2;const n=id==='gt'?10:5;for(let i=0;i<n;i++){for(const s of id==='gt'?[0]:[-1,1]){const h=new T.Group(),sp=new T.Mesh(new T.BoxGeometry(.028,r*.64,id==='gt'?.03:.032),rim);sp.position.set(w*.42,r*.36,0);sp.rotation.z=.14;h.rotation.x=i/n*Math.PI*2+s*.13;h.add(sp);g.add(h)}}
  const hb=a(new T.CylinderGeometry(.05,.06,.05,16),rim,w*.4);hb.rotation.z=Math.PI/2;return g}
 function build(id){const C=CARS[id];sky();const o=new T.Group(),B=new T.Group();o.add(B);o.scale.setScalar(K);
- const P=MT['p'+id]||(MT['p'+id]=new T.MeshPhysicalMaterial({color:lin(C.paint),roughness:id==='gt'?.32:.42,metalness:id==='gt'?.35:.05,clearcoat:1,clearcoatRoughness:.05,envMap:env,envMapIntensity:id==='gt'?1.15:.75})),G=mt('glass','#07090c',.06,.1,{envMapIntensity:1.25,side:T.DoubleSide}),bk=mt('trim','#0c0d0f',.55,.1),red=mt('red','#c8101c',.35,.1),chr=mt('chr','#c9ced3',.16,.95),led=mt('led','#ffffff',.2,0,{emissive:lin('#eaf4ff'),emissiveIntensity:1.7}),tl=mt('tail','#7a0008',.2,0,{emissive:lin('#ff1020'),emissiveIntensity:1.5}),M={p:P,g:G,k:bk};
+ const P=MT['p'+id]||(MT['p'+id]=new T.MeshPhysicalMaterial({color:lin(C.paint),roughness:id==='gt'?.32:.42,metalness:id==='gt'?.35:.05,clearcoat:1,clearcoatRoughness:.05,envMap:env,envMapIntensity:id==='gt'?1.9:.75})),G=mt('glass','#07090c',.06,.1,{envMapIntensity:1.25,side:T.DoubleSide}),bk=mt('trim','#0c0d0f',.55,.1),red=mt('red','#c8101c',.35,.1),chr=mt('chr','#c9ced3',.16,.95),led=mt('led','#ffffff',.2,0,{emissive:lin('#eaf4ff'),emissiveIntensity:1.7}),tl=mt('tail','#7a0008',.2,0,{emissive:lin('#ff1020'),emissiveIntensity:1.5}),M={p:P,g:G,k:bk};
  const add=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,to=B)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.castShadow=true;to.add(q);return q},box=(w,h,d,m,...a)=>add(new T.BoxGeometry(w,h,d),m,...a),two=f=>[-1,1].forEach(f),S=C.body,E=C.L+.02;
  /* the lower body in one skin */
  const side=(z,s)=>{const w=at(S,z,1),t=at(S,z,2),h=at(S,z,3),b=at(S,z,4),m=(h+b)/2;return [[0,t],[w*.45,t-.004],[w*.8,t-.03],[w*.955,h],[w,h-.1],[w*.985,m],[w*.95,b+.09],[w*.88,b],[0,b]].map(p=>[p[0]*s,p[1]])};
