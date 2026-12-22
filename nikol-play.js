@@ -12,11 +12,13 @@ async function spawn(L){W=null;if(L.id!=='hub')return;const g=await X.rig('rashk
  D.position.set(x,y,z);L.group.add(D);g.o.position.set(x,y+.55,z);g.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);g.o.scale.setScalar(1.28);L.group.add(g.o);X.play(g,'idle');
  const lb=X.label(ICO+' '+NM,'Ниво 100','#ffe27a');lb.position.set(0,3.35,0);lb.scale.multiplyScalar(.62);g.o.add(lb);L.npcs.push({g,x,z,nm:NM,ico:ICO,act:'rashkov',lb});L.col.push({x,z,r:2.2});W={L,g,au,t:0,said:0}}
 const HI=['Ето те и теб! Крилете ми усетиха, че идваш.','Добре дошъл в моето Звездно селце!','Пак на работа? Така се стига до върха!'],HIF=['Ето те и теб! Крилете ми усетиха, че идваш.','Добре дошла в моето Звездно селце!','Пак на работа? Така се стига до върха!'];
+/* k: 0 = wings folded, 1 = wide open */
+function flap(w,t,op){w.children.forEach((k,i)=>{const s=i?-1:1;k.rotation.y=s*(.62-.5*op+Math.sin(t*1.7)*.07);k.rotation.z=s*(-.1+op*.14+Math.sin(t*1.7+.4)*.035)})}
 function tick(L,dt){fpTick(dt);if(!W||W.L!==L)return;W.t+=dt;const p=X.me().position,d=Math.hypot(p.x-AT.x,p.z-AT.z),w=W.g.o.userData.wings,near=d<13;W.op=(W.op||0)+((near?1:0)-(W.op||0))*Math.min(1,dt*3);
- if(w)w.children.forEach((k,i)=>{const s=i?-1:1;k.rotation.y=s*(.62-.5*W.op+Math.sin(W.t*1.7)*.07);k.rotation.z=s*(-.1+W.op*.14+Math.sin(W.t*1.7+.4)*.035)});
+ if(w)flap(w,W.t,W.op);
  W.au.material.opacity=.16+.1*W.op+Math.sin(W.t*2)*.03;
  if(near&&!X.busy()){const a=Math.atan2(p.x-AT.x,p.z-AT.z);let q=a-W.g.o.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));W.g.o.rotation.y+=q*Math.min(1,dt*3);
-  if(!W.said){W.said=1;X.play(W.g,'cheer',{once:true});const l=X.boy()?HI:HIF,t=l[Math.random()*l.length|0];X.toast(`👑 <b>Рашков:</b> ${t}`,4200);X.say(t)}}
+  if(!W.said&&!X.nb()){W.said=1;X.play(W.g,'cheer',{once:true});const l=X.boy()?HI:HIF,t=l[Math.random()*l.length|0];X.toast(`👑 <b>Рашков:</b> ${t}`,4200);X.say(t)}}
  if(d>30)W.said=0}
 function talk(){const s=X.g2(),lv=X.lvl(),b=X.boy(),first=!s.rash;s.rash=1;X.save();const max=lv>=100,left=100-lv;
  const L=first?[`Аз съм Рашков. Тук ме наричат Боса. Ниво 100, крал на Звездното селце и пазител на небето над него.`,`Не съм се ${'родил'} с тази корона. Спечелих я урок по урок, руна по руна.`,max?`А ти вече стоиш до мен, на самия връх. Това го могат малцина!`:`Ти си на ниво ${lv}. Още ${left} и ще летим един до друг.`]
@@ -51,5 +53,5 @@ const POW=['БАМ!','ТРЯС!','ПЛЯС!','БУМ!','ХОП!'];
 function struck(r,big){const p=r.o.position.clone().add(new T.Vector3(0,1.7,0));X.play(r,'hit',{once:true});X.spark(p,big?'#ffb03a':'#ffe27a',big?18:9,big?7:4.5);X.float(p.clone().add(new T.Vector3(0,.9,0)),POW[Math.random()*POW.length|0],big?'#ffb03a':'#ffe27a',big?'huge':'big');X.snd('hit')}
 /* somebody else has struck: show it, and hop back if it was you */
 function got(from,d,mine,name){if(from){X.play(from,'slash',{once:true});arc(from.o.position,+d.a||0,1.5)}setTimeout(()=>{if(!X.alive())return;for(const o of X.others())if((d.hit||[]).includes(o.k)&&o.r)struck(o.r,d.big);if(!(d.hit||[]).includes(mine)||X.busy())return;struck({o:X.me(),__me:1,...X.meR()},d.big);X.shake(d.big?.35:.18);X.push(+d.a||0,d.big?2.6:1.2);const n=performance.now();if(n-bt>9000){bt=n;X.toast(`😄 ${name} те удари на шега! Натисни ⚔️ и отвърни. Никой не губи сърца.`,3200)}},190)}
-window.nkPlay={init(t,x){T=t;X=x;return this},spawn,tick,talk,eyes,on,drop,swing,got};
+window.nkPlay={init(t,x){T=t;X=x;return this},spawn,flap,tick,talk,eyes,on,drop,swing,got};
 })();
