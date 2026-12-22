@@ -112,7 +112,7 @@ let AC=null;const snd=(k)=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1797951629';
+const V='?v=1797952580';
 /* what nikol-life.js may use from the game */
 let PT=null,EX=null,TC=null,AR=null,PZ=null,TR=null,SK=null,BD=null,NW=null,WN=null,FT=null,PL=null;const LX={nb:()=>nb(),has:f=>has(f),relook:()=>applyLook(G.me),any:()=>{const o=[];LANDS.filter(l=>l.sub&&!l.cave&&landLes(l).length).forEach(l=>o.push(...dngPool(l,0).slice(0,12)));return shuffle(o)},pic:id=>itImg(id),toy:id=>TOYS.find(t=>t.id===id)?.n||'',g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},
@@ -539,7 +539,7 @@ function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCod
  L.born=performance.now();return L}
 async function spawnMon(L,type,x,z,opt={}){const g=await getRig(type),s=(opt.s||1)*(opt.boss||opt.plain?1:1+Math.min(.6,tier()*.06));g.o.scale.setScalar(s);g.o.position.set(x,L.H(x,z),z);g.o.rotation.y=Math.random()*7;L.group.add(g.o);play(g,'idle');
  const m={g,type,home:{x,z},x,z,tx:x,tz:z,wt:Math.random()*3,st:'wander',hp:3,max:3,boss:!!opt.boss,s,nm:opt.nm||({skeleton_minion:'Скелет-слуга',skeleton_rogue:'Скелет-крадец',skeleton_mage:'Скелет-магьосник',skeleton_warrior:'Скелет-воин'}[type])||CRE[creBase(type)]?.nm||'Чудовище',trick:opt.trick!==undefined?opt.trick:CRE[creBase(type)]?.tr||null};
- if(opt.boss){const gl=glow('#b06bff',8);gl.position.y=2.4;g.o.add(gl);const lb=label('👑 '+m.nm,opt.sub||'Пазител на кристала','#ff9de2');lb.position.y=3.6;lb.scale.multiplyScalar(.5);g.o.add(lb);m.st='guard'}
+ if(opt.boss){const gl=glow('#b06bff',5);gl.material.opacity=.2;gl.position.y=1.8;g.o.add(gl);const lb=label('👑 '+m.nm,opt.sub||'Пазител на кристала','#ff9de2');lb.position.y=3.6;lb.scale.multiplyScalar(.5);g.o.add(lb);m.lbB=lb;m.st='guard'}
  if(!opt.boss&&!opt.plain){const f=foeStats();m.lv=f.lv;const lb=label('💀 Ниво '+f.lv,null,'#ffb3b3');lb.scale.multiplyScalar(.42/s);lb.position.y=2.6;g.o.add(lb)}
  L.mons.push(m);return m}
 async function spawnBoss(L){if(L.boss)return;const c=L.castle;L.boss=await spawnMon(L,'skeleton_warrior',c.x,c.z+2,{boss:1,s:2.3,nm:L.ld.foe});play(L.boss.g,'cheer')}
@@ -989,7 +989,12 @@ function floatAt(pos,txt,col='#fff',cls){if(!G)return;const v=pos.clone().projec
 function gain(xp,tok,pos){const s=ST(),l0=lvl();s.xp+=xp;if(tok){s.tok+=tok;s.tokAll=(s.tokAll||0)+tok;snd('coin')}save();if(pos&&tok)floatAt(pos,'+'+tok+' 🪙','#ffe27a');if(lvl()>l0){toast(`⭐ Ниво ${lvl()}!<div style="font-size:14px;font-weight:600">Ставаш все по-силна.</div>`,3000);snd('win');play(G.me,'cheer',{once:true})}hud()}
 
 /* ---------- the one goal ---------- */
-function goalCalc(){const g=goalCalc0();try{if(g&&g.kind==='shrine'&&g.key){const ld=landOf(g.key),ls=ld?landLes(ld):[],i=ls.findIndex(l=>l.k===g.key),pv=i>0?ls[i-1]:null;if(pv&&ok2(pv)&&!(ST().g2.dngAll||{})['p_'+pv.k])return {txt:`Влез в пагодата „${pv.n}“ и отвори сандъка-загадка`,hint:'🏯 Запомни урока, преди да продължиш',land:ld.id,kind:'pag',key:pv.k}}}catch(e){}return g}
+/* inside a dungeon or a pagoda: the next door, then its guardian, then the chest, then the way out */
+function goalIn(){const L=G?.L;if(!L?.gates)return null;const base={hint:`${L.ld.i||'🏯'} ${L.ld.n}`,land:L.id,kind:'in'},at=(o,txt)=>({...base,txt,x:o.x,z:o.z});
+ if(L.dchest&&!L.dchest.done)return at(L.dchest,'Отвори сандъка!');if(ST().g2.dchestP?.land===L.id)return at(L.dboss,'Сандъкът се появява…');
+ if(L.boss){const i=L.gates.findIndex(g=>!g.open);if(i>=0)return at(L.gates[i],L.ld.pagoda?'Отвори следващата врата':`Отвори врата ${i+1} от ${L.gates.length}`);const b=L.boss.g?.o?.position||L.dboss;return at(b,'Победи пазителя!')}
+ const p=L.portals[0];return p?at(p,'Излез през портала'):null}
+function goalCalc(){const inn=goalIn();if(inn)return inn;const g=goalCalc0();try{if(g&&g.kind==='shrine'&&g.key){const ld=landOf(g.key),ls=ld?landLes(ld):[],i=ls.findIndex(l=>l.k===g.key),pv=i>0?ls[i-1]:null;if(pv&&ok2(pv)&&!(ST().g2.dngAll||{})['p_'+pv.k])return {txt:`Влез в пагодата „${pv.n}“ и отвори сандъка-загадка`,hint:'🏯 Запомни урока, преди да продължиш',land:ld.id,kind:'pag',key:pv.k}}}catch(e){}return g}
 /* a brand-new player: until the first rune there is only walking, one lesson and one fight */
 const FIRST='g14',nb=()=>!unl().all&&mastered()<1;
 function goalCalc0(){const s=ST(),L=LESS(),plan=(s.plan?.keys||[]).map(k=>L.find(l=>l.k===k)).filter(l=>l&&!ok2(l));
@@ -1003,9 +1008,9 @@ function goalCalc0(){const s=ST(),L=LESS(),plan=(s.plan?.keys||[]).map(k=>L.find
  const cq=G?.L&&QDEF[G.L.id]?qState(G.L.id):'none';if(cq==='ready')return {txt:`Вземи наградата от ${QDEF[G.L.id].nm}`,hint:'📜 Квест',land:G.L.id,kind:'npc',key:'quest'};
  const tl=LANDS.find(ld=>ld.sub&&teachable(ld).length);if(tl)return {txt:`Иди при ${SCHOOL[tl.sub].t} за ново заклинание`,hint:`🎓 ${tl.n}`,land:tl.id,kind:'npc',key:'trainer'};
  const ready=LANDS.find(ld=>ld.sub&&!s.g2.saved[ld.id]&&landLes(ld).length&&pct(ld)>=1);if(ready)return {txt:`Победи ${ready.foe}`,hint:`⚔️ ${ready.n}`,land:ready.id,kind:'boss'};
- const cur=G?.L?.ld?.sub,l=(mastered()<1&&L.find(l=>l.k===FIRST))||L.find(l=>!ok2(l)&&l.s===cur)||L.find(l=>!ok2(l));if(l)return {txt:`Вземи руна ${runeNo(l.k)}: „${l.n}“`,hint:`${landOf(l.k)?.i||''} ${landOf(l.k)?.n||''}`,land:landOf(l.k)?.id,kind:'shrine',key:l.k};
+ if(G?.L?.ld?.sub&&!G.L.ld.cave)s.g2.sub0=G.L.ld.sub;const cur=G?.L?.ld?.sub||s.g2.sub0,l=(mastered()<1&&L.find(l=>l.k===FIRST))||L.find(l=>!ok2(l)&&l.s===cur)||L.find(l=>!ok2(l));if(l)return {txt:`Вземи руна ${runeNo(l.k)}: „${l.n}“`,hint:`${landOf(l.k)?.i||''} ${landOf(l.k)?.n||''}`,land:landOf(l.k)?.id,kind:'shrine',key:l.k};
  return {txt:'Всички земи са спасени! Повтаряй в Арената',hint:'🏆 Архимаг',land:'hub',kind:'arena'}}
-function goalPos(g){const L=G.L;if(!g.land)return null;
+function goalPos(g){const L=G.L;if(!g.land)return null;if(g.kind==='in')return {x:g.x,z:g.z};
  if(g.land!==L.id){const p=L.portals.find(p=>p.to===(L.id==='hub'?g.land:'hub'));return p?{x:p.x,z:p.z,via:land(L.id==='hub'?g.land:'hub')}:null}
  if(g.kind==='shrine'){const s=L.shrines.find(s=>s.k===g.key);return s&&{x:s.x,z:s.z}}
  if(g.kind==='boss')return L.castle&&{x:L.castle.x,z:L.castle.z+2};
@@ -1257,10 +1262,11 @@ const circTex={};function circMap(c){if(circTex[c])return circTex[c];const N=512
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.moveTo(C+Math.cos(a)*60,C+Math.sin(a)*60);x.lineTo(C+Math.cos(a)*150,C+Math.sin(a)*150);x.stroke()}
  const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;return circTex[c]=t}
 function circOn(a,b,want,c){circOff();if(!G)return;const R=want/2+4.2,mid=a.clone().lerp(b,.5),g=new T.Group(),mat=new T.MeshBasicMaterial({map:circMap(c),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
- const pl=new T.Mesh(new T.PlaneGeometry(R*2,R*2),mat);pl.rotation.x=-Math.PI/2;g.add(pl);const glw=glow(c,R*2.2);glw.material.opacity=.35;glw.position.y=.2;g.add(glw);
+ const pl=new T.Mesh(new T.PlaneGeometry(R*2,R*2),mat);pl.rotation.x=-Math.PI/2;g.add(pl);/* light on the ground only: a glow standing upright would cover the monster like fog */
+ const glw=new T.Mesh(new T.PlaneGeometry(R*2.6,R*2.6),new T.MeshBasicMaterial({map:glow(c,1).material.map,color:pl.material.color.clone().set(c).convertSRGBToLinear(),transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false}));glw.rotation.x=-Math.PI/2;glw.position.y=.03;g.add(glw);
  for(const [p,cc] of[[a,'#7ad7ff'],[b,'#ff6b6b']]){const sp=new T.Mesh(new T.RingGeometry(.8,1.05,36),new T.MeshBasicMaterial({color:cc,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));sp.rotation.x=-Math.PI/2;sp.position.set(p.x-mid.x,.04,p.z-mid.z);g.add(sp)}
  g.position.set(mid.x,Math.max(G.L.H(mid.x,mid.z),G.L.H(a.x,a.z),G.L.H(b.x,b.z))+.08,mid.z);g.scale.setScalar(.01);G.scene.add(g);G.circ={g,pl,t:0}}
-function circOff(){if(G?.budR){G.budR.o.parent?.remove(G.budR.o);G.budR=null}if(G?.circ){G.scene.remove(G.circ.g);(G.circ.hid||[]).forEach(o=>o.visible=true);G.circ=null}}
+function circOff(){if(G?.budR){G.budR.o.parent?.remove(G.budR.o);G.budR=null}if(G?.circ){if(G.circ.lb)G.circ.lb.visible=true;G.scene.remove(G.circ.g);(G.circ.hid||[]).forEach(o=>o.visible=true);G.circ=null}}
 function circTick(dt){const c=G?.circ;if(!c)return;c.t+=dt;c.g.scale.setScalar(Math.min(1,c.t*2.5));c.pl.rotation.z+=dt*.25;
  /* trees and rocks between the camera and the fight fade away */
  c.ot=(c.ot||0)+dt;if(c.ot<.3||!G.L)return;c.ot=0;const cx=G.cam.position.x,cz=G.cam.position.z,tx=c.g.position.x,tz=c.g.position.z,dx=tx-cx,dz=tz-cz,ll=dx*dx+dz*dz||1,mons=new Set(G.L.mons.map(m=>m.g.o));c.hid=c.hid||[];
@@ -1269,7 +1275,7 @@ function circTick(dt){const c=G?.circ;if(!c)return;c.t+=dt;c.g.scale.setScalar(M
 function battle(o){const m=o.foe,me=G.me.o;if(!o.soft&&TC)o.qs=TC.mix(o.qs);G.move=null;Object.keys(G.keys).forEach(k=>G.keys[k]=0);G.maxHp=maxHp();G.hp=Math.min(G.hp,G.maxHp);
  const face=()=>{me.rotation.y=Math.atan2(m.g.o.position.x-me.position.x,m.g.o.position.z-me.position.z);m.g.o.rotation.y=Math.atan2(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z)};
  const d=Math.hypot(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z),want=o.boss?9.5:6.5;if(o.guest&&o.guest.ax!=null){const a=+o.guest.ax+(Math.random()<.5?-1:1)*(.4+Math.random()*.35);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}else if(d<want-.5||d>want+3){const a=Math.atan2(me.position.x-m.g.o.position.x,me.position.z-m.g.o.position.z);me.position.x=m.g.o.position.x+Math.sin(a)*want;me.position.z=m.g.o.position.z+Math.cos(a)*want;me.position.y=G.L.H(me.position.x,me.position.z)}
- face();play(G.me,'idle');play(m.g,'idle');G.battleCam={m};circOn(me.position,m.g.o.position,want,o.c||'#7b4cc9');G.root.classList.add('inBat');G.L.shrines.forEach(s=>{if(s.lb)s.lb.visible=false});
+ face();play(G.me,'idle');play(m.g,'idle');G.battleCam={m};circOn(me.position,m.g.o.position,want,o.c||'#7b4cc9');if(m.lbB){m.lbB.visible=false;G.circ.lb=m.lbB}G.root.classList.add('inBat');G.L.shrines.forEach(s=>{if(s.lb)s.lb.visible=false});
  /* the fight between the questions (nikol-fight.js) */
  const FL=FT.lvlOf(),wk=FT.weak(m),nf=()=>!o.soft&&!tm();let mark=null,chg=0,chg2=0,objs=[];
  const foeUi=document.createElement('div');foeUi.className='gFoe';G.root.append(foeUi);m.sh=m.trick==='shield'&&!o.soft?1:0;m.spl=0;const bar=()=>{foeUi.innerHTML=`<b>${o.boss?'👑 ':''}${esc(m.nm)} <small>· ниво ${m.lv||1}</small></b><div class="bar"><i style="width:${Math.max(0,m.hp/m.max*100)}%"></i></div><small>${Math.max(0,Math.ceil(m.hp))} / ${m.max}${m.sh>0?' · 🛡️ щит':''}</small>${nf()?`<div class="ftI">${FL.weak?`<span>Слабо място: ${FT.EL[wk][0]} ${FT.EL[wk][1]}</span>`:''}${mark&&FL.combo?`<span>${FT.EL[mark][0]} готово за комбо</span>`:''}${FL.dodge?`<span class="${chg>=1?'rd':''}">${chg>=1?'⚠️ Напада след този ход':'⚔️ Напада след 2 хода'}</span>`:''}</div>`:''}${m.trick&&!o.soft&&!tm()?`<div class="gTrick">${TRICK[m.trick]}</div>`:''}${wind?`<div class="gWind">⚠️ Готви ${esc(nextAtk(m).n)}! Отговори вярно бързо за ⚡ контра!<i></i></div>`:''}${streak>=2&&!o.soft?`<div class="gCombo">🔥 Комбо ×${streak}${streak%5===4?' · следва СУПЕР УДАР!':''}</div>`:''}`};
@@ -2242,8 +2248,11 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
  /* regen out of battle */
  if(!G.busy&&G.hp<G.maxHp){G.regen+=dt;if(G.regen>15){G.regen=0;G.hp++;hud()}}
  /* camera */
- const tgt=G.battleCam?p.clone().lerp(G.battleCam.m.g.o.position,.5).add(new T.Vector3(0,G.cam.aspect>1.1&&!(G.others&&G.others.size)?-.9:-1.4,0)):p.clone().add(new T.Vector3(0,1.7,0));
- let dist=G.dist*(car?1.12+Math.abs(G.carV||0)*.012:1),pitch=G.pitch*(car?.8:1),yaw=G.yaw;if(G.battleCam){const m=G.battleCam.m.g.o.position,a=Math.atan2(m.x-p.x,m.z-p.z);yaw=a+Math.PI/2;const near=G.cam.aspect>1.1&&!(G.others&&G.others.size);dist=(G.battleCam.m.boss?(near?20:25):(near?13.5:19))*(G.camZ||1);pitch=(near?.46:.66)-(1-(G.camZ||1))*.5}
+ /* the question sits on the right in low windows and on phones turned sideways: the fight moves to the left */
+ {const w=G.root.clientWidth,h=G.root.clientHeight,k=G.battleCam&&w>700&&h<=640?w+'x'+h:'';if(k!==(G.vOff||'')){G.vOff=k;if(k)G.cam.setViewOffset(w,h,w*.26,0,w,h);else G.cam.clearViewOffset()}}
+ /* on an upright phone the two sides don't fit next to each other: look over the hero's shoulder at the monster, above the question */
+ const tall=G.battleCam&&G.cam.aspect<.8,tgt=G.battleCam?p.clone().lerp(G.battleCam.m.g.o.position,tall?.6:.5).add(new T.Vector3(0,tall?(G.battleCam.m.boss?-1.1:-1.5):G.cam.aspect>1.1&&!(G.others&&G.others.size)?-.9:-1.4,0)):p.clone().add(new T.Vector3(0,1.7,0));
+ let dist=G.dist*(car?1.12+Math.abs(G.carV||0)*.012:1),pitch=G.pitch*(car?.8:1),yaw=G.yaw;if(G.battleCam){const m=G.battleCam.m.g.o.position,a=Math.atan2(m.x-p.x,m.z-p.z);yaw=a+Math.PI/2;const near=G.cam.aspect>1.1&&!(G.others&&G.others.size);dist=(G.battleCam.m.boss?(near?20:25):(near?13.5:19))*(G.vOff?1.3:1)*(G.camZ||1);pitch=(near?.46:.66)-(1-(G.camZ||1))*.5;if(tall){const bg=G.battleCam.m.boss;yaw=a+Math.PI+(bg?.4:.6);const sep=Math.hypot(m.x-p.x,m.z-p.z);dist=(sep*.75+(bg?13:6.8))*(G.camZ||1)+(G.others&&G.others.size?2:0);pitch=.34}}
  const cp=new T.Vector3(tgt.x+Math.sin(yaw)*Math.cos(pitch)*dist,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(yaw)*Math.cos(pitch)*dist);const gy=L.H(cp.x,cp.z)+1.2;if(cp.y<gy)cp.y=gy;/* never look through a hill */if(!L.ld.cave&&L.W)for(let i=1;i<5;i++){const k=i/5,h=L.H(tgt.x+(cp.x-tgt.x)*k,tgt.z+(cp.z-tgt.z)*k)+.6;if(tgt.y+(cp.y-tgt.y)*k<h)cp.y=Math.min(tgt.y+dist*1.3,Math.max(cp.y,tgt.y+(h-tgt.y)/k))}
  if(!G.camP)G.camP=cp.clone();G.camP.lerp(cp,Math.min(1,dt*(G.battleCam?3:8)));G.cam.position.copy(G.camP);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake;G.cam.position.y+=(Math.random()-.5)*G.shake}G.cam.lookAt(tgt);const fpv=PL.eyes(p,G.yaw,G.fpP||0,EYE,LOOK);if(fpv){G.camP.copy(cp);G.cam.position.copy(EYE);if(G.shake>0)G.cam.position.y+=(Math.random()-.5)*G.shake*.3;G.cam.lookAt(LOOK)}
  {/* the shadow follows in whole steps, so edges don't shimmer */const sx=Math.round(p.x/2)*2,sz=Math.round(p.z/2)*2;{const v=SUN();G.sun.position.set(sx+v.x*110,p.y+v.y*110,sz+v.z*110)};G.sun.target.position.set(sx,p.y,sz)}ATU.value=G.t;NL.U.t.value=G.t;if(NL.U.cam.value)NL.U.cam.value.copy(G.cam.position);NL.U.cut.value=fpv?0:G.battleCam?G.cam.position.distanceTo(tgt)+1:G.cam.position.distanceTo(tgt);NL.U.cutK.value=G.battleCam?.42:.17;
