@@ -10,7 +10,9 @@ const FIXED=['kris','nikol','krisg'];
 
 async function load(){const {data:{session}}=await sb.auth.getSession();if(!session){window.atlasReadyDone?.();return}EMAIL=session.user.email||'';
  const {data}=await sb.from('members').select('profile').maybeSingle();MINE=data?.profile||null;
- if(MINE){try{const {data:pl}=await sb.rpc('list_players');addProfiles(pl||[])}catch(_){}}
+ if(MINE){let row=null;try{const {data:pl}=await sb.rpc('list_players');addProfiles(pl||[]);row=(pl||[]).find(x=>x.profile===MINE)}catch(_){}
+  /* who is signed in, for the games in Kris's Atlas (nkApi only knows the last game profile opened) */
+  const pr=api()?.PROF?.[MINE];window.atlasMe={w:MINE,n:String(row?.name||pr?.n||'Player').slice(0,24),i:String(row?.icon||pr?.i||'🧑‍🎓').slice(0,8)};dispatchEvent(new Event('atlas:me'))}
  window.atlasReadyDone?.();mark();
  if(!MINE)setTimeout(create,200)}
 
@@ -20,13 +22,27 @@ function addProfiles(list){const A=api();if(!A)return;const P=document.getElemen
   A.PROF[r.profile]={key:'atlas.'+r.profile,n:nm,t:'Атласът на '+nm,i:ic};
   if(box&&!box.querySelector(`[data-nkwho="${CSS.escape(r.profile)}"]`)){const b=document.createElement('button');b.type='button';b.className='n';b.dataset.nkwho=r.profile;b.innerHTML=`<i>${esc(ic)}</i><b>${esc(nm)}</b><small>играч в Академията</small>`;box.append(b)}})}
 
-const allowed=w=>MINE&&(w===MINE||(w==='kris'&&MINE==='krisg'));
-function mark(){const P=document.getElementById('nkPick');if(!P||!EMAIL)return;
+/* Kris's Atlas is open to every player: its progress is saved per login (data/users/<id>), so nobody touches anybody else's */
+const allowed=w=>MINE&&(w===MINE||w==='kris');
+function mark(){const P=document.getElementById('nkPick');if(!P||!EMAIL)return;gamesRow(P);
  P.querySelectorAll('[data-nkwho]').forEach(b=>{const w=b.dataset.nkwho,ok=allowed(w);if(b.classList.contains('nkLocked')===!ok&&b.querySelector('.nkLk'))return;b.classList.toggle('nkLocked',!ok);b.querySelector('.nkLk')?.remove();
-  b.insertAdjacentHTML('beforeend',ok?'<span class="nkLk mine">✓ твоят профил</span>':'<span class="nkLk">🔒 профил на друг играч</span>')});
+  b.insertAdjacentHTML('beforeend',ok?'<span class="nkLk mine">'+(w==='kris'?'✓ отворено за всички':'✓ твоят профил')+'</span>':'<span class="nkLk">🔒 профил на друг играч</span>')});
  if(!P.querySelector('.atlasOut')){const d=document.createElement('p');d.className='atlasOut';const s=document.createElement('span');s.textContent=(MINE?'Влязъл си като ':'Този имейл още няма профил: ')+EMAIL+' · ';
   if(!MINE){const c=document.createElement('button');c.type='button';c.textContent='Създай профил';c.onclick=create;d.append(s,c,document.createTextNode(' · '))}else d.append(s);
   const b=document.createElement('button');b.type='button';b.textContent='Изход';b.onclick=()=>window.atlasSignOut();d.append(b);(P.querySelector('.nkWho')||P.firstElementChild)?.after(d)}}
+
+/* ---------- the games, on the first screen for every player (game 1, the old Academy, is paused: atlasGame1 in index.html) ---------- */
+const GAMES=[
+ {id:2,i:'🧙‍♀️',n:'Приключението на знанието',d:'Герои, битки и светове',c:'#6b3fd1'},
+ {id:3,i:'💰',n:'The million',d:'15 въпроса до милиона · на английски',c:'#12154a'},
+ {id:4,i:'🌍',n:'One topic',d:'Избери тема · на английски',c:'#1d5a45'}];
+function gamesRow(P){if(!MINE||P.querySelector('.atlasGames'))return;const d=document.createElement('div');d.className='atlasGames';
+ d.innerHTML='<h2>Избери игра · Choose a game</h2><div>'+GAMES.map(g=>`<button type="button" data-ag="${g.id}" style="--c:${g.c}"><em>Игра ${g.id}</em><i aria-hidden="true">${g.i}</i><b>${g.n}</b><small>${g.d}</small></button>`).join('')+'</div><h2>Или отвори профил · Or open a profile</h2>';
+ P.querySelector('.nkWho')?.before(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(b)play(+b.dataset.ag)})}
+function play(g){const P=document.getElementById('nkPick'),open=w=>P.querySelector(`[data-nkwho="${CSS.escape(w)}"]`)?.click();
+ if(g>2){open('kris');location.hash=g===3?'million':'one';return}
+ open(MINE);if(!P.hidden)return; /* this profile is playing on another device */
+ setTimeout(()=>window.nkGame?.open(),250)}
 
 /* ---------- a new player: name, girl or boy, and a hero ---------- */
 const ICONS={f:['🦄','🌸','🦋','⭐','🐱','🌈'],m:['🦁','🚀','🐉','⚡','🐺','🏆']};

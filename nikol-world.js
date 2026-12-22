@@ -191,7 +191,8 @@ function mountMesh(T,id){const g=new T.Group(),M=(c,o={})=>new T.MeshStandardMat
   const mane=new T.Mesh(new T.BoxGeometry(.2,.6,.9),M(dr?'#f2c14e':'#ff8fc8'));mane.position.set(0,1.95,.95);g.add(mane);if(!dr){const horn=new T.Mesh(new T.ConeGeometry(.08,.5,8),M('#f2c14e'));horn.position.set(0,2.55,1.7);horn.rotation.x=.6;g.add(horn)}}
  g.traverse(o=>o.castShadow=true);return g}
 
-async function openWorld(reg,from,pos){reg=reg&&reg!=='academy'&&REALM[reg]?reg:'academy';const ac=reg==='academy',RM=realmOf(reg);if(ac&&reg!=='academy')reg='academy';
+async function openWorld(reg,from,pos){if(window.atlasGame1===false){window.nkGame?.open();return} /* paused: play game 2 instead */
+ reg=reg&&reg!=='academy'&&REALM[reg]?reg:'academy';const ac=reg==='academy',RM=realmOf(reg);if(ac&&reg!=='academy')reg='academy';
  const title=ac?'🏰 Академията на '+esc(api().prof?.().n||'Никол'):`${esc((api().SUBS.find(s=>s.id===reg)||{}).i||'')} ${esc(RM.n)}`;
  let T;const box=document.createElement('div');box.id='nkW';box.dataset.reg=reg;box.innerHTML=`<canvas aria-label="${ac?'Академията':esc(RM.n)}: 3D свят. Ходи с героя си и влез в портал, за да учиш."></canvas>
  <div class="wTop"><button type="button" class="wX" data-wx="1">‹ Назад</button><b>${title}</b>${ac?'':'<button type="button" class="wList" data-wl="1">📋 Уроци</button>'}<button type="button" class="wMenu" data-wm="1">📜</button><span class="wTok">🪙 ${ST().tok}</span></div>
@@ -657,7 +658,7 @@ function cave(){const s=ST(),n=CR.filter(c=>s.cr[c.id]).length;
   return dt=>{g.rotation.y=v.rot;big.rotation.y+=dt;ks.forEach((k,i)=>{k.rotation.y+=dt*(.6+i%3*.2);if(s.cr[CR[i].id])k.position.y=Math.sin(v.t*2+i)*.15})}})}
 let Q=[],showing=false;
 function checkCr(){const s=ST();let n=0;CR.forEach(c=>{if(!s.cr[c.id]&&c.t(s)){const v=RAR[c.r||'c'][1];s.cr[c.id]=api().today();s.tok+=v;s.tokAll=(s.tokAll||0)+v;n++;Q.push(c)}});if(n){save();pill()}if(Q.length&&!showing&&!document.querySelector('dialog[open]'))showCr(Q.shift())}
-async function showCr(c){if(!c){showing=false;return}showing=true;const o=document.createElement('div');o.className='crPop';o.setAttribute('role','dialog');o.setAttribute('aria-label','Нов кристал');o.innerHTML=`<div><canvas></canvas><p class="k">✨ Нов кристал! ✨</p><h2>${esc(c.n)}</h2><p class="rar r-${c.r||'c'}">${RAR[c.r||'c'][0]} кристал</p><p>${esc(c.how)} · +${RAR[c.r||'c'][1]} 🪙</p><button type="button">Към пещерата 💎</button><button type="button" class="alt">Супер!</button></div>`;document.body.append(o);confetti();DING(4);
+async function showCr(c){if(!c||window.atlasGame1===false){showing=false;Q.length=0;return}showing=true;const o=document.createElement('div');o.className='crPop';o.setAttribute('role','dialog');o.setAttribute('aria-label','Нов кристал');o.innerHTML=`<div><canvas></canvas><p class="k">✨ Нов кристал! ✨</p><h2>${esc(c.n)}</h2><p class="rar r-${c.r||'c'}">${RAR[c.r||'c'][0]} кристал</p><p>${esc(c.how)} · +${RAR[c.r||'c'][1]} 🪙</p><button type="button">Към пещерата 💎</button><button type="button" class="alt">Супер!</button></div>`;document.body.append(o);confetti();DING(4);
  const done=go=>{cancelAnimationFrame(raf);disposeAll(r,sc);o.remove();showing=false;if(go){closeWorld();cave()}if(Q.length)setTimeout(()=>showCr(Q.shift()),400)};
  const [b1,b2]=o.querySelectorAll('button');b1.onclick=()=>done(true);b2.onclick=()=>done(false);b2.focus();
  let T,r,sc,raf=0;try{T=await need3()}catch(_){o.querySelector('canvas').remove();return}if(!o.isConnected)return;

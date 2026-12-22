@@ -25,8 +25,20 @@ function gate(){let g=document.getElementById('atlasGate');if(g)return g;g=docum
   if(r.error){msg.textContent=r.error.message==='Invalid login credentials'?'Грешен имейл или парола.':r.error.message;return}
   if(up&&!r.data.session){msg.textContent='Провери пощата си и натисни линка за потвърждение, после влез.';return}msg.textContent=''};
  f.addEventListener('submit',e=>{e.preventDefault();go(false)});g.querySelector('[data-up]').addEventListener('click',()=>go(true));return g}
+/* Kris's Atlas also keeps its progress in this browser. When another player signs in on the same
+   device, put the last player's copy aside and bring back this player's own, before anything syncs. */
+const LOCAL=['rebuild-v1','atlas-v1'],OWN='atlas.owner';
+async function ownCopy(s){try{const uid=s.user.id,get=k=>localStorage.getItem(k),own=get(OWN);if(own===uid)return true;
+  const {data,error}=await sb.from('members').select('profile').maybeSingle(),kris=data?.profile==='krisg';
+  if(!own&&error)return true;
+  if(!own&&kris){localStorage.setItem(OWN,uid);return true}
+  const from=own||'kris'; /* progress saved before this check existed belongs to Kris */
+  let had=false;LOCAL.forEach(k=>{const cur=get(k),mine=get(k+'@'+uid)??(kris?get(k+'@kris'):null);
+   if(cur!=null){localStorage.setItem(k+'@'+from,cur);localStorage.removeItem(k);had=true}
+   if(mine!=null){localStorage.setItem(k,mine);localStorage.removeItem(k+'@'+uid);if(kris)localStorage.removeItem(k+'@kris');had=true}});
+  localStorage.setItem(OWN,uid);if(had){location.reload();return false}}catch(_){}return true}
 sb.auth.onAuthStateChange((ev,s)=>{session=s;const g=document.getElementById('atlasGate');
- if(s){g?.remove();readyRes(s);if(ev==='SIGNED_IN'&&window.__atlasSignedOut)location.reload()}else{window.__atlasSignedOut=1;if(document.body)gate();else addEventListener('DOMContentLoaded',gate)}});
+ if(s){g?.remove();setTimeout(()=>ownCopy(s).then(ok=>ok&&readyRes(s)),0);if(ev==='SIGNED_IN'&&window.__atlasSignedOut)location.reload()}else{window.__atlasSignedOut=1;if(document.body)gate();else addEventListener('DOMContentLoaded',gate)}});
 sb.auth.getSession().then(({data})=>{if(!data.session){if(document.body)gate();else addEventListener('DOMContentLoaded',gate)}});
 window.atlasSignOut=async()=>{await sb.auth.signOut();location.reload()};
 
