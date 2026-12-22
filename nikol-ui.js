@@ -29,18 +29,18 @@ const css=`
 #nkG .gDock{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5}
 #nkG .gDock .more{position:absolute;right:calc(100% + 10px);bottom:78px;display:none;gap:10px;padding:8px 10px;border-radius:30px;background:linear-gradient(#5a3a20f5,#38220ff5);border:2px solid #d8a83c;box-shadow:0 8px 20px #0008}
 #nkG .gDock.op .more{display:flex}
-#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gMore){position:relative;inset:auto;width:54px;height:54px;border-radius:50%;border:3px solid #d8a83c;background:radial-gradient(circle at 38% 28%,#a9713e,#5f3a1c 72%);color:#fff2cf;box-shadow:inset 0 2px 1px #ffffff50,0 0 0 2px #3a220f,0 6px 12px #0007;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
-#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gMore)[hidden]{display:none}
+#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar,.gMore){position:relative;inset:auto;width:54px;height:54px;border-radius:50%;border:3px solid #d8a83c;background:radial-gradient(circle at 38% 28%,#a9713e,#5f3a1c 72%);color:#fff2cf;box-shadow:inset 0 2px 1px #ffffff50,0 0 0 2px #3a220f,0 6px 12px #0007;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
+#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar,.gMore)[hidden]{display:none}
 #nkG .gDock button:active{transform:scale(.93)}
 #nkG .gDock button.gBag{width:66px;height:66px}
 #nkG .gDock button.gMisB{background:radial-gradient(circle at 38% 28%,#ffe79a,#d9962a 72%);color:#4a2708}
 #nkG .gDock button.gFr.on{background:radial-gradient(circle at 38% 28%,#7fd08f,#2f8f5b 72%)}
 #nkG .gDock button.gMore{width:44px;height:44px}
 #nkG .gDock svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#nkG .gDock .off{opacity:.55}#nkG .gDock .gCamL.free{background:radial-gradient(circle at 38% 28%,#8fd0e8,#2f6f9b 72%)}
+#nkG .gDock .gCar.on{background:radial-gradient(circle at 38% 28%,#8fd0e8,#2f6f9b 72%)}#nkG .gDock .off{opacity:.55}#nkG .gDock .gCamL.free{background:radial-gradient(circle at 38% 28%,#8fd0e8,#2f6f9b 72%)}
 #nkG .gDock button>small{position:absolute;left:50%;bottom:-8px;top:auto;right:auto;transform:translateX(-50%);font-size:11px;font-weight:800;background:#3a220f;color:#ffe9b8;border:1px solid #d8a83c;border-radius:7px;padding:0 6px;opacity:1}
 #nkG .gDock .gFr>span{display:contents}
-#nkG.inBat .gDock,#nkG:has(.gTalk) .gDock,#nkG:has(.gTalk) .gOnl,#nkG:has(.gTalk) .gJump,#nkG:has(.gTalk) .gJoy{display:none}
+#nkG.inBat .gJoy,#nkG.inBat .gJump,#nkG.inBat .gDock,#nkG:has(.gBat) .gDock,#nkG:has(.gTalk) .gDock,#nkG:has(.gTalk) .gOnl,#nkG:has(.gTalk) .gJump,#nkG:has(.gTalk) .gJoy{display:none}
 #nkG .gJump{right:98px;bottom:max(18px,env(safe-area-inset-bottom));background:radial-gradient(circle at 38% 28%,#a9713ecc,#5f3a1ccc 72%);border:2px solid #d8a83c;color:#fff2cf}
 /* choosing a hero, the shop */
 #nkG .gHeroes{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
@@ -69,7 +69,7 @@ const css=`
 #nkG .gCard.gMisC:not(.gTome) .kk{color:#fff2d6;text-shadow:0 2px 3px #0008}#nkG .gCard.gMisC p.gMisP{opacity:1;color:#fff2d6;font-size:15px;text-shadow:0 1px 2px #0008}#nkG .gMisC .gMis{padding-top:8px}
 @media (max-width:700px),(max-height:500px){
 #nkG .gDock{gap:8px;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
-#nkG .gDock :is(.gFr,.gMisB,.gAtk,.gVoc,.gCamL){width:46px;height:46px}#nkG .gDock button.gBag{width:56px;height:56px}#nkG .gDock button.gMore{width:40px;height:40px}#nkG .gDock .more{bottom:62px}
+#nkG .gDock :is(.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar){width:46px;height:46px}#nkG .gDock button.gBag{width:56px;height:56px}#nkG .gDock button.gMore{width:40px;height:40px}#nkG .gDock .more{bottom:62px}
 #nkG .gDock button>small{display:none}#nkG .gJump{right:78px;width:52px;height:52px;bottom:max(12px,env(safe-area-inset-bottom))}
 #nkG .gCard:not(.gScroll):not(.gTome),#nkG .gTalk{border-width:4px;border-radius:16px}
 #nkG .gBook:not(.gTome)>.kk{top:-14px;margin:-14px -14px 8px;padding:8px 10px 8px 14px}
@@ -102,11 +102,11 @@ const css=`
 @media (max-width:700px){#nkG .tmTop{font-size:18px}#nkG .tmMarks{gap:3px;padding:0 2px}#nkG .tmMarks button{flex-direction:column;gap:0;font-size:12px;padding:3px 1px 6px}#nkG .tmMarks button img{width:27px;height:27px}#nkG .tmPages.inv{display:block;overflow:auto}#nkG .tmPages.inv .pg{overflow:visible;padding:10px}#nkG .tmPages.inv .pg.l{border-bottom:0;padding:10px}#nkG .hdoll{height:300px;min-height:0}#nkG .hdoll .slot{width:70px;height:76px}#nkG .gpW{gap:8px}#nkG .gp{padding:8px}#nkG .gpN{flex-direction:column;align-items:stretch;text-align:center}#nkG .gpN .itP{width:84px;height:84px;margin:0 auto}#nkG .gpN>div{text-align:center}#nkG .gpN b{font-size:17px}#nkG .gpL{gap:3px}#nkG .gpL button{padding:1px;border-radius:8px}#nkG .ivG{grid-template-columns:repeat(4,1fr);gap:7px}#nkG .tmPages .pn{display:none}}
 @media (max-height:520px){#nkG .hdoll{min-height:230px}#nkG .tmFoot{display:none}#nkG .tmMarks button img{width:24px;height:24px}}
 `;
-const I={bag:'M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 6V4h6v2M9 21v-6h6v6M6 12H4v6h2M18 12h2v6h-2',mis:'M6 4h11v13a3 3 0 0 0 3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 0-3 0v2h3M9 8h5M9 12h5',fr:'M9 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6M3 20c0-4 2.500-7 6-7s6 3 6 7M16 6a2.500 2.500 0 1 1 0 5M17 13c2.500 0 4 3 4 6',atk:'M4 4l12 12M20 4L8 16M14 18l4-4M10 18l-4-4M17 17l3 3M7 17l-3 3',voc:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11',mute:'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6',cam:'M3 7h11v10H3zM14 11l7-3v8l-7-3',more:'M5 12h.1M12 12h.1M19 12h.1'};
+const I={car:'M3 16v-4l3-1 2-4h8l3 4 2 1v4h-2M5 16H3M9 16h6M7 14a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 14a2 2 0 1 0 0 4a2 2 0 1 0 0-4',bag:'M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 6V4h6v2M9 21v-6h6v6M6 12H4v6h2M18 12h2v6h-2',mis:'M6 4h11v13a3 3 0 0 0 3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 0-3 0v2h3M9 8h5M9 12h5',fr:'M9 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6M3 20c0-4 2.500-7 6-7s6 3 6 7M16 6a2.500 2.500 0 1 1 0 5M17 13c2.500 0 4 3 4 6',atk:'M4 4l12 12M20 4L8 16M14 18l4-4M10 18l-4-4M17 17l3 3M7 17l-3 3',voc:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11',mute:'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6',cam:'M3 7h11v10H3zM14 11l7-3v8l-7-3',more:'M5 12h.1M12 12h.1M19 12h.1'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 window.nkUi={init(){if(document.getElementById('nkUiCss'))return this;const s=document.createElement('style');s.id='nkUiCss';s.textContent=css;document.head.append(s);return this},svg,
  /* the buttons on the right: missions, friends, more, bag */
  dock(ui){const q=c=>ui.querySelector(c),d=document.createElement('div');d.className='gDock';const more=document.createElement('div');more.className='more';const put=(c,k)=>{const b=q(c),n=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(n)n.remove();b.querySelector('span')?.remove();b.insertAdjacentHTML('afterbegin',svg(k));return b};
-  more.append(put('.gVoc','voc'),put('.gCamL','cam'),put('.gAtk','atk'));const m=document.createElement('button');m.type='button';m.className='gMore';m.setAttribute('aria-label','Още бутони');m.innerHTML=svg('more');m.querySelector('path').style.strokeWidth=4;m.onclick=e=>{e.stopPropagation();d.classList.toggle('op')};d.append(put('.gMisB','mis'),put('.gFr','fr'),m,put('.gBag','bag'),more);ui.append(d)},
+  more.append(put('.gVoc','voc'),put('.gCamL','cam'));const atk=put('.gAtk','atk'),car=put('.gCar','car');const m=document.createElement('button');m.type='button';m.className='gMore';m.setAttribute('aria-label','Още бутони');m.innerHTML=svg('more');m.querySelector('path').style.strokeWidth=4;m.onclick=e=>{e.stopPropagation();d.classList.toggle('op')};d.append(car,atk,put('.gMisB','mis'),put('.gFr','fr'),m,put('.gBag','bag'),more);ui.append(d)},
  pic:(t,id,c)=>`<span class="por" ${c?`style="--pc:${c}"`:''}><img src="assets/ui/${t}_${id}.webp" alt="" loading="lazy"></span>`};
 })();
