@@ -116,6 +116,31 @@ const HERO={
  shadowknight:{b:'m',body:['RBody',P('#3a2a5a','#1f1c2c','#2a2433')],arms:['RArms',P('#4a4664','#2a2838','#2a2433')],legs:['RLegs',P('#2f2c40','#232131','#2a2433')],feet:['RFeet',P('#57536f','#34314a','#3f3c55'),{r:.45,m:.35}],hair:'buzz',hc:'#1d1517',x:S=>{X.plate(S,'#57536f','#b06bff');X.greaves(S,'#57536f');X.helm(S,'#57536f','#7a3fd0');cape(S,'#22103f');X.sword(S,'#b9a6e8','#b06bff');X.shield(S,'#2f2050','#8a80b0')}},
  rosequeen:{b:'f',body:['PBody',P('#ffd6d9','#b8263a','#e8505b'),{r:.35}],arms:['PArms',P('#ffe4e2','#c0303c','#e8505b'),{r:.42}],legs:['PLegs',P('#ffe4e2','#ffd6d9','#ffd6d9')],feet:['PFeet',P('#e8505b','#8a1f2c','#c0303c')],hair:'buns',hc:'#8a3a1e',x:S=>{long(S,'#c22f42','#ffd24a',{w:.5,r:.32,band:[[.3,.03,'#ffd24a'],[.42,.03,'#ff9aa6']]});X.sash(S,'#ffd24a');X.pearls(S);X.crown(S,'#ffd24a');cape(S,'#7a1826',{len:1.2,gown:1});X.wand(S,'#ff5a7a')}}
 };
+/* the people who welcome you, dressed for their land */
+Object.assign(X,{
+ cap(S,c,c2,o={}){const m=S.M(c,.85);S.put('Head',0,S.HY+.07,-.01,S.me(new T.SphereGeometry(.122,24,12,0,Math.PI*2,0,Math.PI*.5),m,0,-.02,0,0,0,0,.98,o.h||.8,1.1),S.me(new T.CylinderGeometry(.125,.125,.036,28,1,true),S.M(c2,.7),0,-.012,0,0,0,0,.98,1,1.1),...(o.peak===0?[]:[S.me(new T.CylinderGeometry(.115,.115,.014,24,1,false,-Math.PI*.36,Math.PI*.72),S.M(o.pc||c2,.5),0,-.02,.055,.12)]))},
+ bearskin(S){const m=S.M('#1c1a1c',1);S.put('Head',0,S.HY+.1,0,S.me(new T.SphereGeometry(.13,22,16),m,0,.09,0,0,0,0,1,1.45,1.08),S.me(new T.TorusGeometry(.115,.008,6,24,Math.PI),S.M('#d9b04a',.35,.6),0,-.07,.01,Math.PI*.5+.9,0,0))},
+ straw(S,c,b){const m=S.M(c,.95),br=new T.CylinderGeometry(.12,.29,.05,34,2);S.put('Head',0,S.HY+.075,-.012,S.me(br,m),S.me(new T.CylinderGeometry(.095,.118,.12,24),m,0,.07,0),S.me(new T.CylinderGeometry(.114,.121,.035,24,1,true),S.M(b,.7),0,.045,0)).rotateX(-.1)},
+ laurel(S,c='#c9a03a'){const m=S.M(c,.4,.35),g=[];for(let i=0;i<16;i++){const s=i%2?1:-1,a=.5+Math.floor(i/2)*.32;g.push(S.me(new T.SphereGeometry(.02,8,6),m,s*Math.sin(a)*.104,.012*Math.sin(i),Math.cos(a)*.118,0,s*a,.5*s,1.5,.5,.8))}S.put('Head',0,S.HY+.075,-.01,...g).rotateX(-.12)},
+ headcloth(S,c,b){const m=S.M(c,.95);S.put('Head',0,S.HY+.03,-.02,S.me(new T.SphereGeometry(.13,24,14,0,Math.PI*2,0,Math.PI*.55),m,0,.01,0,0,0,0,1,1,1.12),S.me(new T.CylinderGeometry(.128,.2,.3,24,1,true,Math.PI*.42,Math.PI*1.16),m,0,-.15,-.0,0,0,0,1,1,1.05),S.me(new T.TorusGeometry(.13,.013,8,30),S.M(b,.8),0,.035,0,Math.PI/2,0,0,1,1.12,1))},
+ book(S,c){const p=S.wp('hand_l');S.put('hand_l',p.x+.03,p.y-.03,p.z+.06,S.me(new T.BoxGeometry(.17,.045,.23),S.M(c,.6)),S.me(new T.BoxGeometry(.16,.03,.235),S.M('#f2e6c6',.9),.008,0,0))},
+ specs(S){const m=S.M('#d9b04a',.3,.7);S.put('Head',0,S.HY-.035,.118,...[-1,1].map(s=>S.me(new T.TorusGeometry(.027,.004,6,20),m,s*.034,0,0)),S.me(new T.BoxGeometry(.016,.004,.004),m))}
+});
+const suit=(b,c1,c2,c3,o,x)=>Object.assign({b,f:o.f||'peasant',body:P(c1,c2,c3),arms:P(c1,c2,c3),legs:P(c2,c2,c3),feet:P(c3,c2,c3),x},o);
+Object.assign(HERO,{
+ w_geo1:suit('m','#f4f1e8','#24487a','#24487a',{body:['PBody',P('#f4f1e8','#24487a','#f4f1e8','stripes')],arms:['PArms',P('#f4f1e8','#24487a','#f4f1e8','stripes')],hair:'buzz',beard:1,hc:'#8a5a2e'},S=>{X.cap(S,'#ffffff','#1d3557')}),
+ w_geo2:suit('f','#e9d8b0','#2b8fa0','#c9653a',{hair:'long',hc:'#5a2f1c'},S=>{long(S,'#2b8fa0','#ffe0a0',{w:.38,r:.85});X.straw(S,'#e6cf94','#c93a34');X.sash(S,'#c9653a')}),
+ w_nat1:suit('m','#6a7a3a','#3a4a26','#6a4a2a',{f:'ranger',hair:'part',beard:1,hc:'#7a4a22'},S=>{cape(S,'#2f4a22');X.fur(S,'#5a4a2a','#7a6a3a');X.cap(S,'#4a6a2c','#6a4a2a',{peak:0})}),
+ w_nat2:suit('f','#efe6c8','#5f9a3a','#7a5a30',{hair:'long',hc:'#c9642e'},S=>{long(S,'#6fa04a','#e8d27a',{w:.36,r:.9});X.flowers(S);X.sash(S,'#e8a0b0')}),
+ w_bel1:suit('m','#f0e4c8','#6a1f2a','#4a3020',{hair:'part',beard:1,hc:'#d8d4cc'},S=>{cape(S,'#7a2430');X.wizard(S,'#7a2430','#d9b04a');X.book(S,'#27508f');X.specs(S)}),
+ w_bel2:suit('f','#fff0dc','#27508f','#8a5a2a',{hair:'buns',hc:'#2a1c1c'},S=>{long(S,'#27508f','#d9b04a',{w:.38,r:.8});X.specs(S);X.book(S,'#a3262e');X.pearls(S)}),
+ w_mat1:suit('m','#4a3f8a','#241c50','#8a7ad0',{f:'ranger',hair:'part',beard:1,hc:'#e9eef5'},S=>{cape(S,'#1d1648',{gown:1});X.wizard(S,'#2a2266','#57e0ff');X.staff(S,'#57e0ff')}),
+ w_mat2:suit('f','#d8d0f0','#5a4ab0','#ff7ad8',{hair:'buns',hc:'#4a2f6b'},S=>{long(S,'#4a3f9a','#ff7ad8',{w:.34,r:.6});X.specs(S);X.sash(S,'#57e0ff')}),
+ w_his1:suit('m','#d9c08a','#8a6a3a','#6a4628',{hair:'part',beard:1,hc:'#4a2a1a'},S=>{X.straw(S,'#b98a4a','#5a3420');X.sash(S,'#8a3a28')}),
+ w_his2:suit('f','#f6f0e0','#e6dcc4','#d9b04a',{hair:'long',hc:'#1d1517'},S=>{long(S,'#f6f0e0','#d9b04a',{w:.4,r:.8});X.laurel(S);X.sash(S,'#d9b04a');cape(S,'#a3262e')}),
+ w_eng1:suit('m','#b8201f','#1f2226','#1f2226',{f:'ranger',hair:'buzz',hc:'#5a3a24'},S=>{X.bearskin(S);X.sash(S,'#f4efe2')}),
+ w_eng2:suit('f','#f4efe2','#26364a','#6a2a34',{hair:'buns',hc:'#6b4024'},S=>{long(S,'#26364a','#6a2a34',{w:.36,r:.85});X.cap(S,'#1f2a3a','#b8201f',{peak:0,h:.55});X.pearls(S)})
+});
 /* villagers: the same clothes in calm earth colors, a different person each time */
 const VC=[['#d8c49a','#5a3f28','#8a6038'],['#9ab0a0','#3f4a3a','#7a6a40'],['#c9a08a','#5a2f2a','#8a5a3a'],['#a8b4c8','#34405a','#6a5a48'],['#d9b36a','#4a3a2a','#7a4a2a'],['#b8a0b8','#4a3450','#7a5a50']];let vn=0;
 function villager(n){const i=n??vn++,c=VC[i%VC.length];return{b:i%2?'f':'m',f:'peasant',body:P(...c),arms:P(...c),legs:P(c[2],c[1],c[2]),feet:P(c[2],'#4a3020','#7a5a38'),hair:i%2?['long','buns','part'][i%3]:['part','buzz'][Math.floor(i/2)%2],beard:i%4===2,hc:['#4a2a1a','#8a5a2e','#2a1c1c','#b9a58a','#6b4024'][i%5]}}
