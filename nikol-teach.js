@@ -124,7 +124,7 @@ const name=key=>{const p=parts(key);return p.e?.[2]||String(str(L()[p.k]?.steps?
 const qs=key=>{const p=parts(key);return qz(p.k).map((z,j)=>MAP[p.k][j]===String(p.i)?{k:p.k,q:z[0],a:z[1],c:z[2],e:z[3]}:null).filter(Boolean)};
 const tc=()=>{const g=X.g2();if(!g.tc){g.tc={};Object.keys(g.miss||{}).forEach(mk=>{const cut=mk.indexOf('|'),k=mk.slice(0,cut),h=mk.slice(cut+1),j=qz(k).findIndex(z=>String(z[0]).slice(0,40)===h||X.plain(z[0]).slice(0,40)===h);const c=j<0?null:MAP[k]?.[j];if(c!=null)g.tc[k+'|'+c]={m:1,b:0,d:X.today()}})}return g.tc};
 const NEXT=[0,1,3],NEED=3;
-function mark(q,right){try{const key=keyOf(q);if(!key)return;const g=X.g2(),T=tc(),day=X.today(),c=T[key];if(!q.again){const n=(g.tq=g.tq||{})[q.k]=g.tq[q.k]||[0,0];n[1]++;if(right)n[0]++}
+function mark(q,right){if(right)try{X.right?.()}catch(e){}try{const key=keyOf(q);if(!key)return;const g=X.g2(),T=tc(),day=X.today(),c=T[key];if(!q.again){const n=(g.tq=g.tq||{})[q.k]=g.tq[q.k]||[0,0];n[1]++;if(right)n[0]++}
  if(!right){T[key]={m:Math.min(9,(c?.m||0)+1),b:0,d:day,s:c?.s}}
  else if(c&&!q.again&&c.d<=day){c.b++;if(c.b>=NEED){delete T[key];X.gain(0,15);setTimeout(()=>X.toast(`🦉 „${X.esc(name(key))}“ вече го знаеш! +15 🪙`,3200),700)}else c.d=X.add(day,NEXT[c.b])}
  X.save()}catch(e){console.warn('teach',e)}}

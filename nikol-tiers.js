@@ -9,7 +9,7 @@ const price=p=>!p?0:p<=60?1:p<=130?2:p<=190?3:4;
 function base(id){const [k,v]=id.split(':');if(k==='w'||k==='a')return +v.slice(1)||0;if(k==='pet')return PET[v]||0;if(k==='m')return MNT[v]??4;if(k==='toy')return Math.max(0,RO.indexOf(X.toyR(v)));if(k==='hero')return price(X.heroP(v));if(k==='wr')return price(X.wearP(id.slice(3)));return v in POT?POT[v]:1}
 const tier=id=>Math.min(4,Math.max(base(id),tr()[id]||0)),up=id=>tier(id)-base(id),ch=id=>RO[tier(id)];
 /* what a tier does, in the words shown to the player */
-function effect(id){const [k]=id.split(':'),u=up(id),t=tier(id);if(k==='w')return u?`От степента: +${u} сила на заклинанията след верен отговор.`:'';if(k==='a')return u?`От степента: +${u} ❤️ живот.`:'';if(k==='pet')return `Носи +${petC(id.slice(4))} 🪙 от всяка победа.`;if(k==='m')return u?`От степента: +${u*6}% скорост.`:'';if((k==='hero'||k==='wr')&&t)return `+${t} 🪙 от всяка победа, докато го носиш.`;return ''}
+function effect(id){const [k]=id.split(':'),u=up(id),t=tier(id);if(k==='w')return u?`От степента: +${u} сила на заклинанията след верен отговор.`:'';if(k==='a')return u?`От степента: +${u} ❤️ живот.`:'';if(k==='pet')return `Носи +${petC(id.slice(4))} 🪙 от всяка победа. ${window.nkPets?nkPets.line(id.slice(4)):''}`;if(k==='m')return u?`От степента: +${u*6}% скорост.`:'';if((k==='hero'||k==='wr')&&t)return `+${t} 🪙 от всяка победа, докато го носиш.`;return ''}
 const petC=id=>[2,3,4,6,8][tier('pet:'+id)],speed=id=>id?1+up('m:'+id)*.06:1;
 function clothes(){const q=g();if(q.hero!=='classic')return tier('hero:'+q.hero);const w=q.wear||{};return Math.max(0,...Object.keys(w).filter(k=>w[k]&&w[k]!=='def').map(k=>tier('wr:'+k+':'+w[k])))}
 const coins=()=>(g().pet?petC(g().pet):0)+clothes();
