@@ -8,3 +8,5 @@ claims no rights in the recordings. It asks two things that matter here:
 
 Which character has which voice: `CAST` in nikol-voice.js. To add new sentences: run tools/voice/collect.js, then
 tools/voice/record.py, then raise `V` in nikol-voice.js.
+
+The voices are switched off for now: see `ON` in `nikol-voice.js`. The recordings are kept.

@@ -46,6 +46,10 @@ const CAST={
 const cast=who=>CAST[who]||CAST[''];
 const api={clean,sentences,pieces,key,CAST};
 if(typeof document==='undefined'){window.nkVoice=api;return}
+/* Switched off for now: nobody speaks, also not the device's own voice. The recordings stay. Set ON to true to bring
+   the voices back, with the switch in the settings and the buttons that read a text aloud. */
+const ON=false;
+if(!ON){const st=document.createElement('style');st.textContent='[data-say="1"],.fnV{display:none!important}';document.head.append(st);window.nkVoice=Object.assign(api,{on:false,say:async()=>{},stop(){},speaking:()=>false});return}
 /* ---- who speaks ---- */
 const voices=()=>TTS?speechSynthesis.getVoices():[];
 const find=l=>{const v=voices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').split('-')[0]===l);return v.find(x=>/natural|premium|enhanced/i.test(x.name))||v[0]||null};
