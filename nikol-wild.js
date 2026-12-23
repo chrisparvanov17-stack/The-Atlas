@@ -4,7 +4,7 @@
 (()=>{'use strict';
 let T=null,X=null,NL=null,NS=null;
 const PI=Math.PI,lin=c=>new T.Color(c).convertSRGBToLinear(),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,on=ld=>!!ld?.dusk,C={},once=(k,f)=>C[k]||(C[k]=f());
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,on=ld=>!!ld?.dusk,/* what each land takes from the wild: its own old trees or not, a clear space in the middle, colours */STY={nature:{trees:1},hub:{trees:1,open:80,gates:0},/* the coast and the moor: fewer trees, their own things stay */geo:{trees:.24,keep:1,tint:['#4c8478','#3f7268','#5a9080','#376058'],grass:['#4f7f58','#3b6650','#8fa860']},eng:{trees:.6,keep:1,tint:['#4a6f5c','#3c5d54','#587a5c','#33504c'],grass:['#4b7450','#38593f','#7f9660']},bel:{trees:1,tint:['#c8743a','#b4522e','#d49a42','#8f3f34'],fern:['#a8683a','#8a5a30','#b98a40'],grass:['#96743c','#6f5630','#c49a50']}},full=ld=>on(ld)&&!!STY[ld.id]?.trees,keep=ld=>!!STY[ld.id]?.keep,C={},once=(k,f)=>C[k]||(C[k]=f());
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const tile=(cv,srgb)=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.encoding=T.sRGBEncoding;return t};
 const uT={value:0};
@@ -79,32 +79,32 @@ const halos=P=>quads(P.length,(i,a,b)=>{const p=P[i];a.set([p.x,p.y,p.z,p.s],i*4
 const orbs=n=>quads(n,(i,a,b)=>{const q=Math.random();a.set([Math.random()*52,.7+Math.random()*7,Math.random()*52,q>.82?.15+Math.random()*.1:.03+Math.random()*.055],i*4);b.set([Math.random(),Math.random(),0,0],i*4)},'uniform vec3 me;void main(){u=position.xy;r=iB.x;vec3 q=iA.xyz;q.x+=sin(uT*.22+iB.y*30.)*2.;q.z+=cos(uT*.18+iB.x*30.)*2.;q.xz=mod(q.xz-me.xz,52.)-26.+me.xz;q.y+=me.y+sin(uT*.6+iB.x*20.)*.4;vec4 mv=viewMatrix*vec4(q,1.);f=smoothstep(2.,5.,-mv.z)*(1.-smoothstep(20.,27.,distance(q.xz,me.xz)))*(.6+.4*sin(uT*.9+iB.y*40.));mv.xy+=position.xy*iA.w*2.2;gl_Position=projectionMatrix*mv;}','void main(){float d=length(u);float a=smoothstep(.46,.3,d)+.35*pow(max(0.,1.-d),2.);gl_FragColor=vec4(vec3(1.5,1.18,.55),a*f);}',{ro:4});
 
 /* ---------- the land ---------- */
-function build(L,ld,add,solid,free,r,q){const G=new T.Group();G.name='wild';L.group.add(G);const H=L.H,fires=L.fires=L.fires||[],glows=[],main=L.paths[0]||[];
+function build(L,ld,add,solid,free,r,q){cur=ld.id;const G=new T.Group();G.name='wild';L.group.add(G);const st=STY[ld.id]||{},op=st.open||0,out=(x,z)=>!op||Math.hypot(x,z)>op,H=L.H,fires=L.fires=L.fires||[],glows=[],main=L.paths[0]||[];
  const seg=[];L.paths.forEach((p,n)=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(l>.1)seg.push({a,b,l,n})}});const tot=seg.reduce((a,s)=>a+s.l,0),onRoad=()=>{let k=r()*tot;for(const s of seg){if(k<s.l)return{x:mix(s.a.x,s.b.x,k/s.l),z:mix(s.a.z,s.b.z,k/s.l)};k-=s.l}return{x:0,z:0}};
  const inLake=(x,z,m)=>L.lake&&Math.hypot(x-L.lake.x,z-L.lake.z)<L.lake.r+m,flat=(x,z,m)=>L.flats.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m);
  /* carved gates over the road, with a fire on each side */
- {let run=0,next=34;for(const s of seg.filter(s=>s.n===0)){while(next<run+s.l){const t=(next-run)/s.l,x=mix(s.a.x,s.b.x,t),z=mix(s.a.z,s.b.z,t),ry=Math.atan2(s.b.x-s.a.x,s.b.z-s.a.z);if(!flat(x,z,1)){const g=gate(6.4,6.6);add(g,x,z,ry,H(x,z)-.1);for(const k of[-1,1]){solid(x+Math.cos(ry)*k*3.95,z-Math.sin(ry)*k*3.95,1);fire(L,add,solid,x+Math.cos(ry)*k*3.3-Math.sin(ry)*2.6,z-Math.sin(ry)*k*3.3-Math.cos(ry)*2.6)}next+=88}else next+=7}run+=s.l}}
+ if(st.gates!==0){let run=0,next=34;for(const s of seg.filter(s=>s.n===0)){while(next<run+s.l){const t=(next-run)/s.l,x=mix(s.a.x,s.b.x,t),z=mix(s.a.z,s.b.z,t),ry=Math.atan2(s.b.x-s.a.x,s.b.z-s.a.z);if(!flat(x,z,1)){const g=gate(6.4,6.6);add(g,x,z,ry,H(x,z)-.1);for(const k of[-1,1]){solid(x+Math.cos(ry)*k*3.95,z-Math.sin(ry)*k*3.95,1);fire(L,add,solid,x+Math.cos(ry)*k*3.3-Math.sin(ry)*2.6,z-Math.sin(ry)*k*3.3-Math.cos(ry)*2.6)}next+=88}else next+=7}run+=s.l}}
  /* fires round the village and before the castle */
  {const near2=(x,z)=>L.col.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r||1)+1.2);if(L.village)for(let i=0;i<5;i++){const a=i*1.257+.5,x=L.village.x+Math.cos(a)*13.5,z=L.village.z+Math.sin(a)*13.5;if(L.pathD(x,z)>2.6&&!near2(x,z))fire(L,add,solid,x,z)}const c=L.castle;if(c&&c.dx!==undefined)for(const [f,s] of[[2,8],[2,-8],[14,6],[14,-6]]){const x=c.x+c.dx*f-c.dz*s,z=c.z+c.dz*f+c.dx*s;if(L.pathD(x,z)>2.6&&!near2(x,z))fire(L,add,solid,x,z)}}
  /* single fires along the road */
  {let run=0,next=58,k=1;for(const s of seg){while(next<run+s.l){const t=(next-run)/s.l,nx=-(s.b.z-s.a.z)/s.l,nz=(s.b.x-s.a.x)/s.l,x=mix(s.a.x,s.b.x,t)+nx*3.9*k,z=mix(s.a.z,s.b.z,t)+nz*3.9*k;if(!fires.some(f=>Math.hypot(f.x-x,f.z-z)<20)&&L.pathD(x,z)>3.2&&!flat(x,z,-2)){fire(L,add,solid,x,z);k=-k;next+=34}else next+=5}run+=s.l}}
  /* old trees: thick and close by the road, simpler ones behind them in the mist */
- const grid=new Map(),gk=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8),near=(x,z,d)=>{const X=Math.floor(x/8),Z=Math.floor(z/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of grid.get((X+a)+','+(Z+b))||[])if(Math.hypot(t.x-x,t.z-z)<d)return true;return false},TL=[],PC=['#4f7f5c','#416f57','#5b8a5a','#3b6655'].map(lin);
+ const grid=new Map(),gk=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8),near=(x,z,d)=>{const X=Math.floor(x/8),Z=Math.floor(z/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of grid.get((X+a)+','+(Z+b))||[])if(Math.hypot(t.x-x,t.z-z)<d)return true;return false},TL=[],PC=(st.tint||['#4f7f5c','#416f57','#5b8a5a','#3b6655']).map(lin);
  const plant=(x,z,v,s)=>{const t={x,z,y:H(x,z),v,s,ry:r()*6.28,rz:(r()-.5)*.05,c:PC[r()*4|0].clone().multiplyScalar(.85+r()*.4)};TL.push(t);const k=gk(x,z);(grid.get(k)||grid.set(k,[]).get(k)).push(t)};
- {const N=[300,240,170,110][q]||110;for(let i=0,t=0;i<N&&t<N*9;t++){const p=onRoad(),a=r()*6.283,d=5.4+Math.pow(r(),1.5)*24,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<5||Math.hypot(x-L.spawn.x,z-L.spawn.z)<9||!free(x,z,5)||near(x,z,6.4))continue;const s=.72+r()*.55;plant(x,z,r()>.5?1:0,s);solid(x,z,1.35*s);i++}
-  const N2=[560,420,280,170][q]||170;for(let i=0,t=0;i<N2&&t<N2*6;t++){const a=r()*6.283,d=Math.sqrt(r())*255,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,20)||near(x,z,7))continue;const s=.7+r()*.65;plant(x,z,2,s);solid(x,z,1.3*s);i++}
-  const N3=[210,170,120,90][q]||90;for(let i=0;i<N3;i++){const a=i/N3*PI*2+r()*.03,d=258+r()*34,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!inLake(x,z,5))plant(x,z,2,.9+r()*.6)}}
+ if(st.trees){const N=op?0:([300,240,170,110][q]||110)*st.trees;for(let i=0,t=0;i<N&&t<N*9;t++){const p=onRoad(),a=r()*6.283,d=5.4+Math.pow(r(),1.5)*24,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<5||Math.hypot(x-L.spawn.x,z-L.spawn.z)<9||!free(x,z,5)||near(x,z,6.4))continue;const s=.72+r()*.55;plant(x,z,r()>.5?1:0,s);solid(x,z,1.35*s);i++}
+  const N2=([560,420,280,170][q]||170)*st.trees;for(let i=0,t=0;i<N2&&t<N2*6;t++){const a=r()*6.283,d=Math.sqrt(r())*255,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!out(x,z)||!free(x,z,20)||near(x,z,7))continue;const s=.7+r()*.65;plant(x,z,2,s);solid(x,z,1.3*s);i++}
+  const N3=[210,170,120,90][q]||90;for(let i=0;i<N3;i++){const a=i/N3*PI*2+r()*.03,d=258+r()*34,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!inLake(x,z,5)&&!L.W?.sea)plant(x,z,2,.9+r()*.6)}}
  const parts=(v,k)=>[[once('tk'+k,()=>trunk(k)),M.bark()],[once('cr'+v+k,()=>crown([31,57,83][v],k)),M.frond(),M.frondD()]],full=[62,54,42,0][q]??0;
  many(G,TL.filter(t=>t.v<2),v=>parts(v,false),{max:full,cell:36});many(G,TL.filter(t=>t.v<2),v=>parts(v,true),{min:full,max:175,cell:36});many(G,TL.filter(t=>t.v===2),v=>parts(v,true),{max:185,cell:72});
  /* the stone road */
  {const S=[],g=new Map(),busy=(x,z,d)=>{const X=Math.round(x/2),Z=Math.round(z/2);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of g.get((X+a)+','+(Z+b))||[])if(Math.hypot(t.x-x,t.z-z)<d)return true;return false};for(const s of seg){const n=Math.floor(s.l/1.72),nx=-(s.b.z-s.a.z)/s.l,nz=(s.b.x-s.a.x)/s.l;for(let i=0;i<=n;i++)for(const k of[-1,1]){const t=cl((i*1.72+(k>0?.8:0)+(r()-.5)*.3)/s.l),o=k*(.98+(r()-.5)*.3),x=mix(s.a.x,s.b.x,t)+nx*o,z=mix(s.a.z,s.b.z,t)+nz*o,c=.86+r()*.3;if(busy(x,z,1.35))continue;const e=.7,tx=(H(x+e,z)-H(x-e,z))/(2*e),tz=(H(x,z+e)-H(x,z-e))/(2*e),b={x,z,y:H(x,z)-.03,s:.8+r()*.22,ry:r()*6.28,v:r()*3|0,sy:.8+r()*.35,c:new T.Color(c,c,c*1.03)};if(Math.hypot(tx,tz)>.05){b.ry=0;b.rx=Math.atan(tz);b.rz=-Math.atan(tx)}S.push(b);const kk=Math.round(x/2)+','+Math.round(z/2);(g.get(kk)||g.set(kk,[]).get(kk)).push(b)}}
   many(G,S,v=>[[once('sl'+v,()=>slab(11+v*7)),M.slab()]],{cast:false,cell:48,max:115})}
  /* ferns and glowing mushrooms */
- {const F=[],N=[620,430,240,110][q]||110;for(let t=0;t<N*5&&F.length<N;t++){const p=onRoad(),a=r()*6.283,d=3.6+Math.pow(r(),1.4)*26,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<3.5||flat(x,z,.5)||inLake(x,z,2))continue;F.push({x,z,y:H(x,z)-.05,s:.75+r()*.95,ry:r()*6.28,c:lin(['#4f9a4c','#3f8650','#62a650'][r()*3|0]).multiplyScalar(.95+r()*.4)})}many(G,F,()=>[[once('fern',fern),M.frond()]],{cast:false,cell:40,max:[80,70,56,44][q]||44});
+ if(st.trees){const F=[],N=[620,430,240,110][q]||110;for(let t=0;t<N*5&&F.length<N;t++){const p=onRoad(),a=r()*6.283,d=3.6+Math.pow(r(),1.4)*26,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<3.5||flat(x,z,.5)||inLake(x,z,2))continue;F.push({x,z,y:H(x,z)-.05,s:.75+r()*.95,ry:r()*6.28,c:lin((st.fern||['#4f9a4c','#3f8650','#62a650'])[r()*3|0]).multiplyScalar(.95+r()*.4)})}many(G,F,()=>[[once('fern',fern),M.frond()]],{cast:false,cell:40,max:[80,70,56,44][q]||44});
   const U=[],K=[120,90,60,36][q]||36;for(let t=0;t<K*8&&U.length<K;t++){const p=onRoad(),a=r()*6.283,d=3.8+r()*15,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<3.6||flat(x,z,0)||inLake(x,z,1)||U.some(o=>Math.hypot(o.x-x,o.z-z)<4))continue;const s=.7+r()*.9;U.push({x,z,y:H(x,z)-.04,s,ry:r()*6.28});glows.push({x,y:H(x,z)+.4*s,z,s:1.7*s,c:'#1f8fb8'})}many(G,U,()=>[[once('shr',shrooms),M.cap()]],{cast:false,cell:48,max:95})}
  /* light and air */
  fires.forEach(f=>glows.push({x:f.x,y:f.y+.35,z:f.z,s:3.6,c:'#c25a16',f:1}));L.wildGlows=glows;
- if(q<3){const P=[];for(let i=0;i<[56,40,18][q];i++){const p=onRoad(),a=r()*6.283,d=6+r()*26,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;P.push({x,z,y:H(x,z)-1,w:1.6+r()*3.2,h:30+r()*14,r:r()})}G.add(shafts(P))}
+ if(q<3&&st.trees){const P=[];for(let i=0;i<[56,40,18][q]*st.trees;i++){const p=onRoad(),a=r()*6.283,d=6+r()*26,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;P.push({x,z,y:H(x,z)-1,w:1.6+r()*3.2,h:30+r()*14,r:r()})}G.add(shafts(P))}
  {const P=[];for(let i=0;i<[110,80,38,20][q];i++){const p=onRoad(),a=r()*6.283,d=12+r()*34,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(L.pathD(x,z)<8)continue;const h=3+r()*6;P.push({x,z,y:H(x,z)+h*.55,w:12+r()*15,h,r:r()})}if(P.length)G.add(mists(P))}
  if(fires.length)G.add(flames(fires));if(glows.length)G.add(halos(glows));
  const ob=orbs([90,70,40,22][q]||22);ob.material.uniforms.me={value:new T.Vector3()};G.add(ob);
@@ -126,7 +126,8 @@ function shrine(L,g,s,parts,add,solid){parts.forEach(o=>o.visible=false);const D
  fire(L,add,solid,s.x+Math.cos(a)*3.4+Math.sin(a)*1.4,s.z-Math.sin(a)*3.4+Math.cos(a)*1.4)}
 /* wide single blades instead of the soft meadow grass */
 const grass=q=>({geo:once('tuft'+q,()=>tuft([10,8,6,5][q]||5)),mat:far=>M.blade(far)});
-const GC=()=>once('gc',()=>['#4f8a4a','#3d703f','#7aa650'].map(lin));
+let cur='nature';/* the land that is being built */
+const GC=()=>{const k=cur;return once('gc'+k,()=>(STY[k]?.grass||['#4f8a4a','#3d703f','#7aa650']).map(lin))};
 const blade=(x,z,c)=>{const g=GC(),n=.5+.5*Math.sin(x*.13+Math.sin(z*.09)*2);c.copy(g[1]).lerp(g[0],n);if(Math.sin(x*1.7+z*2.3)>.6)c.lerp(g[2],.6)};
-window.nkWild={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,build,portal,shrine,grass,blade,_c:C};
+window.nkWild={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,full,keep,build,portal,shrine,grass,blade,_c:C};
 })();

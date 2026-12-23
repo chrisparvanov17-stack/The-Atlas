@@ -89,7 +89,7 @@ function road(L,r){L.fn=[];if(!X.has('bag'))return;/* the very first walks stay 
    else for(const q of n%2?[1,-1]:[-1,1]){px=x-uz*q*4.6;pz=z+ux*q*4.6;if(clear(px,pz,2)){ok=1;break}}
    if(!ok)continue;const id=L.id+n;n++;last=s;if(got[id])continue;const ry=Math.atan2(x-px,z-pz);
    L.fn.push(k==='gate'?gate(L,id,x,z,Math.atan2(ux,uz)):k==='beast'?beast(L,id,px,pz,ry,B):chest(L,id,px,pz,ry))}run+=d}}
-function bang(g,ch,y,c='#ffd34d'){const s=emS(ch,1.25);s.position.y=y;g.add(s);const h=X.glow(c,3.4);h.position.y=y;g.add(h);return s}
+function bang(g,ch,y,c='#ffd34d'){const s=emS(ch,1.25);s.position.y=y;g.add(s);const h=X.glow(c,X.view?.()?.L?.ld.dusk?2.3:3.4);h.position.y=y;g.add(h);return s}
 function chest(L,id,x,z,ry){const g=new T.Group(),c=X.kit('chest',3.6);if(c)g.add(c);const s=bang(g,'🔒',2.5);at(L,g,x,z,ry);const col={x,z,r:.9};L.col.push(col);return{k:'chest',id,x,z,g,s,y:2.5,col}}
 function beast(L,id,x,z,ry,B){const g=new T.Group(),b=new T.Group();g.add(b);const an=NB.build(B[0],B[1],b);b.scale.setScalar(B[0]==='an_cat'?2:B[0]==='an_fox'?1.7:B[0]==='an_camel'?1.15:1.35);const y=B[0]==='an_camel'?4.6:B[0]==='an_deer'?4.4:2.8,s=bang(g,'💬',y,'#8fd8ff');at(L,g,x,z,ry);const col={x,z,r:.9};L.col.push(col);return{k:'beast',id,x,z,g,s,y,an,B,col,ph:x}}
 const arch=()=>proto('arch',b=>{const st=NS.gmat('#9a9484','stone');for(const s of[-1,1]){b.box(.7,3.9,.7,st,s*2.1,1.9,0);b.box(1,.35,1,st,s*2.1,.15,0)}b.box(5.3,.6,.9,st,0,4.1,0)});

@@ -43,13 +43,13 @@ const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9):268;
 
 /* ---------- light and air ---------- */
 const AIR={
- hub:{sun:[.62,.46,.5],sc:'#ffe0ae',si:2.5,hc:'#a9cdf5',hg:'#5f6240',hi:.8,sky:['#0b52b8','#8cc4f0'],fog:'#9cc6e0',fn:70,ff:390,ex:1.1,sat:1.1,cl:.7},
- geo:{sun:[.5,.72,.44],sc:'#fff0cf',si:1.85,hc:'#bfe4ff',hg:'#8a7d58',hi:.8,sky:['#1c6fc9','#b9e2ee'],fog:'#b4dcea',fn:90,ff:430,ex:1.02,sat:1.12},
+ hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
+ geo:{sun:[-.4,.6,.5],sc:'#b8d2ff',si:1.6,hc:'#7fb0f0',hg:'#33484c',hi:1,sky:['#061338','#3f78bd'],fog:'#295289',fn:34,ff:330,ex:1.3,sat:1.08,cl:.4},
  nature:{sun:[-.5,.62,-.45],sc:'#a9c0ff',si:1.5,hc:'#7d9af0',hg:'#27363a',hi:.95,sky:['#071033','#3f5cb0'],fog:'#263a78',fn:12,ff:185,ex:1.3,sat:1.06,cl:.35},
- bel:{sun:[.83,.24,.42],sc:'#ffb978',si:2.3,hc:'#cfc2dc',hg:'#7a5a3a',hi:1,sky:['#5b5f97','#ffbe85'],fog:'#e2a878',fn:55,ff:320,ex:1.14,sat:.98},
- math:{sun:[-.45,.62,.55],sc:'#dfe2ff',si:1.7,hc:'#a79be0',hg:'#4a3f66',hi:1.15,sky:['#120e33','#6a4cb4'],fog:'#4c3c86',fn:50,ff:300,ex:1.34,sat:1.15,stars:1,cl:.25},
- hist:{sun:[.34,.88,.3],sc:'#fff3dc',si:2,hc:'#cfe0f0',hg:'#a8713c',hi:.75,sky:['#2f82c6','#f4dfae'],fog:'#e6cfa8',fn:80,ff:380,ex:1.04,sat:1.1,cl:.3},
- eng:{sun:[.35,.8,-.45],sc:'#e9f0f2',si:1.45,hc:'#c9d8de',hg:'#54664a',hi:1.35,sky:['#7e95a4','#cdd8da'],fog:'#b9c7c8',fn:26,ff:215,ex:1.2,sat:1.02,cl:1.3}};
+ bel:{sun:[.7,.42,.42],sc:'#ffbd9a',si:1.6,hc:'#8f8ae6',hg:'#4a3438',hi:.95,sky:['#150f3a','#a4566c'],fog:'#4b3766',fn:18,ff:220,ex:1.28,sat:1.06,cl:.4},
+ math:{sun:[-.45,.62,.55],sc:'#c3c2ff',si:1.5,hc:'#8f80ea',hg:'#352c5c',hi:1.05,sky:['#0b0930','#5b41b4'],fog:'#382c80',fn:26,ff:240,ex:1.34,sat:1.12,stars:1,cl:.25},
+ hist:{sun:[-.5,.55,.4],sc:'#c4ccff',si:1.7,hc:'#8c9cea',hg:'#58443c',hi:.95,sky:['#0a0f38','#8a5f92'],fog:'#46406f',fn:40,ff:330,ex:1.28,sat:1.06,cl:.25},
+ eng:{sun:[.35,.6,-.45],sc:'#b6d4ee',si:1.4,hc:'#7da4d8',hg:'#2c4440',hi:1.05,sky:['#08152f','#3f6d90'],fog:'#2a4a66',fn:16,ff:200,ex:1.3,sat:1.04,cl:.6}};
 const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||null;
 
 /* ---------- building parts ---------- */
