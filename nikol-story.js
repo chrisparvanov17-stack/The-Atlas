@@ -2,6 +2,7 @@
    The first one is the grey evening: lantern night on a roof with Искрица, and the figure that takes the colours away.
    The second one is the first light: the first rune gives the village its colours back.
    The third one is the light on the shore: the lighthouse of geography brings a ship home, and a memory wakes up.
+   The fourth one is the tree without a name: the forest gets its light back, and two children plant a tree.
    It only shows things: lessons, rewards and progress stay in nikol-game.js. window.nkStory */
 (()=>{'use strict';
 let T,X,B,S=null;
@@ -29,7 +30,9 @@ function forgetting(){const {limb,blob,merge,noise}=B,o=new T.Group(),b=new T.Gr
  const hem=[];for(let i=0;i<9;i++){const m=X.glow('#9aa3bf',1.9);m.material.opacity=.13;b.add(m);hem.push(m)}
  /* sleeves that hide the hands */
  const arm={};for(const s of[-1,1]){const g=new T.Group();g.position.set(s*.3,H-.34,0);b.add(g);arm[s]=g;add(g,limb([[0,.08,0],[s*.16,-.26,.05],[s*.17,-.66,.13],[s*.1,-1.12,.24]],[.15,.16,.19,.21],{sides:16,seg:18,n:.12,seed:s+3,paint:(x,y,z)=>y<-1.06?c.copy(dark).lerp(a,.3):paint(x,y+H,z)}),M2)}
- return {o,b,hd,arm,U,h:0,go:0,lift:0,tick(dt,t){U.t.value=t;U.go.value+=(this.go-U.go.value)*Math.min(1,dt*2.4);const d=1-U.dis.value;b.position.y=.05+Math.sin(t*1.1)*.05;b.rotation.x=U.go.value*.09;hd.rotation.z=Math.sin(t*.7)*.05;hd.rotation.x=.1+Math.sin(t*.9)*.03;this.h+=(this.lift-this.h)*Math.min(1,dt*3);arm[1].rotation.set(-this.h*1.08+Math.sin(t*.8)*.04,0,-this.h*.2);arm[-1].rotation.x=Math.sin(t*.8+1)*.05;
+ /* a long braid slips out of the hood; it is seen only later in the story */
+ const br=new T.Group();br.visible=false;hd.add(br);{const k=lin('#8d7a63'),k2=lin('#6b5a48'),g=[];for(let i=0;i<8;i++)g.push(blob([.088-i*.005,.1,.075-i*.004],{d:8,n:.12,seed:i,at:[.23+Math.sin(i*1.9)*.022,-.3-i*.135,.27+i*.012],paint:(x,y,z)=>c.copy(k2).lerp(k,cl(.4+Math.sin(y*46+x*22)*.6))}));g.push(blob([.075,.05,.07],{d:6,n:.1,at:[.23,-1.36,.36],paint:()=>c.copy(lin('#5b93ee'))}),blob([.05,.13,.045],{d:6,n:.2,at:[.23,-1.48,.37],paint:()=>c.copy(k)}));add(br,merge(g),M2)}
+ return {o,b,hd,arm,U,br,h:0,go:0,lift:0,tick(dt,t){U.t.value=t;U.go.value+=(this.go-U.go.value)*Math.min(1,dt*2.4);const d=1-U.dis.value;b.position.y=.05+Math.sin(t*1.1)*.05;b.rotation.x=U.go.value*.09;hd.rotation.z=Math.sin(t*.7)*.05;hd.rotation.x=.1+Math.sin(t*.9)*.03;this.h+=(this.lift-this.h)*Math.min(1,dt*3);arm[1].rotation.set(-this.h*1.08+Math.sin(t*.8)*.04,0,-this.h*.2);arm[-1].rotation.x=Math.sin(t*.8+1)*.05;
   night.visible=U.dis.value<.35;mist.forEach((m,i)=>{const q=t*(.5+i*.07)+i*.9;m.position.set(Math.sin(q)*.12,-.03+Math.cos(q*.8)*.17,.27+Math.sin(q*1.3)*.05);m.material.opacity=(.3+.12*Math.sin(q*1.7))*d});
   hem.forEach((m,i)=>{const q=i/9*TAU+t*.12,r=.85+.3*Math.sin(t*.5+i*2);m.position.set(Math.sin(q)*r,.2+.1*Math.sin(t*.8+i),Math.cos(q)*r-.35*U.go.value);m.scale.setScalar(1.9+U.dis.value*3.4);m.material.opacity=(.12+.03*Math.sin(t+i*1.4))*(1+U.dis.value*2.2*(1-U.dis.value)*2)*(U.dis.value>.98?0:1)})}}}
 
@@ -74,7 +77,7 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-width:640px){#nkG .stA{flex-direction:column;align-items:stretch;padding:0 12px;box-sizing:border-box}}
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
-const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка']};
+const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка']};
 function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace(/, \[име\]/,X.name()?', '+X.name():''));e.tx={t,n:0,at:0,who:b.who};el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
  /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
  X.voice(b.t.replace(', [име]',''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
@@ -195,6 +198,69 @@ function posesShore(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,ix=k=>e.B.findIndex(q
  /* and she stands behind you */
  const z=e.z;z.o.visible=back;if(back){e.pt(-8.4,-.4,W);z.o.position.copy(W);z.o.rotation.y=sea;z.go=0;z.lift=0;z.U.dis.value=id==='dont'?seg(u,2.6,4.9):id==='mist'?1-seg(u,.3,1.6):0;z.tick(dt,t);const blink=Math.sin(t*.9)>.985?.1:1;for(const y of e.eyes)y.material.opacity=(1-z.U.dis.value)*.7*blink}
  e.warm.intensity=back?.45:1.1}
+/* ---------- the tree without a name ----------
+   The place itself asks the question first: every small tree has a sign with a child's name, the smallest one has the player's,
+   and the oldest tree has a sign with nothing on it. Two marks on its bark, and small flowers that stay closed. */
+const KIDS=['Ива','Митко','Лора','Груди','Ема','Петър','Яна','Билка'];
+const bed=L=>{const o=L.oldTree,c=o?{x:o.x+(o.dx||0)*10,z:o.z+(o.dz||1)*10,dx:o.dx,dz:o.dz}:L.castle,O=V(c.dx||0,0,c.dz||1).normalize(),Q=V(-O.z,0,O.x),at=(a,b)=>V(c.x+O.x*a+Q.x*b,0,c.z+O.z*a+Q.z*b);return {O,Q,at,mid:at(-10,0)}};
+function signs(list){const W=512,H=128,n=list.length,c=document.createElement('canvas');c.width=W;c.height=H*n;const x=c.getContext('2d');list.forEach((s,i)=>{const y=i*H;x.fillStyle=s.t?'#a87b4c':'#8c7a62';x.fillRect(0,y,W,H);for(let k=0;k<26;k++){x.fillStyle=`rgba(50,28,12,${.05+rnd(k,i+2)*.1})`;x.fillRect(0,y+rnd(k,i+1)*H,W,1+rnd(k,i+4)*3)}x.fillStyle='#4a3420';for(const q of[22,W-22]){x.beginPath();x.arc(q,y+H/2,7,0,7);x.fill()}if(s.t){let z=86;do x.font=`700 ${z}px Philosopher,Georgia,serif`;while(x.measureText(s.t).width>W-90&&(z-=4)>20);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#2b1808';x.fillText(s.t,W/2,y+H/2+4)}});
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;const m=own({map:t,roughness:.95}),w=own({color:lin('#5a3f28'),roughness:1}),o=new T.Group(),post=new T.CylinderGeometry(.05,.065,1.15,6);
+ list.forEach((s,i)=>{const g=new T.Group(),k=s.s||1.3,p=new T.Mesh(post,w),b=new T.Mesh(new T.BoxGeometry(1.15,.3,.06),[w,w,w,w,m,w]),u=b.geometry.attributes.uv;for(let j=16;j<20;j++)u.setY(j,1-(i+1-u.getY(j))/n);p.position.y=.5;b.position.set(0,.98,.06);b.rotation.z=(rnd(i,6)-.5)*.1;p.castShadow=b.castShadow=true;g.add(p,b);g.position.set(s.x,X.H(s.x,s.z),s.z);g.rotation.y=s.r;g.scale.setScalar(k);o.add(g)});return o}
+/* a small blue flower; closed it is a bud, open it is a star with a yellow middle */
+function flowers(at){const {blob,merge}=B,g=[blob([.012,.17,.012],{d:4,n:0,at:[0,.15,0],paint:()=>lin('#4f8a3c')})],pet=lin('#5b93ee'),eye=lin('#ffd65a');for(let i=0;i<5;i++){const q=i/5*TAU;g.push(blob([.062,.014,.062],{d:6,n:0,at:[Math.sin(q)*.075,.335,Math.cos(q)*.075],paint:()=>pet}))}g.push(blob([.032,.022,.032],{d:5,n:0,at:[0,.35,0],paint:()=>eye}));
+ const m=new T.InstancedMesh(merge(g),own({vertexColors:true,roughness:.75,emissive:lin('#2c57a8'),emissiveIntensity:0}),at.length),D=new T.Object3D();m.frustumCulled=false;m.receiveShadow=true;
+ const set=k=>{at.forEach((p,i)=>{const o=io(cl(k*1.6-rnd(i,3)*.6)),s=p.s;D.position.set(p.x,p.y,p.z);D.rotation.set((rnd(i,1)-.5)*.5,rnd(i,2)*TAU,(rnd(i,4)-.5)*.5);D.scale.set(s*mix(.3,1.15,o),s*mix(.72,1.1,o),s*mix(.3,1.15,o));D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.instanceMatrix.needsUpdate=true;m.material.emissiveIntensity=k*.55};set(0);return {m,set}}
+function grove(L,open){if(L.grove){L.grove.set(open?1:0);return L.grove}if(!(L.castle||L.oldTree)||!B)return null;const F=bed(L),g=new T.Group(),{O,Q,at,mid}=F,face=(p,q)=>Math.atan2(q.x-p.x,q.z-p.z),list=[],tr=[];
+ /* four pairs along the road; nobody plants on top of an old tree */
+ KIDS.forEach((n,i)=>{const s=i%2?1:-1;let a=17+(i>>1)*7.5,b=s*(6.4+rnd(i,2)*1.4),p=at(a,b);for(let k=0;k<5&&L.col.some(c=>Math.hypot(p.x-c.x,p.z-c.z)<c.r+1.3);k++){a+=1.5;p=at(a,b)}const old=n==='Билка'?1:0;tr.push({k:old?'oak':i%3?'birch':'oak',x:p.x,z:p.z,y:X.H(p.x,p.z)-.1,s:old?.62:.34+rnd(i,5)*.12});L.col.push({x:p.x,z:p.z,r:.35});const q=at(a+.9,b-s*1.15);list.push({x:q.x,z:q.z,t:n,r:face(q,at(a+7,0))})});
+ const me=X.name(),y=at(9.5,7.6),e=at(1.5,-6.6);if(me){tr.push({k:'birch',x:y.x,z:y.z,y:X.H(y.x,y.z)-.05,s:.17});const q=at(10.6,6.7);list.push({x:q.x,z:q.z,t:me,r:face(q,at(16,0)),s:1.05})}
+ list.push({x:e.x,z:e.z,t:'',r:face(e,at(12,-1)),s:1.8});g.add(window.nkLook.trees(tr,X.q()),signs(list));
+ /* two marks, as high as two children, on the side of the trunk that the road passes */
+ const from=at(4,5.4),dir=mid.clone().sub(from).setY(0).normalize(),R=new T.Raycaster(),big=L.group.children.filter(o=>Math.hypot(o.position.x-mid.x,o.position.z-mid.z)<3),mk=new T.Group(),mt=own({color:lin('#e6c99c'),roughness:.9,emissive:lin('#c99a5a'),emissiveIntensity:.25}),gy=X.H(from.x,from.z);let hit=null;
+ for(const h of[1.02,1.46]){const pts=[];/* a thin line that follows the bark */for(let j=-4;j<=4;j++){const w=j*.055;R.set(V(from.x-dir.z*w,gy+h+Math.abs(j)*.004,from.z+dir.x*w),dir);R.far=16;const q=R.intersectObjects(big,true)[0];if(q)pts.push(q.point.addScaledVector(dir,-.012))}
+  if(!hit)hit=(pts[pts.length>>1]||from.clone().addScaledVector(dir,4).setY(gy+h)).clone();if(pts.length>3)mk.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.021,5),mt))}g.add(mk);
+ const fl=[],n=X.q()>1?60:110;for(let i=0;i<n;i++){const s=rnd(i,7)>.5?1:-1,q=s*(.32+rnd(i,8)*1.5),r=8.6+rnd(i,9)*rnd(i,10)*7,x=mid.x+(O.x*Math.cos(q)+Q.x*Math.sin(q))*r,z=mid.z+(O.z*Math.cos(q)+Q.z*Math.sin(q))*r;fl.push({x,z,y:X.H(x,z)-.02,s:1.05+rnd(i,11)*.7})}const f=flowers(fl);g.add(f.m);f.set(open?1:0);
+ L.group.add(g);return L.grove={g,F,set:f.set,mark:hit,dir,fl,sap:y,empty:e}}
+const TREE=[
+ {id:'dark',len:5.4,on:e=>e.d.querySelector('.stP').classList.add('on'),cam:(e,u)=>{e.sea(21-u*.6,1.9,5);e.see(-8,mix(5,8.5,cl(u/5)),0);e.fov=56}},
+ {id:'green',len:7,on:e=>{snd('name');e.str.on=1;e.str.back=1},cam:(e,u)=>{const k=io(cl(u/6.4));e.sea(mix(9.5,21,k),mix(1.6,4.6,k),mix(4.6,7,k));e.see(mix(-4,-7,k),mix(2.6,8.6,k),0);e.fov=mix(52,64,k)}},
+ {id:'bloom',len:5,cam:(e,u)=>{const f=e.fc;e.P.set(f.x+e.O.x*(2.3-u*.12)+e.Q.x*.8,f.y+.85,f.z+e.O.z*(2.3-u*.12)+e.Q.z*.8);e.K.set(f.x,f.y+.22,f.z);e.fov=38}},
+ {id:'bilka',who:'b',t:'Сини цветенца! Не са цъфтели, откакто бях малка.',len:4.8,cam:(e,u)=>{e.sea(8-u*.05,1.6,-1);e.see(5.1,1.5,-2.5);e.fov=30}},
+ {id:'name',who:'b',t:'Как им беше името? На езика ми е...',len:4.8,cam:(e,u)=>{e.sea(7.4-u*.05,1.6,-1.5);e.see(5.1,1.58,-2.5);e.fov=27}},
+ {id:'mem',who:'g',t:'Дръж го право, батко Бояне!',len:7,cam:(e,u)=>{e.sea(5.7-u*.08+(e.G.cam.aspect<.8?1.5:0),1.3,2.5+u*.09);e.see(1.7,.85,3.55);e.fov=46}},
+ {id:'who',who:'d',t:'Батко... Бояне? Нашият Боян?!',len:4.6,cam:(e,u)=>{e.sea(3.4,1.6,1.9);e.see(6.6,1.45,2.6);e.fov=36}},
+ {id:'touch',len:7.4,cam:(e,u)=>{const m=e.mk,o=e.gd;const f=(e.G.cam.aspect<.8?5.6:4.1)-u*.08;e.P.set(m.x-o.x*2.5+o.z*f,e.gy+1.6,m.z-o.z*2.5-o.x*f);e.K.set(m.x-o.x*.95,e.gy+1.62,m.z-o.z*.95);e.fov=44}},
+ {id:'far',len:5.4,cam:(e,u)=>{const k=io(cl(u/5.4));e.sea(12+k*3,1.7+k*1.2,2.6);e.see(-5,mix(3,17,k),0);e.fov=56}}];
+async function setupTree(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
+ const gr=grove(L,0),F=gr.F;e.grv=gr;e.O=F.O;e.Q=F.Q;gr.set(0);e.pt=(a,c,o)=>{const p=F.at(a,c);o=o||V(0,0,0);return o.set(p.x,X.H(p.x,p.z),p.z)};const y0=e.gy=e.pt(4,0).y;
+ e.sea=(a,b,c)=>{e.pt(a,c,e.P);e.P.y=y0+b;e.nr=G.cam.aspect<.8?1.2:0};e.see=(a,b,c)=>{e.pt(a,c,e.K);e.K.y=y0+b;if(e.nr){const y=e.P.y;e.P.sub(e.K).multiplyScalar(e.nr).add(e.K);e.P.y=y;e.nr=0}};e.ry=a=>Math.atan2(F.O.x,F.O.z)+a;
+ clear(e);e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));
+ e.mk=gr.mark.clone();e.gd=gr.dir;e.fc=gr.fl.reduce((a,b)=>{const q=F.at(-1,5);return Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a});
+ const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('j_flor'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
+ /* the memory is made of blue light */
+ gi.o.scale.multiplyScalar(.7);bo.o.scale.multiplyScalar(.8);e.gm=[];for(const o of[gi.o,bo.o,sap])o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',6);g.add(e.gg);
+ await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
+ e.str=stream();g.add(e.str.o);e.src=[...Array(9)].map((_,i)=>e.pt(6+i*4,(i%2?1:-1)*7));e.top=V(F.mid.x,y0+9,F.mid.z);
+ e.warm=new T.PointLight('#d8ffa0',0,60,1.2);g.add(e.warm);e.pt(3,0,e.warm.position).y+=6;e.near=new T.PointLight('#ffdca8',.7,14,1.6);g.add(e.near);e.pt(7.5,-.5,e.near.position).y+=3;e.cold=new T.PointLight('#7fb0ff',0,14,1.5);g.add(e.cold);e.kr=.01;
+ window.nkSky?.hold?.(.715,'clear');G.scene.add(g);X.ride();posesTree(e,0)}
+function posesTree(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,ix=k=>e.B.findIndex(q=>q.id===k),i=Math.max(0,e.i),u=e.u,t=e.t,W=e.pt(0,0),put=(r,a,c,ry)=>{e.pt(a,c,W);r.o.position.copy(W);r.o.rotation.y=ry;r.mx.update(dt)};
+ for(const o of e.walk)o.visible=false;for(const o of e.G.L.amb||[])o.visible=false;
+ const mc=e.G.me.cur;if(mc&&u>.4&&mc.getEffectiveWeight()<.01)mc.stopFading().setEffectiveWeight(1);
+ if(e.was!==id){e.was=id;for(const r of[e.bi,e.gi,e.bo])X.play(r,'idle')}
+ const tree=e.ry(Math.PI),mem=i===ix('mem'),late=i>=ix('touch');
+ /* the light starts in the trunk and runs through the forest */
+ if(id==='green')e.kr=u<1.4?mix(.5,10,seg(u,0,1.4)):10+Math.pow(u-1.4,2)*7;else if(i>ix('green'))e.kr=Math.max(e.kr,200);
+ e.str.on=id==='green'&&u<4.6?1:0;e.str.tick(dt,e.top,e.src);e.warm.intensity=id==='green'?seg(u,.2,1.6)*1.5*(1-seg(u,4.5,7)*.45):i>1?.8:0;
+ e.grv.set(id==='bloom'?seg(u,.5,3.9):i>ix('bloom')?1:0);
+ /* you, Билка and Искрица under the tree */
+ const M=e.G.me;e.pt(7,.9,W);/* trees between the camera and the hero turn thin, so the unseen hero stands where she stands */if(id==='touch'){W.x=e.mk.x-e.gd.x*1.5;W.z=e.mk.z-e.gd.z*1.5}const turnTo=id==='who'?e.ry(-1.9):mem?e.ry(-2.67):tree;hero(e,W.x,W.y,W.z,turnTo,'idle');/* on a narrow screen the camera of the memory stands where they stand */const slim=mem&&e.G.cam.aspect<.8;M.o.visible=!slim&&(!late||id==='far');
+ put(e.bi,5.1,-2.5,id==='bilka'||id==='name'?turn(tree,e.ry(-.35),id==='name'?1:seg(u,.2,1.3)):tree);e.bi.o.visible=i<ix('mem')||id==='far';
+ const d=e.dr,m=e.dm,n=e.db;d.fly=false;d.mv=false;d.mx.update(dt);e.pt(6.6,2.7,W);d.o.position.copy(W);d.o.rotation.y=id==='who'?turn(e.ry(-2.9),e.ry(2.6),seg(u,0,.7)):mem?e.ry(-2.96):tree;d.o.visible=id!=='touch'&&!slim;const talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length;m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);m.tilt+=((id==='who'?1:0)-m.tilt)*Math.min(1,dt*3);n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.hd.rotation.z=m.tilt*.42;
+ /* two children of light and a very small tree */
+ const s=mem?seg(u,.3,1.6)*(1-seg(u,Math.max(5.6,b.len-1.2),b.len)):0,on=s>.01;for(const o of[e.gi.o,e.bo.o,e.gg,e.sap])o.visible=on;if(on){const x=[1.7,3.6];put(e.gi,x[0]+.1,x[1]+.9,e.ry(Math.PI/2));put(e.bo,x[0],x[1]-.95,e.ry(-Math.PI/2));e.pt(x[0],x[1],W);e.sap.position.copy(W);e.sap.rotation.z=(1-seg(u,1.8,3.6))*.3+Math.sin(u*2.4)*.02;e.gg.position.copy(W);e.gg.position.y+=.9;e.gm.forEach(q=>{q.opacity=s*.5});e.gg.material.opacity=s*.42}
+ /* she comes to the marks on the bark. One of them is hers */
+ const z=e.z,tc=id==='touch';z.o.visible=tc;if(tc){const o=e.gd,x=e.mk.x-o.x*1.12-o.z*.3,y=e.mk.z-o.z*1.12+o.x*.3;z.o.position.set(x,X.H(x,y),y);z.o.rotation.y=turn(Math.atan2(o.x,o.z),Math.atan2(e.P.x-x,e.P.z-y),seg(u,4,5.2)*.8);z.go=0;z.lift=seg(u,1.4,2.8)*(1-seg(u,3.9,4.8))*.5;z.U.dis.value=u<2?1-seg(u,.1,1.3):seg(u,5.4,7.1);z.tick(dt,t);const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl;e.cold.position.copy(z.o.position);e.cold.position.y+=2.2;e.cold.position.x-=o.x*2;e.cold.position.z-=o.z*2}
+ e.cold.intensity=tc?.55*(1-z.U.dis.value*.6):s*1.4;if(mem)e.cold.position.copy(e.gg.position).y+=1.4;e.near.intensity=tc?.25:.7}
 function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!==((SCENES[o.id]||SCENES.grey).land||'hub')||!B){done?.();return}css();const root=X.root(),d=document.createElement('div');d.className='stB';d.innerHTML='<div class="stK" style="opacity:1"></div><u></u><u></u><div class="stP"></div><div class="stN"><b>АТЛАС</b><span>Името, което всички забравиха</span></div><div class="stT"></div><button type="button" class="stW" hidden>👋 Помахай</button><button type="button" class="stS">Пропусни ›</button>';
  /* the words sit above the black */d.append(d.querySelector('.stN'),d.querySelector('.stT'),d.querySelector('.stS'));const def=SCENES[o.id]||SCENES.grey;d.querySelector('.stP').textContent=def.place;root.append(d);root.classList.add('stIn');
  S={d,def,B:def.beats,done,L,G,t:0,i:-1,u:0,age:0,load:1,hid:[],off:[],P:V(0,0,0),K:V(0,0,0),fov:46,wind:1,gr:{on:0,r:0,a:0},lx:0,ly:0,tl:0,black:1,wave:0};X.busy2({key:k=>{if(!S)return;if(k===' '||k==='enter'||k==='e'){if(S.pick){const a=document.activeElement;if(k==='e')S.pick.querySelector('button').click();else if(!S.pick.contains(a))S.pick.querySelector('button').click()}else tap()}},esc:()=>end()});
@@ -286,6 +352,10 @@ const SCENES={
  shore:{land:'geo',place:'Брегът на Компаса',beats:SHORE,setup:setupShore,poses:posesShore,
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.6):b.id==='dont'?seg(e.u,4.4,5.1):b.id==='late'?1-seg(e.u,0,.4):b.id==='mem'?1-seg(e.u,0,.5):0,
   light(e,b,P){P.ex*=1.1},
-  tune:()=>['mist','how','dont'].includes(S.B[S.i]?.id)?'grey':S.i<2?'still':'lantern'}};
-window.nkStory={where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
+  tune:()=>['mist','how','dont'].includes(S.B[S.i]?.id)?'grey':S.i<2?'still':'lantern'},
+ tree:{land:'nature',place:'Старото дърво',beats:TREE,setup:setupTree,poses:posesTree,
+  black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.7):b.id==='mem'?1-seg(e.u,0,.5):b.id==='touch'?1-seg(e.u,0,.5):b.id==='far'?Math.max(1-seg(e.u,0,.4),seg(e.u,4.7,5.3)):0,
+  light(e,b,P){const c=e.top,k=e.kr;P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},
+  tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'}};
+window.nkStory={where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,grove,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
 })();

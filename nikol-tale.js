@@ -2,9 +2,9 @@
    lets Искрица fly along and speak, and holds the words of the people for each chapter. The filmed scenes are in nikol-story.js.
    Saved in g2.tale: old = knew lessons before the story, rv = their short review is done, wave = the first light was seen,
    p = who remembered already, pin = the hairpin was found, ch = chapters finished, d = last day played,
-   c2 = the steps of chapter 2 (see below). window.nkTale */
+   c2, c3 = the steps of chapters 2 and 3 (see below). window.nkTale */
 (()=>{'use strict';
-let T,X,F=null,B=null,Q=[],last=0,wait=0,seen=null,cool=0,day=0;
+let shade=.72,T,X,F=null,B=null,Q=[],last=0,wait=0,seen=null,cool=0,day=0;
 const g=()=>X.g2(),on=()=>!!g().st&&!!g().intro;
 /* made when it is first needed, so players from before the story get it too */
 const t=()=>{const G=g();if(!G.tale){G.tale={old:X.mastered()>=1?1:0,p:{}};X.save()}return G.tale};
@@ -13,12 +13,12 @@ const WHO=['shop','arena','forge'],NAME={shop:['Ива','Ива е забрав�
 const PIN='<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="Сребърна фиба със синьо цвете"><path d="M8 50 44 20" stroke="#8d97a8" stroke-width="6" stroke-linecap="round"/><path d="M9 48 43 19.500" stroke="#eef3fa" stroke-width="2.400" stroke-linecap="round"/><g transform="translate(45 19)"><g fill="#5b93ee" stroke="#2c57a8" stroke-width="1.300"><circle cy="-8.500" r="6"/><circle cx="8.100" cy="-2.600" r="6"/><circle cx="5" cy="6.900" r="6"/><circle cx="-5" cy="6.900" r="6"/><circle cx="-8.100" cy="-2.600" r="6"/></g><circle r="4.200" fill="#ffd65a" stroke="#a87414" stroke-width="1.200"/></g></svg>';
 
 /* ---------- the next step ---------- */
-function goal(){if(act2())return goal2();if(!act())return null;const s=t(),hub=(txt,why,key)=>({txt,why,land:'hub',kind:'npc',key});
+function goal(){if(act2())return goal2();if(act3())return goal3();if(!act())return null;const s=t(),hub=(txt,why,key)=>({txt,why,land:'hub',kind:'npc',key});
  if(!s.wave){if(!ready())return s.old?hub('Отговори на 5 въпроса с Майстор Боян','Сивото покри селото','boyan'):null;return hub('Върни се в селото при Искрица','Руната ти свети','boyan')}
  const w=WHO.find(k=>!s.p[k]);if(w)return hub(`Поговори с ${NAME[w][0]} (${WHO.filter(k=>s.p[k]).length}/3)`,NAME[w][1],w);
  return hub('Покажи фибата на Майстор Боян','Отзад пише „От Боян“','boyan')}
 /* the reason above an ordinary lesson */
-function why(o){if(!on()||!o||o.why)return o;if(o.kind==='shrine'&&!/^📅/.test(o.hint||''))o.why=act2()&&o.land==='geo'?'Парче от картата на Лора':act()&&!t().wave?'За да те познае Искрица':`Върни цветовете: ${X.land(o.land)?.n||''}`;else if(o.kind==='rev')o.why='За да не избледнее наученото';return o}
+function why(o){if(!on()||!o||o.why)return o;if(o.kind==='shrine'&&!/^📅/.test(o.hint||''))o.why=act2()&&o.land==='geo'?'Парче от картата на Лора':act3()&&o.land===WOOD?'Светлина за гората':act()&&!t().wave?'За да те познае Искрица':`Върни цветовете: ${X.land(o.land)?.n||''}`;else if(o.kind==='rev')o.why='За да не избледнее наученото';return o}
 
 /* ---------- people ---------- */
 const BOY='Майстор Боян';
@@ -31,7 +31,7 @@ function review(){const pool=X.known();let i=0;X.quiz({ico:'✨',t:'Светли
 function finish(){const s=t(),G=g();s.ch=1;s.pin=1;if((G.ch||0)<2){G.ch=2;G.chSeen=3}X.save();X.gain(30,70);X.snd('win');X.title('📜 Глава 1: Първата светлина','Завършена · +70 🪙');X.goal();
  say('Видя ли? Той погледна настрани.',4200);say('Имаме време за игра! А когато искаш да продължим, златният лъч ни чака.',9000)}
 /* returns true when the story has something new for this person */
-function person(n){if(act2())return person2(n);if(!act()||!t().wave)return false;if(B&&WHO.includes(n.act)){B.el.remove();B=null}/* the hint did its work */const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
+function person(n){if(act2())return person2(n);if(act3())return person3(n);if(!act()||!t().wave)return false;if(B&&WHO.includes(n.act)){B.el.remove();B=null}/* the hint did its work */const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
  const L={shop:['Сетих се! Продавам отвари!','Цяла сутрин гледах тези шишенца и се чудех за какво са. Благодаря ти!'],arena:['Ръцете ми пак знаят какво да правят!','Грешката не е рана. Грешката е тренировка.'],forge:['Огънят пак гори, и чукът пак е мой!','В чекмеджето на дядо ми намерих поръчка: сребърна фиба със синьо цвете. Платена е, но никой не я е взел.','Отзад пише: „От Боян“.']}[k];
  X.talk(n.ico,n.nm,L,()=>{s.p[k]=1;if(k==='forge'){s.pin=1;X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIN}<span>Взе сребърната фиба</span></div>`,3600)}X.gain(5,10);X.save();X.goal()});return true}
 const sky=()=>{const s=on()&&t();if(!s||s.sky||!s.wave)return null;s.sky=1;X.save();return 'Сивото искаше да закрие и небето. Не му дадох! Аз държа небето, а ти върни земята.'};
@@ -40,11 +40,12 @@ const sky=()=>{const s=on()&&t();if(!s||s.sky||!s.wave)return null;s.sky=1;X.sav
    c2: v = met Вълчо, l = met Лора, rv = the review is done (for players who knew every lesson here), d0 = caves won before the chapter,
    ln = lessons whose sentence was said, a = the first piece of the name, sh = Лора saw it, b = the Shadow fell */
 const SEA='geo',CAVE='d_geo',VAL='Капитан Вълчо',LORA='Картографката Лора',NEVA='Геоложката Нева',GREY='Забравата',DARK='Сянката';
-const VOICED=['Искрица',VAL,LORA,NEVA,GREY];
+const WOOD='nature',ROOT='d_nature',HERB='Баба Билка',PETAR='Горският Петър',EMA='Звездобройката Ема',TREE='Старото дърво';
+const VOICED=['Искрица',VAL,LORA,NEVA,GREY,HERB,PETAR,EMA];
 const act2=()=>on()&&t().ch===1,c2=()=>t().c2||(t().c2={ln:{}});
 const LINE={g14:[VAL,'Земята се върти на изток, затова Слънцето изгрява оттам! Вече знам накъде гледам.'],g15:[NEVA,'Под кората тук е кухо. Чуваш ли? Има пещера!'],g16:[LORA,'Полуостров! Вода от три страни. Нарисувах го, преди да се сетя откъде го знам.'],g20:[LORA,'Фарът е на хълма. Оттам светлината стига най-далече.']};
 const HOUSE='Оцветих картата по височина. На хълма има още една къща, а до нея нищо не пише. Кой е живял там?';
-const PIECE='<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="Буквата а, парче от име"><path d="M12 10 46 6l8 14-3 34-20 5-23-8z" fill="#17325f" stroke="#7db4ff" stroke-width="2.500" stroke-linejoin="round"/><text x="31" y="43" text-anchor="middle" font-family="Philosopher,Georgia,serif" font-weight="700" font-size="34" fill="#eaf3ff">-а</text></svg>';
+const piece=(x,l)=>`<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="${l}, парче от име"><path d="M12 10 46 6l8 14-3 34-20 5-23-8z" fill="#17325f" stroke="#7db4ff" stroke-width="2.500" stroke-linejoin="round"/><text x="31" y="43" text-anchor="middle" font-family="Philosopher,Georgia,serif" font-weight="700" font-size="${x.length>2?29:34}" fill="#eaf3ff">${x}</text></svg>`,PIECE=piece('-а','Буквата а'),PIECE3=piece('-к-','Буквата к');
 /* where the player is in the chapter; every step can also be done early */
 function step2(){const s=c2();if(!s.v)return 'v';if(!s.l)return 'l';if(X.left(SEA))return 'les';if(s.old&&!s.rv)return 'rv';if(!s.a)return 'cave';if(!s.sh)return 'show';return s.b?'end':'boss'}
 function goal2(){const at=(txt,why,kind,key,nm)=>({txt,why,land:SEA,kind,key,nm});switch(step2()){
@@ -73,6 +74,40 @@ function tick2(){const G=X.view(),s=c2(),L=G.L,k=step2(),won=(g().dngAll||{})[CA
  if(k==='boss'){if(!L.boss)X.boss();else if(!L.said2){const p=G.me.o.position,q=L.boss.g.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said2=1;hush();say('Няма карти. Няма пътища. Стой.',4600,DARK)}}}
  if(k==='end'){hush();X.film('shore',()=>{t().ch=2;X.save();if(X.view()!==G)return;X.gain(40,100);X.snd('win');X.title('📜 Глава 2: Светлината на брега','Завършена · +100 🪙');X.goal();cool=1;say('Някой е живял до Боян. А на картата го няма.',5200)})}}
 
+/* ---------- chapter 3: the tree without a name ----------
+   c3: b = met Билка, ln = lessons whose sentence was said, t = stood in front of the empty sign, rv, d0, a, sh, f = as v/rv/d0/a/sh/b in chapter 2 */
+const act3=()=>on()&&t().ch===2,c3=()=>t().c3||(t().c3={ln:{}});
+const LINE3={n17:[[PETAR,'Светлината върви право! Ако сложа огледала, ще я заведа до самата пещера.'],[PETAR,'Светлината стигна и до старото дърво. Виж, две чертички за ръст! Кои ли деца са се мерили там?']],
+ n19:[[EMA,'Осем планети! Преброих ги и всичките са си на мястото.']],
+ n20:[['Искрица','Земята дърпа Луната, но тя лети настрани толкова бързо, че все обикаля!'],['Искрица','Чакай... Аз те питах това! На покрива! Имаше фенери!'],['Искрица','Още малко, и ще си спомня и името. Баничка ли беше?']],
+ n21:[[EMA,'Довечера е пълнолуние. Тогава старото дърво се буди.']]};
+const tell=l=>l.forEach(([w,x])=>say(x,3000+x.length*50,w));
+function step3(){const s=c3();if(!s.b)return 'b';if(X.left(WOOD))return 'les';if(s.old&&!s.rv)return 'rv';if(!s.t)return 'tree';if(!s.a)return 'cave';if(!s.sh)return 'show';return s.f?'end':'boss'}
+function goal3(){const at=(txt,why,kind,key,nm)=>({txt,why,land:WOOD,kind,key,nm});switch(step3()){
+ case 'b':return at('Поговори с Баба Билка','Гората е тъмна и денем','npc','quest',HERB);
+ case 'les':{if(X.due())return null;const l=X.left(WOOD);return at(`Вземи руна ${l.no}: „${l.n}“`,'Светлина за гората','shrine',l.k)}
+ case 'rv':return at('Отговори на 5 въпроса с Баба Билка','Върни светлината','npc','quest',HERB);
+ case 'tree':return at('Виж най-старото дърво','Чие е то?','boss');
+ case 'cave':return at('Влез в Корените на гората','Нещо спи под дървото','cave',ROOT);
+ case 'show':return at('Покажи буквата на Баба Билка','Чие е това име?','npc','quest',HERB);
+ case 'boss':return at('Върни светлината на старото дърво','То не е лошо. То е тъжно','boss');
+ default:return at('Върни се при старото дърво','Нещо цъфти','boss')}}
+function person3(n){const s=c3(),k=step3();if(X.view().L.id!==WOOD||n.act!=='quest')return false;const ok=()=>{X.gain(5,10);X.save();X.goal()};
+ if(!s.b){X.talk(n.ico,n.nm,['Влизай, дете, но внимавай. Тук и денят е тъмен.','За всяко дете садим дърво и му слагаме табелка. Само най-старото няма. Мъчно ми е за него, а не знам защо.'],()=>{s.b=1;s.d0=(g().dngAll||{})[ROOT]||0;for(const q in LINE3)if(X.has(q))s.ln[q]=1;s.old=X.left(WOOD)?0:1;ok();say('В тъмното е спокойно. Никой не те пита нищо.',5600,GREY);if(s.old)review3()});return true}
+ if(k==='rv'){X.talk(n.ico,n.nm,['Пет верни отговора, и в гората ще светне.'],null,[['🌿 Готово, питай!',review3],['Не сега']]);return true}
+ if(k==='show'){X.talk(PIECE3,'Ти',['Бабо Билке, намерих това под корените.'],()=>X.talk(n.ico,n.nm,['Това е наставка. „Тревичка“, „ръчичка“... Така галим малките неща.'],()=>{s.sh=1;ok();say('Значи името е галено. Някой много я е обичал.',5200)}));return true}
+ return false}
+function review3(){const pool=X.known(WOOD);let i=0;X.quiz({ico:'🌿',t:'Светлина за гората',p:'Пет верни отговора връщат светлината',c:'#4f9a4a',need:5,win:'Освети гората',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=c3();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE3.n17[1],...LINE3.n20.slice(1)])}})}
+function rune3(){if(!act3()||!c3().b)return false;const s=c3(),k=Object.keys(LINE3).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();tell(LINE3[k]);return true}
+/* how dark the forest still is: every lesson takes a part of the dark away */
+const dark3=()=>{if(!act3())return 0;const s=c3(),n=Object.keys(LINE3);if(!s.b)return .72;const has=s.old?s.rv?4:1:n.filter(k=>X.has(k)).length;return .22+.5*(1-has/n.length)};
+function tick3(){const G=X.view(),s=c3(),L=G.L,k=step3(),won=(g().dngAll||{})[ROOT]||0;X.follow();
+ if(s.b&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE3}<span>Второ парче от име!<br><small>От съкровището под корените</small></span></div>`,4200);say('Пак една буква. Някой е разпилял цяло име!',4800);X.goal();return}
+ if(L.id!==WOOD)return;const q=L.grove?.empty,p=G.me.o.position;
+ if(s.b&&!s.t&&q&&Math.hypot(p.x-q.x,p.z-q.z)<(k==='tree'?17:9)){s.t=1;X.save();say('Ива, Митко, Лора... Тук всяко дърво си има име.',5000);say('А на тази табелка не пише нищо.',4600);X.goal();return}
+ if(k==='boss'){if(!L.boss)X.boss();else if(!L.said3){const q=L.boss.g.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said3=1;hush();say('Никой... не помни... за кого... раста.',4600,TREE);say('То не е лошо! То е тъжно! Върни му светлината!',4600,HERB)}}}
+ if(k==='end'){hush();X.film('tree',()=>{t().ch=3;X.save();if(X.view()!==G)return;L.grove?.set(1);X.gain(40,100);X.snd('win');X.title('📜 Глава 3: Дървото без име','Завършена · +100 🪙');X.goal();cool=1;say('Две деца, едно дърво. Едното е Боян. А другото?',5600)})}}
+
 /* ---------- Искрица flies along ---------- */
 const flies=()=>on()&&!!t().wave;
 const away=()=>{const G=X.view();return !G?.L||!!G.battleCam||!!G.room||X.away()};
@@ -95,6 +130,8 @@ const RUNE=['Още една светлина! Усещаш ли как сиво
 /* one sentence for a player who comes back on another day */
 function sofar(){const s=t();if(!s.wave)return ready()?'Забравата отнесе цветовете, но в ръцете ти вече свети руна.':'Забравата отнесе цветовете, а Искрица не те познава. Знанието ще върне светлината.';
  if(act2()&&s.c2?.v)return {v:'',l:'Капитан Вълчо не помни къде е домът му, а някой пали фара всяка вечер.',les:'Лора пали фара, но не помни за кого. Всяка руна връща парче от картата ѝ.',rv:'Лора пали фара, но не помни за кого. Картата ѝ е празна.',cave:'Картата на Лора се върна. А под брега Нева чу пещера.',show:'В Морската пещера имаше парче от име: „-а“. Лора ще знае какво е.',boss:'Сянката на Изгубените карти спира светлината на фара.',end:'Сянката падна и лампата на фара свети. Да видим за кого!'}[step2()];
+ if(act3()&&s.c3?.b)return {les:'В Зелената гора и денят е тъмен. Всяка руна връща малко светлина.',rv:'В Зелената гора и денят е тъмен. Баба Билка чака твоите отговори.',tree:'Гората светлее. Само най-старото дърво стои без име.',cave:'Всяко дърво има табелка с име, а най-старото няма. Нещо спи под корените му.',show:'Под корените имаше още едно парче от име: „-к-“. Баба Билка ще знае какво е.',boss:'Старото дърво е станало Сянка от мъка. Върни му светлината!',end:'Сянката падна, а около старото дърво цъфти нещо синьо.'}[step3()];
+ if(s.ch>=3)return 'Дървото цъфна. Две деца са го посадили: момиче и нейният батко Боян.';
  if(s.ch>=2)return 'Корабът се прибра. На старата карта пише „Боян и...“, а другото е изтрито.';
  if(s.ch>=1)return 'Селото свети и Искрица лети с теб. Другите земи още чакат цветовете си.';return s.pin?'Митко намери сребърна фиба с надпис „От Боян“. Време е да питаме Боян.':'Цветовете се върнаха, а Искрица гадае името ти. Хората в селото си спомнят.'}
 function first(){const s=t(),d=X.today();if(s.d===d)return;const back=s.d;s.d=d;X.save();if(back)say(sofar(),7000,'📖 Досега');
@@ -103,21 +140,21 @@ function first(){const s=t(),d=X.today();if(s.d===d)return;const back=s.d;s.d=d;
 function gift(L){const G=g(),d=X.today();if(L.id!=='hub'||!flies())return;G.drg=G.drg||{};if(G.drg.hub===d)return;G.drg.hub=d;X.gain(5,15);X.save();say('Пазех ти подарък за днес: 15 монети!',4200)}
 
 /* ---------- before the first light the village is grey, except around the player ---------- */
-function grey(){const G=X.view(),P=G.post;if(!P)return;const want=act()&&!t().wave&&G.L.id==='hub'&&!away();if(want){const p=G.me.o.position;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:.8,kx:p.x,ky:p.y+1.2,kz:p.z,kr:4.5,sky:.75,all:.6})}else if(P.grey?.tale)P.grey=null}
+function grey(){const G=X.view(),P=G.post;if(!P)return;const want=act()&&!t().wave&&G.L.id==='hub'&&!away();if(want){const p=G.me.o.position;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:.8,kx:p.x,ky:p.y+1.2,kz:p.z,kr:4.5,sky:.75,all:.6})}else if(G.L.id===WOOD&&act3()&&!away()){const a=dark3(),p=G.me.o.position;shade+=(a-shade)*.03;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:shade,kx:p.x,ky:p.y+1.2,kz:p.z,kr:6,sky:.8,all:.6});P.ex*=1-a*.42}else if(P.grey?.tale){P.grey=null;shade=.72}}
 function tick(dt){const G=X.view();if(!G?.L||!on()||X.scene())return;fly(dt);bubble(dt);grey();
  if(G.busy||away()){cool=Math.max(cool,.8);return}cool-=dt;if(cool>0)return;cool=.5;
- if(day!==G.L){day=G.L;first();gift(G.L);nest(G.L);cool=1;return}
+ if(day!==G.L){day=G.L;first();gift(G.L);nest(G.L);if(G.L.id===WOOD)X.grove(t().ch>=3);cool=1;return}
  if(!t().wave&&ready()&&G.L.id==='hub'&&!G.root.querySelector('.gToast')){scene();return}
- const m=X.mastered();if(seen==null)seen=m;else if(m>seen){seen=m;if(!rune2()&&flies())say(RUNE[m%RUNE.length])}
- if(act2())tick2()}
+ const m=X.mastered();if(seen==null)seen=m;else if(m>seen){seen=m;if(!rune2()&&!rune3()&&flies())say(RUNE[m%RUNE.length])}
+ if(act2())tick2();else if(act3())tick3()}
 function scene(){const G=X.view();X.film('light',()=>{const s=t(),q=g();s.wave=1;if((q.ch||0)<1){q.ch=1;q.chSeen=2}X.save();if(X.view()!==G)return;X.gain(20,40);X.lamps();nest(G.L);seen=X.mastered();X.goal();cool=1;say('Да видим кой още си спомня! Ива е ей там.',4600)})}
 
 /* ---------- the story in the hero's book ---------- */
 function book(){if(!on())return '';const s=t(),q=s.c2||{},film=(a,b)=>`<button type="button" class="gB s" data-film="${a}">🎬 ${b}</button>`,
   chap=(i,n)=>`<div><b>${s.ch>=i?'✅':'📜'} Глава ${i}: ${n}</b> · ${s.ch>=i?'Завършена':X.esc(goal()?.txt||(i===1?'Вземи първата си руна':'Преговори урока за днес'))}</div>`,find=(svg,b,p)=>`<div class="tlF">${svg}<div><b>${b}</b><br>${p}</div></div>`;
- return `<h4>📖 Досега</h4><p>${X.esc(sofar())}</p><div class="gLes">${chap(1,'Първата светлина')}${s.ch>=1?chap(2,'Светлината на брега'):''}</div>${s.pin||q.a?'<h4>Находки</h4>':''}${s.pin?find(PIN,'Сребърна фиба','Синьо цвете, а отзад: „От Боян“. Никой не я е взел.'):''}${q.a?find(PIECE,'Парче от име','От Морската пещера.'+(q.sh?' Лора каза, че е окончание.':'')):''}<h4>Гледай пак</h4><p class="tlR">${film('grey','Сивата вечер')} ${s.wave?film('light','Първата светлина'):''} ${s.ch>=2?film('shore','Светлината на брега'):''}</p>`}
+ return `<h4>📖 Досега</h4><p>${X.esc(sofar())}</p><div class="gLes">${chap(1,'Първата светлина')}${s.ch>=1?chap(2,'Светлината на брега'):''}${s.ch>=2?chap(3,'Дървото без име'):''}</div>${s.pin||q.a||s.c3?.a?'<h4>Находки</h4>':''}${s.pin?find(PIN,'Сребърна фиба','Синьо цвете, а отзад: „От Боян“. Никой не я е взел.'):''}${q.a?find(PIECE,'Парче от име','От Морската пещера.'+(q.sh?' Лора каза, че е окончание.':'')):''}${s.c3?.a?find(PIECE3,'Второ парче от име','От Корените на гората.'+(s.c3.sh?' Баба Билка каза, че е наставка.':'')):''}<h4>Гледай пак</h4><p class="tlR">${film('grey','Сивата вечер')} ${s.wave?film('light','Първата светлина'):''} ${s.ch>=2?film('shore','Светлината на брега'):''} ${s.ch>=3?film('tree','Дървото без име'):''}</p>`}
 const CSS=`#nkG .tlB{position:absolute;left:14px;top:92px;z-index:8;max-width:min(330px,calc(100% - 200px));padding:9px 14px 10px;border-radius:6px 18px 18px 18px;background:#fff6e0;color:#3a2212;border:2px solid #e08a4a;box-shadow:0 6px 18px #0006;font-size:16px;line-height:1.32;font-weight:600;pointer-events:none;animation:tlI .3s both}#nkG .tlB b{display:block;font-size:13px;color:#a8481a}#nkG .tlB.tlN{background:#1c1530ee;color:#fff2d6;border-color:#ffd65a}#nkG .tlB.tlN b{color:#ffd65a}
 #nkG.inBat .tlB,#nkG.stIn .tlB,#nkG:has(.gOv) .tlB,#nkG:has(.gTalk) .tlB{display:none}@keyframes tlI{from{opacity:0;transform:translateY(-6px)}}@media (max-height:480px){#nkG .tlB{top:76px;font-size:14px;max-width:300px}}@media (prefers-reduced-motion:reduce){#nkG .tlB{animation:none}}
 #nkG .tlF+.tlF{margin-top:8px}#nkG .tlF{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:#0000000f}#nkG .tlF svg{flex:none}#nkG .tlR{display:flex;gap:8px;flex-wrap:wrap}#nkG .gTalk .pt svg{width:100%;height:100%}`;
-window.nkTale={/* the Shadow comes back for players who beat it before the chapter */wants:id=>!!X&&id===SEA&&act2()&&step2()==='boss',beat(id){if(id===SEA&&act2()&&c2().v){c2().b=1;X.save()}},init(a,x){T=a;X=x;if(!document.getElementById('tlCss')){const s=document.createElement('style');s.id='tlCss';s.textContent=CSS;document.head.append(s)}return this},goal,why,boyan,person,sky,tick,book,holds:act,on,PIN,_t:()=>t(),_f:()=>F,_q:()=>Q,reset(){F=null;B=null;Q=[];day=0;seen=null;cool=2}};
+window.nkTale={/* the Shadow comes back for players who beat it before the chapter */wants:id=>!!X&&id===SEA&&act2()&&step2()==='boss',beat(id){if(id===SEA&&act2()&&c2().v){c2().b=1;X.save()}if(id===WOOD&&act3()&&c3().b){c3().f=1;X.save()}},init(a,x){T=a;X=x;if(!document.getElementById('tlCss')){const s=document.createElement('style');s.id='tlCss';s.textContent=CSS;document.head.append(s)}return this},goal,why,boyan,person,sky,tick,book,holds:act,on,PIN,_t:()=>t(),_f:()=>F,_q:()=>Q,reset(){F=null;B=null;Q=[];day=0;seen=null;cool=2}};
 })();
