@@ -119,12 +119,13 @@ async function setupLight(e){stage(e);const {G,L,o:g}=e;e.kr=1.45;await drake(e)
  /* the same two places as on the grey evening, so this is its answer */
  e.dp.set(-3.4,X.H(-3.4,10.6),10.6);e.fp=V(-3.75,0,13.15);e.fp.y=X.H(e.fp.x,e.fp.z);e.dry=.2;
  cast(e);e.put('shop',8.4,-4.2,4,2,'talk');e.put('forge',8.6,3.6,3,6,'talk');e.put('arena',-3.2,-8.6,3,-4,'talk');e.put('bard',-7.6,-3.4,0,4,'talk');e.put('race',-8.6,2.2,0,-2,'talk');
- clear(e);e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
+ clear(e);/* people who walk about must not step in front of the picture */e.walk=[...(L.folk||[]),...L.npcs].filter(n=>n.g?.o.visible&&!e.ppl.some(q=>q.n===n)).map(n=>n.g.o);e.hid.push(...e.walk);e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
  e.str=stream();g.add(e.str.o);
  /* the rune: a small golden light that the player carries */
  const r=new T.Group(),m=new T.Mesh(new T.OctahedronGeometry(.2),new T.MeshBasicMaterial({color:new T.Color(3,2.1,.7)})),q=X.glow('#ffd27a',2.4),q2=X.glow('#fff1c0',1);m.scale.y=1.5;r.add(q,q2,m);g.add(r);e.rune={r,m,q};e.warm=new T.PointLight('#ffc878',0,16,1.5);g.add(e.warm);
  window.nkSky?.hold?.(.966,'clear');G.scene.add(g);X.ride();posesLight(e,0)}
 function posesLight(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,i=Math.max(0,e.i),u=e.u,t=e.t,m=e.dm,p=e.fp,a=e.dp,n=e.db;
+ for(const o of e.walk)o.visible=o.position.distanceTo(e.G.cam.position)>10&&Math.hypot(o.position.x-p.x,o.position.z-p.z)>6;
  /* the colours grow from the player: slowly over Искрица, then faster over the houses */
  if(id==='wave')e.kr=u<1.6?mix(1.45,6,seg(u,0,1.6)):6+Math.pow(u-1.6,2)*6;else if(i>1)e.kr=Math.max(e.kr,200);
  const lit=e.kr>3.4?1:0;hero(e,p.x,p.y,p.z,id==='town'?Math.PI:Math.atan2(a.x-p.x,a.z-p.z),id==='wave'?null:'idle');if(id==='wave')e.an='';
