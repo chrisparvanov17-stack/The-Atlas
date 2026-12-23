@@ -2,7 +2,7 @@
    assets/voice/bg/<id>. A line that is not fully recorded is read by the device's own voice for that language; a
    Bulgarian sentence with neither stays silent, because a voice of another language would read it wrong. */
 (()=>{
-const DIR='assets/voice/bg/',V='?p=5';/* bump when the recordings change */
+const DIR='assets/voice/bg/',V='?p=6';/* bump when the recordings change */
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 /* ---- the text as it is spoken ---- */
 /* numbers that Bulgarian says as "which one": dates, years, centuries, 3-та */
