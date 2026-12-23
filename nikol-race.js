@@ -38,6 +38,7 @@ const css=`#nkG.racing>*:not(canvas):not(.rcH):not(.gOv):not(.gToastW):not(.gToa
 #nkG .rcM .rcG{position:sticky;bottom:-14px;background:linear-gradient(#fff0,#f7e8c4 18%);padding:12px 0 10px;z-index:1}@media (max-height:500px){#nkG .rcT svg{height:44px}#nkG .rcT button{padding:5px}#nkG .rcT small:not(.r){display:none}#nkG .rcM .rcO{margin:4px 0}}
 #nkG .rcG{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}#nkG .rcG .gB{flex:1 1 170px}#nkG .rcK{font:600 13.5px/1.45 system-ui,sans-serif;opacity:.85;margin:10px 0 0}
 #nkG .rcR{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0}#nkG .rcR td{padding:7px 8px;border-bottom:1px solid #e2d3ad}#nkG .rcR td:last-child{text-align:right;font-variant-numeric:tabular-nums}#nkG .rcR .me{background:#ffe3a0;font-weight:700}
+@media (max-height:500px){#nkG .rcR{font-size:15px;margin:4px 0}#nkG .rcR td{padding:4px 8px}#nkG .rcG{flex-wrap:nowrap;margin-top:8px}#nkG .rcG .gB{flex:1 1 0;padding-left:6px;padding-right:6px;font-size:14px}}
 @media (max-width:560px){#nkG .rcT{grid-template-columns:1fr 1fr}#nkG .rcT small:not(.r){display:none}}`;
 const G2=()=>{const g=X.g2(),q=g.race=g.race||{},d={w:0,n:0,best:{},tr:'coast',lv:0,laps:2,car:null,pt:{}};for(const k in d)if(q[k]===undefined)q[k]=d[k];return q},touch=()=>matchMedia('(pointer:coarse)').matches;
 /* your own cars come first, then the ones that everybody may take. Only the owner sees a personal car in the list */
