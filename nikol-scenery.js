@@ -8,13 +8,13 @@ const LAND={coast:['#5f7a34',.75],forest:['#4c7030',1],autumn:['#9a6a2c',.7],cry
 function setLand(ld){const m=ld.cave?['#55603f',ld.th==='jungle'?.8:.12]:LAND[ld.env]||['#5f7f34',.75];E.moss.value.copy(lin(m[0]));E.amt.value=m[1]}
 
 /* one small tiling picture: r = soft stains, g = fine grit, b = cracks */
-function grit(){if(GR)return GR;const N=256,d=new Uint8Array(N*N*4),r=rng(77);
+function grit(){if(GR)return GR;const N=512,d=new Uint8Array(N*N*4),r=rng(77);
  const lat=n=>{const a=new Float32Array(n*n);for(let i=0;i<a.length;i++)a[i]=r();return(x,y)=>{x*=n;y*=n;const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),q=(p,s)=>a[((s%n+n)%n)*n+((p%n+n)%n)];return(q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v}};
  const A=[4,8,16,32].map(lat),B=[6,13,27].map(lat);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,o=(y*N+x)*4;let s=0,w=.5;for(const f of A){s+=f(u,v)*w;w*=.5}s/=.9375;
   const wx=u+(A[1](u,v)-.5)*.07,wy=v+(A[1](v,u)-.5)*.07;let c=1;for(let k=0;k<3;k++)c=Math.min(c,Math.abs(B[k](wx,wy)-.5)*(9-k*1.5));
   d[o]=Math.max(0,Math.min(255,(s-.5)*2.1*128+128));d[o+1]=r()*255*.55+s*115;d[o+2]=Math.min(1,c)*255;d[o+3]=255}
- GR=new T.DataTexture(d,N,N,T.RGBAFormat);GR.wrapS=GR.wrapT=T.RepeatWrapping;GR.magFilter=T.NearestFilter;GR.minFilter=T.LinearMipmapLinearFilter;GR.generateMipmaps=true;GR.anisotropy=4;GR.needsUpdate=true;return GR}
+ GR=new T.DataTexture(d,N,N,T.RGBAFormat);GR.wrapS=GR.wrapT=T.RepeatWrapping;GR.magFilter=T.LinearFilter;GR.minFilter=T.LinearMipmapLinearFilter;GR.generateMipmaps=true;GR.anisotropy=4;GR.needsUpdate=true;return GR}
 
 /* kinds: stone (cracks, moss), plaster (stains running down), wood (long grain), plain (worn paint) */
 const K={stone:{lo:.46,hi:1.34,cr:.26,ms:1,bump:.9,sc:.085},plaster:{lo:.68,hi:1.2,cr:.18,ms:.35,bump:.4,sc:.07},wood:{lo:.5,hi:1.4,cr:.3,ms:.3,bump:.6,sc:.1},plain:{lo:.62,hi:1.28,cr:.2,ms:.45,bump:.5,sc:.09},sand:{lo:.7,hi:1.22,cr:.35,ms:.7,bump:.7,sc:.07}};
@@ -31,12 +31,12 @@ function grain(m,kind='plain'){const k=K[kind];m.userData.gr=1;E.gr.value=grit()
  vec3 a=texture2D(uGr,q.zy).rgb*gw.x+texture2D(uGr,q.xz).rgb*gw.y+texture2D(uGr,q.xy).rgb*gw.z;
  vec3 q2=q*.23+.37;vec3 b=texture2D(uGr,q2.zy).rgb*gw.x+texture2D(uGr,q2.xz).rgb*gw.y+texture2D(uGr,q2.xy).rgb*gw.z;
  float n=a.r*.45+a.g*.25+b.r*.3;${kind==='plaster'?'float dr=texture2D(uGr,vec2((q.x+q.z)*1.7,q.y*.14)).r;n=mix(n,dr,.4);':''}
- float ck=mix(1.,smoothstep(0.,.5,a.b),${k.cr.toFixed(2)});gHt=(n+a.b*.5)*${k.bump.toFixed(2)};
+ float ck=mix(1.,smoothstep(0.,.5,a.b),${k.cr.toFixed(2)});gHt=(a.r*.5+b.r*.3+a.b*.4)*${k.bump.toFixed(2)};
  diffuseColor.rgb*=mix(${k.lo.toFixed(2)},${k.hi.toFixed(2)},smoothstep(.22,.78,n))*ck;
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.1,.98,.8),b.r*.5);
  float ms=smoothstep(.36,.6,vUp*.66+(b.r-.5)*.8+(a.r-.5)*.5)*uMa*${k.ms.toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb,uMs*mix(.6,1.5,a.g),ms);gHt+=ms*.25;}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 dx=dFdx(vVP),dy=dFdy(vVP);float hx=clamp(dFdx(gHt),-.3,.3)*.16,hy=clamp(dFdy(gHt),-.3,.3)*.16;vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2));}`)};
+ {vec3 dx=dFdx(vVP),dy=dFdy(vVP);float hx=clamp(dFdx(gHt),-.3,.3)*.16,hy=clamp(dFdy(gHt),-.3,.3)*.16;vec3 gR1=cross(dy,normal),gR2=cross(normal,dx);float dt=dot(dx,gR1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*gR1+hy*gR2));}`)};
  m.extensions={derivatives:true};m.customProgramCacheKey=()=>'nkgr'+kind;m.needsUpdate=true;return m}
 /* choose a surface from the color a plain material already has */
 function auto(m){if(m.userData.gr||m.userData.nogr||m.map||m.vertexColors||m.transparent||m.emissiveMap||!m.isMeshStandardMaterial||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')||Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey'))return;
@@ -131,5 +131,5 @@ function water(r,o={}){const m=new T.MeshStandardMaterial({color:lin(o.c||'#2c6f
  float deep=smoothstep(1.,.45,dd);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.5,1.7,1.25),diffuseColor.rgb*.45,deep);diffuseColor.rgb=mix(diffuseColor.rgb,uSk,fz*.75);
  float fo=smoothstep(.93,.965,ed)*(1.-smoothstep(1.02,1.08,ed))*step(.42,texture2D(uGr,w2*2.).g)+smoothstep(.02,.0,abs(ed-.86+.03*sin(uWt*.6)))*.5*step(.5,texture2D(uGr,w2*2.5).g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.85,.9,.88),clamp(fo,0.,.85));diffuseColor.a=mix(.72,.96,max(deep,fz));`)};m.customProgramCacheKey=()=>'nkwt'+(o.id||'');
  const w=new T.Mesh(new T.CircleGeometry(r,64),m);w.rotation.x=-Math.PI/2;w.receiveShadow=true;return w}
-window.nkScenery={init(t,nl){T=t;NL=nl;E.moss.value=new T.Color();return this},E,setLand,grain,gmat,weather,boulder,stones,rockGeo,pagoda,kinds,crystal,column,pyramid,water,join};
+window.nkScenery={grit,init(t,nl){T=t;NL=nl;E.moss.value=new T.Color();return this},E,setLand,grain,gmat,weather,boulder,stones,rockGeo,pagoda,kinds,crystal,column,pyramid,water,join};
 })();

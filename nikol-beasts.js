@@ -33,7 +33,7 @@ function mat(kind,o={}){const key=kind+JSON.stringify(o);if(MT[key])return MT[ke
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOb;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOb=position;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL+`float bs(vec3 p){vec3 q=p*${f};float h=0.;${SURF[kind]}return h;}`)
     .replace('#include <color_fragment>',`#include <color_fragment>\nfloat bsH=bs(vOb);diffuseColor.rgb*=mix(${lo},${hi},bsH);`)
-    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(bsH)*r1+dFdy(bsH)*r2)*${bp};normal=normalize(abs(dt)*normal-gr);}`)};
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),bR1=cross(sy,normal),bR2=cross(normal,sx);float dt=dot(sx,bR1);vec3 gr=sign(dt)*(dFdx(bsH)*bR1+dFdy(bsH)*bR2)*${bp};normal=normalize(abs(dt)*normal-gr);}`)};
   m.customProgramCacheKey=()=>'bst'+kind+f+bp+lo+hi}
  return MT[key]=m}
 

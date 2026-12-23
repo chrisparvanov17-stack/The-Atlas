@@ -43,8 +43,9 @@ const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9):268;
 
 /* ---------- light and air ---------- */
 const AIR={
- geo:{sun:[.5,.72,.44],sc:'#fff0cf',si:1.95,hc:'#bfe4ff',hg:'#8a7d58',hi:.8,sky:['#1c6fc9','#b9e2ee'],fog:'#bfe0e8',fn:80,ff:430,ex:1.18,sat:1.12},
- nature:{sky:['#6f93a0','#d8c28e']},
+ hub:{sun:[.62,.46,.5],sc:'#ffe0ae',si:2.5,hc:'#a9cdf5',hg:'#5f6240',hi:.8,sky:['#0b52b8','#8cc4f0'],fog:'#9cc6e0',fn:70,ff:390,ex:1.1,sat:1.1,cl:.7},
+ geo:{sun:[.5,.72,.44],sc:'#fff0cf',si:1.85,hc:'#bfe4ff',hg:'#8a7d58',hi:.8,sky:['#1c6fc9','#b9e2ee'],fog:'#b4dcea',fn:90,ff:430,ex:1.02,sat:1.12},
+ nature:{sun:[.6,.42,.5],sc:'#ffd79a',si:2.8,hc:'#a9cbd8',hg:'#4f5a34',hi:.95,sky:['#5c93ad','#d9d3a8'],fog:'#a9b794',fn:32,ff:250,ex:1.16,sat:1.04},
  bel:{sun:[.83,.24,.42],sc:'#ffb978',si:2.3,hc:'#cfc2dc',hg:'#7a5a3a',hi:1,sky:['#5b5f97','#ffbe85'],fog:'#e2a878',fn:55,ff:320,ex:1.14,sat:.98},
  math:{sun:[-.45,.62,.55],sc:'#dfe2ff',si:1.7,hc:'#a79be0',hg:'#4a3f66',hi:1.15,sky:['#120e33','#6a4cb4'],fog:'#4c3c86',fn:50,ff:300,ex:1.34,sat:1.15,stars:1,cl:.25},
  hist:{sun:[.34,.88,.3],sc:'#fff3dc',si:2,hc:'#cfe0f0',hg:'#a8713c',hi:.75,sky:['#2f82c6','#f4dfae'],fog:'#e6cfa8',fn:80,ff:380,ex:1.04,sat:1.1,cl:.3},
