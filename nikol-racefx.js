@@ -21,7 +21,7 @@ function post(R,phone){const gl=R.getContext();if(!R.capabilities.isWebGL2||!(gl
   else{c=texture2D(t,v).rgb;if(ca<.001){vec3 n=texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb;vec3 s=c+(c-n*.25)*.35;c=clamp(s,c*.7,c*1.35+.02);}}
   if(ca>.001){vec2 o=d*ca*smoothstep(.2,.9,r);c.r=mix(c.r,texture2D(t,v+o).r,.8);c.b=mix(c.b,texture2D(t,v-o).b,.8);}
   vec3 g=texture2D(b,v).rgb*bl+texture2D(w,v).rgb*bl*.8;
-  if(sun.z>0.){vec2 q=(sun.xy-v)/16.,p=v+q*j;vec3 s=vec3(0.);float k=1.;for(int i=0;i<16;i++){p+=q;s+=texture2D(b,p).rgb*k;k*=.93;}g+=s*.05*sun.z*vec3(1.,.86,.64);}
+  if(sun.z>0.){vec2 q=(sun.xy-v)/16.,p=v+q*j;vec3 s=vec3(0.);float k=1.;for(int i=0;i<16;i++){p+=q;s+=texture2D(b,p).rgb*k;k*=.93;}s*=.022*sun.z;g+=s/(1.+max(s.r,max(s.g,s.b))*1.6)*vec3(1.,.86,.64);}
   c=aces((c+g)*ex);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);
   c+=mix(sh,hi,smoothstep(.08,.7,l));c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),con);
   vec2 q=v-.5;c*=1.-dot(q,q)*vig;c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c+(h1(gl_FragCoord.xy+tm)-.5)/160.,1.);}`,{NS:phone?6:12});
