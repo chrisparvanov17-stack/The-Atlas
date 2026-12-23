@@ -77,7 +77,7 @@ function stage(o){const G=X.G(),R=G.R,own=[],sc=new T.Scene(),cam=new T.Perspect
  /* the page is written anew after every tap, so the hall is told its new place */
  const at=el=>{o.el=el;rf=0;el.addEventListener('pointerdown',dn);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('wheel',wh,{passive:false})};at(o.el);
  function end(){if(S!==me)return;S=null;if(X.G()?.room===me)X.G().room=null;X.G()?.root.classList.remove('inBook');clean(rig?.o);clean(pet);clean(mnt);own.forEach(q=>q.dispose?.());key.shadow.map?.dispose();vw.dispose()}
- const me=S={sc,cam,tick,ex:1.12,sat:1.06,set,act,burst,focus,at,end,hero:()=>rig,face:()=>{home=.32;back=1},yaw:v=>{home=v;back=1;vy=0}};
+ const me=S={sc,cam,tick,ex:1,sat:1.06,set,act,burst,focus,at,end,hero:()=>rig,face:()=>{home=.32;back=1},yaw:v=>{home=v;back=1;vy=0}};
  const G1=X.G();G1.room=me;G1.root.classList.add('inBook');frame(0);return me}
 
 const line='#c99b52',ink='#0f1a22',cream='#f6ead0',mut='#b9b09c';
