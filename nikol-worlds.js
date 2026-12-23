@@ -8,11 +8,14 @@ const ns=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*
 const PI=Math.PI;
 
 /* ---------- ground: base(x,z) is the height away from roads and squares; pts is the road ---------- */
+const head=k=>{const a=PI/2-k*PI*1.32,R=138-10*Math.sin(9);return[Math.cos(a)*R,Math.sin(a)*R]};
 const W={
  /* geography: a bay with a road along the shore, beaches and open sea all around */
  coast:{sea:{r:214,lv:-1.25,soft:30,deep:-9},ease:14,
   base:(x,z,s)=>3.4*ns(x*.02,z*.02,s)+2.6*ns(x*.05,z*.05,s+3)-1.6,
   pts:(n,sd,k)=>Array.from({length:n+1},(_,i)=>{const t=i/n,a=PI/2-k*t*PI*1.32,R=160-22*sm(0,.12,t)-10*Math.sin(t*9);return{x:Math.cos(a)*R,z:Math.sin(a)*R}}),
+  /* a headland at the end of the road: the lighthouse stands on it, the sea comes close behind */
+  lift(x,z,k){const [a,b]=head(k);return 16*sm(80,27,Math.hypot(x-a,z-b))},
   village:k=>({x:k*24,z:6}),cave:k=>({x:k*30,z:-62}),lake:k=>({x:-k*122,z:6,r:52})},
  /* nature: a winding path between big mossy hills */
  forest:{ease:26,base:(x,z,s)=>15*sm(.42,.78,ns(x*.016,z*.016,s))+4*ns(x*.05,z*.05,s+5)-1.4,
@@ -36,15 +39,16 @@ const W={
   village:k=>({x:-k*18,z:56}),cave:k=>({x:k*28,z:-62}),lake:k=>({x:-k*150,z:-34,r:34})}
 };
 const shape=ld=>ld.cave||!ld.sub?null:W[ld.env]||null;
-const edge=(w,x,z)=>{const a=Math.atan2(z,x);return w.sea.r+7*Math.sin(a*3+1)+5*Math.sin(a*7+2.4)+(w.cliff?2.5*Math.sin(a*19):0)};
-const sink=(w,x,z,h)=>{const R=Math.hypot(x,z),e=edge(w,x,z);return R>e?mix(h,w.sea.deep,sm(e,e+w.sea.soft,R)):h};
+const dent=(w,a)=>{if(!w.lift)return 0;const [x,z]=head(w.k),d=Math.atan2(Math.sin(a-Math.atan2(z,x)),Math.cos(a-Math.atan2(z,x)));return Math.exp(-d*d/.075)};
+const edge=(w,x,z)=>{const a=Math.atan2(z,x);return w.sea.r-56*dent(w,a)+7*Math.sin(a*3+1)+5*Math.sin(a*7+2.4)+(w.cliff?2.5*Math.sin(a*19):0)};
+const sink=(w,x,z,h)=>{const R=Math.hypot(x,z),e=edge(w,x,z);return R>e?mix(h,w.sea.deep,sm(e,e+w.sea.soft*(1-.72*dent(w,Math.atan2(z,x))),R)):h};
 /* the farthest she can walk: up to the water */
-const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9):268;
+const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2(z,x))):268;
 
 /* ---------- light and air ---------- */
 const AIR={
  hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
- geo:{sun:[-.4,.6,.5],sc:'#b8d2ff',si:1.6,hc:'#7fb0f0',hg:'#33484c',hi:1,sky:['#061338','#3f78bd'],fog:'#295289',fn:34,ff:330,ex:1.3,sat:1.08,cl:.4},
+ geo:{sun:[.275,.15,-.96],sc:'#ff9a52',si:2.7,hc:'#7f8fd0',hg:'#3c3440',hi:.95,sky:['#14244c','#a8644e'],fog:'#6a5266',fn:30,ff:380,ex:1.25,sat:1.05,cl:.4},
  nature:{sun:[-.5,.62,-.45],sc:'#a9c0ff',si:1.5,hc:'#7d9af0',hg:'#27363a',hi:.95,sky:['#071033','#3f5cb0'],fog:'#263a78',fn:12,ff:185,ex:1.3,sat:1.06,cl:.35},
  bel:{sun:[.7,.42,.42],sc:'#ffbd9a',si:1.6,hc:'#8f8ae6',hg:'#4a3438',hi:.95,sky:['#150f3a','#a4566c'],fog:'#4b3766',fn:18,ff:220,ex:1.28,sat:1.06,cl:.4},
  math:{sun:[-.45,.62,.55],sc:'#c3c2ff',si:1.5,hc:'#8f80ea',hg:'#352c5c',hi:1.05,sky:['#0b0930','#5b41b4'],fog:'#382c80',fn:26,ff:240,ex:1.34,sat:1.12,stars:1,cl:.25},
@@ -142,7 +146,7 @@ const WELCOME={
 
 /* ---------- things that only this land has ---------- */
 function extras(L,ld,add,solid,free,r,Q){const E=ld.env,spot=(d0,d1,cl)=>{for(let t=0;t<70;t++){const a=r()*PI*2,d=d0+r()*(d1-d0),x=Math.cos(a)*d,z=Math.sin(a)*d;if(free(x,z,cl))return{x,z}}return null},one=(k,f)=>{if(!PR[k]){const b=NL.builder();f(b);PR[k]=b.done()}return PR[k].clone(true)};
- if(L.W?.sea){const s=L.W.sea,w=NS.water(640,{shore:4e3,sky:air(ld).sky[1],id:ld.id+'sea',c:E==='coast'?'#2b8fa0':'#3a6470'});w.position.y=s.lv;w.name='sea';L.group.add(w);L.anim.push(dt=>{if(!L.lake)NS.E.t.value+=dt});
+ if(L.W?.sea&&!window.nkEpic?.on(ld)){const s=L.W.sea,w=NS.water(640,{shore:4e3,sky:air(ld).sky[1],id:ld.id+'sea',c:E==='coast'?'#2b8fa0':'#3a6470'});w.position.y=s.lv;w.name='sea';L.group.add(w);L.anim.push(dt=>{if(!L.lake)NS.E.t.value+=dt});
   /* far islands instead of mountains */for(let i=0;i<9;i++){const a=i/9*PI*2+r()*.5,R=330+r()*150,o=NS.boulder?NS.boulder('rock_single_'+'ABCDE'[i%5],26+r()*30,14+r()*20):null;if(o){o.position.set(Math.cos(a)*R,s.lv-3,Math.sin(a)*R);o.rotation.y=r()*6;L.group.add(o)}}
   /* ships on the sea */for(let i=0;i<(Q>1?3:7);i++){const a=r()*7,R=262+r()*70,o=one('ship',b=>{const h=new T.SphereGeometry(1,16,10,0,PI*2,PI/2,PI/2);h.scale(1.7,1.9,4.6);b.add(h,NL.M.plank(),0,1.4,0);b.add(new T.BoxGeometry(3,.16,8),NL.M.plank(),0,1.42,0);b.log(.14,8,0,5.2,.4);b.log(.08,5,0,8,.4,0,0,PI/2);const sl=new T.CylinderGeometry(2.4,2.4,4.6,12,1,true,-.9,1.8);sl.translate(0,0,-1.7);b.add(sl,mt('#f1e6cc','plain',{side:T.DoubleSide}),0,5.6,.6);b.add(new T.BoxGeometry(.05,.6,1.3),mt('#c93a34','plain'),0,9.4,-.2)});const y=s.lv-.5;add(o,Math.cos(a)*R,Math.sin(a)*R,-a,y);const v=(.004+r()*.006)*(i%2?1:-1);let q=a;L.anim.push((dt,t)=>{q+=dt*v;o.position.set(Math.cos(q)*R,y+Math.sin(t*1.2+i)*.18,Math.sin(q)*R);o.rotation.y=-q+(v>0?PI:0);o.rotation.z=Math.sin(t*.9+i)*.05})}}
  if(E==='coast'){/* a pier into the bay and a big compass on the square */

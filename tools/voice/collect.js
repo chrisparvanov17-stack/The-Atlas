@@ -32,6 +32,7 @@ const PLACES=[
  ['nikol-game.js',"if(n.act==='sled')",'\n','Дядо Пешо'],['nikol-game.js',"if(n.act==='arena')",'\n','Треньорът Груди'],['nikol-game.js','function talkBoyan','/* ---------- questions','Майстор Боян'],['nikol-game.js','const CH=[','\nconst chI','Майстор Боян'],
  ['nikol-game.js',"k==='hub'&&g.st?",':ls[','Искрица'],['nikol-game.js','function talkQuest','questTick(true);goal(true)})}',QUEST],['nikol-game.js','function openTrainer','const g2=',TEACH],['nikol-game.js',"talk('🐉',n.nm",'\n',DRAGON],
  ['nikol-giant.js','X.talk(k.i,k.n','\n',GIANT],['nikol-build.js','function talkTo','\n',SETTLE],['nikol-play.js','const HI=','\n','Рашков, Босът'],['nikol-play.js','function talk()','X.talk(ICO','Рашков, Босът'],['nikol-winter.js','function santa','function give','Дядо Коледа'],
+ ['nikol-tale.js','const L={shop:[',']','Търговката Ива'],['nikol-tale.js',"arena:['Ръцете",']','Треньорът Груди'],['nikol-tale.js',"forge:['Огънят",']','Ковачът Митко'],['nikol-tale.js','const sky=','\n','Рашков, Босът'],['nikol-tale.js','const RUNE=[',']','Искрица'],['nikol-tale.js',"X.talk(PIN,'Ти',[",']',''],
  ['nikol-folk.js','function talk(n)','X.talk(n.ico,n.nm,l)',FOLK],...['geo','nature','bel','math','hist','eng','hub'].map((l,i)=>['nikol-game.js',l+":['",']',DRAGON[[1,2,3,4,5,6,0][i]],'const DLINES='])];
 function owners(f,s){const R=[],put=(a,b,w)=>R.push([a,b,[].concat(w)]);
  for(const n of NAMES)for(const m of s.matchAll(RegExp("'"+esc(n)+"'",'g'))){const i=m.index,e=i+m[0].length,pre=s.slice(Math.max(0,i-24),i),post=s.slice(e,e+24);let k;
@@ -42,6 +43,10 @@ function owners(f,s){const R=[],put=(a,b,w)=>R.push([a,b,[].concat(w)]);
   else if(k=post.match(/^,'[^']{1,8}',\s*\[/)){const a=e+k[0].length-1;put(a,end(s,a),n)}
   else if(/^,\[/.test(post))put(e+1,end(s,e+1),n);
   else if(k=post.match(/^,'[^']{1,8}',(?=')/)){const a=e+k[0].length-1;put(a,s.indexOf(']',a),n)}}
+ /* const BOY='Майстор Боян' … talk('🛡️',BOY,[…]) */
+ for(const n of NAMES)for(const c of s.matchAll(RegExp("const (\\w+)='"+esc(n)+"'",'g')))for(const m of s.matchAll(RegExp("talk\\([^,()]*,"+c[1]+',(?=\\[)','g'))){const a=m.index+m[0].length;put(a,end(s,a),n)}
+ /* the small bubbles of the story: say('…') is Искрица */
+ if(f==='nikol-tale.js')for(const m of s.matchAll(/(?<!function )\bsay\(/g))put(m.index+3,end(s,m.index+3),'Искрица');
  for(const [g,a,b,w,after] of PLACES)if(g===f){const i=s.indexOf(a,after?s.indexOf(after):0);if(i<0)throw Error('Not found in '+f+': '+a);put(i,s.indexOf(b,i+a.length),w)}
  /* the narrator reads questions, explanations and what has no face (the castle, the well); messages on the screen are not read */
  const all=/^nikol-(teach|finds)\.js$/.test(f);for(const m of s.matchAll(/\btalk\('/g))put(m.index+4,end(s,m.index+4),'');for(const m of s.matchAll(/(?:const|let) lines=\[/g))put(m.index,end(s,m.index+m[0].length-1),'');
@@ -65,6 +70,7 @@ for(let c=20;c<=45;c+=5)CHANGING.push([BO,`Подаръкът ти за днес
 for(const q of Object.values(Q)){CHANGING.push([q.nm,`Намери ${q.n} ${q.itn} ${q.it}.`]);for(const r of [25,30,40,50,60])CHANGING.push([q.nm,`Ето наградата ти: +${r} 🪙 и опит.`])}
 for(let n=1;n<100;n++)for(const t of [`Ти си на ниво ${n}.`,`Още ${n} и ще летим един до друг.`,`Ниво ${n}!`,`Остават ти ${n} до моето.`])CHANGING.push(['Рашков, Босът',t]);
 for(let n=1;n<=30;n++)CHANGING.push(['Дядо Коледа',`На елхата вече има ${n} ${n===1?'твоя играчка':'твои играчки'}.`]);
+for(const d of ['Утре','Днес'])CHANGING.push(['Искрица',`${d} ти трябва това.`]);
 for(const [a,t] of CHANGING)add(t,a);
 /* the scenes in nikol-story.js: who:'d',t:'…', without the player's name */
 {const ST=read('nikol-story.js'),W=arr('WHO',ST);for(const m of ST.matchAll(/who:'(\w)',t:'([^']+)'/g))add(m[2].replace(', [име]',''),W[m[1]][2])}
