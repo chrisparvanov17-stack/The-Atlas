@@ -4,7 +4,7 @@
 (()=>{'use strict';
 let T=null,X=null,NL=null,NS=null;
 const PI=Math.PI,lin=c=>new T.Color(c).convertSRGBToLinear(),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,on=ld=>!!ld?.dusk,/* what each land takes from the wild: its own old trees or not, a clear space in the middle, colours */STY={nature:{trees:1},hub:{trees:1,open:80,gates:0},/* the coast and the moor: fewer trees, their own things stay */geo:{trees:.24,keep:1,tint:['#4c8478','#3f7268','#5a9080','#376058'],grass:['#4f7f58','#3b6650','#8fa860']},eng:{trees:.6,keep:1,tint:['#4a6f5c','#3c5d54','#587a5c','#33504c'],grass:['#4b7450','#38593f','#7f9660']},bel:{trees:1,tint:['#c8743a','#b4522e','#d49a42','#8f3f34'],fern:['#a8683a','#8a5a30','#b98a40'],grass:['#96743c','#6f5630','#c49a50']}},full=ld=>on(ld)&&!!STY[ld.id]?.trees,keep=ld=>!!STY[ld.id]?.keep,C={},once=(k,f)=>C[k]||(C[k]=f());
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,on=ld=>!!ld?.dusk,/* what each land takes from the wild: its own old trees or not, a clear space in the middle, colours */STY={nature:{trees:1},hub:{trees:1,open:80,gates:0},/* the coast and the moor: fewer trees, their own things stay */geo:{trees:.24,keep:1,tint:['#4c8478','#3f7268','#5a9080','#376058'],grass:['#4f7f58','#3b6650','#8fa860']},eng:{trees:.6,keep:1,tint:['#4a6f5c','#3c5d54','#587a5c','#33504c'],grass:['#4b7450','#38593f','#7f9660']},bel:{trees:1,tint:['#c8743a','#b4522e','#d49a42','#8f3f34'],fern:['#a8683a','#8a5a30','#b98a40'],grass:['#96743c','#6f5630','#c49a50']}},OWN={trees:1,open:62,gates:0},HALL={trees:0,gates:0},sty=ld=>STY[ld.id]||(ld.my?OWN:ld.cave?HALL:{}),full=ld=>on(ld)&&!!sty(ld).trees,keep=ld=>!!sty(ld).keep,C={},once=(k,f)=>C[k]||(C[k]=f());
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 const tile=(cv,srgb)=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.encoding=T.sRGBEncoding;return t};
 const uT={value:0};
@@ -79,13 +79,15 @@ const halos=P=>quads(P.length,(i,a,b)=>{const p=P[i];a.set([p.x,p.y,p.z,p.s],i*4
 const orbs=n=>quads(n,(i,a,b)=>{const q=Math.random();a.set([Math.random()*52,.7+Math.random()*7,Math.random()*52,q>.82?.15+Math.random()*.1:.03+Math.random()*.055],i*4);b.set([Math.random(),Math.random(),0,0],i*4)},'uniform vec3 me;void main(){u=position.xy;r=iB.x;vec3 q=iA.xyz;q.x+=sin(uT*.22+iB.y*30.)*2.;q.z+=cos(uT*.18+iB.x*30.)*2.;q.xz=mod(q.xz-me.xz,52.)-26.+me.xz;q.y+=me.y+sin(uT*.6+iB.x*20.)*.4;vec4 mv=viewMatrix*vec4(q,1.);f=smoothstep(2.,5.,-mv.z)*(1.-smoothstep(20.,27.,distance(q.xz,me.xz)))*(.6+.4*sin(uT*.9+iB.y*40.));mv.xy+=position.xy*iA.w*2.2;gl_Position=projectionMatrix*mv;}','void main(){float d=length(u);float a=smoothstep(.46,.3,d)+.35*pow(max(0.,1.-d),2.);gl_FragColor=vec4(vec3(1.5,1.18,.55),a*f);}',{ro:4});
 
 /* ---------- the land ---------- */
-function build(L,ld,add,solid,free,r,q){cur=ld.id;const G=new T.Group();G.name='wild';L.group.add(G);const st=STY[ld.id]||{},op=st.open||0,out=(x,z)=>!op||Math.hypot(x,z)>op,H=L.H,fires=L.fires=L.fires||[],glows=[],main=L.paths[0]||[];
+function build(L,ld,add,solid,free,r,q){cur=ld.id;const G=new T.Group();G.name='wild';L.group.add(G);const st=sty(ld),op=st.open||0,out=(x,z)=>!op||Math.hypot(x,z)>op,H=L.H,fires=L.fires=L.fires||[],glows=[],main=L.paths[0]||[];
  const seg=[];L.paths.forEach((p,n)=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(l>.1)seg.push({a,b,l,n})}});const tot=seg.reduce((a,s)=>a+s.l,0),onRoad=()=>{let k=r()*tot;for(const s of seg){if(k<s.l)return{x:mix(s.a.x,s.b.x,k/s.l),z:mix(s.a.z,s.b.z,k/s.l)};k-=s.l}return{x:0,z:0}};
  const inLake=(x,z,m)=>L.lake&&Math.hypot(x-L.lake.x,z-L.lake.z)<L.lake.r+m,flat=(x,z,m)=>L.flats.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m);
  /* carved gates over the road, with a fire on each side */
  if(st.gates!==0){let run=0,next=34;for(const s of seg.filter(s=>s.n===0)){while(next<run+s.l){const t=(next-run)/s.l,x=mix(s.a.x,s.b.x,t),z=mix(s.a.z,s.b.z,t),ry=Math.atan2(s.b.x-s.a.x,s.b.z-s.a.z);if(!flat(x,z,1)){const g=gate(6.4,6.6);add(g,x,z,ry,H(x,z)-.1);for(const k of[-1,1]){solid(x+Math.cos(ry)*k*3.95,z-Math.sin(ry)*k*3.95,1);fire(L,add,solid,x+Math.cos(ry)*k*3.3-Math.sin(ry)*2.6,z-Math.sin(ry)*k*3.3-Math.cos(ry)*2.6)}next+=88}else next+=7}run+=s.l}}
  /* fires round the village and before the castle */
  {const near2=(x,z)=>L.col.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r||1)+1.2);if(L.village)for(let i=0;i<5;i++){const a=i*1.257+.5,x=L.village.x+Math.cos(a)*13.5,z=L.village.z+Math.sin(a)*13.5;if(L.pathD(x,z)>2.6&&!near2(x,z))fire(L,add,solid,x,z)}const c=L.castle;if(c&&c.dx!==undefined)for(const [f,s] of[[2,8],[2,-8],[14,6],[14,-6]]){const x=c.x+c.dx*f-c.dz*s,z=c.z+c.dz*f+c.dx*s;if(L.pathD(x,z)>2.6&&!near2(x,z))fire(L,add,solid,x,z)}}
+ /* halls under the ground: a pair of fires in each */
+ if(ld.cave)(L.torch||[]).forEach((p,i)=>{if(i)for(const k of[-1,1])if(L.pathD(p.x+k*7,p.z)>2.6)fire(L,add,solid,p.x+k*7,p.z)});
  /* single fires along the road */
  {let run=0,next=58,k=1;for(const s of seg){while(next<run+s.l){const t=(next-run)/s.l,nx=-(s.b.z-s.a.z)/s.l,nz=(s.b.x-s.a.x)/s.l,x=mix(s.a.x,s.b.x,t)+nx*3.9*k,z=mix(s.a.z,s.b.z,t)+nz*3.9*k;if(!fires.some(f=>Math.hypot(f.x-x,f.z-z)<20)&&L.pathD(x,z)>3.2&&!flat(x,z,-2)){fire(L,add,solid,x,z);k=-k;next+=34}else next+=5}run+=s.l}}
  /* old trees: thick and close by the road, simpler ones behind them in the mist */
@@ -129,5 +131,5 @@ const grass=q=>({geo:once('tuft'+q,()=>tuft([10,8,6,5][q]||5)),mat:far=>M.blade(
 let cur='nature';/* the land that is being built */
 const GC=()=>{const k=cur;return once('gc'+k,()=>(STY[k]?.grass||['#4f8a4a','#3d703f','#7aa650']).map(lin))};
 const blade=(x,z,c)=>{const g=GC(),n=.5+.5*Math.sin(x*.13+Math.sin(z*.09)*2);c.copy(g[1]).lerp(g[0],n);if(Math.sin(x*1.7+z*2.3)>.6)c.lerp(g[2],.6)};
-window.nkWild={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,full,keep,build,portal,shrine,grass,blade,_c:C};
+window.nkWild={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},rock:()=>once('rock',()=>block(3.1,1,3.1,71,.16)),on,full,keep,build,portal,shrine,grass,blade,_c:C};
 })();
