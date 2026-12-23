@@ -131,6 +131,8 @@ async function setup(e){const {G,L}=e,g=new T.Group();e.o=g;const me=G.me.o;e.ba
  const keep=new Set([g,L.group,me,G.sun,G.hemi,G.sun.target,G.cam]);const hide=o=>{if(o&&o.visible){o.visible=false;e.hid.push(o)}};G.scene.children.forEach(o=>{if(!keep.has(o)&&o.type==='Group')hide(o);/* the golden beam is for lessons */if(o.isMesh&&o.position.y>20&&o.visible){hide(o);e.off.push(o)}});L.npcs.forEach(n=>{hide(n.lb);if(n.bang)hide(n.bang);if(['boyan','rashkov','santa','dragon'].includes(n.act)){hide(n.g.o);e.off.push(n.g.o)}});
  /* signs, name plates and portal rings are for playing, not for the story */
  L.group.traverse(o=>{if(o.isSprite&&o.material.map?.image?.width>=300)hide(o)});L.group.children.forEach(o=>{if(Math.hypot(o.position.x+5,o.position.z-15)<2.2)hide(o)});
+ /* nothing else in the sky tonight: no airship in front of the Moon and no second dragon */
+ L.group.children.forEach(o=>{if(o.type==='Group'&&o.position.y>15&&o.visible){hide(o);e.off.push(o)}});
  e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
  window.nkSky?.hold?.(.645,'clear');G.scene.add(g);X.ride();poses(e,0);e.lan.tick(0,0,1)}
 /* the hero is placed here every picture, because the game itself puts them on the ground */
