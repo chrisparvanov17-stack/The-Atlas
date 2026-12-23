@@ -60,7 +60,7 @@ function two(q){const w=X.shuffle(q.a.map((_,i)=>i).filter(i=>i!==q.c))[0],r=Mat
 /* ---------- small helpers ---------- */
 const mat=(c,o)=>NS.gmat(c,'plain',o),wood=c=>NS.gmat(c||'#7a4e2a','wood');
 const bar=(html,x)=>{let e=X.root().querySelector('.fnB');if(!html){e?.remove();return null}if(!e){e=document.createElement('div');e.className='lfRace fnB';X.root().append(e)}e.innerHTML=html+(x?'<button type="button" data-x aria-label="Спри">✕</button>':'');if(x)e.querySelector('[data-x]').onclick=x;return e};
-function speak(t){if(X.g2().voice===0||X.g2().mute||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){if(X.g2().voice===0||X.g2().mute)return;window.nkVoice?.say(t,{lang:'en',rate:.85})}
 const at=(L,o,x,z,ry=0)=>{o.position.set(x,L.H(x,z),z);o.rotation.y=ry;L.group.add(o);return o};
 /* a picture in true colours: the shared one is made for glowing spell effects and looks pale by day */
 const EM={},emS=(ch,z)=>{const s=X.emoS(ch,z),m=s.material;if(!EM[ch]){EM[ch]=m.map.clone();EM[ch].encoding=T.sRGBEncoding;EM[ch].needsUpdate=true}m.map=EM[ch];m.fog=false;return s};

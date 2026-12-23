@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=1799006000"></script>
-<script src="claude-shim.js?v=1799006000"></script>
+<script src="config.js?v=1799008000"></script>
+<script src="claude-shim.js?v=1799008000"></script>
 <style id="atlasWebCss">
 #atlasGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#4b2a8a,#1a1238 70%);font-family:system-ui,sans-serif;color:#fff}
 #atlasGate form{width:min(360px,90vw);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -3721,9 +3721,9 @@ A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
   if(s.t==='try'&&!ok)miss(AV.k,(TRY[AV.k]||[])[s.i]??s.i,ok);if(s.t==='guess'){addXP(5);ok?ding(2):snd(440,.1)}else if(ok){ding(2);if(!AV.tries){addXP(10);pop('+10 XP ⭐')}}else buzz();avDraw();return}
 },true);
 /* ---- read aloud (Bulgarian) and the mistake bank ---- */
-const sayTxt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button,.avMap,.gmBar,.gmHp,.gmTime').forEach(x=>x.remove());c.querySelectorAll('.fxfr').forEach(f=>{const s=f.querySelectorAll('span');f.textContent=' '+s[0].textContent+' върху '+s[1].textContent+' '});c.querySelectorAll('.fxmx').forEach(m=>{const w=m.firstChild?.textContent||'';if(m.firstChild)m.firstChild.textContent='';m.textContent=' '+w+' цяло и '+m.textContent.trim()+' '});return c.textContent.replace(/·/g,' по ').replace(/ : /g,' делено на ').replace(/−/g,' минус ').replace(/=/g,' равно на ').replace(/→/g,' става ').replace(/\s+/g,' ').trim()};
-const say=()=>{try{const s=speechSynthesis;if(s.speaking){s.cancel();return}const el=IN().querySelector('.gmW');if(!el)return;const u=new SpeechSynthesisUtterance(sayTxt(el));u.lang='bg-BG';u.rate=.9;const v=s.getVoices().find(v=>/^bg/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}};
-const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const sayTxt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button,.avMap,.gmBar,.gmHp,.gmTime').forEach(x=>x.remove());c.querySelectorAll('h1,h2,h3,p,li,small,div').forEach(x=>{if(!x.querySelector('h1,h2,h3,p,li,small,div')&&/[^.!?…:,\s]\s*$/.test(x.textContent))x.append('. ')});c.querySelectorAll('.fxfr').forEach(f=>{const s=f.querySelectorAll('span');f.textContent=' '+s[0].textContent+' върху '+s[1].textContent+' '});c.querySelectorAll('.fxmx').forEach(m=>{const w=m.firstChild?.textContent||'';if(m.firstChild)m.firstChild.textContent='';m.textContent=' '+w+' цяло и '+m.textContent.trim()+' '});return c.textContent.replace(/\s+/g,' ').trim()};
+const say=()=>{const v=window.nkVoice;if(!v)return;if(v.speaking()){v.stop();return}const el=IN().querySelector('.gmW');if(el)v.say(sayTxt(el),{rate:.9})};
+const hush=()=>window.nkVoice?.stop();
 const miss=(k,qi,ok)=>{if(qi==null)return;const S=st();S.miss=S.miss||{};const id=k+':'+qi;if(ok)delete S.miss[id];else S.miss[id]=[k,qi];api().save()};
 window.nkFixH=()=>{const n=Object.keys(st().miss||{}).length;return n?`<button class="nkFix" type="button" data-fix="1"><i>🩹</i><span><b>Поправи грешките</b><small>${n} ${n===1?'задача чака':'задачи чакат'} да ги победиш · +15 XP всяка</small></span><em>›</em></button>`:''};
 let FX=null;
@@ -3954,7 +3954,8 @@ A.addEventListener('click',e=>{const b=e.target.closest('[data-lab],[data-labdon
 .bkA{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid #2e9e5b;font-size:16px;line-height:1.45}
 .bkM{display:flex;gap:8px;margin-top:10px}.bkM button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:700}
 </style>
-<script src="nikol-lessons.js?v=1799006000"></script>
+<script src="nikol-voice.js?v=1799008000"></script>
+<script src="nikol-lessons.js?v=1799008000"></script>
 <style id="nkLearnCss">
 .nkBG{position:relative;display:flex;align-items:center;gap:18px;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:24px;overflow:hidden;isolation:isolate;text-align:left;color:#fff;background:radial-gradient(120% 140% at 15% 50%,#7a1f3a,#24081a 55%,#0c0614)}
 .nkBG::before{content:"";position:absolute;z-index:-1;left:-40px;top:50%;width:200px;height:200px;margin-top:-100px;border-radius:50%;background:conic-gradient(from 0deg,#ff5b6e,#f2c14e,#7b4cc9,#2f6fd6,#ff5b6e);filter:blur(6px);opacity:.75;animation:nkSpinP 6s linear infinite}
@@ -4201,7 +4202,7 @@ if(!A.hidden)try{deco()}catch(_){}
 @media(prefers-reduced-motion:reduce){#nkW .wGo,.nkAcad i,.wPortal,.wPortal i,.wPortal b{animation:none}}
 </style>
 <script>/* game 1 is paused; set to true to bring it back */window.atlasGame1=false;document.documentElement.classList.toggle('noG1',!window.atlasGame1)</script>
-<script src="nikol-world.js?v=1799006000"></script>
+<script src="nikol-world.js?v=1799008000"></script>
 <style id="nkQuestCss">
 .nkMenu,.nkSheet{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:14px;background:#0b0618b3;font-family:Inter,system-ui,sans-serif;color:#2a1450}
 .nkMenu .w,.nkSheet .w{position:relative;width:min(720px,100%);max-height:calc(100vh - 28px);overflow:auto;border-radius:26px;background:#fffaf0;box-shadow:0 20px 60px #0009;animation:nkMIn .25s ease-out}
@@ -4258,7 +4259,7 @@ if(!A.hidden)try{deco()}catch(_){}
 #nkW .wRide{position:absolute;right:26px;bottom:146px;width:64px;height:64px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff33;font-size:30px}
 @media(max-width:600px){#nkW .wTop b{font-size:15px}#nkW .wTalk{bottom:10px}#nkW .wTalk>i{font-size:38px}}
 </style>
-<script src="nikol-quest.js?v=1799006000"></script>
+<script src="nikol-quest.js?v=1799008000"></script>
 <style id="nkLiveCss">
 #nkW .wLive{position:absolute;right:14px;top:72px;width:min(320px,calc(100vw - 28px));display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none}
 #nkW .wLive>*{pointer-events:auto}
@@ -4275,7 +4276,7 @@ if(!A.hidden)try{deco()}catch(_){}
 .nkOnline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border-radius:18px;background:#e9fbe9;color:#1d5a2a;font-weight:700}
 .nkOnline span{flex:1;min-width:0}.nkOnline button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2f8f5b;color:#fff;font-weight:800}
 @media(max-width:600px){#nkW .wLive{top:66px;width:calc(100vw - 28px)}#nkW .wLive .em button{width:40px;height:40px;font-size:20px}#nkW .wArr{top:auto;bottom:250px}}
-</style><script src="nikol-live.js?v=1799006000"></script>
+</style><script src="nikol-live.js?v=1799008000"></script>
 <style id="nkDuelCss">
 #nkD{position:fixed;inset:0;z-index:96;background:#1a1033;color:#fff;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #nkD canvas{grid-row:1/3;grid-column:1;width:100%;height:100%;display:block}
@@ -4319,7 +4320,7 @@ if(!A.hidden)try{deco()}catch(_){}
 @media(max-width:600px){#nkD .dCards{grid-template-columns:repeat(2,minmax(0,1fr))}#nkD .dCards button{min-height:104px}#nkD .dOpts button{font-size:15px;min-height:50px}#nkD .dPanel{max-height:62vh;padding:12px}}
 @media(prefers-reduced-motion:reduce){#nkD .dNum{animation:none;opacity:0}}
 </style>
-<script src="nikol-duel.js?v=1799006000"></script>
+<script src="nikol-duel.js?v=1799008000"></script>
 <style id="nkRepCss">
 .nkRepB{display:block;margin:22px auto 0;min-height:48px;padding:0 20px;border:1.5px solid var(--ivory);border-radius:999px;background:none;color:var(--ivory);font-weight:700;font-size:15px}
 .nkRep{position:fixed;inset:0;z-index:97;overflow:auto;padding:16px;background:#0b0618cc}
@@ -4333,9 +4334,9 @@ if(!A.hidden)try{deco()}catch(_){}
 .nkRep .wk{margin:0;padding-left:20px;display:grid;gap:6px}.nkRep .wk li::marker{color:#d33b4e}
 .nkRep .tb{overflow-x:auto}.nkRep table{width:100%;border-collapse:collapse;font-size:15px}.nkRep th,.nkRep td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.nkRep th{font-size:13px;color:var(--soft);font-weight:600}.nkRep tr.no td{color:var(--soft)}
 </style>
-<script src="nikol-sync.js?v=1799006000"></script>
-<script src="nikol-game.js?v=1799006000"></script>
-<script src="kris-table.js?v=1799006000"></script>
+<script src="nikol-sync.js?v=1799008000"></script>
+<script src="nikol-game.js?v=1799008000"></script>
+<script src="kris-table.js?v=1799008000"></script>
 <script>
 /* one-time gift: Nikol starts at level 7 (600 XP) on every device, once */
 try{const k='atlas.nikol',S=JSON.parse(localStorage.getItem(k)||'{}');if(!S.boost7){if((S.xp||0)<600)S.xp=600;S.boost7=1;S.log=S.log||{};S.days=S.days||[];localStorage.setItem(k,JSON.stringify(S));const a=window.nkApi;if(a&&a.who()==='nikol'){const C=a.S();C.xp=Math.max(C.xp||0,S.xp);C.boost7=1;a.save();if(!document.getElementById('nkApp').hidden)a.draw()}}}catch(_){}
@@ -4360,7 +4361,7 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
 }catch(e){}})();
 }
 </script>
-<script src="web.js?v=1799006000"></script>
+<script src="web.js?v=1799008000"></script>
 <style id="rpgCss">
 #nkW .wPlan h4{margin:14px 0 6px;font:800 16px Georgia,serif;color:#6b3a1a}#nkW .plG{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 #nkW .plG button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px 10px 40px;border-radius:12px;border:2px solid #e2cf9e;background:#fffaf0;color:#3a2410;text-align:left;font:600 14px system-ui;cursor:pointer;min-height:56px}
