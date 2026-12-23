@@ -72,9 +72,10 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-width:640px){#nkG .stA{flex-direction:column;align-items:stretch;padding:0 12px;box-sizing:border-box}}
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
-const WHO={d:['Искрица','#ffb27a'],i:['Ива','#ffd98a'],m:['Митко','#ffd98a'],z:['Забравата','#b9c2dc']};
+const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата']};
 function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace(/, \[име\]/,X.name()?', '+X.name():''));e.tx={t,n:0,at:0,who:b.who};el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
- X.voice(t,b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})}
+ /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
+ X.voice(b.t.replace(', [име]',''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
 function letters(n){const x=S.tx;x.n=n;const p=S.d.querySelector('.stT p');if(!p)return;p.textContent=x.t.slice(0,n);if(n<x.t.length){const i=document.createElement('i');i.setAttribute('aria-hidden','true');i.textContent=x.t.slice(n);p.append(i)}}
 const mute=()=>{S.tx=null;S.d.querySelector('.stT').className='stT'};
 function picks(l){const el=document.createElement('div');el.className='stA';l.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();if(!S||!S.pick)return;S.pick=null;S.took=i;el.remove();snd('ok');next()});el.append(b)});S.d.append(el);S.pick=el;setTimeout(()=>el.isConnected&&el.querySelector('button')?.focus({preventScroll:true,focusVisible:false}),60)}
