@@ -51,17 +51,17 @@ function stage(o){const G=X.G(),R=G.R,own=[],sc=new T.Scene(),cam=new T.Perspect
  const turn=new T.Group();turn.position.y=FY;sc.add(turn);
  /* where the camera looks: [height it looks at, how much of the height it shows] */
  const VIEW={full:[1.3,3.55],bust:[2.2,1.25],top:[1.75,1.9],legs:[.95,2.1],feet:[.42,1.25],car:[1.15,4.6]};
- let t=0,yaw=.32,vy=0,rig=null,pet=null,mnt=null,kR='',kP='',kM='',job=0,view='full',vN=VIEW.full.slice(),zoom=1,zN=1,ws=1,drag=null,rect=null,rf=0,fx=9,near=1,drop=0;
+ let t=0,yaw=.32,vy=0,rig=null,pet=null,mnt=null,kR='',kP='',kM='',job=0,view='full',vN=VIEW.full.slice(),zoom=1,zN=1,ws=1,drag=null,rect=null,rf=0,fx=9,near=1,drop=0,home=.32,back=0;
  const clean=q=>{if(!q)return;q.parent?.remove(q);q.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh)m.geometry.dispose()})};
  /* who stands here: hero, clothes, look, pet and ride. Only what changed is built again */
  async function set(q){if(q.pet!==kP){kP=q.pet;clean(pet);pet=q.pet?X.pet(q.pet):null;if(pet){const b=new T.Box3().setFromObject(pet),h=b.max.y-b.min.y;if(h>1.15)pet.scale.multiplyScalar(1.15/h);pet.position.set(-1.12,0,.35);pet.rotation.y=.5;pet.userData.y0=pet.position.y;turn.add(pet);pet.traverse(m=>{if(m.isMesh)m.castShadow=true})}}
   if(q.mount!==kM){kM=q.mount;clean(mnt);mnt=q.mount?X.mount(q.mount):null;if(mnt){const car=!!mnt.userData.car;mnt.userData.y1=car?-FY:.12;mnt.position.set(car?.5:0,mnt.userData.y1,car?-3.3:0);mnt.rotation.y=car?-1.05:0;(car?sc:turn).add(mnt);if(car)mnt.position.y=0}}
   const k=JSON.stringify([q.hero,q.st,q.lk]);if(k===kR)return false;const n=++job,first=!kR;kR=k;const r=await X.rig(q.hero,q.st,q.lk);if(S!==me||n!==job)return false;const old=rig;rig=r;r.o.position.set(0,0,0);r.o.rotation.y=0;turn.add(r.o);r.o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});X.play(r,'idle');r.mx?.update?.(old?.idle||.6);if(old)clean(old.o);if(first)setTimeout(()=>act('ready'),260);return true}
  const act=(k,ts=1)=>{if(S===me&&rig)X.play(rig,k,{once:true,ts})};
- function burst(c='#ffd98a',big=1){fx=0;pm.color=lin(c,1.2);wave.material.color=lin(c,1.3);sv.length=0;for(let i=0;i<SN;i++){const a=Math.random()*PI*2,r=.5+Math.random()*.5;sp.set([Math.cos(a)*r,FY+Math.random()*.4,Math.sin(a)*r],i*3);sv.push([Math.cos(a)*.5*Math.random(),(1.4+Math.random()*2.6)*big,Math.sin(a)*.5*Math.random()])}vy+=2.4*big}
+ function burst(c='#ffd98a',big=1){fx=0;pm.color=lin(c,1.2);wave.material.color=lin(c,1.3);sv.length=0;for(let i=0;i<SN;i++){const a=Math.random()*PI*2,r=.5+Math.random()*.5;sp.set([Math.cos(a)*r,FY+Math.random()*.4,Math.sin(a)*r],i*3);sv.push([Math.cos(a)*.5*Math.random(),(1.4+Math.random()*2.6)*big,Math.sin(a)*.5*Math.random()])}vy+=2.4*big;back=1}
  const focus=(v,z=1)=>{if(v!==view){view=v;ws=1}zN=z};
  function tick(dt){if(!o.el.isConnected)return end();t+=dt;fx+=dt;const U=window.nkLook?.U;if(U){U.cut.value=0;U.snow&&(U.snow.value=0);if(U.cam.value)U.cam.value.copy(cam.position)}
-  if(!drag){vy*=Math.exp(-dt*3.2);yaw+=vy*dt}turn.rotation.y=yaw;if(rig){rig.idle=(rig.idle||0)+dt;rig.mx.update(dt)}
+  if(!drag){vy*=Math.exp(-dt*3.2);yaw+=vy*dt;if(back&&fx>.9)yaw+=(home-yaw)*(1-Math.exp(-dt*2.2))}turn.rotation.y=yaw;if(rig){rig.idle=(rig.idle||0)+dt;rig.mx.update(dt)}
   if(pet){X.petIdle(pet,dt,t)}const y1=mnt?.userData.y1;if(mnt&&!mnt.userData.car){mnt.position.y=y1+Math.sin(t*1.7)*.05;if(rig)rig.o.position.y=.42+Math.sin(t*1.7)*.05}else if(rig)rig.o.position.y=0;
   ring.rotation.z=t*.06;ring.material.opacity=.62+Math.sin(t*1.3)*.14;pool.material.opacity=.8+Math.sin(t*1.3)*.2;
   for(const f of fires){if(f.length<2){f[0].intensity=1.5+Math.sin(t*9.1)*.12+Math.sin(t*14.7)*.1;continue}const [q,x,z,i]=f,p=(t*(.8+i*.13)+i*.37)%1;q.position.set(x+Math.sin(t*3+i*2)*.07,1.62+p*(i<2?.32:.75),z);const s=(i<2?.8:.66)*(1-p*.75)+.12;q.scale.set(s,s*1.25,1);q.material.opacity=Math.min(1,p*5)*(1-p)}
@@ -73,11 +73,11 @@ function stage(o){const G=X.G(),R=G.R,own=[],sc=new T.Scene(),cam=new T.Perspect
  function frame(dt){const el=R.domElement,w=el.clientWidth||1,h=el.clientHeight||1;if(--rf<0||!rect){rf=5;const a=o.el.getBoundingClientRect(),b=el.getBoundingClientRect();if(a.width>40&&a.height>40)rect=[a.left-b.left+a.width/2,a.top-b.top+a.height/2,a.width,a.height]}const r=rect||[w/2,h/2,w,h],v=VIEW[view==='full'&&mnt?.userData.car?'car':view],e=dt?1-Math.exp(-dt*5.5):1;vN[0]+=(v[0]-vN[0])*e;vN[1]+=(v[1]-vN[1])*e;zoom+=(zN*ws-zoom)*e;
   /* a narrow place shows a little more, so that shoulders and wings fit */
   const show=vN[1]*zoom*Math.max(1,.62*r[3]/r[2]),D=9.2,H=show*h/r[3];cam.aspect=w/h;cam.fov=2*Math.atan(H/2/D)*180/PI;const y=vN[0]+FY,tall=view==='full'?.5:.18;cam.position.set(Math.sin(t*.11)*.22,y+tall,D);cam.lookAt(0,y,0);cam.setViewOffset(w,h,w/2-r[0],h/2-r[1]-(o.lift?.()||0),w,h);cam.updateProjectionMatrix()}
- const dn=e=>{if(e.target.closest('button'))return;drag=[e.clientX,yaw,performance.now(),0];try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}},mv=e=>{if(!drag)return;const n=drag[1]+(e.clientX-drag[0])*.011;vy=(n-yaw)*22;yaw=n;drag[3]=Math.max(drag[3],Math.abs(e.clientX-drag[0]))},up=()=>{if(!drag)return;const tap=drag[3]<6&&performance.now()-drag[2]<350;drag=null;if(tap){vy=0;act(['cheer','yes','slash','ready'][Math.random()*4|0])}else vy=Math.max(-7,Math.min(7,vy))},wh=e=>{e.preventDefault();ws=Math.max(.45,Math.min(1.25,ws*(e.deltaY>0?1.1:.9)))};
+ const dn=e=>{if(e.target.closest('button'))return;back=0;drag=[e.clientX,yaw,performance.now(),0];try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}},mv=e=>{if(!drag)return;const n=drag[1]+(e.clientX-drag[0])*.011;vy=(n-yaw)*22;yaw=n;drag[3]=Math.max(drag[3],Math.abs(e.clientX-drag[0]))},up=()=>{if(!drag)return;const tap=drag[3]<6&&performance.now()-drag[2]<350;drag=null;if(tap){vy=0;act(['cheer','yes','slash','ready'][Math.random()*4|0])}else vy=Math.max(-7,Math.min(7,vy))},wh=e=>{e.preventDefault();ws=Math.max(.45,Math.min(1.25,ws*(e.deltaY>0?1.1:.9)))};
  /* the page is written anew after every tap, so the hall is told its new place */
  const at=el=>{o.el=el;rf=0;el.addEventListener('pointerdown',dn);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('wheel',wh,{passive:false})};at(o.el);
  function end(){if(S!==me)return;S=null;if(X.G()?.room===me)X.G().room=null;X.G()?.root.classList.remove('inBook');clean(rig?.o);clean(pet);clean(mnt);own.forEach(q=>q.dispose?.());key.shadow.map?.dispose();vw.dispose()}
- const me=S={sc,cam,tick,ex:1.12,sat:1.06,set,act,burst,focus,at,end,hero:()=>rig,face:()=>{yaw=.32},yaw:v=>{yaw=v;vy=0}};
+ const me=S={sc,cam,tick,ex:1.12,sat:1.06,set,act,burst,focus,at,end,hero:()=>rig,face:()=>{home=.32;back=1},yaw:v=>{home=v;back=1;vy=0}};
  const G1=X.G();G1.room=me;G1.root.classList.add('inBook');frame(0);return me}
 
 const line='#c99b52',ink='#0f1a22',cream='#f6ead0',mut='#b9b09c';
