@@ -120,7 +120,7 @@ const TAU=Math.PI*2,QUIRK={
  cr_slime:(n,g,u,e)=>{g.position.y+=Math.abs(Math.sin(u*TAU))*.4;g.rotation.y=Math.sin(u*TAU)*.5},
  cr_bat:(n,g,u,e)=>{g.rotation.z=Math.sin(u*TAU)*.5;g.position.y+=e*.3},
  cr_golem:(n,g,u,e)=>{n.hd.rotation.y+=Math.sin(u*TAU)*.8;n.a1.rotation.x-=e*1.1;n.a1.rotation.z=e*.25},
- cr_mush:(n,g,u,e)=>{n.cap.rotation.x=Math.sin(u*TAU)*.22;g.rotation.z=Math.sin(u*TAU*2)*.1},
+ cr_mush:(n,g,u,e)=>{n.cap.rotation.x+=Math.sin(u*TAU)*.2;g.rotation.z=Math.sin(u*TAU*2)*.1},
  cr_spider:(n,g,u,e)=>{for(const s of[-1,1])n['g'+s+0].rotation.z+=s*e*(.45+Math.sin(u*40+s)*.12);g.rotation.x=-e*.12},
  cr_wisp:(n,g,u,e)=>{g.rotation.y=u*u*(3-2*u)*TAU;n.lt.position.y+=e*.55},
  cr_crab:(n,g,u,e)=>{for(const d of[-1,1]){n['p'+d].rotation.x-=Math.abs(Math.sin(u*TAU*1.5+d))*.6;n['c'+d].rotation.z+=d*e*.5}g.position.x=Math.sin(u*TAU)*.25},
@@ -129,14 +129,14 @@ const TAU=Math.PI*2,QUIRK={
 const HITS={
  cr_golem:(n,a,h)=>{for(const s of[-1,1]){n['a'+s].rotation.x=-2.5*a+h*.9;n['a'+s].rotation.z=-s*.3*a}},cr_crab:(n,a,h)=>{for(const d of[-1,1]){n['c'+d].rotation.y=-d*a*.5;n['p'+d].rotation.x=-.9*a}},
  cr_spider:(n,a,h)=>{for(const s of[-1,1])for(const i of[0,1])n['g'+s+i].rotation.z+=s*a*.9},cr_dragon:(n,a,h)=>{n.nk.rotation.x-=a*.5-h*.5;n.jw.rotation.x+=.75*Math.max(a,h);for(const s of[-1,1])n['w'+s].rotation.z+=s*a*.7},
- cr_bat:(n,a,h)=>{for(const s of[-1,1])n['w'+s].rotation.z=s*(a*1.1-h*.5)},cr_mush:(n,a,h)=>{n.cap.rotation.x=-a*.4+h*.12},cr_wisp:(n,a,h)=>{for(const s of[-1,1])n['h'+s].position.y+=a*.6;n.ck.scale.multiplyScalar(1+a*.12)}};
+ cr_bat:(n,a,h)=>{for(const s of[-1,1])n['w'+s].rotation.z=s*(a*1.1-h*.5)},cr_mush:(n,a,h)=>{n.cap.rotation.x+=-a*.2+h*.3},cr_wisp:(n,a,h)=>{for(const s of[-1,1])n['h'+s].position.y+=a*.6;n.ck.scale.multiplyScalar(1+a*.12)}};
 const FEEL={/* upper lid, lower lid, frown, mouth */idle:[.12,0,.12,.12],angry:[.28,.15,.62,.3],strike:[.05,.1,.8,1],hurt:[.8,.75,-.35,.75],happy:[.05,.55,-.2,.7],tired:[.52,.1,-.3,.35],sleep:[1,.4,0,.1]};
 function beast(r,b){const n=b.userData.n;if(!n)return r;const g=new T.Group(),o=r.o;o.remove(b);g.add(b);o.add(g);o.children.unshift(o.children.pop());const up=r.mx.update.bind(r.mx),E=[-1,1].map(s=>({s,n:n['ey'+s],b:n['eb'+s],u:n['lu'+s],l:n['ll'+s],g:n['ge'+s]})),Q=QUIRK[r.cre],H=HITS[r.cre],s=r.alive={bl:Math.random()*4,q:3+Math.random()*7,qu:-1,y:0,p:0,gl:1,gy:0,gp:0,L:FEEL.idle.slice(),br:Math.random()*9};
  r.expr=m=>{s.L=(FEEL[m]||FEEL[{cast:'strike',hit:'hurt',cheer:'happy',die:'sleep'}[m]]||FEEL.idle).slice();s.b=0;eyes()};s.b=0;
  function eyes(){const L=s.L,c=clamp(Math.max(L[0],s.b),0,1),lo=Math.max(L[1],s.b*.35);for(const e of E){if(e.b)e.b.rotation.set(-s.p,s.y,0,'YXZ');if(e.u){e.u.rotation.set(-1.05+c*1.35,0,e.s*L[2]*.6,'ZYX')}if(e.l)e.l.rotation.set(1.05-lo*.9,0,0);if(e.g){e.g.scale.y=Math.max(.06,1-c*.85);e.g.rotation.z=e.s*L[2]*.7}}if(n.mo)n.mo.scale.y=.12+.88*L[3]}
  r.mx.update=dt=>{up(dt);const a=r.act,u=r.at,slow=calm()?.4:1;s.br+=dt;
   let sy=1+Math.sin(s.br*2.1)*.012,sz=1;
-  if(a!=='die'){g.position.set(0,0,0);g.rotation.set(0,0,0)}if(n.cap)n.cap.rotation.x=0;if(n.a1&&n['a-1'])n.a1.rotation.z=n['a-1'].rotation.z=0;
+  if(a!=='die'){g.position.set(0,0,0);g.rotation.set(0,0,0)}/* the big cap leans back so the face can be seen from above */if(n.cap){s.cap=(s.cap??-.12)+((r.mood?-.36:-.12)-(s.cap??-.12))*ez(5,dt);n.cap.rotation.x=s.cap}if(n.a1&&n['a-1'])n.a1.rotation.z=n['a-1'].rotation.z=0;
   if(a==='cast'){const wd=clamp(u/.13,0,1)*(1-clamp((u-.13)/.1,0,1)),h=clamp((u-.13)/.1,0,1)*(1-clamp((u-.3)/.28,0,1));sy*=1-wd*.2*slow+h*.12*slow;sz*=1+h*.18*slow;H?.(n,wd,h)}
   else if(a==='hit'){const d=Math.exp(-u*7);sy*=1-Math.cos(u*24)*.24*d*slow;g.rotation.z=Math.sin(u*26)*.12*d*slow}
   /* a small habit now and then, only when nothing is happening */
