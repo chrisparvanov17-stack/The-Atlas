@@ -18,15 +18,24 @@ aS=hemisphereLights[0].skyColor;aG=hemisphereLights[0].groundColor;
 float aF=pow(1.-saturate(dot(aN,aV)),3.);`;
 const KIND={
  /* blood under the skin: the edge of the shadow turns warm */
- skin:{lit:`reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.4;
+ skin:{pos:1,uni:m=>{const F=m.userData.face,h=m.userData.head?1:0;return{uFa:{value:new T.Vector4(F.x+.0015,F.y,F.z,F.r*1.4)},uFb:{value:new T.Vector4(F.m,F.mx,m.userData.fem,h)}}},col:`{vec3 aP=vAl;float aL=dot(diffuseColor.rgb,vec3(.33))/max(.001,dot(diffuse,vec3(.33)));vec3 aB=diffuse*vec3(.80,.50,.335);diffuseColor.rgb=mix(diffuseColor.rgb,aB*clamp(.56+aL*.95,uFb.w>.5?.5:.8,1.12),uFb.w>.5?.74:.88);
+if(uFb.w>.5){float aX=abs(aP.x),aF=smoothstep(.0,.05,aP.z);vec2 aC=(vec2(aX,aP.y)-vec2(.05,uFb.x+.027))/vec2(.021,.016);float aK=exp(-dot(aC,aC))*aF;vec2 aQ=vec2(aP.x,aP.y-(uFb.x+.03))/vec2(.013,.011);aK=max(aK,exp(-dot(aQ,aQ))*smoothstep(.09,.1,aP.z)*.8);aK=max(aK,smoothstep(.079,.092,aX)*.7*step(uFb.x,aP.y));diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.66,.6),aK*.75);
+vec2 aM=vec2(aP.x/(uFb.y*1.05),(aP.y-uFb.x)/(.0072-.0025*abs(aP.x)/uFb.y));float aO=smoothstep(1.15,.7,length(aM))*smoothstep(.06,.075,aP.z);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.93,.62,.56),vec3(.95,.42,.42),uFb.z),aO);
+vec3 aE=vec3(aX,aP.yz)-uFa.xyz;float aD=length(aE)/uFa.w;float aY=smoothstep(-.35,.35,aE.y/uFa.w);diffuseColor.rgb*=1.-.86*smoothstep(1.22,1.05,aD)*mix(.35,1.,aY);diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.68,.64),smoothstep(1.75,1.2,aD)*.6);}}`,lit:`reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.4;
 #if NUM_DIR_LIGHTS>0
-float aD=(dot(aN,directionalLights[0].direction)-.04)/.26;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.85,.2,.1)*directionalLights[0].color*.17*exp(-aD*aD);
+float aD=(dot(aN,directionalLights[0].direction)-.04)/.26;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.85,.2,.1)*directionalLights[0].color*.17*exp(-aD*aD);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.86,.78)*directionalLights[0].color*.085;
+#endif
+`},
+ lid:{lit:`reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.4;
+#if NUM_DIR_LIGHTS>0
+float aD=(dot(aN,directionalLights[0].direction)-.04)/.26;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.85,.2,.1)*directionalLights[0].color*.17*exp(-aD*aD);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.86,.78)*directionalLights[0].color*.085;
 #endif
 `},
  /* fine wear and a soft edge, like felt and velvet */
  cloth:{noise:1,col:`float aW=alN(vAl*22.)*.6+alN(vAl*70.)*.4;diffuseColor.rgb*=.84+.32*aW;`,lit:`reflectedLight.directDiffuse+=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),.25)*aS*aF*.75;`},
- dyed:{lit:`reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.6;`},
- hair:{lit:`float aH=1.-abs(dot(aN,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))-.38);reflectedLight.directSpecular+=(diffuseColor.rgb*.8+.03)*aS*pow(saturate(aH),14.)*.7;reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.7;`},
+ /* painted cloth: a fine weave close up, cool and deep near the ground, warm and light at the shoulders */
+ dyed:{noise:1,col:`{vec3 aP=vAl;float aW=alN(aP*26.)*.6+alN(aP*64.)*.4;vec2 aT=vec2(aP.x+aP.z,aP.y)*620.;float aZ=1.-smoothstep(.25,1.1,fwidth(aT.y)+fwidth(aT.x)*.5);diffuseColor.rgb*=(.88+.24*aW)*(1.+.07*sin(aT.x)*sin(aT.y)*aZ)*mix(vec3(.66,.66,.8),vec3(1.1,1.07,1.02),smoothstep(-.1,1.35,aP.y));}`,lit:`reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.6;`},
+ hair:{noise:1,col:`{vec3 aP=vAl;float aA=atan(aP.x,aP.z+.02);float aW=alN(vec3(aA*24.,aP.y*7.,1.))*.6+alN(vec3(aA*60.,aP.y*10.,4.))*.4;diffuseColor.rgb*=.62+.76*aW;}`,lit:`float aH=1.-abs(dot(aN,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))-.38);reflectedLight.directSpecular+=(diffuseColor.rgb*.8+.03)*aS*pow(saturate(aH),14.)*.7;reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*.7;`},
  /* sky above, ground below and a bright line between them; brushed and worn */
  metal:{noise:1,col:`float aW=alN(vAl*vec3(120.,30.,120.)),aW2=alN(vAl*13.);diffuseColor.rgb*=.5+.08*aW+.2*aW2;`,rgh:`roughnessFactor=clamp(roughnessFactor+(aW-.5)*.12+(aW2-.5)*.25,.1,1.);`,lit:`float aU=dot(reflect(-aV,aN),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));vec3 aR=mix(aG*.55,aS*1.25,smoothstep(-.2,.75,aU))+aS*.9*exp(-(aU-.12)*(aU-.12)*60.);reflectedLight.indirectSpecular+=aR*mix(diffuseColor.rgb,vec3(1.),aF*.6)*metalnessFactor*(1.05-roughnessFactor*.6);`},
  beast:{lit:`reflectedLight.directDiffuse+=(diffuseColor.rgb*.8+.05)*aS*aF*.8;`},
@@ -38,8 +47,8 @@ reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.3*pow
 `},
  ghost:{lit:`diffuseColor.a*=mix(.55,1.5,saturate(aF*1.6));reflectedLight.directDiffuse+=diffuseColor.rgb*aS*aF*1.2;`}};
 function surf(m,kind){const K=KIND[kind];if(!K||m.userData.al)return m;m.userData.al=kind;const pv=own(m,'onBeforeCompile')?m.onBeforeCompile:null,pk=own(m,'customProgramCacheKey')?m.customProgramCacheKey():'';
- m.onBeforeCompile=function(s,R){pv?.call(m,s,R);if(K.noise)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAl=position;');
-  let f=s.fragmentShader;if(K.noise)f=f.replace('#include <common>','#include <common>\n'+NOISE);if(K.col)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+K.col);if(K.rgh)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+K.rgh);
+ m.onBeforeCompile=function(s,R){pv?.call(m,s,R);if(K.uni){const u=K.uni(m);Object.assign(s.uniforms,u)}if(K.noise||K.pos)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAl=position;');
+  let f=s.fragmentShader;if(K.noise)f=f.replace('#include <common>','#include <common>\n'+NOISE);if(K.pos)f=f.replace('#include <common>','#include <common>\nvarying vec3 vAl;uniform vec4 uFa,uFb;');if(K.col)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+K.col);if(K.rgh)f=f.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+K.rgh);
   s.fragmentShader=f.replace('#include <lights_fragment_end>',LIT+K.lit+'}')};
  m.customProgramCacheKey=()=>'al'+kind+pk;return m}
 /* the pieces built in the workshop: shiny things are metal, dull things are cloth */
@@ -62,7 +71,7 @@ function wave(S,mesh,kind,top,len){if(!mesh)return mesh;const d=y=>clamp((top-y)
 function smooth(g,low){if(g._sm)return;g._sm=1;const p=g.attributes.position,o=g.attributes.normal,q8=o.array.BYTES_PER_ELEMENT,sc=o.normalized?(q8===1?127:32767):1,n=new T.BufferAttribute(new Float32Array(p.count*3),3),ix=g.index.array,id=new Int32Array(p.count),M=new Map(),v=[AX(),AX(),AX()],e=AX(),f=AX();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(q=>Math.round(q*2e4)).join();if(!M.has(k))M.set(k,M.size);id[i]=M.get(k)}
  let N=Array.from({length:M.size},AX);const nb=N.map(()=>new Set());for(let i=0;i<ix.length;i+=3){for(let k=0;k<3;k++)v[k].fromBufferAttribute(p,ix[i+k]);f.crossVectors(e.subVectors(v[1],v[0]).clone(),AX().subVectors(v[2],v[0])).normalize();for(let k=0;k<3;k++){const a=v[k],b=AX().subVectors(v[(k+1)%3],a),c=AX().subVectors(v[(k+2)%3],a),w=b.lengthSq()&&c.lengthSq()?b.angleTo(c):0;N[id[ix[i+k]]].addScaledVector(f,w);nb[id[ix[i+k]]].add(id[ix[i+(k+1)%3]]).add(id[ix[i+(k+2)%3]])}}
  N.forEach(q=>q.normalize());N=N.map((q,i)=>{const r=q.clone();nb[i].forEach(j=>{if(N[j].dot(q)>.5)r.addScaledVector(N[j],.3)});return r.normalize()});for(let i=0;i<p.count;i++)if(p.getY(i)>low)n.setXYZ(i,...N[id[i]].toArray());else n.setXYZ(i,o.getX(i)/sc,o.getY(i)/sc,o.getZ(i)/sc);g.setAttribute('normal',n)}
-const MOUTH={m:{y:1.6247,x:.0245},f:{y:1.583,x:.0225}};
+const MOUTH={m:{y:1.6247,x:.0245},f:{y:1.583,x:.0225}};/* the same points as in nikol-style.js */
 function face(root,b,S){const get=n=>root.getObjectByName(n),hd=get('Skin_Head'),ey=get('Eyes'),br=get('Brows');if(!hd||!ey)return null;const M=MOUTH[b],F={};
  /* the small dents in the skin picture look like dirt on a face, so they are softer there */
  hd.material=hd.material.userData._mt||hd.material;
@@ -78,12 +87,12 @@ function face(root,b,S){const get=n=>root.getObjectByName(n),hd=get('Skin_Head')
  hd.material.normalScale.set(.3,.3);
  smooth(hd.geometry,M.y-.07);
  F.eye=shapes(ey,[(x,y,z)=>[z-cz,0,-(x-Math.sign(x)*cx)],(x,y,z)=>[0,z-cz,-(y-cy)]]);
- if(br)br.castShadow=false;if(br)F.brow=shapes(br,[(x,y,z)=>[0,.0075,.0004],(x,y,z)=>{const t=clamp(1-(Math.abs(x)-.008)/.05,0,1);return[-Math.sign(x)*t*.003,-t*.0085+(1-t)*.003,t*.0012]}]);
+ if(br)br.castShadow=false;if(br){const lash=(x,y,z)=>y-cy<.0128;F.brow=shapes(br,[(x,y,z)=>lash(x,y,z)?null:[0,.0075,.0004],(x,y,z)=>{if(lash(x,y,z))return null;const t=clamp(1-(Math.abs(x)-.008)/.05,0,1);return[-Math.sign(x)*t*.003,-t*.0085+(1-t)*.003,t*.0012]}]);}
  /* the eyelids: two thin half shells that turn over the eyes together */
  const key='_lid';let g=hd.geometry[key];if(!g){const P=[],N=[],U=[],C=[],I=[],R=r*1.07,p=hd.geometry.attributes.position,uv=hd.geometry.attributes.uv;let bi=0,bd=9;for(let i=0;i<p.count;i++){const d=Math.hypot(p.getX(i)-.02,p.getY(i)-(cy+.034),p.getZ(i)-.09);if(d<bd){bd=d;bi=i}}const u=uv.getX(bi),v=uv.getY(bi);
   for(const s of[-1,1]){const o=P.length/3,A=18,H=7;for(let j=0;j<=H;j++)for(let i=0;i<=A;i++){const t=j/H*Math.PI/2,a=i/A*Math.PI*2,x=Math.sin(t)*Math.sin(a),y=Math.cos(t),z=Math.sin(t)*Math.cos(a);P.push(s*cx+x*R,y*R,z*R);N.push(x,y,z);U.push(u,v);const e=j===H?.16:1;C.push(e,e*.92,e*.9)}for(let j=0;j<H;j++)for(let i=0;i<A;i++){const k=o+j*(A+1)+i;I.push(k,k+A+1,k+1,k+1,k+A+1,k+A+2)}}
   g=hd.geometry[key]=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I)}
- const sm=hd.material;let lm=sm.userData._lm;if(!lm){const uv=g.attributes.uv,im=sm.map.image,cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d');const fr=v=>v-Math.floor(v);x.drawImage(im,fr(uv.getX(0))*im.width-6,fr(uv.getY(0))*im.height-6,12,12,0,0,1,1);const d=x.getImageData(0,0,1,1).data;lm=surf(new T.MeshStandardMaterial({color:new T.Color(d[0]/255,d[1]/255,d[2]/255).convertSRGBToLinear().multiply(sm.color).multiplyScalar(.86),roughness:.6,vertexColors:true,side:T.DoubleSide}),'skin');Object.defineProperty(sm.userData,'_lm',{value:lm,enumerable:false})}
+ const sm=hd.material;let lm=sm.userData._lm;if(!lm){lm=surf(new T.MeshStandardMaterial({color:sm.color.clone().multiply(new T.Color(.80,.47,.315)).multiplyScalar(1.12),roughness:.6,vertexColors:true,side:T.DoubleSide}),'lid');Object.defineProperty(sm.userData,'_lm',{value:lm,enumerable:false})}
  const lid=new T.Mesh(g,lm);lid.name='Lids';lid.position.set(0,cy,cz);root.add(lid);lid.updateMatrixWorld(true);S.B.Head.attach(lid);F.lid=lid;F.lq=lid.quaternion.clone();return F}
 const LOOKS={/* smile, mouth open, squint, brows up, brows angry, lids 0 open..1 closed */
  idle:[.22,0,0,0,0,0],happy:[1,.55,.5,.5,0,.1],brave:[.1,0,.25,-.15,.75,.12],strike:[-.35,.85,.5,-.1,1,.1],hurt:[-.8,.7,1,.2,.9,.75],talk:[.35,.3,.1,.25,0,0],tired:[-.1,.45,.1,.2,-.4,.25],sleep:[0,.05,0,0,0,1],wow:[.1,.9,0,1,-.3,-.25],sad:[-.8,.05,.1,.25,-.8,.3]};
@@ -94,7 +103,7 @@ let q1,q2,q3,v1,v2,e1;
 function bend(root,b,x,y,z){if(!b)return;b.userData.q0=(b.userData.q0||new T.Quaternion()).copy(b.quaternion);b.userData.bent=1;q1.identity();for(let p=b.parent;p&&p!==root;p=p.parent)q1.premultiply(p.quaternion);q2.setFromEuler(e1.set(x,y,z,'YXZ'));q3.copy(q1).invert().multiply(q2).multiply(q1);b.quaternion.premultiply(q3)}
 function person(r,root,S,b){const B=S.B,F=S.B.Head?face(root,b,S):null,mx=r.mx,run=mx.update.bind(mx),W=S.flow||[],turn=['pelvis','spine_02','spine_03','neck_01','Head'].map(n=>B[n]).filter(Boolean);
  const s=r.alive={t:Math.random()*9,bl:1+Math.random()*3,gl:1,gy:0,gp:0,hy:0,hp:0,ey:0,ep:0,eff:0,ln:0,pt:0,back:0,side:0,vb:0,vs:0,sp:0,p:null,ry:0,L:LOOKS.idle.slice(),F};
- const put=()=>{if(!F)return;const L=s.L,h=F.head;h[0]=L[0];h[1]=L[1];h[2]=L[2]+s.b*.3;if(F.brow){F.brow[0]=L[3];F.brow[1]=L[4]}F.eye[0]=Math.tan(s.ey);F.eye[1]=Math.tan(s.ep);const c=clamp(L[5]+s.b*(1-L[5])-s.ep*.25,-.3,1);F.lid.quaternion.copy(F.lq);q2.setFromEuler(e1.set(-.72+c*1.32,0,0));F.lid.quaternion.multiply(q2)};
+ const put=()=>{if(!F)return;const L=s.L,h=F.head;h[0]=L[0];h[1]=L[1];h[2]=L[2]+s.b*.3;if(F.brow){F.brow[0]=L[3];F.brow[1]=L[4]}F.eye[0]=Math.tan(s.ey);F.eye[1]=Math.tan(s.ep);const c=clamp(L[5]+s.b*(1-L[5])-s.ep*.25,-.3,1);F.lid.quaternion.copy(F.lq);q2.setFromEuler(e1.set(-.98+c*1.58,0,0));F.lid.quaternion.multiply(q2)};
  s.b=0;r.face={pose(n){s.L=(LOOKS[n]||LOOKS[BYACT[n]]||LOOKS.idle).slice();s.b=0;put()}};
  mx.update=dt=>{for(const n of turn)if(n.userData.bent){n.quaternion.copy(n.userData.q0);n.userData.bent=0}
   const out=run(dt);if(!(dt>0))return out;const o=r.o,p=o.position,k=o.scale.x||1;s.t+=dt;
