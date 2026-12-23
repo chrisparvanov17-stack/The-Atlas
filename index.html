@@ -3721,9 +3721,9 @@ A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
   if(s.t==='try'&&!ok)miss(AV.k,(TRY[AV.k]||[])[s.i]??s.i,ok);if(s.t==='guess'){addXP(5);ok?ding(2):snd(440,.1)}else if(ok){ding(2);if(!AV.tries){addXP(10);pop('+10 XP ⭐')}}else buzz();avDraw();return}
 },true);
 /* ---- read aloud (Bulgarian) and the mistake bank ---- */
-const sayTxt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button,.avMap,.gmBar,.gmHp,.gmTime').forEach(x=>x.remove());c.querySelectorAll('.fxfr').forEach(f=>{const s=f.querySelectorAll('span');f.textContent=' '+s[0].textContent+' върху '+s[1].textContent+' '});c.querySelectorAll('.fxmx').forEach(m=>{const w=m.firstChild?.textContent||'';if(m.firstChild)m.firstChild.textContent='';m.textContent=' '+w+' цяло и '+m.textContent.trim()+' '});return c.textContent.replace(/·/g,' по ').replace(/ : /g,' делено на ').replace(/−/g,' минус ').replace(/=/g,' равно на ').replace(/→/g,' става ').replace(/\s+/g,' ').trim()};
-const say=()=>{try{const s=speechSynthesis;if(s.speaking){s.cancel();return}const el=IN().querySelector('.gmW');if(!el)return;const u=new SpeechSynthesisUtterance(sayTxt(el));u.lang='bg-BG';u.rate=.9;const v=s.getVoices().find(v=>/^bg/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}};
-const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const sayTxt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button,.avMap,.gmBar,.gmHp,.gmTime').forEach(x=>x.remove());c.querySelectorAll('h1,h2,h3,p,li,small,div').forEach(x=>{if(!x.querySelector('h1,h2,h3,p,li,small,div')&&/[^.!?…:,\s]\s*$/.test(x.textContent))x.append('. ')});c.querySelectorAll('.fxfr').forEach(f=>{const s=f.querySelectorAll('span');f.textContent=' '+s[0].textContent+' върху '+s[1].textContent+' '});c.querySelectorAll('.fxmx').forEach(m=>{const w=m.firstChild?.textContent||'';if(m.firstChild)m.firstChild.textContent='';m.textContent=' '+w+' цяло и '+m.textContent.trim()+' '});return c.textContent.replace(/\s+/g,' ').trim()};
+const say=()=>{const v=window.nkVoice;if(!v)return;if(v.speaking()){v.stop();return}const el=IN().querySelector('.gmW');if(el)v.say(sayTxt(el),{rate:.9})};
+const hush=()=>window.nkVoice?.stop();
 const miss=(k,qi,ok)=>{if(qi==null)return;const S=st();S.miss=S.miss||{};const id=k+':'+qi;if(ok)delete S.miss[id];else S.miss[id]=[k,qi];api().save()};
 window.nkFixH=()=>{const n=Object.keys(st().miss||{}).length;return n?`<button class="nkFix" type="button" data-fix="1"><i>🩹</i><span><b>Поправи грешките</b><small>${n} ${n===1?'задача чака':'задачи чакат'} да ги победиш · +15 XP всяка</small></span><em>›</em></button>`:''};
 let FX=null;
@@ -3954,6 +3954,7 @@ A.addEventListener('click',e=>{const b=e.target.closest('[data-lab],[data-labdon
 .bkA{padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid #2e9e5b;font-size:16px;line-height:1.45}
 .bkM{display:flex;gap:8px;margin-top:10px}.bkM button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:700}
 </style>
+<script src="nikol-voice.js?v=1799005000"></script>
 <script src="nikol-lessons.js?v=1799005000"></script>
 <style id="nkLearnCss">
 .nkBG{position:relative;display:flex;align-items:center;gap:18px;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:24px;overflow:hidden;isolation:isolate;text-align:left;color:#fff;background:radial-gradient(120% 140% at 15% 50%,#7a1f3a,#24081a 55%,#0c0614)}

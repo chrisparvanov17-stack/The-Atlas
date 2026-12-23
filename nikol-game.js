@@ -1104,10 +1104,9 @@ function interact(t=nearest()){if(!t||G.busy)return;G.move=null;
 function portal(p){const tl=land(p.to);if(tl?.my)p.locked=!vilOk();else if(tl?.pagoda)p.locked=!ok2(pagLes(tl));else if(tl?.cave)p.locked=landMastered(land(tl.of))<1;if(p.locked){if(!G.lockT||performance.now()-G.lockT>4000){G.lockT=performance.now();toast(tl?.my?'🔒 Твоето село се отваря, щом вземеш три руни.':tl?.pagoda?`🔒 Тази пагода се отваря, щом вземеш руната „${esc(pagLes(tl)?.n||'')}“ с ★★.`:land(p.to)?.cave?'🔒 Подземието се отваря, щом научиш поне 1 урок от тази земя с ★★.':'🔒 Тази земя ще се отвори, щом имаш уроци по този предмет.')}return}travel(p.to).catch(e=>{console.error(e);const f=G.ui.querySelector('.gFade');if(f)f.style.opacity=0;toast('Нещо се обърка при пътуването. Опитай пак.')})}
 
 /* ---------- dialogue ---------- */
-const VOX={on(){return !!G&&ST().g2.voice!==0&&'speechSynthesis' in window},clean(t){return String(t||'').replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/[_]{2,}/g,' празно ').replace(/\s+/g,' ').trim()},
- voice(l){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l))||null},
- say(t,lang){if(!this.on())return;try{const x=this.clean(t);speechSynthesis.cancel();if(!x)return;const l=lang||'bg',u=new SpeechSynthesisUtterance(x);u.lang=l==='en'?'en-US':'bg-BG';const v=this.voice(l);if(v)u.voice=v;u.rate=.95;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){}},
- stop(){try{speechSynthesis.cancel()}catch(e){}}};
+const VOX={on(){return !!G&&ST().g2.voice!==0&&!!window.nkVoice},
+ say(t,lang){if(this.on())window.nkVoice.say(tx(t),{lang,pitch:1.08})},
+ stop(){window.nkVoice?.stop()}};
 function voxBtn(){const b=G?.ui?.querySelector('.gVoc');if(b){const on=ST().g2.voice!==0;b.innerHTML=UI.svg(on?'voc':'mute');b.classList.toggle('off',!on);b.title=on?'Гласовете са включени':'Гласовете са изключени'}}
 /* {он|тя}: the first word for a boy, the second for a girl */
 const bg=t=>String(t).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>boy()?m:f);
@@ -1154,7 +1153,7 @@ function subFight(sub,q,ord){const f=SUBF[sub];let qq=fr(q.q),body;
  if(f.ctr){const pos=['n','e','s','w'];body=`<div class="gCmp ${f.cls}"><i class="rose">${f.ctr}</i>${ord.map((i,j)=>`<button type="button" data-qa="${i}" class="c${pos[j]}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div>`}
  else body=`<div class="gSubA ${f.cls}">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div>`;
  return `<div class="gGeoK">${f.k}</div><p class="q">${qq}</p>${body}<div class="gFbW"></div>`}
-function qCard(q,el,cb,col,bat){if(G)G.curQ=q;VOX.say(q.q,subOf(G?.L?.ld)==='eng'&&!/[а-яА-Я]/.test(q.q)?'en':'bg');const cb0=cb;cb=r=>{if(!r&&G?.L?.ld?.pagoda)G.L.pw=(G.L.pw||0)+1;cb0(r)};const ord=shuffle(q.a.map((t,i)=>i));const sbj=bat&&ord.length<=4?subOf(G?.L?.ld):null,geo=sbj==='geo'||!!SUBF[sbj];if(geo){el.innerHTML=(q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':q.weak&&TC?TC.tag:'')+(sbj==='geo'?geoFight(q,el,ord):subFight(sbj,q,ord));el.classList.add('gGeoQ')}else el.innerHTML=`${q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':q.weak&&TC?TC.tag:''}<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
+function qCard(q,el,cb,col,bat){if(G)G.curQ=q;VOX.say(q.q,subOf(G?.L?.ld)==='eng'&&!/[а-яА-Я]/.test(tx(q.q))?'en':'bg');const cb0=cb;cb=r=>{if(!r&&G?.L?.ld?.pagoda)G.L.pw=(G.L.pw||0)+1;cb0(r)};const ord=shuffle(q.a.map((t,i)=>i));const sbj=bat&&ord.length<=4?subOf(G?.L?.ld):null,geo=sbj==='geo'||!!SUBF[sbj];if(geo){el.innerHTML=(q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':q.weak&&TC?TC.tag:'')+(sbj==='geo'?geoFight(q,el,ord):subFight(sbj,q,ord));el.classList.add('gGeoQ')}else el.innerHTML=`${q.again?'<span class="gAgainT">🔁 Пак този въпрос: сега знаеш отговора!</span>':q.weak&&TC?TC.tag:''}<p class="q">${fr(q.q)}</p><div class="gAns">${ord.map((i,j)=>`<button type="button" data-qa="${i}"><kbd>${j+1}</kbd>${fr(q.a[i])}</button>`).join('')}</div><div class="gFbW"></div>`;let done=false;
  const pick=i=>{if(done)return;done=true;const right=i===q.c;if(bat&&right)try{wkAdd()}catch(e){}el.querySelectorAll('[data-qa]').forEach(b=>{const v=+b.dataset.qa;if(v===q.c)b.classList.add('ok');else if(v===i)b.classList.add('no');b.disabled=true});
   if(geo&&right){const b=el.querySelector(`[data-qa="${i}"]`);b&&b.insertAdjacentHTML('beforeend',`<i class="gHitX">${SUBF[sbj]?.hit||'📍'}</i>`);const bl=el.querySelector('.gBlank');if(bl){bl.textContent=q.a[q.c];bl.classList.add('on')}}el.querySelector('.gFbW').innerHTML=`<div class="gFb ${right?'ok':'no'}">${right?'✅ Точно така!':'❌ Правилният отговор е: <b>'+fr(q.a[q.c])+'</b>'}${q.e?'<br>'+fr(q.e):''}</div>`;cb(right)};
  el.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>pick(+b.dataset.qa));return {key:k=>{const n=+k;if(n>=1&&n<=ord.length)pick(ord[n-1])}}}
@@ -1166,7 +1165,7 @@ function lessonCards(s){const L=window.atlasLessons[s.k],steps=L.steps||[],qs=qO
  const fin=()=>{VOX.stop();ov.remove();G.busy=null};
  const show=()=>{qh=null;const cd=cards[i],dots=cards.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
   const head=`<div class="kk"><span>📜 Свитък · ${esc(s.l.n)}</span><span class="dots">${dots}</span></div>`;
-  if(cd.st){const st=cd.st;VOX.say((st.h||'')+'. '+(st.p||'')+(st.r?'. Запомни: '+st.r:''));card.innerHTML=`${head}<h2>${fr(st.h)}</h2>${st.p?`<p class="tx">${fr(st.p)}</p>`:''}${st.r?`<div class="rem"><small>💡 ЗАПОМНИ</small>${fr(st.r)}</div>`:''}${st.w?.length?`<div class="chips">${st.w.map(w=>`<button type="button" class="chip">${fr(w[0])}<span>${fr(w[1])}</span></button>`).join('')}</div>`:''}
+  if(cd.st){const st=cd.st;VOX.say(tx(st.h)+'. '+tx(st.p)+(st.r?'. Запомни: '+tx(st.r):''));card.innerHTML=`${head}<h2>${fr(st.h)}</h2>${st.p?`<p class="tx">${fr(st.p)}</p>`:''}${st.r?`<div class="rem"><small>💡 ЗАПОМНИ</small>${fr(st.r)}</div>`:''}${st.w?.length?`<div class="chips">${st.w.map(w=>`<button type="button" class="chip">${fr(w[0])}<span>${fr(w[1])}</span></button>`).join('')}</div>`:''}
    <div class="nav"><button class="gB s" type="button" data-cn="b">${i?'‹ Назад':'✕ Затвори'}</button><button class="gB" type="button" data-cn="n">${i===cards.length-1?'⚔️ Към практиката':'Напред ›'}</button></div>`;
    card.querySelectorAll('.chip').forEach(b=>b.onclick=()=>b.classList.toggle('op'))}
   else{card.innerHTML=`${head}<h2>🧠 Бърза проверка</h2><div class="qW"></div><div class="nav"><button class="gB s" type="button" data-cn="b">‹ Назад</button><button class="gB" type="button" data-cn="n" disabled style="opacity:.4">Напред ›</button></div>`;
@@ -2016,9 +2015,9 @@ const FEAT=[['bag',()=>mastered()>=1,'🎒 Раницата','Тук са вещ
 const vilOk=()=>unl().all||mastered()>=3||(ST().g2.bld||[]).length>0;
 function unl(){const s=ST(),g=s.g2;if(!g.unl){g.unl=(g.intro||s.xp>0||mastered()>0||Object.keys(g.saved||{}).length)?{all:1}:{};save()}return g.unl}
 const has=f=>{const u=unl();return !!(u.all||u[f])};
-/* Philip asked for these two players to be at the maximum level with everything unlocked (2026-12-22).
+/* Chris asked for these players (Kris, Ceko, Dan) to be at the maximum level with everything unlocked (2026-12-22).
    Their progress from before stays inside the save as g2.before. */
-const MAXED=['krisg','pfbb4f287c9'],BOSS1='pfbb4f287c9';
+const MAXED=['krisg','pfbb4f287c9','pf044731716'],BOSS1='pfbb4f287c9';
 /* Рашков's look cannot be bought: every lesson with three stars, every pagoda star, and a win over him at full strength */
 function bossProg(){const g=ST().g2,L=LESS();return {les:[L.filter(l=>api().stars(l)>=3).length,L.length],pag:[L.reduce((n,l)=>n+(+(g.pst||{})['p_'+l.k]||0),0),L.length*3],win:[g.rashW?1:0,1]}}
 function bossGrant(){const g=ST().g2;if(g.heroes.rashkov)return false;const p=bossProg(),done=Object.values(p).every(([a,b])=>b>0&&a>=b);if(!done&&api().who()!==BOSS1)return false;g.heroes.rashkov=1;save();snd('win');title('👑 Легендарен костюм!','Рашков, Босът вече е твой');toast('👑 Облечи го от чантата: 🎭 Готов костюм.',6000);return true}
