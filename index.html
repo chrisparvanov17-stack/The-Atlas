@@ -3629,7 +3629,7 @@ const A=document.getElementById('nkApp'),api=()=>window.nkApi;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---- sound ---- */
-let AC=null;const snd=(f,d=.12,type='sine',v=.08)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+let AC=null;const snd=(f,d=.12,type='sine',v=.08)=>{if(window.nkApi?.S?.()?.g2?.sfx===0)return;/* effects switched off in the game's settings */try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
 const ding=n=>{snd(523+n*60,.12);setTimeout(()=>snd(784+n*60,.16),90)},buzz=()=>snd(150,.25,'square',.05),fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.22),i*120));
 const pop=t=>{const e=document.createElement('div');e.className='gmPop';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1000)};
 const confetti=()=>{if(calm())return;const c=document.createElement('div');c.className='gmCf';const col=['#f2c14e','#ff8fb1','#7b4cc9','#2f8f5b','#2f6fd6'];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3000)};
