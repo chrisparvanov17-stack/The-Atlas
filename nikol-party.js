@@ -72,7 +72,7 @@ function pick(g,api){if(!GAMES[g]||JOB)return;if(X.nb()){X.toast('Първо в�
  const ks=(api?.players||[]).map(p=>p.k).filter(k=>k!==me&&!M.has(k)).slice(0,MAX-size()),all=[...M.keys(),...ks];ME.t=now();WANT.clear();NEXT=null;send({t:'next',id:ME.id,g,n:nm(X.name()),ks,pj:Math.max(...order().map(o=>o.pj))+1});JOB={g,all,t:now()};api?.close?.()}
 function next(k,d){if(!GAMES[d.g]||!okId(d.id)||!near(k))return;const me=X.myKey(),i=Array.isArray(d.ks)?d.ks.indexOf(me):-1;
  if(ME?.id!==d.id){if(i<0||i>=MAX)return;enter(d.id,clamp(+d.pj||2,2,1e6)+i);ME.had=0;members();X.toast('🤝 Вече сте отбор! Битките и игрите започват заедно.',3000)}
- WANT.clear();NEXT={k,g:d.g,n:nm(d.n),t:now()};if(LOB?.el.isConnected&&LOB.api.close&&!LOB.api.host){NEXT.el=LOB.el;fill()};else X.toast(`${GAMES[d.g][0]} ${X.esc(NEXT.n)} започва: ${GAMES[d.g][1]}!`,2600)}
+ WANT.clear();NEXT={k,g:d.g,n:nm(d.n),t:now()};if(LOB?.el.isConnected&&LOB.api.close&&!LOB.api.host){NEXT.el=LOB.el;fill()}else X.toast(`${GAMES[d.g][0]} ${X.esc(NEXT.n)} започва: ${GAMES[d.g][1]}!`,2600)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* start when every friend's game says that it is in the party, or after a few seconds without the missing ones */
 function job(){const j=JOB,n=now();if(!j)return;if(n-j.t>12000){JOB=null;return}if(!free()||n-j.t<900||n-j.t<4500&&!j.all.every(k=>M.has(k)))return;JOB=null;X.start(j.g)}
