@@ -27,7 +27,7 @@ function talk(){const s=X.g2(),lv=X.lvl(),b=X.boy(),first=!s.rash;s.rash=1;X.sav
 function show(){if(!W)return;const p=W.g.o.position.clone();X.play(W.g,'slash',{once:true});X.snd('cast');X.shake(.25);[0,260,520].forEach((t,i)=>setTimeout(()=>{if(!X.live(W?.L))return;const q=p.clone();q.y+=1.6+i;X.shock(p,['#ffe27a','#fff6d0','#ffb03a'][i],1.6+i*.6);X.boom(q,['#ffe27a','#ffffff','#ffb03a'][i],1.5);X.spark(q,'#ffe9a0',22,8);if(i===2){X.shake(.6);X.snd('win')}},t+250))}
 
 /* ---------- the view through the hero's eyes ---------- */
-let K=null,sw=0;
+let K=null,sw=0,am=0,ph=0,tm=0,DT=0,ly=null,oy=0;
 const on=()=>!!X.g2().fp&&!X.battle()&&!X.room();
 /* a gauntlet and a sword that you see in front of you */
 function kit(){if(K)return K;const mt=(c,r,m)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m,fog:false}),st=mt('#cdd6dc',.28,.6),go=mt('#d9a93a',.35,.6),le=mt('#5a3820',.85,0),cl=mt('#7a4c2a',.9,0);K=new T.Group();const a=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);K.add(o);return o};
@@ -35,11 +35,13 @@ function kit(){if(K)return K;const mt=(c,r,m)=>new T.MeshStandardMaterial({color
  for(let i=0;i<4;i++)a(new T.SphereGeometry(.036,10,8),le,.0,.055-i*.042,.036).scale.set(1.5,.75,1);a(new T.SphereGeometry(.07,14,10),le,.02,-.005,-.02);{const d=new T.Vector3(.34,-.62,.72).normalize(),fa=a(new T.CylinderGeometry(.058,.095,.62,14),cl,d.x*.36,d.y*.36,d.z*.36),cu=a(new T.TorusGeometry(.07,.015,8,20),go,d.x*.09,d.y*.09,d.z*.09);fa.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d);cu.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),d)}
  K.traverse(o=>{o.frustumCulled=false;o.castShadow=false});K.visible=false;X.cam().add(K);X.scene().add(X.cam());return K}
 function drop(){K=null}
-function fpTick(dt){const f=on(),me=X.me();if(!f){if(K)K.visible=false;if(me.userData.fpH){me.userData.fpH=0;me.visible=true}return}
- if(K&&K.parent!==X.cam())K=null;kit().visible=!X.busy()&&!X.car();me.visible=false;me.userData.fpH=1;sw=Math.max(0,sw-dt*2.9);const s=sw>0?Math.sin((1-sw)*Math.PI):0,b=X.moving(),t=performance.now()/1000,w=b?Math.sin(t*(b>1?13:9)):0,n=X.cam().aspect<.8?.3:.52;
+function fpTick(dt){DT=dt;const f=on(),me=X.me();if(!f){ly=null;oy=0;if(K)K.visible=false;if(me.userData.fpH){me.userData.fpH=0;me.visible=true}return}
+ if(K&&K.parent!==X.cam())K=null;kit().visible=!X.busy()&&!X.car();me.visible=false;me.userData.fpH=1;sw=Math.max(0,sw-dt*2.9);const s=sw>0?Math.sin((1-sw)*Math.PI):0,b=X.moving(),t=tm+=dt,w=Math.sin(ph+=dt*(b>1?13:9))*(am+=((b?1:0)-am)*Math.min(1,dt*8)),n=X.cam().aspect<.8?.3:.52;
  K.position.set(n-s*.55,-.46+Math.abs(w)*.022+Math.sin(t*1.6)*.006+s*.16,-1.02-s*.18);K.rotation.set(-.42-s*1.05,-.25+w*.02,.2+s*1.15)}
 /* returns the place of the eyes, or null when the camera is behind the hero */
-function eyes(p,yaw,pitch,out,look){if(!on())return false;if(X.car()){const h=yaw+Math.PI,s=Math.sin(h),c=Math.cos(h);out.set(p.x+s*.02+c*.5,p.y+1.62,p.z+c*.02-s*.5);look.set(out.x+s*4,out.y+Math.sin(pitch)*4-.25,out.z+c*4);return true}const e=1.98+(X.mount()?.5:0),q=pitch,cx=Math.cos(q);out.set(p.x,p.y+e,p.z);look.set(p.x-Math.sin(yaw)*cx,p.y+e+Math.sin(q),p.z-Math.cos(yaw)*cx);return true}
+function eyes(p,yaw,pitch,out,look){if(!on())return false;if(X.car()){const h=yaw+Math.PI,s=Math.sin(h),c=Math.cos(h);out.set(p.x+s*.02+c*.5,p.y+1.62,p.z+c*.02-s*.5);look.set(out.x+s*4,out.y+Math.sin(pitch)*4-.25,out.z+c*4);return true}const e=p.y+1.98+(X.mount()?.5:0),q=pitch,cx=Math.cos(q);
+ /* a stair or a doorstep lifts the eyes softly; slopes and jumps are followed exactly */
+ const d=ly===null?0:e-ly;ly=e;oy*=Math.exp(-DT*12);if(Math.abs(d)>14*DT+.02&&Math.abs(d)<1.3)oy-=d;const y=e+oy;out.set(p.x,y,p.z);look.set(p.x-Math.sin(yaw)*cx,y+Math.sin(q),p.z-Math.cos(yaw)*cx);return true}
 
 /* ---------- a strike for fun: it only pushes other players, it never hurts anyone ---------- */
 let last=0,row=0,wt=0,bt=0;
