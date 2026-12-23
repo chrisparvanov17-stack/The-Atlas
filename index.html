@@ -2854,7 +2854,7 @@ function skyDraw(cv,t){
 }
 function skyGo(){if(!SK.raf){SK.t=0;SK.raf=requestAnimationFrame(skyLoop)}}
 function skyLoop(t){
-  SK.raf=0;const cv=$('skyC');if(!cv||view.hidden)return;const dt=Math.min(50,t-(SK.t||t));SK.t=t;const r=cv.getBoundingClientRect();
+  SK.raf=0;const cv=$('skyC');if(!cv||view.hidden)return;/* the 3D game covers the whole page: don't draw the sky behind it */if(window.nkGame?._g()){SK.raf=requestAnimationFrame(skyLoop);return}const dt=Math.min(50,t-(SK.t||t));SK.t=t;const r=cv.getBoundingClientRect();
   if(SK.ty!=null){const k=1-Math.pow(.002,dt/1000);SK.y+=(SK.ty-SK.y)*k;SK.x+=(SK.tx-SK.x)*k;if(Math.abs(SK.ty-SK.y)+Math.abs(SK.tx-SK.x)<.002)SK.ty=null}
   else if(!SK.p?.mv){SK.y+=SK.v*dt;SK.v*=Math.pow(.94,dt/16);if(!SK.sel&&!calm())SK.y+=dt*.00007}
   SK.z+=(SK.tz-SK.z)*(calm()?1:1-Math.pow(.01,dt/1000));
@@ -3747,7 +3747,7 @@ A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
 const GL={y:0,x:-.35,v:.004,p:null,hit:[],raf:0};
 window.nkGlobeH=()=>`<div class="nkGl"><b>🌍 Моят глобус</b><canvas id="nkGC" aria-label="Глобус с предметите и уроците. Завърти го и докосни звезда."></canvas><p>Завърти глобуса · докосни планета или звезда</p></div>`+(window.nkFixH?.()||'')+window.nkLevelH();
 const pts=()=>{const {SUBS,LES,stars}=api(),o=[];SUBS.forEach((s,i)=>{const lon=i/SUBS.length*Math.PI*2,lat=(i%2?.35:-.25);o.push({lon,lat,c:s.c,t:s.i,n:s.n,sub:s.id,r:15});LES.filter(l=>l.s===s.id).forEach((l,j)=>{o.push({lon:lon+.32+j*.22,lat:lat+.3-j*.12,c:stars(l)>=3?'#f2c14e':'#ffffff',n:l.n,les:l,sub:s.id,r:8,st:stars(l)})})});return o};
-function glDraw(){const cv=document.getElementById('nkGC');if(!cv||A.hidden){GL.raf=0;return}const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height,R=Math.min(W,H)*.38,cx=W/2,cy=H/2+4;c.clearRect(0,0,W,H);
+function glDraw(){const cv=document.getElementById('nkGC');if(!cv||A.hidden){GL.raf=0;return}if(window.nkGame?._g()){GL.raf=requestAnimationFrame(glDraw);return}const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height,R=Math.min(W,H)*.38,cx=W/2,cy=H/2+4;c.clearRect(0,0,W,H);
  const g=c.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,'#6a8cff');g.addColorStop(.6,'#3a3aa8');g.addColorStop(1,'#1a1250');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
  const P=(lon,lat)=>{let x=Math.cos(lat)*Math.sin(lon+GL.y),y=Math.sin(lat),z=Math.cos(lat)*Math.cos(lon+GL.y);const y2=y*Math.cos(GL.x)-z*Math.sin(GL.x),z2=y*Math.sin(GL.x)+z*Math.cos(GL.x);return{x:cx+x*R,y:cy-y2*R,z:z2}};
  c.strokeStyle='#ffffff22';c.lineWidth=1;for(let la=-60;la<=60;la+=30){c.beginPath();let f=1;for(let lo=0;lo<=360;lo+=6){const p=P(lo*Math.PI/180,la*Math.PI/180);if(p.z<0){f=1;continue}f?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y);f=0}c.stroke()}
