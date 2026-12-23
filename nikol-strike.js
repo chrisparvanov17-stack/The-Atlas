@@ -38,7 +38,7 @@ function pose(g,d0){const m=S.m,mo=m.g.o,d=dir();
  for(const [q,k,c] of [[S.kb,90,11],[S.sq,260,13]]){const n=Math.max(1,Math.ceil(g/.012)),h=g/n;for(let i=0;i<n;i++){q.v+=(-k*q.x-c*q.v)*h;q.x+=q.v*h}}
  if(!S.dead||S.kb.x>.02||Math.abs(S.kb.v)>.2){const b=S.home,t=S.to||b,x=mix(b.x,t.x,S.lu)+d.x*S.kb.x,z=mix(b.z,t.z,S.lu)+d.z*S.kb.x;mo.position.set(x,mix(b.y,X.H(x,z),Math.max(S.lu,clamp(S.kb.x,0,1)))+S.hopY,z)}
  const low=!S.dead&&m.max&&m.hp>0&&m.hp/m.max<=.34;
- mo.rotation.z=(S.tz||0)+(low?Math.sin(S.t*2.6)*.07+.05:0);
+ mo.rotation.z=(low?Math.sin(S.t*2.6)*.07+.05:0);
  squash(mo,clamp(1+S.sq.x+(low?Math.sin(S.t*5)*.018-.02:0),.55,1.4));
  if(S.fl>0||S.flOn){S.fl=Math.max(0,S.fl-Math.max(g*7,d0*4));S.flOn=S.fl>0;S.mats.forEach(q=>{if(!S.flOn){q.a.emissive.copy(q.c);q.a.emissiveIntensity=q.i}else{q.a.emissive.setRGB(1,.9,.72);q.a.emissiveIntensity=S.fl*.32}})}}
 /* from the hero's place to the monster's */
@@ -91,12 +91,12 @@ function team(L,C,hit,done){if(!S||X.calm()||!L.length){hit();setTimeout(done,90
 function cast(){if(!S)return;S.wait=6;shot('cast',9)}
 function land(m,sp){if(!S||S.m!==m)return;S.wait=0;shot('hit',.55);impact(Math.min(3,1+sp.m*.55),sp.c)}
 
-/* ---------- the monster attacks: it leaps at the hero; a dodge makes it miss and stumble ---------- */
-function lunge(at,hit,cine){if(!S||X.calm()){setTimeout(()=>hit?.(),420);return}
- const me=X.me().position,b=S.home,x=at.x-b.x,z=at.z-b.z,l=Math.hypot(x,z)||1,r=hit?Math.min(l*.5,1.2+.5*(S.m.s||1)):0;S.to=new T.Vector3(b.x+x/l*(l-r),0,b.z+z/l*(l-r));if(cine)shot('foe',9);small('growl');
+/* ---------- the monster attacks: it leaps at the hero ---------- */
+function lunge(at,hit,cine){if(!S||X.calm()){setTimeout(hit,420);return}
+ const me=X.me().position,b=S.home,x=at.x-b.x,z=at.z-b.z,l=Math.hypot(x,z)||1,r=Math.min(l*.5,1.2+.5*(S.m.s||1));S.to=new T.Vector3(b.x+x/l*(l-r),0,b.z+z/l*(l-r));if(cine)shot('foe',9);small('growl');
  act(.2,k=>{S.lu=-.07*out(k);S.sq.x=-.16*out(k)},()=>act(.22,k=>{S.lu=mix(-.07,1,k*k);S.hopY=Math.sin(k*Math.PI)*1.2},()=>{S.hopY=0;S.sq.v-=4;
-  if(hit){hit();small('blow');buzz(60);slow(.06,.1);star(me.clone().add(new T.Vector3(0,1.2,0)),'#ff5a6a',1.5)}else{X.shake(.2);X.shock(S.to,'#d8c8a8',.8);small('blow');act(.5,k=>{S.tz=Math.sin(k*Math.PI)*.55},()=>{S.tz=0},{cine})}
-  act(hit?.12:.5,null,()=>act(.34,k=>{S.lu=1-io(k);S.hopY=Math.sin(k*Math.PI)*.8},()=>{S.lu=0;S.hopY=0;S.to=null;S.shot=null},{cine}),{cine})},{cine}),{cine})}
+  hit();small('blow');buzz(60);slow(.06,.1);star(me.clone().add(new T.Vector3(0,1.2,0)),'#ff5a6a',1.5);
+  act(.12,null,()=>act(.34,k=>{S.lu=1-io(k);S.hopY=Math.sin(k*Math.PI)*.8},()=>{S.lu=0;S.hopY=0;S.to=null;S.shot=null},{cine}),{cine})},{cine}),{cine})}
 
 /* ---------- the last blow ---------- */
 function final(m,c){if(!S)return 500;S.dead=1;X.die(m);if(X.calm())return 500;S.kb.v+=7;star(mid(),'#ffe9a8',2.6);bits(mid(),c,18,6);X.shock(m.g.o.position,'#ffe9a8',1.8);X.flash('#fff2c8');X.shake(.45);small('final');buzz([40,40,90]);
@@ -111,7 +111,7 @@ function cam(c,tgt,d,H,view){if(!S)return;if(!P){P=V();L=V();A=V()}const s=S.sho
   if(s.k==='dash'){P.set(hp.x-D.x*3.4*f+px*2.4,hp.y+2.1,hp.z-D.z*3.4*f+pz*2.4);L.set(mix(hp.x,mp.x,.62),mp.y+1.2*z,mix(hp.z,mp.z,.62))}
   else if(s.k==='cast'){P.set(hp.x-D.x*4.6*f+px*(3-u*.3),hp.y+2.3,hp.z-D.z*4.6*f+pz*(3-u*.3));L.set(mix(hp.x,mp.x,.6),mp.y+1.5*z,mix(hp.z,mp.z,.6))}
   /* while you think: over the hero's shoulder, the monster in front of you */
-  else if(s.k==='base'){const b=3.6+z*1.1,q=Math.sin(u*.35)*.35;P.set(hp.x-D.x*b+px*(2.5+q),hp.y+2.5+z*.2,hp.z-D.z*b+pz*(2.5+q));L.set(mix(hp.x,mp.x,.5),mix(hp.y,mp.y,.5)+(view?.7:-.25)*z,mix(hp.z,mp.z,.5))}
+  else if(s.k==='base'){const b=3.6+z*1.1,q=Math.sin(u*.35)*.35;P.set(hp.x-D.x*b+px*(2.5+q),hp.y+2.5+z*.2,hp.z-D.z*b+pz*(2.5+q));L.set(mix(hp.x,mp.x,.5),mix(hp.y,mp.y,.5)+(view?.7:m.boss?.5:-.15)*z,mix(hp.z,mp.z,.5))}
   else if(s.k==='foe'){P.set(hp.x-D.x*5.2*f+px*3.4,hp.y+1.7,hp.z-D.z*5.2*f+pz*3.4);L.set(mix(hp.x,mp.x,.5),hp.y+1.5,mix(hp.z,mp.z,.5))}
   /* behind the whole team, low, slowly closing in */
   else if(s.k==='team'){const r=(6.4+z*2.1-Math.min(1.2,u*.7))*(tall?1.45:1);P.set(mp.x-D.x*r+px*(3.4-u*.5),mp.y+1.7+z*.45,mp.z-D.z*r+pz*(3.4-u*.5));L.set(mp.x-D.x*.6,mp.y+1.1*z,mp.z-D.z*.6)}

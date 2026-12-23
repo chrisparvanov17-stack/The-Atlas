@@ -61,12 +61,12 @@ const asks=n=>!!W&&W.n===n&&!!W.s;
 function help(n){const s=W.s,G=X.view(),ov=document.createElement('div');ov.className='gOv';let miss=0,over=false;
  const o=X.shuffle(s.a.map((t,i)=>i));
  ov.innerHTML=`<div class="gCard fkC" role="dialog" aria-label="Помогни"><div class="fkH"><i>${n.ico}</i><div><b>${X.esc(n.nm)}</b><small>иска помощ</small></div></div><p class="fkQ">${X.fr(s.q)}</p><div class="gAns">${o.map((i,j)=>`<button type="button" data-i="${i}"><kbd>${j+1}</kbd>${X.fr(s.a[i])}</button>`).join('')}</div><div class="fkR" aria-live="polite"></div><div class="fkB"><button class="gB s" type="button" data-x="1">По-късно</button></div></div>`;
- G.root.append(ov);X.snd('open');X.say(s.q);const R=ov.querySelector('.fkR'),B=ov.querySelector('.fkB');
+ G.root.append(ov);X.snd('open');X.say(s.q,n.nm);const R=ov.querySelector('.fkR'),B=ov.querySelector('.fkB');
  const close=()=>{X.hush();ov.remove();G.busy=null;if(over){X.play(n.g,'cheer',{once:true});X.gain(miss?10:20,miss?10:20,n.g.o.position);X.save()}};
  const go=i=>{const b=ov.querySelector(`[data-i="${i}"]`);if(!b||b.disabled||over)return;b.disabled=true;
-  if(i){miss++;b.classList.add('no');X.snd('hurt');X.play(n.g,'hit',{once:true});X.miss(s.k+'|'+s.i);const t=s.n[i-1];R.innerHTML=`<p class="fkN"><b>${X.esc(short(n.nm))} опита:</b> ${X.fr(t)}</p>`;X.say(t);
+  if(i){miss++;b.classList.add('no');X.snd('hurt');X.play(n.g,'hit',{once:true});X.miss(s.k+'|'+s.i);const t=s.n[i-1];R.innerHTML=`<p class="fkN"><b>${X.esc(short(n.nm))} опита:</b> ${X.fr(t)}</p>`;X.say(t,n.nm);
    B.innerHTML='<button class="gB s" type="button" data-x="1">По-късно</button>'+(X.has(s.k+'|'+s.i)?'<button class="gB s" type="button" data-p="1">🦉 Покажи ми с картинка</button>':'')}
-  else{over=true;F()[s.id]=X.today();X.save();b.classList.add('ok');ov.querySelectorAll('[data-i]').forEach(q=>q.disabled=true);X.snd('win');X.play(n.g,'cheer',{once:true});R.innerHTML=`<p class="fkY"><b>Получи се!</b> ${X.fr(s.y)}</p>`;X.say(s.y);B.innerHTML='<button class="gB" type="button" data-x="1">💛 Радвам се!</button>'}
+  else{over=true;F()[s.id]=X.today();X.save();b.classList.add('ok');ov.querySelectorAll('[data-i]').forEach(q=>q.disabled=true);X.snd('win');X.play(n.g,'cheer',{once:true});R.innerHTML=`<p class="fkY"><b>Получи се!</b> ${X.fr(s.y)}</p>`;X.say(s.y,n.nm);B.innerHTML='<button class="gB" type="button" data-x="1">💛 Радвам се!</button>'}
   R.scrollIntoView?.({block:'nearest'})};
  ov.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.i!=null)go(+b.dataset.i);else if(b.dataset.x)close();else if(b.dataset.p){X.hush();X.show(s.k+'|'+s.i)}});
  G.busy={key:k=>{if(/^[1-3]$/.test(k))go(o[k-1]);else if(over&&(k==='enter'||k==='e'||k===' '))close()},esc:close}}
