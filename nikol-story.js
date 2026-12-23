@@ -1,6 +1,7 @@
 /* Game 2: the scenes of the story. A scene is a list of beats; every beat has its words, its camera and what moves.
    The first one is the grey evening: lantern night on a roof with Искрица, and the figure that takes the colours away.
    The second one is the first light: the first rune gives the village its colours back.
+   The third one is the light on the shore: the lighthouse of geography brings a ship home, and a memory wakes up.
    It only shows things: lessons, rewards and progress stay in nikol-game.js. window.nkStory */
 (()=>{'use strict';
 let T,X,B,S=null;
@@ -73,7 +74,7 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-width:640px){#nkG .stA{flex-direction:column;align-items:stretch;padding:0 12px;box-sizing:border-box}}
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
-const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата']};
+const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка']};
 function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace(/, \[име\]/,X.name()?', '+X.name():''));e.tx={t,n:0,at:0,who:b.who};el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
  /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
  X.voice(b.t.replace(', [име]',''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
@@ -138,7 +139,63 @@ function posesLight(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,i=Math.max(0,e.i),u=e
  e.str.on=id==='wave'&&u<4.4?1:0;e.str.tick(dt,R.r.position,e.src);
  /* people stood still in the middle of a word; now they remember it */
  for(const q of e.ppl){const o=q.n.g,on=Math.hypot(q.x-p.x,q.z-p.z)<e.kr-2;o.mx.timeScale=on?1:0;if(on&&!q.woke){q.woke=1;X.play(o,'cheer',{once:true})}else if(on&&!o.lock&&o.name!==q.an&&o.name!=='cheer')X.play(o,q.an)}}
-function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!=='hub'||!B){done?.();return}css();const root=X.root(),d=document.createElement('div');d.className='stB';d.innerHTML='<div class="stK" style="opacity:1"></div><u></u><u></u><div class="stP"></div><div class="stN"><b>АТЛАС</b><span>Името, което всички забравиха</span></div><div class="stT"></div><button type="button" class="stW" hidden>👋 Помахай</button><button type="button" class="stS">Пропусни ›</button>';
+/* ---------- the light on the shore: the ship finds its way home ---------- */
+const SHORE=[
+ {id:'dark',len:5.6,cam:(e,u)=>{e.sea(-13,5.2,7-u*.3);e.see(30,2.5,-6);e.fov=46},on:e=>e.d.querySelector('.stP').classList.add('on')},
+ {id:'turn',len:5,cam:(e,u)=>{e.sea(e.sa-15,2.6,e.sc+9);e.see(e.sa,3.4,e.sc);e.fov=42}},
+ {id:'dad',who:'v',t:'Тази светлина... Лоре? Дъще?',len:4.2,cam:(e,u)=>{e.sea(e.sa-6.6,2.9,e.sc+3.2-u*.05);e.see(e.sa-.4,1.9,e.sc);e.fov=32}},
+ {id:'late',who:'l',t:'Закъсня за вечеря, татко.',len:3.8,cam:(e,u)=>{e.sea(3.4-u*.05,1.75,.4);e.see(-2,1.45,-.25);e.fov=36}},
+ {id:'hug',len:3.2,cam:(e,u)=>{e.sea(1.8,1.7,5.4-u*.15);e.see(-1.7,1.35,.2);e.fov=40}},
+ {id:'map',who:'l',t:'Виж старата карта. Под тази къща пише „Боян и...“. Другото е изтрито.',len:6.4,cam:(e,u)=>{e.sea(1.5,1.75,-2.6+u*.04);e.see(-2,1.4,-.1);e.fov=36}},
+ {id:'mem',who:'g',t:'Питай мен! Аз помня всичко!',len:5.6,cam:(e,u)=>{e.sea(-6.8+u*.1,1.75,-2.7);e.see(0,1.15,-.8);e.fov=44}},
+ {id:'mist',who:'z',t:'Защо го правиш? Толкова тежи да помниш.',len:5.8,cam:(e,u)=>{e.sea(-.3-u*.05,1.8,-2.3);e.see(-7.6,2.1,-.1);e.fov=42}},
+ {id:'how',who:'d',t:'А ти откъде знаеш?',len:3.4,cam:(e,u)=>{const p=e.dr.o.position;e.sea(e.da-2.6,1.7,e.dc+1.6);e.K.set(p.x,p.y+1.35,p.z);e.fov=32}},
+ {id:'dont',who:'z',t:'Не помня.',len:5.2,cam:(e,u)=>{e.sea(-4.3-u*.07,2,1.9);e.see(-8.2,2.6,-.4);e.fov=42}}];
+/* a small ship with one big sail and a lamp in front */
+function sailer(){const o=new T.Group(),b=window.nkLook.builder(),w1=own({color:lin('#7d5432'),roughness:.9}),w2=own({color:lin('#4f3320'),roughness:.95}),gold=own({color:lin('#d8a83c'),roughness:.4,metalness:.5}),cl2=own({color:lin('#f2e6cc'),roughness:1,side:T.DoubleSide}),red=own({color:lin('#b8402f'),roughness:1,side:T.DoubleSide});
+ for(let i=0;i<13;i++){const f=i/12*2-1,z=f*5,w=1.75*Math.pow(1-Math.pow(Math.abs(f),2.6),.55)+.2,up=f>0?f*f*1.25:f*f*.8;b.box(w*2,.16,.84,w1,0,up*.35+.55,z);for(const s of[-1,1]){b.box(.16,1.15,.86,i%2?w1:w2,s*(w+.02),up*.5+.6,z,0,0,-s*.14);b.box(.22,.13,.88,gold,s*(w+.13),up*.5+1.22,z)}b.box(w*1.5,.7,.84,w2,0,up*.4,z);b.box(w*.8,.6,.84,w2,0,up*.45-.5,z)}
+ b.log(.13,8.4,0,4.6,-.3,0,0,0,w2);b.log(.09,5.4,0,7.6,-.2,0,0,Math.PI/2,w2);b.log(.08,3.4,0,2.1,6,Math.PI/2-.35,0,0,w2);
+ const g=new T.PlaneGeometry(5,5,10,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/2.5,y=p.getY(i)/2.5;p.setZ(i,(1-x*x)*(1-y*y*.7)*1.1)}g.computeVertexNormals();b.add(g,cl2,0,5,0);const st=new T.PlaneGeometry(5.02,.8,10,1),q=st.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i)/2.5;q.setZ(i,(1-x*x)*1.1+.03)}st.computeVertexNormals();b.add(st,red,0,5,0);
+ o.add(b.done());const lm=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:new T.Color(3,1.7,.6)})),h=X.glow('#ffc46a',2.6);lm.position.set(0,2.2,4.9);h.position.copy(lm.position);o.add(lm,h);return o}
+/* a long soft ray from the top of the lighthouse */
+function ray(){const g=new T.CylinderGeometry(.5,5.5,1,28,1,true);g.translate(0,-.5,0);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:1}},vertexShader:'varying float v;varying vec3 n,e;void main(){v=position.z;vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float k;varying float v;varying vec3 n,e;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.82,.5)*k*pow(f,1.6)*(1.-v)*.55,1.);}'}));m.frustumCulled=false;return m}
+async function setupShore(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
+ /* from the lighthouse straight out to the sea, until the ground is under water */
+ const c=L.castle,lv=L.W?.sea?.lv??-1.25,lx=c.x-(c.dx||0)*10,lz=c.z-(c.dz||0)*10;let O=V(lx,0,lz).normalize(),k=6;while(k<120&&X.H(lx+O.x*k,lz+O.z*k)>lv+.55)k+=.5;const E=V(lx+O.x*k,0,lz+O.z*k),Q=V(-O.z,0,O.x);
+ e.pt=(a,c2,o)=>{o=o||V(0,0,0);o.set(E.x+O.x*a+Q.x*c2,0,E.z+O.z*a+Q.z*c2);o.y=Math.max(lv,X.H(o.x,o.z));return o};const y0=e.pt(-2,0).y;e.y0=y0;e.lv=lv;
+ e.sea=(a,b,c2)=>{const f=G.cam.aspect<.8?1.22:1;e.pt(a,c2,e.P);e.P.y=y0+b;if(f>1)e.back2=f};e.see=(a,b,c2)=>{e.pt(a,c2,e.K);e.K.y=y0+b;if(e.back2){e.P.sub(e.K).multiplyScalar(e.back2).add(e.K);e.back2=0}};
+ e.ry=(a)=>Math.atan2(O.x,O.z)+a;e.O=O;clear(e);
+ e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));for(const o of L.amb||[])o.visible=false;
+ e.top=V(lx,X.H(lx,lz)+27.8,lz);/* the room with the lamp */
+ e.ray=ray();e.ray.position.copy(e.top);const h=X.glow('#ffe2a0',13);h.position.copy(e.top);g.add(e.ray,h);
+ e.sh=sailer();g.add(e.sh);e.sa=46;e.sc=-16;
+ const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('j_flor')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
+ /* the memory is made of blue light, and we only ever see her from behind */
+ gi.o.scale.multiplyScalar(.7);gi.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false})}});e.gm=[];gi.o.traverse(m=>{if(m.isMesh)e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
+ await drake(e);if(S!==e)return;e.z=forgetting();g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
+ e.warm=new T.PointLight('#ffc878',1.1,20,1.5);g.add(e.warm);e.cold=new T.PointLight('#7fb0ff',0,14,1.5);g.add(e.cold);e.pt(-1,1.5,e.warm.position).y+=2.6;
+ window.nkSky?.hold?.(.715,'clear');G.scene.add(g);X.ride();posesShore(e,0)}
+function posesShore(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,ix=k=>e.B.findIndex(q=>q.id===k),i=Math.max(0,e.i),u=e.u,t=e.t,W=e.pt(0,0),put=(r,a,c,ry,y)=>{e.pt(a,c,W);r.o.position.set(W.x,y??W.y,W.z);r.o.rotation.y=ry;r.mx.update(dt)};
+ for(const o of e.walk)o.visible=false;for(const o of e.G.L.amb||[])o.visible=false;
+ const mc=e.G.me.cur;if(mc&&u>.4&&mc.getEffectiveWeight()<.01)mc.stopFading().setEffectiveWeight(1);/* never with stretched arms */
+ /* the ship goes in circles, sees the light, and comes */
+ const home=i>=ix('late');let a,c,h;if(id==='dark'){const q=.5+u*.16;a=48+Math.sin(q)*9;c=-14+Math.cos(q)*9;h=e.ry(q+Math.PI/2+1.57)}else if(!home){const q=id==='turn'?seg(u,.4,5):1;a=mix(50,id==='dad'?25-u*.6:26,q);c=mix(-7,-3,q);h=e.ry(Math.PI+(1-seg(u,.2,2.6))*(id==='turn'?1.1:0))}else{a=9;c=-7;h=e.ry(Math.PI*.6)}
+ e.sa=a;e.sc=c;e.pt(a,c,W);const bob=Math.sin(t*1.1)*.13;e.sh.position.set(W.x,e.lv+.15+bob,W.z);e.sh.rotation.set(Math.sin(t*.9)*.03,h,Math.sin(t*1.2)*.045);
+ /* the ray looks for the ship and then stays with it */
+ const q=id==='dark'?1.5*(1-seg(u,1,5)):0,R=e.ray;const to=e.sh.position.clone();to.y+=2.5;if(q>0){const d=to.sub(e.top),an=Math.atan2(d.x,d.z)+q,l=Math.hypot(d.x,d.z);to.set(e.top.x+Math.sin(an)*l,e.top.y+d.y,e.top.z+Math.cos(an)*l)}R.lookAt(to);R.scale.set(1,1,to.distanceTo(e.top)*1.12);R.material.uniforms.k.value=home?(i>=ix('mem')?.1:.2):1;
+ /* father and daughter */
+ const sea=e.ry(0),land=e.ry(Math.PI);if(home){const near=id==='late'?1.7:mix(1.7,.95,id==='hug'?seg(u,.2,1.3):1);put(e.ca,-1.9,-.1-near,e.ry(-Math.PI/2));put(e.lo,-2,-.1,id==='map'?turn(e.ry(Math.PI/2),sea,.35):e.ry(Math.PI/2))}else{e.ca.o.position.copy(e.sh.position).add(V(0,.75,1.7).applyEuler(e.sh.rotation));e.ca.o.rotation.y=h;e.ca.mx.update(dt);put(e.lo,-2,-.1,sea)}
+ if(e.was!==id){e.was=id;for(const r of[e.ca,e.lo,e.gi])X.play(r,'idle')}
+ e.ca.o.visible=e.lo.o.visible=!(i>=ix('mem'));
+ /* you stand a little behind them and look at the sea */
+ const M=e.G.me,mem=i>=ix('mem'),back=i>=ix('mist');e.pt(mem?-3.4:-3.6,mem?.5:2.3,W);if(id==='dont')W.y-=40;hero(e,W.x,W.y,W.z,back?turn(sea,land,id==='mist'?seg(u,.6,1.6):1):sea,'idle');
+ e.da=mem?-3.1:-3.9;e.dc=mem?2.1:3.9;e.pt(e.da,e.dc,W);const d=e.dr,m=e.dm,n=e.db;d.fly=false;d.mv=false;d.mx.update(dt);d.o.position.copy(W);if(id==='dont')d.o.position.y-=40;/* she looks into your eyes */d.o.rotation.y=back?turn(sea,land,1):sea;const talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length;m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);m.tilt+=((id==='how'?1:0)-m.tilt)*Math.min(1,dt*3);n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.hd.rotation.z=m.tilt*.42;
+ /* a girl of light, for one moment */
+ const s=id==='mem'?seg(u,.3,1.5)*(1-seg(u,Math.max(4.4,b.len-1.1),b.len)):0;e.gi.o.visible=e.gg.visible=s>.01;put(e.gi,-1.3,-1.2,sea);e.gm.forEach(x=>{x.opacity=s*.5});e.gg.position.copy(e.gi.o.position);e.gg.position.y+=.9;e.gg.material.opacity=s*.5;e.cold.intensity=s*1.5+(back?.3:0);e.cold.position.copy(back?e.z.o.position:e.gi.o.position);e.cold.position.y+=back?.6:1.8;
+ /* and she stands behind you */
+ const z=e.z;z.o.visible=back;if(back){e.pt(-8.4,-.4,W);z.o.position.copy(W);z.o.rotation.y=sea;z.go=0;z.lift=0;z.U.dis.value=id==='dont'?seg(u,2.6,4.9):id==='mist'?1-seg(u,.3,1.6):0;z.tick(dt,t);const blink=Math.sin(t*.9)>.985?.1:1;for(const y of e.eyes)y.material.opacity=(1-z.U.dis.value)*.7*blink}
+ e.warm.intensity=back?.45:1.1}
+function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!==((SCENES[o.id]||SCENES.grey).land||'hub')||!B){done?.();return}css();const root=X.root(),d=document.createElement('div');d.className='stB';d.innerHTML='<div class="stK" style="opacity:1"></div><u></u><u></u><div class="stP"></div><div class="stN"><b>АТЛАС</b><span>Името, което всички забравиха</span></div><div class="stT"></div><button type="button" class="stW" hidden>👋 Помахай</button><button type="button" class="stS">Пропусни ›</button>';
  /* the words sit above the black */d.append(d.querySelector('.stN'),d.querySelector('.stT'),d.querySelector('.stS'));const def=SCENES[o.id]||SCENES.grey;d.querySelector('.stP').textContent=def.place;root.append(d);root.classList.add('stIn');
  S={d,def,B:def.beats,done,L,G,t:0,i:-1,u:0,age:0,load:1,hid:[],off:[],P:V(0,0,0),K:V(0,0,0),fov:46,wind:1,gr:{on:0,r:0,a:0},lx:0,ly:0,tl:0,black:1,wave:0};X.busy2({key:k=>{if(!S)return;if(k===' '||k==='enter'||k==='e'){if(S.pick){const a=document.activeElement;if(k==='e')S.pick.querySelector('button').click();else if(!S.pick.contains(a))S.pick.querySelector('button').click()}else tap()}},esc:()=>end()});
  d.querySelector('.stS').addEventListener('click',e=>{e.stopPropagation();end()});d.querySelector('.stW').addEventListener('click',e=>{e.stopPropagation();if(S){S.wave=1.9;X.play(X.view().me,'cheer',{once:true});snd('chirp')}});
@@ -201,7 +258,7 @@ function poses(e,dt){const b=BEATS[e.i]||BEATS[0],id=b.id,i=Math.max(0,e.i),u=e.
  e.pc.userData.lamp[1].material.opacity=.5+.08*Math.sin(t*9);e.warm.intensity=(1.5+.12*Math.sin(t*8))*(i<I('come')?1:.8);e.lan.tick(dt,t,e.wd=(e.wd??1)+((e.wind-(e.wd??1))*Math.min(1,dt*1.4)));e.str.on=i>=I('come')&&i<I('turn')?1:0;e.str.tick(dt,V(e.zp.x,e.zp.y+.7,e.zp.z),e.src);
  const gr=e.gr;if(gr.on){if(e.gx==null){e.gx=10;e.gz=-24}gr.a+=(1-gr.a)*Math.min(1,dt*2);const want=[['come',8,28],['iva',28,33],['mit',33,38],['hush',38,42],['brave',42,58],['turn',58,420]].find(q=>q[0]===id);gr.r=want?mix(want[1],want[2],cl(u/b.len)):i>I('turn')?1500:gr.r}}
 function tick(dt){const e=S;if(!e)return;if(e.G!==X.view()||e.G.L!==e.L){end(true);return}if(e.load)return;e.t+=dt;e.u+=dt;e.age+=dt;const b=e.B[e.i];/* the game shows people again when they are near */e.off.forEach(o=>{o.visible=false});e.def.poses(e,dt);
- if(e.tx){const x=e.tx;x.at+=dt;const n=Math.min(x.t.length,Math.floor(x.at*(x.who==='z'?22:32)));if(n>x.n){const s=Math.floor(n/3)>Math.floor(x.n/3)&&/\p{L}/u.test(x.t[n-1]);letters(n);if(s&&!window.nkVoice?.speaking?.())snd(x.who==='d'?'chirp':x.who==='z'?'whisper':x.who==='i'?'chirp':'hum')}}
+ if(e.tx){const x=e.tx;x.at+=dt;const n=Math.min(x.t.length,Math.floor(x.at*(x.who==='z'?22:32)));if(n>x.n){const s=Math.floor(n/3)>Math.floor(x.n/3)&&/\p{L}/u.test(x.t[n-1]);letters(n);if(s&&!window.nkVoice?.speaking?.())snd(x.who==='d'?'chirp':x.who==='z'?'whisper':x.who==='i'||x.who==='l'||x.who==='g'?'chirp':'hum')}}
  const bk=e.def.black(e,b);if(Math.abs(bk-e.black)>.001){e.black=bk;e.d.querySelector('.stK').style.opacity=bk.toFixed(3)}if(e.G.post)e.def.light(e,b,e.G.post);
  if(!e.held?.()){e.lx*=1-Math.min(1,dt*1.6);e.ly*=1-Math.min(1,dt*1.6)}
  if(b.len&&!b.pick){const L=e.tx?Math.max(b.len,e.tx.t.length/(e.tx.who==='z'?22:32)+1.9):b.len;if(e.u>=L&&!(window.nkVoice?.speaking?.()&&e.u<L+5&&b.who))next()}}
@@ -225,6 +282,10 @@ const SCENES={
  light:{place:'Първата светлина',beats:LIGHT,setup:setupLight,poses:posesLight,
   black:(e,b)=>b.id==='glow'?1-seg(e.u,.1,1.3):b.id==='town'?seg(e.u,5.4,6.1):0,
   light(e,b,P){const p=e.fp,k=e.kr;P.grey=e.done1?null:Object.assign(P.grey||{},{x:0,z:0,y:e.gy,r:1500,a:.94*(1-cl((k-70)/60)),kx:p.x,ky:p.y+1.2,kz:p.z,kr:k,sky:1-cl((k-14)/50),all:(1-cl((k-3)/40))*.86});if(k>130)e.done1=1},
-  tune:()=>S.i<2?'still':'lantern'}};
-window.nkStory={init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
+  tune:()=>S.i<2?'still':'lantern'},
+ shore:{land:'geo',place:'Брегът на Компаса',beats:SHORE,setup:setupShore,poses:posesShore,
+  black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.6):b.id==='dont'?seg(e.u,4.4,5.1):b.id==='late'?1-seg(e.u,0,.4):b.id==='mem'?1-seg(e.u,0,.5):0,
+  light(e,b,P){P.ex*=1.1},
+  tune:()=>['mist','how','dont'].includes(S.B[S.i]?.id)?'grey':S.i<2?'still':'lantern'}};
+window.nkStory={where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
 })();
