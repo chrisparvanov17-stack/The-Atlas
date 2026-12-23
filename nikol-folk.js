@@ -49,7 +49,7 @@ const MORE={
 'Търговецът Боян Младши':['50% е просто друго име за половината.','Рестото го броя на глас. Така не греша.'],
 'Археоложката Дара':['Траките са живели по нашите земи преди повече от 2000 години.','Най-ценната находка не винаги е златна.'],
 'Travelling Tom':['What is your name? My name is Tom!','A new word every day. Това значи: всеки ден по една нова дума!']};
-const F=()=>{const d=X.life();return d.folk=d.folk||{}},short=n=>n.split(' ').pop();
+const F=()=>{const d=X.life();return d.folk=d.folk||{}},short=n=>n.replace(' Младши','').split(' ').pop();
 const age=d=>(Date.parse(X.today())-Date.parse(d))/864e5;
 /* one person asks at a time, once a day in each land: first what the player still mixes up, then new things, then old ones again */
 function pick(L){if(!L?.ld?.sub||L.ld.cave)return null;const f=F(),here=S.filter(s=>L.npcs.some(n=>n.nm===s.w)),day=X.today();if(here.some(s=>f[s.id]===day))return null;
@@ -78,7 +78,7 @@ function talk(n){if(asks(n))return help(n);const f=F(),mine=S.filter(s=>s.w===n.
  l.push(all[(n.said=(n.said??Math.floor(Math.random()*all.length))+1)%all.length]);X.talk(n.ico,n.nm,l)}
 /* ---------- work: everyone moves the way their job asks ---------- */
 const at=(n,f,y)=>{const o=n.g.o,a=o.rotation.y;return o.position.clone().add(new T.Vector3(Math.sin(a)*f,y,Math.cos(a)*f))};
-const FX={smith:n=>X.sparks(at(n,1.05,1.3),'#ffb347',5,2.4),chip:n=>X.sparks(at(n,1.2,.5),'#d9c9a0',3,1.6)};
+const FX={smith:n=>X.sparks(at(n,1.05,1.3),'#ffb347',3,3),chip:n=>X.sparks(at(n,1.2,.5),'#d9c9a0',3,1.6)};
 /* arm swings: t is the time, k from 0 to 1 how much; each gives [right upper arm, right forearm, left upper arm, left forearm, turn of the right arm].
    Minus lifts the arm forward. */
 const s=Math.sin,blow=t=>{const u=t%1;return u<.55?.5-.5*Math.cos(u/.55*Math.PI):u<.7?1-(u-.55)/.15:0};
