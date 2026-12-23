@@ -1,12 +1,12 @@
 /* Fighting together in game 2. Up to four friends fight one monster and everybody answers their own question at the same time.
-   The one who started the fight (the host) keeps the count: the monster's life, who has fallen, when the monster attacks.
+   The one who started the fight (the host) keeps the count: the monster's life, who has fallen, when a big monster gathers force.
    Everybody else sends only what they answered and how many hearts they have. The host's news carries the last few events,
    so a lost message is repaired by the next one, and many events share one message (live messages are limited).
    Only right answers take life from a monster; the team attack and the broken charge are right answers added together. */
 (()=>{'use strict';
 let T=null,X=null;
 const V=2,MAX=4,WIN=8000,JOIN=2200,REST=12000,BIG=35000,UP=2,IDLE=60000,GONE=20000,LOST=25000,GAP=350;
-const RO={a:['⚔️','Удар','Верният ти отговор удря по-силно.'],s:['🛡️','Щит','Верният ти отговор удря и пази приятел от следващата атака.'],h:['💚','Лек','Верният ти отговор удря и лекува ранен приятел.']},ORD=['a','s','h','a'];
+const RO={a:['⚔️','Удар','Верният ти отговор удря по-силно.'],s:['🛡️','Щит','Верният ти отговор удря и пази приятел при следващата му грешка.'],h:['💚','Лек','Верният ти отговор удря и лекува ранен приятел.']},ORD=['a','s','h','a'];
 const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d},nm=n=>String(n||'Приятел').slice(0,20),now=()=>Date.now();
 /* where each friend stands: beside each other, facing the monster */
 const SLOT=[0,.55,-.55,1.05],slot=i=>SLOT[i]||0;
@@ -18,18 +18,18 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  const cap=r=>giant?1:Math.max(1,Math.ceil(m.max/(o.boss?cp.party.length*5:Math.max(3,cp.party.length*2.5))*(r==='a'?1.25:1)));
 
  /* ---------- the host's count ---------- */
- let M0=m.max,ch=0,lastA=0,atkN=0,win=null,winT=null,rest=0,big=null,bigT=null,ids=0,mk=null,lastS=0,stT=null;const EV=[];
+ let M0=m.max,ch=0,lastA=0,win=null,winT=null,rest=0,big=null,bigT=null,ids=0,mk=null,lastS=0,stT=null;const EV=[];
  const wire=()=>{const t=now();return {v:V,party:cp.party.map(p=>({k:p.k,n:p.n,h:p.h,mx:p.mx,r:p.r,s:p.s?1:0,d:p.d?1:0,L:p.L,sv:p.sv||0})),ev:EV,ch,th:need2(),mk,w:win&&{id:win.id,ks:win.ks,l:Math.max(0,win.end-t)},big:big&&{id:big.id,ks:big.ks,need:big.need,l:Math.max(0,big.end-t)}}};
- const need2=()=>up().length*2+1;
+ /* only bosses and giants gather force; everybody is hurt by their own wrong answers alone */
+ const need2=()=>up().length*4+2,big1=()=>o.boss||giant;
  function flush(){if(!host||cp.ended)return;const w=GAP-(now()-lastS);clearTimeout(stT);if(w>0){stT=setTimeout(flush,w);return}lastS=now();u.send(wire())}
  function event(e){e.i=++ids;EV.push(e);while(EV.length>7)EV.shift();flush();happen(e)}
  function resize(n,joined){if(giant)return;const was=m.max,to=Math.round(M0*(1+.7*(n-1)));m.hp=joined?m.hp+to-was:Math.max(1,Math.ceil(m.hp*to/was));m.max=to}
  function sync(p,d){if(num(d.L,0,99,0)!==p.L)return;p.mx=num(d.mx,1,60,p.mx);p.h=num(d.h,0,p.mx,p.h);p.s=d.s?1:0;if(RO[d.r])p.r=d.r;if(p.h<=0&&!p.d){p.d=1;p.sv=0;event({t:'down',k:p.k});if(big)big.need=Math.min(big.need,Math.max(1,up().length));
   if(!up().length){cp.all=1;setTimeout(()=>{if(!over&&!up().length){over=1;u.finish(false)}},1300)}else broke()}}
  function rise(p,by){p.d=0;p.L++;p.h=by?.r==='h'?p.mx:Math.ceil(p.mx/2);p.sv=0;p.at=now();event({t:'up',k:p.k,by:by?.k||'',h:p.h,L:p.L})}
- function charge(n){if(big)return;ch+=n;strike()}
- function strike(){if(big||over||ch<need2())return;const w=lastA+7000-now();if(w>0){clearTimeout(strike.t);strike.t=setTimeout(strike,w+20);return}ch=0;lastA=now();atkN++;
-  if((o.boss||giant)&&atkN%2===0)gather();else event({t:'atk'})}
+ function charge(n){if(big||!big1())return;ch+=n;strike()}
+ function strike(){if(big||over||ch<need2())return;const w=lastA+7000-now();if(w>0){clearTimeout(strike.t);strike.t=setTimeout(strike,w+20);return}ch=0;lastA=now();gather()}
  /* a big monster gathers force: different friends must answer right before the time is over */
  function gather(){const a=up().filter(p=>now()-p.at<IDLE).length;big={id:++ids,ks:[],need:Math.max(1,a>2?a-1:a),end:now()+BIG};clearTimeout(bigT);bigT=setTimeout(()=>{if(!big||over)return;big=null;lastA=now();event({t:'fail'})},BIG);event({t:'gather'})}
  function broke(){if(!big||big.ks.length<big.need)return;const ks=big.ks;big=null;clearTimeout(bigT);ch=-up().length*2;lastA=now();unite(ks,1)}
@@ -63,9 +63,8 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
   else if(e.t==='shield'){if(mine)u.shield(1);say(e.k,e.by===e.k?'🛡️ Щит!':'🛡️ Пазят те!','#7ad7ff','big');spark(e.k,'#7ad7ff');X.snd('ok')}
   else if(e.t==='down'){if(!mine){const f=X.other(e.k);if(f)f.ps='die';say(e.k,'💫','#ffffff','big');X.snd('no')}}
   else if(e.t==='up'){if(save===e.k)save=null;if(mine){dn=0;life=num(e.L,0,99,life+1);tries=0;u.rise(num(e.h,1,60,3));X.toast(e.by&&e.by!==cp.me?`💚 ${nameOf(e.by)} те върна в битката!`:'💪 Пак си на крака!',2600)}else{const f=X.other(e.k);if(f){f.ps='';if(f.r){f.r.lock=0;f.r.name=''}}}say(e.k,'💚 Обратно!','#6cff9a','big');spark(e.k,'#8dffb0');X.snd('free')}
-  else if(e.t==='atk')put('atk',cb=>dn?cb():u.dodge(cb));
   else if(e.t==='gather'){u.gather();X.snd('rumble')}
-  else if(e.t==='fail')put('fail',cb=>dn?cb():u.smash(cb));
+  else if(e.t==='fail')X.toast('😤 Изпуснахте общия удар. Следващия път отговорете вярно заедно!',3200);
   else if(e.t==='team')put('team',cb=>together(e,cb));
   draw()}
  const spark=(k,c)=>{const p=over1(k);if(p){p.y-=1;X.spark(p,c,X.q()>1?6:12,4)}};
@@ -94,7 +93,7 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
   /* two friends joining together: this news can be older than our own join */
   if(i<0){if(first&&py.length<MAX)return;u.abort(first?'Битката е пълна: най-много 4 героя.':'Връзката с битката прекъсна.');return}
   cp.got=1;cp.party=py.map(p=>({k:p.k,n:nm(p.n),h:num(p.h,0,60,5),mx:num(p.mx,1,60,5),r:RO[p.r]?p.r:'a',s:p.s?1:0,d:p.d?1:0,L:num(p.L,0,99,0),sv:num(p.sv,0,9,0)}));
-  if(!role)role=me().r;tries=me().sv;m.max=num(d.max,1,9999,m.max);m.hp=num(d.hp,0,m.max,m.hp);ch=num(d.ch,-20,20,0);cp.th=num(d.th,1,20,5);mk=/^[fwsnl]$/.test(d.mk)?d.mk:null;u.mark(mk);
+  if(!role)role=me().r;tries=me().sv;m.max=num(d.max,1,9999,m.max);m.hp=num(d.hp,0,m.max,m.hp);ch=num(d.ch,-20,20,0);cp.th=num(d.th,1,20,10);mk=/^[fwsnl]$/.test(d.mk)?d.mk:null;u.mark(mk);
   const t=now(),keep=(a,b)=>!b?null:a&&a.id===b.id?Object.assign(a,{ks:b.ks||[],need:b.need}):{id:b.id,ks:b.ks||[],need:num(b.need,1,MAX,1),end:t+num(b.l,0,BIG,0)};win=keep(win,d.w);big=keep(big,d.big);
   const ev=Array.isArray(d.ev)?d.ev:[];if(first)seq=ev.reduce((a,e)=>Math.max(a,+e.i||0),0);else for(const e of ev)if(+e.i>seq){seq=+e.i;happen(e)}
   for(const p of cp.party){const f=p.k!==cp.me&&X.other(p.k);if(f&&p.d)f.ps='die'}
@@ -127,7 +126,7 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  function stop(){over=1;clearInterval(iv);for(const t of[stT,winT,bigT,meT,strike.t])clearTimeout(t);el?.remove();el=null;for(const f of X.all()){f.ps='';f.of=null;if(f.r?.name==='die'){f.r.lock=0;f.r.name=''}}X.root()?.querySelectorAll('.tmH').forEach(x=>x.remove())}
  if(host){Object.assign(me(),{h:u.hp(),mx:u.max(),r:role||'a',s:0,d:0,L:0,sv:0,at:now()});role=role||'a'}
  return {got,tell,hit,mineNow,fall,next,stop,draw,wire,flush,team,down:()=>!!dn,saving:()=>{const p=save&&of(save);return p&&p.d?save:null},hello:()=>({t:'join',v:V,h:u.hp(),mx:u.max(),r:role||''}),
-  soon:()=>{const n=(host?need2():cp.th||5)-ch;return big?0:n},big:()=>!!big,_s:()=>({ch,win,big,EV,Q,on,cur,role,dn,save,life,over,cap:cap(role)})}}
+  soon:()=>{const n=(host?need2():cp.th||10)-ch;return big||!big1()?0:n},big:()=>!!big,_s:()=>({ch,win,big,EV,Q,on,cur,role,dn,save,life,over,cap:cap(role)})}}
 
 const CSS=`#nkG .tmS{position:absolute;z-index:13;left:12px;top:50%;transform:translateY(-62%);width:236px;display:flex;flex-direction:column;gap:7px;color:#fff2d6;font:600 14px/1.3 system-ui,sans-serif;transition:opacity .22s}#nkG.skA .tmS{opacity:0;pointer-events:none}#nkG.inBat:has(.tmS) .gOnl{display:none!important}
 #nkG .tmP{display:flex;flex-direction:column;gap:4px}#nkG .tmP>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:5px 10px 6px;border-radius:12px;background:#2a180ae0;border:1.5px solid #8a6428}#nkG .tmP>div.me{border-color:#ffd65a}#nkG .tmP b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nkG .tmP small{font-size:13px;white-space:nowrap}#nkG .tmP .hb{grid-column:1/-1;height:6px;border-radius:4px;background:#0006;overflow:hidden}#nkG .tmP .hb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff5a6a,#ff9a8a);transition:width .3s}#nkG .tmP>div.dn{background:#5a1420e6;border-color:#ff9aa4}
