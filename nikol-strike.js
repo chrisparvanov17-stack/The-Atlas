@@ -111,7 +111,7 @@ function cam(c,tgt,d,H,view){if(!S)return;if(!P){P=V();L=V();A=V()}const s=S.sho
   if(s.k==='dash'){P.set(hp.x-D.x*3.4*f+px*2.4,hp.y+2.1,hp.z-D.z*3.4*f+pz*2.4);L.set(mix(hp.x,mp.x,.62),mp.y+1.2*z,mix(hp.z,mp.z,.62))}
   else if(s.k==='cast'){P.set(hp.x-D.x*4.6*f+px*(3-u*.3),hp.y+2.3,hp.z-D.z*4.6*f+pz*(3-u*.3));L.set(mix(hp.x,mp.x,.6),mp.y+1.5*z,mix(hp.z,mp.z,.6))}
   /* while you think: over the hero's shoulder, the monster in front of you */
-  else if(s.k==='base'){const b=3.6+z*1.1,q=Math.sin(u*.35)*.35;P.set(hp.x-D.x*b+px*(2.5+q),hp.y+2.5+z*.2,hp.z-D.z*b+pz*(2.5+q));L.set(mix(hp.x,mp.x,.5),mix(hp.y,mp.y,.5)+(view?.7:-.25)*z,mix(hp.z,mp.z,.5))}
+  else if(s.k==='base'){const b=3.6+z*1.1,q=Math.sin(u*.35)*.35;P.set(hp.x-D.x*b+px*(2.5+q),hp.y+2.5+z*.2,hp.z-D.z*b+pz*(2.5+q));L.set(mix(hp.x,mp.x,.5),mix(hp.y,mp.y,.5)+(view?.7:m.boss?.5:-.15)*z,mix(hp.z,mp.z,.5))}
   else if(s.k==='foe'){P.set(hp.x-D.x*5.2*f+px*3.4,hp.y+1.7,hp.z-D.z*5.2*f+pz*3.4);L.set(mix(hp.x,mp.x,.5),hp.y+1.5,mix(hp.z,mp.z,.5))}
   /* behind the whole team, low, slowly closing in */
   else if(s.k==='team'){const r=(6.4+z*2.1-Math.min(1.2,u*.7))*(tall?1.45:1);P.set(mp.x-D.x*r+px*(3.4-u*.5),mp.y+1.7+z*.45,mp.z-D.z*r+pz*(3.4-u*.5));L.set(mp.x-D.x*.6,mp.y+1.1*z,mp.z-D.z*.6)}
