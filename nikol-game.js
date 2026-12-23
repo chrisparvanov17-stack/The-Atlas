@@ -1104,10 +1104,9 @@ function interact(t=nearest()){if(!t||G.busy)return;G.move=null;
 function portal(p){const tl=land(p.to);if(tl?.my)p.locked=!vilOk();else if(tl?.pagoda)p.locked=!ok2(pagLes(tl));else if(tl?.cave)p.locked=landMastered(land(tl.of))<1;if(p.locked){if(!G.lockT||performance.now()-G.lockT>4000){G.lockT=performance.now();toast(tl?.my?'🔒 Твоето село се отваря, щом вземеш три руни.':tl?.pagoda?`🔒 Тази пагода се отваря, щом вземеш руната „${esc(pagLes(tl)?.n||'')}“ с ★★.`:land(p.to)?.cave?'🔒 Подземието се отваря, щом научиш поне 1 урок от тази земя с ★★.':'🔒 Тази земя ще се отвори, щом имаш уроци по този предмет.')}return}travel(p.to).catch(e=>{console.error(e);const f=G.ui.querySelector('.gFade');if(f)f.style.opacity=0;toast('Нещо се обърка при пътуването. Опитай пак.')})}
 
 /* ---------- dialogue ---------- */
-const VOX={on(){return !!G&&ST().g2.voice!==0&&'speechSynthesis' in window},clean(t){return String(t||'').replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/[_]{2,}/g,' празно ').replace(/\s+/g,' ').trim()},
- voice(l){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l))||null},
- say(t,lang){if(!this.on())return;try{const x=this.clean(t);speechSynthesis.cancel();if(!x)return;const l=lang||'bg',u=new SpeechSynthesisUtterance(x);u.lang=l==='en'?'en-US':'bg-BG';const v=this.voice(l);if(v)u.voice=v;u.rate=.95;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){}},
- stop(){try{speechSynthesis.cancel()}catch(e){}}};
+const VOX={on(){return !!G&&ST().g2.voice!==0&&!!window.nkVoice},
+ say(t,lang){if(this.on())window.nkVoice.say(t,{lang,pitch:1.08})},
+ stop(){window.nkVoice?.stop()}};
 function voxBtn(){const b=G?.ui?.querySelector('.gVoc');if(b){const on=ST().g2.voice!==0;b.innerHTML=UI.svg(on?'voc':'mute');b.classList.toggle('off',!on);b.title=on?'Гласовете са включени':'Гласовете са изключени'}}
 /* {он|тя}: the first word for a boy, the second for a girl */
 const bg=t=>String(t).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,f)=>boy()?m:f);
