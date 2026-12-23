@@ -21,6 +21,11 @@ const TUNES={
  forest1:{b:112,r:50,s:MIN,ch:[0,0,5,4],f:'AABA',A:'7... 9.87 4... 5.7.',B:'8..7 5... 4.54 2...',lead:'horn',bass:2,perc:'war',pad:1},
  forest2:{b:126,r:50,s:HIJ,ch:[0,1,0,4],f:'ABAC',A:'7.77 8.7. 5.4. 7...',B:'9.98 7.5. 8.75 4...',C:'7.8. 9.8. 7.5. 8.9.',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  forest3:{b:132,r:55,s:MAJ,ch:[0,4,5,3],f:'AABA',A:'4.5. 7... 8.75 4...',B:'9..8 7.8. 9... 7...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ /* the story: lantern night, silence, the grey, and the lantern tune again when it is only a memory */
+ lantern:{b:80,r:62,s:MAJ,ch:[0,5,3,4],f:'ABAC',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',C:'7..5 4... 3.21 0...',lead:'box',pad:1,arp:1},
+ still:{b:50,r:50,s:MIN,ch:[0,0,0,0],f:'.',lead:'glass'},
+ grey:{b:46,r:50,s:MIN,ch:[0,0,5,0],f:'A..B',A:'7... .... 8... ....',B:'9... .... 7... ....',lead:'glass',drone:1},
+ lost:{b:58,r:57,s:MIN,ch:[0,5,3,4],f:'AB',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',lead:'glass',pad:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
  quiz:{b:104,r:60,s:[0,2,4,5,7,9,11],ch:[0,3,1,4],f:'AABA',A:'4.5. 7.5. 4.2. 3...',B:'5.6. 8.6. 5.4. 2...',lead:'wood',bass:1,perc:'hand',arp:1},
  boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
@@ -143,6 +148,14 @@ const S={
  rocket(t){hiss(fx,t,.95,.07,{f:500,to:3600,q:2.4,a:.12});note(fx,t+.05,420,.9,.022,{to:1500,a:.2})},
  boom(t){note(fx,t,120,.7,.2,{to:36});hiss(fx,t,.6,.13,{k:'lowpass',f:1400,to:120});for(let i=0;i<9;i++)hiss(fx,t+.35+rnd()*.9,.03,.035,{f:3200+rnd()*2600})},
  boomfar(t){note(fx,t,90,.6,.05,{to:36});hiss(fx,t,.6,.03,{k:'lowpass',f:600,to:90})},
+ /* the story: a small dragon's chatter, a whisper without a face, a lantern going out, the wind that stops */
+ chirp(t){const f=620+rnd()*420;note(fx,t,f,.1,.028,{w:'triangle',to:f*(.8+rnd()*.7),a:.012});note(fx,t,f*2.01,.07,.008,{a:.01})},
+ hum(t){const f=205+rnd()*70;note(fx,t,f,.12,.03,{w:'triangle',to:f*(.88+rnd()*.24),a:.02,lp:900})},
+ whisper(t){hiss(echo,t,.24,.12,{f:1500+rnd()*2200,q:2.2,a:.09});hiss(fx,t,.2,.022,{f:2600+rnd()*1800,q:1.6,a:.08})},
+ puff(t){hiss(fx,t,.22,.022,{f:1500,to:300,q:.8,a:.02});send(note(fx,t,520+rnd()*160,.35,.012,{w:'triangle',to:240}))},
+ lull(t){hiss(fx,t,2.6,.06,{f:900,to:120,q:.7,a:.25});note(fx,t+.6,98,2.6,.045,{to:49,a:.5})},
+ wash(t){hiss(echo,t,2.4,.18,{f:2600,to:240,q:.9,a:.5});[12,7,3,0,-5].forEach((n,i)=>send(note(fx,t+i*.28,mf(69+n),1.2,.03,{w:'triangle',a:.05})))},
+ name(t){[0,7,12].forEach((n,i)=>send(note(fx,t+i*.12,mf(50+n),3.2,.07,{w:'triangle',a:.05})));note(fx,t,mf(26),2.6,.14,{a:.05})},
  tick(t){note(fx,t,880,.09,.07,{w:'triangle'})},
  chime(t){for(let i=0;i<4;i++)[1,2.01,2.98].forEach((m,j)=>send(note(fx,t+i*.9,262*m,1.9/(j*.6+1),.09/(j+1))))},
  ok(t){note(fx,t,660,.12,.07,{w:'triangle'});send(note(fx,t+.09,990,.3,.07,{w:'triangle'}))}};

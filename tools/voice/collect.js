@@ -30,7 +30,7 @@ const QUEST=['Капитан Вълчо','Баба Билка','Поетът С�
 const PLACES=[
  ['nikol-game.js',"n.act==='shop'?[",']','Търговката Ива'],['nikol-game.js',"'Огънят в ковачницата",']','Ковачът Митко'],['nikol-game.js',"if(n.act==='race')",'\n','Механичката Рени'],['nikol-game.js',"if(n.act==='quiz')",'\n','Водещата Мира'],
  ['nikol-game.js',"if(n.act==='sled')",'\n','Дядо Пешо'],['nikol-game.js',"if(n.act==='arena')",'\n','Треньорът Груди'],['nikol-game.js','function talkBoyan','/* ---------- questions','Майстор Боян'],['nikol-game.js','const CH=[','\nconst chI','Майстор Боян'],
- ['nikol-game.js','function talkQuest','questTick(true);goal(true)})}',QUEST],['nikol-game.js','function openTrainer','const g2=',TEACH],['nikol-game.js',"talk('🐉',n.nm",'\n',DRAGON],
+ ['nikol-game.js',"k==='hub'&&g.st?",':ls[','Искрица'],['nikol-game.js','function talkQuest','questTick(true);goal(true)})}',QUEST],['nikol-game.js','function openTrainer','const g2=',TEACH],['nikol-game.js',"talk('🐉',n.nm",'\n',DRAGON],
  ['nikol-giant.js','X.talk(k.i,k.n','\n',GIANT],['nikol-build.js','function talkTo','\n',SETTLE],['nikol-play.js','const HI=','\n','Рашков, Босът'],['nikol-play.js','function talk()','X.talk(ICO','Рашков, Босът'],['nikol-winter.js','function santa','function give','Дядо Коледа'],
  ['nikol-folk.js','function talk(n)','X.talk(n.ico,n.nm,l)',FOLK],...['geo','nature','bel','math','hist','eng','hub'].map((l,i)=>['nikol-game.js',l+":['",']',DRAGON[[1,2,3,4,5,6,0][i]],'const DLINES='])];
 function owners(f,s){const R=[],put=(a,b,w)=>R.push([a,b,[].concat(w)]);
@@ -66,8 +66,10 @@ for(const q of Object.values(Q)){CHANGING.push([q.nm,`Намери ${q.n} ${q.it
 for(let n=1;n<100;n++)for(const t of [`Ти си на ниво ${n}.`,`Още ${n} и ще летим един до друг.`,`Ниво ${n}!`,`Остават ти ${n} до моето.`])CHANGING.push(['Рашков, Босът',t]);
 for(let n=1;n<=30;n++)CHANGING.push(['Дядо Коледа',`На елхата вече има ${n} ${n===1?'твоя играчка':'твои играчки'}.`]);
 for(const [a,t] of CHANGING)add(t,a);
+/* the scenes in nikol-story.js: who:'d',t:'…', without the player's name */
+{const ST=read('nikol-story.js'),W=arr('WHO',ST);for(const m of ST.matchAll(/who:'(\w)',t:'([^']+)'/g))add(m[2].replace(', [име]',''),W[m[1]][2])}
 const lit=/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-for(const f of fs.readdirSync(D).filter(f=>/^nikol-.*\.js$/.test(f)&&!/^nikol-(voice|world|quest|duel)\.js$/.test(f))){const src=read(f),who=owners(f,src);for(const m of src.matchAll(lit)){const W=who(m.index);if(!W.length)continue;const t=(m[1]??m[2]??m[3]).replace(/\\n/g,' ').replace(/\\(.)/g,'$1');
+for(const f of fs.readdirSync(D).filter(f=>/^nikol-.*\.js$/.test(f)&&!/^nikol-(voice|world|quest|duel|story)\.js$/.test(f))){const src=read(f),who=owners(f,src);for(const m of src.matchAll(lit)){const W=who(m.index);if(!W.length)continue;const t=(m[1]??m[2]??m[3]).replace(/\\n/g,' ').replace(/\\(.)/g,'$1');
  if(!(W[0]?/[а-я]|^[A-Z][a-z ,']+[.!?]/:/[а-я]/).test(t)||/<\w|class=/.test(t))continue;
  /* a line with ${…} still has whole sentences around it */
  for(const v of both(t.replace(/\$\{'([^'{}]*)'\}/g,'$1').replace(/\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,'$')))for(const s of V.sentences(v))if(!s.includes('$')&&/[.!?…]["”“»)]*$/.test(s))for(const n of W)add(s,n)}}
