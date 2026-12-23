@@ -116,6 +116,11 @@ const S={
  step(){walk('grass',0)},
  open(t){hiss(fx,t,.13,.05,{f:1500,to:3800,q:.7,a:.03});note(fx,t+.03,520,.16,.045,{w:'triangle',to:700})},
  no(t){note(fx,t,247,.16,.08,{w:'triangle'});note(fx,t+.13,196,.26,.08,{w:'triangle'})},
+ rocket(t){hiss(fx,t,.95,.07,{f:500,to:3600,q:2.4,a:.12});note(fx,t+.05,420,.9,.022,{to:1500,a:.2})},
+ boom(t){note(fx,t,120,.7,.2,{to:36});hiss(fx,t,.6,.13,{k:'lowpass',f:1400,to:120});for(let i=0;i<9;i++)hiss(fx,t+.35+rnd()*.9,.03,.035,{f:3200+rnd()*2600})},
+ boomfar(t){note(fx,t,90,.6,.05,{to:36});hiss(fx,t,.6,.03,{k:'lowpass',f:600,to:90})},
+ tick(t){note(fx,t,880,.09,.07,{w:'triangle'})},
+ chime(t){for(let i=0;i<4;i++)[1,2.01,2.98].forEach((m,j)=>send(note(fx,t+i*.9,262*m,1.9/(j*.6+1),.09/(j+1))))},
  ok(t){note(fx,t,660,.12,.07,{w:'triangle'});send(note(fx,t+.09,990,.3,.07,{w:'triangle'}))}};
 function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);return true}
 
