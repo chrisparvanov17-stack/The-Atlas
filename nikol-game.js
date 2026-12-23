@@ -114,7 +114,7 @@ let AC=null;const snd=(k)=>{if(window.nkSound?.small(k))return;try{AC=AC||new (w
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1799008000';
+const V='?v=1799009000';
 /* what nikol-life.js may use from the game */
 let SL=null,GI=null,PT=null,EX=null,TC=null,AR=null,RC=null,QZ=null,PZ=null,TR=null,SK=null,BD=null,NW=null,WN=null,NY=null,FT=null,PL=null,FA=null;let FN=null,FK=null;const LX={nb:()=>nb(),missed:q=>(ST().g2.miss||{})[qk(q)]>0,busy:()=>!!G?.busy||!!G?.battleCam,view:()=>G,boy:()=>boy(),uipic:(t,id)=>UI.pic(t,id),dress:async id=>{const g=ST().g2;nyBody(id);g.hero=id;g.skin=id;g.picked=1;save();await swapHero(id)},has:f=>has(f),relook:()=>applyLook(G.me),any:()=>{const o=[];LANDS.filter(l=>l.sub&&!l.cave&&landLes(l).length).forEach(l=>o.push(...dngPool(l,0).slice(0,12)));return shuffle(o)},pic:id=>itImg(id),toy:id=>TOYS.find(t=>t.id===id)?.n||'',g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},
@@ -2032,9 +2032,9 @@ const FEAT=[['bag',()=>mastered()>=1,'🎒 Раницата','Тук са вещ
 const vilOk=()=>unl().all||mastered()>=3||(ST().g2.bld||[]).length>0;
 function unl(){const s=ST(),g=s.g2;if(!g.unl){g.unl=(g.intro||s.xp>0||mastered()>0||Object.keys(g.saved||{}).length)?{all:1}:{};save()}return g.unl}
 const has=f=>{const u=unl();return !!(u.all||u[f])};
-/* Philip asked for these two players to be at the maximum level with everything unlocked (2026-12-22).
+/* Chris asked for these players (Kris, Ceko, Dan) to be at the maximum level with everything unlocked (2026-12-22).
    Their progress from before stays inside the save as g2.before. */
-const MAXED=['krisg','pfbb4f287c9'],BOSS1='pfbb4f287c9';
+const MAXED=['krisg','pfbb4f287c9','pf044731716'],BOSS1='pfbb4f287c9';
 /* Рашков's look cannot be bought: every lesson with three stars, every pagoda star, and a win over him at full strength */
 function bossProg(){const g=ST().g2,L=LESS();return {les:[L.filter(l=>api().stars(l)>=3).length,L.length],pag:[L.reduce((n,l)=>n+(+(g.pst||{})['p_'+l.k]||0),0),L.length*3],win:[g.rashW?1:0,1]}}
 function bossGrant(){const g=ST().g2;if(g.heroes.rashkov)return false;const p=bossProg(),done=Object.values(p).every(([a,b])=>b>0&&a>=b);if(!done&&api().who()!==BOSS1)return false;g.heroes.rashkov=1;save();snd('win');title('👑 Легендарен костюм!','Рашков, Босът вече е твой');toast('👑 Облечи го от чантата: 🎭 Готов костюм.',6000);return true}
