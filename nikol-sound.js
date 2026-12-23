@@ -16,6 +16,11 @@ const TUNES={
  cave:{b:58,r:50,s:MIN,ch:[0,5,0,6],f:'A..B',A:'7... ..8. .... 4...',B:'9... ..7. .... 5...',lead:'glass',drone:1},
  pagoda:{b:76,r:62,s:[0,2,4,7,9],ch:[0,1,0,2],f:'A.BA',A:'4.32 1... 2.34 ....',B:'5.43 4... 3.21 0...',lead:'harp',drone:1},
  fight:{b:126,r:57,s:MIN,ch:[0,0,5,6],f:'AABA',A:'7.7. 8.75 4.45 7...',B:'9.9. 8.76 7.65 4...',lead:'reed',bass:2,perc:'war',pad:1},
+ /* the guardian of the forest: a hush, then three parts that grow; the last one turns from dark to bright */
+ forest0:{b:50,r:50,s:MIN,ch:[0,0,5,0],f:'.',lead:'glass',drone:1},
+ forest1:{b:112,r:50,s:MIN,ch:[0,0,5,4],f:'AABA',A:'7... 9.87 4... 5.7.',B:'8..7 5... 4.54 2...',lead:'horn',bass:2,perc:'war',pad:1},
+ forest2:{b:126,r:50,s:HIJ,ch:[0,1,0,4],f:'ABAC',A:'7.77 8.7. 5.4. 7...',B:'9.98 7.5. 8.75 4...',C:'7.8. 9.8. 7.5. 8.9.',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ forest3:{b:132,r:55,s:MAJ,ch:[0,4,5,3],f:'AABA',A:'4.5. 7... 8.75 4...',B:'9..8 7.8. 9... 7...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
  quiz:{b:104,r:60,s:[0,2,4,5,7,9,11],ch:[0,3,1,4],f:'AABA',A:'4.5. 7.5. 4.2. 3...',B:'5.6. 8.6. 5.4. 2...',lead:'wood',bass:1,perc:'hand',arp:1},
  boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
@@ -67,7 +72,7 @@ function step(c,t){const T=c.T,b=c.bus,i=c.i++,e8=30/T.b,k=i%8,bar=Math.floor(i/
 function begin(key,xm){const T=TUNES[key]||TUNES.hub,bus=A.createGain(),wet=A.createGain(),t=A.currentTime;bus.gain.setValueAtTime(.0001,t);bus.gain.linearRampToValueAtTime(1,t+(T.perc==='war'?.25:1.6));bus.connect(mus);wet.connect(bus);wet.connect(rev);cur={key,T,bus,wet,i:0,t:t+.12,xm}}
 function end(q=1){if(!cur)return;const c=cur,t=A.currentTime;cur=null;c.bus.gain.cancelScheduledValues(t);c.bus.gain.setTargetAtTime(0,t,q*.3);setTimeout(()=>{try{c.wet.disconnect();c.bus.disconnect()}catch(e){}},q*2400)}
 /* called a few times each second: keeps the tune half a second ahead */
-function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=key+(o.xm?'x':'');if(!cur||cur.key+(cur.xm?'x':'')!==k){end(key==='fight'||key==='boss'?.4:1);begin(key,o.xm)}
+function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=key+(o.xm?'x':'');if(!cur||cur.key+(cur.xm?'x':'')!==k){end(TUNES[key]?.perc==='war'?.4:1);begin(key,o.xm)}
  const now=A.currentTime;if(cur.t<now-.2)cur.t=now+.05;while(cur.t<now+(o.ahead||.7))cur.t+=step(cur,cur.t);
  mus.gain.setTargetAtTime(o.vol??1,now,.25)}
 
@@ -115,6 +120,12 @@ const S={
  coin(t){note(fx,t,988,.1,.06,{w:'triangle'});send(note(fx,t+.07,1319,.34,.07,{w:'triangle'}))},
  win(t){[[0,60],[.11,64],[.22,67],[.33,72]].forEach(([d,n],i)=>{send(note(fx,t+d,mf(n+12),i===3?.9:.3,.09,{w:'triangle'}));note(fx,t+d,mf(n),i===3?.8:.25,.05,{w:'sawtooth',lp:1200,a:.02})})},
  step(){walk('grass',0)},
+ heart(t){for(const [d,v] of[[0,.2],[.26,.13]]){note(fx,t+d,62,.24,v,{to:36});note(fx,t+d,110,.09,v*.35,{to:60})}},
+ creak(t){for(let i=0;i<5;i++)note(fx,t+i*.13+rnd()*.06,150+rnd()*90,.17,.05,{w:'sawtooth',to:85+rnd()*50,lp:760,q:7,a:.03});hiss(fx,t,.8,.03,{f:500,to:240,q:2,a:.2})},
+ eyes(t){note(fx,t,92,1.1,.08,{w:'sawtooth',to:88,lp:300,lt:1500,a:.02});send(note(fx,t,1480,.9,.02,{to:1320}))},
+ rumble(t){note(fx,t,48,1.5,.2,{to:30,a:.25});hiss(fx,t,1.5,.16,{k:'lowpass',f:260,to:70,a:.3});for(let i=0;i<6;i++)note(fx,t+.2+i*.17+rnd()*.08,90+rnd()*50,.13,.07,{to:40})},
+ roar(t){note(fx,t,132,1.5,.15,{w:'sawtooth',to:50,lp:1100,lt:300,a:.09,vib:.12});note(fx,t+.02,88,1.6,.14,{w:'sawtooth',to:38,lp:620,a:.09,vib:.07});hiss(fx,t,1.4,.12,{f:900,to:200,q:.7,a:.1});send(note(fx,t+.05,196,1.1,.04,{w:'triangle',to:74,a:.1}))},
+ free(t){[0,4,7,12,16,19].forEach((n,i)=>send(note(fx,t+i*.09,mf(64+n),1.3,.05,{w:'triangle'})));hiss(fx,t,1.2,.03,{f:5200,to:8000,q:.8,a:.5})},
  open(t){hiss(fx,t,.13,.05,{f:1500,to:3800,q:.7,a:.03});note(fx,t+.03,520,.16,.045,{w:'triangle',to:700})},
  no(t){note(fx,t,247,.16,.08,{w:'triangle'});note(fx,t+.13,196,.26,.08,{w:'triangle'})},
  rocket(t){hiss(fx,t,.95,.07,{f:500,to:3600,q:2.4,a:.12});note(fx,t+.05,420,.9,.022,{to:1500,a:.2})},
@@ -128,7 +139,7 @@ function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);retur
 /* phones allow sound only after a touch, and pause it when the page is hidden */
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening */
-function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
+function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),{xm:o.xm&&!o.fight&&!o.tune,vol:(talk?.3:1)*(o.tune?.8:o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight||o.tune)}
 function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
 window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
  start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,small,walk,spell,charge,
