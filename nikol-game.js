@@ -546,7 +546,7 @@ function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCod
    if(ST().g2.dng?.[id]!==today2()){{const bs=ld.pagoda?ld.pboss:dth(ld).boss;L.boss=await spawnMon(L,bs[0],L.dboss.x,L.dboss.z,{boss:1,s:bs[1],nm:ld.foe,sub:'Пазител на съкровището',trick:null})}L.boss.cave=1;play(L.boss.g,'cheer')}}
   if(ld.sub){const types=({coast:['skeleton_minion','cr_crab','cr_slime:#3fd6c8','skeleton_rogue'],forest:['cr_mush','cr_spider','skeleton_rogue','cr_slime:#7ad44a'],autumn:['cr_mush:#d9733a','cr_bat','skeleton_mage','cr_wisp:#ffb35a'],crystal:['cr_golem:#9d8fd8','cr_wisp:#c9a6ff','skeleton_warrior','cr_slime:#b07aff'],desert:['cr_golem:#d9b36a','cr_spider:#c98a3a','skeleton_rogue','skeleton_warrior'],island:['cr_crab','cr_slime:#4fd6ff','cr_bat','skeleton_minion']})[ld.env]||['skeleton_minion','skeleton_rogue','skeleton_mage','cr_slime'];const n=10+landLes(ld).length;
    for(let i=0,tries=0;i<n&&tries<300;tries++){const a=r()*Math.PI*2,d=25+r()*220,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,6)||L.H(x,z)<-1||Math.hypot(x-L.spawn.x,z-L.spawn.z)<30||L.shrines.some(s=>Math.hypot(x-s.x,z-s.z)<14))continue;const m=await spawnMon(L,types[i%types.length],x,z);i++}
-   if(L.castle&&pct(ld)>=1&&!ST().g2.saved[id])await spawnBoss(L)}
+   if(L.castle&&pct(ld)>=1&&(!ST().g2.saved[id]||rematch(id)))await spawnBoss(L)}
  })();
  L.born=performance.now();return L}
 async function spawnMon(L,type,x,z,opt={}){const g=await getRig(type),s=(opt.s||1)*(opt.boss||opt.plain?1:1+Math.min(.6,tier()*.06));g.o.scale.setScalar(s);g.o.position.set(x,L.H(x,z),z);g.o.rotation.y=Math.random()*7;L.group.add(g.o);play(g,'idle');
@@ -554,6 +554,8 @@ async function spawnMon(L,type,x,z,opt={}){const g=await getRig(type),s=(opt.s||
  if(opt.boss){if(!BS.is(m)){const gl=glow('#b06bff',5);gl.material.opacity=.2;gl.position.y=1.8;g.o.add(gl)}const lb=label('👑 '+m.nm,opt.sub||'Пазител на кристала','#ff9de2');lb.position.y=3.6;lb.scale.multiplyScalar(.5);g.o.add(lb);m.lbB=lb;m.st='guard'}
  if(!opt.boss&&!opt.plain){const f=foeStats();m.lv=f.lv;const lb=label('💀 Ниво '+f.lv,null,'#ffb3b3');lb.scale.multiplyScalar(.42/s);lb.position.y=2.6;g.o.add(lb);m.lbL=lb}
  L.mons.push(m);return m}
+/* the forest guardian comes back each time the land is entered, also after its crystal is home */
+const rematch=id=>id==='nature';
 async function spawnBoss(L){if(L.boss)return;const c=L.castle;const own=L.id==='nature';L.boss=await spawnMon(L,own?BS.KIND:'skeleton_warrior',c.x,c.z+2,{boss:1,s:own?2:2.3,nm:L.ld.foe});if(!own)play(L.boss.g,'cheer')}
 
 /* ---------- UI ---------- */
@@ -1284,8 +1286,9 @@ async function guardian(s){const p=s.g.position,a=Math.atan2(G.me.o.position.x-p
 function battleMon(m){if(m.st==='dead'||G.busy)return;if(m.giant)return GI.talk(G.L);if(m.review)return reviewBattle(m);if(m.final)return finalBattle(m);if(m.boss)return bossBattle(m);const qs=qpool(subOf(G.L.ld),40);if(!qs.length)return;const f=foeStats();m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;
  battle({foe:m,qs,title:m.nm,c:G.L.ld.c,end:(score,n,won)=>{if(won){questEv('kill');LF.petJoy(G.pet);const t=8+tier()*2+winC();gain(0,t,m.g.o.position);try{if([...(G.others?.values()||[])].some(o=>o.r&&o.r.o.position.distanceTo(G.me.o.position)<25))RM?.emit?.('g2help',{land:G.L.id,n:api().prof?.()?.n||''})}catch(e){}const fr=score>=n?befriend(m):'';return {big:fr?'🤝':'✨',h:fr?'Победа без грешка!':'Победа!',p:`${m.nm} е победен. +${t} 🪙${fr||(score<n?' · Победи без грешка и чудовището може да стане твой приятел!':'')}`}}return null}})}
 function bossBattle(m){if(m.cave)return caveBoss(m);const qs=qpool(subOf(G.L.ld),60),f=foeStats(true);m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;G.maxHp=maxHp();G.hp=G.maxHp;
- const go=()=>battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST();s.g2.saved[G.L.id]=1;save();gain(0,120,m.g.o.position);G.L.boss=null;tint();goal(true);
+ const go=()=>battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST(),again=s.g2.saved[G.L.id],tok=again?60:120;s.g2.saved[G.L.id]=1;save();gain(0,tok,m.g.o.position);G.L.boss=null;tint();goal(true);
   setTimeout(()=>{snd('win');play(G.me,'cheer',{once:true})},300);
+  if(again)return {big:'🏆',h:'Пак победи пазителя!',p:`Кристалът свети още по-силно. +${tok} 🪙 · Пазителят ще те чака, когато се върнеш тук.`};
   return {big:'💎',h:`${G.L.ld.n} е спасена!`,p:`Върна Кристала на знанието. Цветовете се връщат! +120 🪙 · Новото ти звание: ${rank()}.`}}});
  if(BS.is(m))BS.enter(m,go);else go()}
 function arena(){const qs=qpool(null,5);const L=G.L;spawnMon(L,'skeleton_warrior',L.arena.x+2,L.arena.z+6,{plain:1}).then(m=>{m.st='battle';m.nm='Тренировъчен скелет';m.hp=m.max=5;m.lv=tier()+1;play(m.g,'spawn',{once:true});
