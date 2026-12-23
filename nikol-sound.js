@@ -17,6 +17,7 @@ const TUNES={
  pagoda:{b:76,r:62,s:[0,2,4,7,9],ch:[0,1,0,2],f:'A.BA',A:'4.32 1... 2.34 ....',B:'5.43 4... 3.21 0...',lead:'harp',drone:1},
  fight:{b:126,r:57,s:MIN,ch:[0,0,5,6],f:'AABA',A:'7.7. 8.75 4.45 7...',B:'9.9. 8.76 7.65 4...',lead:'reed',bass:2,perc:'war',pad:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
+ quiz:{b:104,r:60,s:[0,2,4,5,7,9,11],ch:[0,3,1,4],f:'AABA',A:'4.5. 7.5. 4.2. 3...',B:'5.6. 8.6. 5.4. 2...',lead:'wood',bass:1,perc:'hand',arp:1},
  boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
 Object.values(TUNES).forEach(t=>'ABC'.split('').forEach(k=>{if(t[k])t[k]=t[k].replace(/ /g,'').split('').map(c=>c==='.'?null:+c)}));
 
@@ -73,7 +74,7 @@ function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=ke
 /* ---------- the air: wind, sea, birds, crickets, drops ---------- */
 let W=null,nx=0;
 function bed(){if(W)return W;const mk=(k,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=k;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);b.connect(g);g.connect(air);s.start();return {b,g}};return W={wind:mk('bandpass',420,.7),sea:mk('lowpass',650,.3)}}
-const AIR={race:{},hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1},nature:{wind:.014,birds:2},bel:{wind:.024,birds:.4},math:{wind:.008,chime:1},hist:{wind:.03},eng:{sea:.04,wind:.01,birds:1},cave:{wind:.008,drip:1},pagoda:{wind:.012,chime:.6}};
+const AIR={quiz:{},race:{},hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1},nature:{wind:.014,birds:2},bel:{wind:.024,birds:.4},math:{wind:.008,chime:1},hist:{wind:.03},eng:{sea:.04,wind:.01,birds:1},cave:{wind:.008,drip:1},pagoda:{wind:.012,chime:.6}};
 const CALL={bird(t){const f=2300+rnd()*1700,n=2+rnd()*3|0;for(let i=0;i<n;i++)note(air,t+i*.13,f*(1+rnd()*.12),.09,.012,{to:f*(1.15+rnd()*.25),a:.015})},
  gull(t){for(let i=0;i<2;i++)note(air,t+i*.34,1250,.28,.011,{w:'triangle',to:800,a:.05})},cricket(t){for(let i=0;i<9;i++)note(air,t+i*.055,4300,.03,.007,{a:.008})},
  owl(t){note(air,t,410,.28,.02,{a:.06,to:380});note(air,t+.42,410,.55,.02,{a:.08,to:350})},drip(t){const f=900+rnd()*900;const g=note(air,t,f,.12,.035,{to:f*1.7});g.connect(rev)},chime(t){const f=mf(83+[0,2,4,7,9][rnd()*5|0]);const g=note(air,t,f,1.6,.012);g.connect(rev)}};
@@ -127,7 +128,7 @@ function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);retur
 /* phones allow sound only after a touch, and pause it when the page is hidden */
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening */
-function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
+function tick(o){if(!X||!ready())return;const talk=!!(window.nkVoice?.speaking()||window.speechSynthesis?.speaking);if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
 function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
 window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
  start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,small,walk,spell,charge,
