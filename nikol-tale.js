@@ -8,14 +8,14 @@ const g=()=>X.g2(),on=()=>!!g().st&&!!g().intro;
 /* made when it is first needed, so players from before the story get it too */
 const t=()=>{const G=g();if(!G.tale){G.tale={old:X.mastered()>=1?1:0,p:{}};X.save()}return G.tale};
 const act=()=>on()&&!(t().ch>=1),ready=()=>{const s=t();return s.old?!!s.rv:X.mastered()>=1};
-const WHO=['shop','arena','forge'],NAME={shop:['Ива','Ива не помни какво продава'],arena:['Груди','Груди пак държи меча си'],forge:['Митко','Митко е намерил нещо старо']};
+const WHO=['shop','arena','forge'],NAME={shop:['Ива','Ива е забравила всичко'],arena:['Груди','Груди пак държи меча си'],forge:['Митко','Митко намери нещо старо']};
 const PIN='<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="Сребърна фиба със синьо цвете"><path d="M8 50 44 20" stroke="#8d97a8" stroke-width="6" stroke-linecap="round"/><path d="M9 48 43 19.500" stroke="#eef3fa" stroke-width="2.400" stroke-linecap="round"/><g transform="translate(45 19)"><g fill="#5b93ee" stroke="#2c57a8" stroke-width="1.300"><circle cy="-8.500" r="6"/><circle cx="8.100" cy="-2.600" r="6"/><circle cx="5" cy="6.900" r="6"/><circle cx="-5" cy="6.900" r="6"/><circle cx="-8.100" cy="-2.600" r="6"/></g><circle r="4.200" fill="#ffd65a" stroke="#a87414" stroke-width="1.200"/></g></svg>';
 
 /* ---------- the next step ---------- */
 function goal(){if(!act())return null;const s=t(),hub=(txt,why,key)=>({txt,why,land:'hub',kind:'npc',key});
- if(!s.wave){if(!ready())return s.old?hub('Отговори на 5 въпроса с Майстор Боян','Сивото покри селото','boyan'):null;return hub('Върни се в селото при Искрица','Руната свети в ръцете ти','boyan')}
+ if(!s.wave){if(!ready())return s.old?hub('Отговори на 5 въпроса с Майстор Боян','Сивото покри селото','boyan'):null;return hub('Върни се в селото при Искрица','Руната ти свети','boyan')}
  const w=WHO.find(k=>!s.p[k]);if(w)return hub(`Поговори с ${NAME[w][0]} (${WHO.filter(k=>s.p[k]).length}/3)`,NAME[w][1],w);
- return hub('Покажи фибата на Майстор Боян','На гърба ѝ пише „От Боян“','boyan')}
+ return hub('Покажи фибата на Майстор Боян','Отзад пише „От Боян“','boyan')}
 /* the reason above an ordinary lesson */
 function why(o){if(!on()||!o||o.why)return o;if(o.kind==='shrine'&&!/^📅/.test(o.hint||''))o.why=act()&&!t().wave?'За да те познае Искрица':`Върни цветовете: ${X.land(o.land)?.n||''}`;else if(o.kind==='rev')o.why='За да не избледнее наученото';return o}
 
@@ -30,7 +30,7 @@ function review(){const pool=X.known();let i=0;X.quiz({ico:'✨',t:'Светли
 function finish(){const s=t(),G=g();s.ch=1;s.pin=1;if((G.ch||0)<2){G.ch=2;G.chSeen=3}X.save();X.gain(30,70);X.snd('win');X.title('📜 Глава 1: Първата светлина','Завършена · +70 🪙');X.goal();
  say('Видя ли? Той погледна настрани.',4200);say('Имаме време за игра! А когато искаш да продължим, златният лъч ни чака.',9000)}
 /* returns true when the story has something new for this person */
-function person(n){if(!act()||!t().wave)return false;const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
+function person(n){if(!act()||!t().wave)return false;if(B&&WHO.includes(n.act)){B.el.remove();B=null}/* the hint did its work */const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
  const L={shop:['Сетих се! Продавам отвари!','Цяла сутрин гледах тези шишенца и се чудех за какво са. Благодаря ти!'],arena:['Ръцете ми пак знаят какво да правят!','Грешката не е рана. Грешката е тренировка.'],forge:['Огънят пак гори, и чукът пак е мой!','В чекмеджето на дядо ми намерих поръчка: сребърна фиба със синьо цвете. Платена е, но никой не я е взел.','Отзад пише: „От Боян“.']}[k];
  X.talk(n.ico,n.nm,L,()=>{s.p[k]=1;if(k==='forge'){s.pin=1;X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIN}<span>Взе сребърната фиба</span></div>`,3600)}X.gain(5,10);X.save();X.goal()});return true}
 const sky=()=>{const s=on()&&t();if(!s||s.sky||!s.wave)return null;s.sky=1;X.save();return 'Сивото искаше да закрие и небето. Не му дадох! Аз държа небето, а ти върни земята.'};

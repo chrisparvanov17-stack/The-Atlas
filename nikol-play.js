@@ -18,7 +18,7 @@ function tick(L,dt){fpTick(dt);if(!W||W.L!==L)return;W.t+=dt;const p=X.me().posi
  if(w)flap(w,W.t,W.op);
  W.au.material.opacity=.16+.1*W.op+Math.sin(W.t*2)*.03;
  if(near&&!X.busy()){const a=Math.atan2(p.x-AT.x,p.z-AT.z);let q=a-W.g.o.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));W.g.o.rotation.y+=q*Math.min(1,dt*3);
-  if(!W.said&&!X.nb()){W.said=1;X.play(W.g,'cheer',{once:true});const l=X.boy()?HI:HIF,t=l[Math.random()*l.length|0];X.toast(`👑 <b>Рашков:</b> ${t}`,4200);X.say(t)}}
+  if(!W.said&&!X.nb()){W.said=1;X.play(W.g,'cheer',{once:true});const l=X.boy()?HI:HIF,t=l[Math.random()*l.length|0];X.toast(`👑 <b>Рашков:</b> ${t}`,4200);X.say(t,NM)}}
  if(d>30)W.said=0}
 function talk(){const s=X.g2(),lv=X.lvl(),b=X.boy(),first=!s.rash;s.rash=1;X.save();const max=lv>=100,left=100-lv;
  const L=first?[`Аз съм Рашков. Тук ме наричат Боса. Ниво 100, крал на Звездното селце и пазител на небето над него.`,`Не съм се ${'родил'} с тази корона. Спечелих я урок по урок, руна по руна.`,max?`А ти вече стоиш до мен, на самия връх. Това го могат малцина!`:`Ти си на ниво ${lv}. Още ${left} и ще летим един до друг.`]
