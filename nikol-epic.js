@@ -13,18 +13,18 @@ const NOISE=`float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);r
 float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){float s=0.,w=.5;for(int i=0;i<OCT;i++){s+=w*nn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;w*=.5;}return s;}`;
 const AIRF=`vec3 air(vec3 d,vec3 sd){float y=max(d.y,0.),s=max(dot(d,sd),0.),az=dot(normalize(d.xz+1e-4),normalize(sd.xz))*.5+.5;
- vec3 hor=mix(vec3(.085,.115,.205),vec3(1.15,.40,.13),az*az*az),mid=mix(vec3(.040,.075,.155),vec3(.24,.125,.19),az*az);
+ vec3 hor=mix(vec3(.085,.115,.205),vec3(.80,.27,.10),az*az*az),mid=mix(vec3(.040,.075,.155),vec3(.24,.125,.19),az*az);
  vec3 c=mix(hor,mid,smoothstep(0.,.20,y));c=mix(c,vec3(.012,.030,.078),smoothstep(.12,.75,y));
- return c+vec3(1.4,.55,.17)*pow(s,14.)*.55+vec3(2.2,1.15,.5)*pow(s,110.)*.9;}`;
+ return c+vec3(1.2,.44,.14)*pow(s,16.)*.30+vec3(1.8,.85,.36)*pow(s,130.)*.55;}`;
 const SKY=`varying vec3 v;uniform vec3 uSD;uniform float uT,uG,uF;uniform vec3 uFd;${NOISE}${AIRF}
 void main(){vec3 d=normalize(v),sd=normalize(uSD),c=air(d,sd);float y=max(d.y,0.),s=max(dot(d,sd),0.),az=dot(normalize(d.xz+1e-4),normalize(sd.xz))*.5+.5;
  vec3 g=d*95.,id=floor(g);float q=hh(id.xy+id.z*17.3);c+=vec3(.8,.9,1.)*step(.975,q)*smoothstep(.32,0.,length(fract(g)-.5))*smoothstep(.35,.8,y)*(.6+.4*sin(uT*1.7+q*900.));
- c+=vec3(9.,4.6,1.7)*smoothstep(.99935,.99965,s);
+ c+=vec3(4.2,2.1,.8)*smoothstep(.99935,.99965,s);
  vec2 hs=normalize(sd.xz),w=vec2(uT*.0045,uT*.0025);
- vec3 li=mix(vec3(.10,.115,.19),vec3(1.75,.60,.20),az*az*az),dk=mix(vec3(.020,.030,.058),vec3(.085,.050,.075),az*az);
+ vec3 li=mix(vec3(.10,.115,.19),vec3(1.35,.44,.15),az*az*az),dk=mix(vec3(.020,.030,.058),vec3(.085,.050,.075),az*az);
  /* high torn clouds, lit from below by the low sun */
  vec2 p=d.xz/(y+.13)*vec2(.62,.62)+w;float f=fb(p),f2=fb(p+hs*.20);float a=smoothstep(.40-uG*.12,.66,f)*smoothstep(.02,.13,y),l=clamp((f-f2)*3.6+.30,0.,1.);
- vec3 k=dk+li*l*l*(1.-.55*smoothstep(.1,.7,y))*(.25+.75*exp(-a*1.1));k+=vec3(2.,.8,.3)*pow(s,24.)*(1.-a)*.9;c=mix(c,k,a*.94);
+ vec3 k=dk+li*l*l*(1.-.55*smoothstep(.1,.7,y))*(.25+.75*exp(-a*1.1));k+=vec3(1.6,.6,.2)*pow(s,24.)*(1.-a)*.5;c=mix(c,k,a*.94);
  /* a wall of storm on the horizon, open where the sun goes down */
  float an=atan(d.x,d.z),h=(.035+.23*fb(vec2(an*2.3+uT*.0016,3.))+.05*nn(vec2(an*17.,uT*.004)))*(1.-.86*smoothstep(.80,.985,az));
  float e=(fb(vec2(an*9.,y*22.-uT*.006))-.5)*.055,b=smoothstep(h+.012,h-.016,y+e);float rim=smoothstep(h-.055,h,y+e);
@@ -50,7 +50,7 @@ function sea(L,q,sk){const lv=L.W.sea.lv,R=[150,120,80,60][q]||60,S=[160,128,96,
   float sh=1.-smoothstep(0.,4.2,dp);vec3 body=mix(vec3(.006,.022,.038),vec3(.035,.115,.115),sh);body+=vec3(.02,.075,.07)*smoothstep(.15,.75,hv)*(.4+az);
   vec3 c=mix(body,rf,f);
   /* the road of light under the sun */
-  c+=vec3(2.6,1.05,.34)*pow(max(dot(r,sd),0.),170.)*1.5+vec3(1.4,.5,.16)*pow(max(dot(r,sd),0.),22.)*.16;
+  c+=vec3(2.4,.95,.32)*pow(max(dot(r,sd),0.),170.)*.95+vec3(1.3,.45,.14)*pow(max(dot(r,sd),0.),22.)*.09;
   /* foam: lines that run to the shore, and torn caps far out */
   float fn=nn(w*.9+uT*.15)*.6+nn(w*2.7-uT*.2)*.4,wv=.5+.5*sin(dp*2.6+uT*.95+nn(w*.10)*6.),fo=(1.-smoothstep(.0,.55,dp))*smoothstep(.25,.6,fn+.1)+smoothstep(.72,1.,wv)*(1.-smoothstep(.5,3.1,dp))*smoothstep(.42,.70,fn);
   fo+=smoothstep(.42,.72,hv+(fn-.5)*.5)*smoothstep(.45,.75,nn(w*.31+uT*.1))*.55*fr;c=mix(c,mix(vec3(.17,.20,.30),vec3(.95,.55,.38),az*az),clamp(fo,0.,1.)*.8);
@@ -87,7 +87,7 @@ function tower(){return once('tower',()=>{const b=NL.builder(),st=M.stone(),dk=M
  /* the door, over broad steps */
  const dr=(g,m,y,z,x=0)=>b.add(g,m,x,y,z),rz=rad(1.5)+.1,arch=(r,d)=>{const g=cyl(r,r,d,28);g.rotateX(PI/2);return g};dr(new T.BoxGeometry(4.2,4,1.6),dk,5,rz);dr(arch(2.1,1.6),dk,7,rz);dr(new T.BoxGeometry(2.6,3.9,1.7),wood,4.95,rz+.04);dr(arch(1.3,1.7),wood,6.9,rz+.04);for(const y of[4,5.6,7])dr(new T.BoxGeometry(2.6,.16,1.8),iron,y,rz+.03);
  for(let i=0;i<9;i++)b.add(uv(new T.BoxGeometry(5.6,.36,1.1),1.2,.1),dk,0,2.95-i*.36,9.4+i*.72);
- for(const s of[-1,1]){b.add(uv(new T.BoxGeometry(.8,1.3,7.4),1,.3),dk,s*3.2,1.6,12.3,.42,0,0);b.add(new T.BoxGeometry(1.2,3.4,1.2),dk,s*3.2,1.2,15.8);b.add(new T.BoxGeometry(1.5,.3,1.5),dk,s*3.2,3,15.8);b.add(new T.SphereGeometry(.42,14,10),M.lit(),s*3.2,3.65,15.8)}
+ for(const s of[-1,1]){b.add(uv(new T.BoxGeometry(.8,1.3,7.4),1,.3),dk,s*3.2,1.6,12.3,.42,0,0);b.add(new T.BoxGeometry(1.2,3.4,1.2),dk,s*3.2,1.2,15.8);b.add(new T.BoxGeometry(1.5,.3,1.5),dk,s*3.2,3,15.8);b.add(new T.SphereGeometry(.26,14,10),M.lit(),s*3.2,3.65,15.8)}
  /* balcony */
  for(let i=0;i<22;i++){const a=i/22*PI*2;b.add(new T.BoxGeometry(.42,1.5,1.5),dk,Math.sin(a)*3.7,32.4,Math.cos(a)*3.7,-.35,a,0)}b.add(uv(cyl(5,4.8,.55,48),8,.1),dk,0,33.4,0);for(let i=0;i<28;i++){const a=i/28*PI*2;b.add(cyl(.045,.045,1.25,5),iron,Math.sin(a)*4.75,34.3,Math.cos(a)*4.75)}for(const y of[34.3,34.9]){const g=new T.TorusGeometry(4.75,.06,6,56);g.rotateX(PI/2);b.add(g,iron,0,y,0)}
  /* lamp room */
@@ -103,12 +103,12 @@ function ray(){const g=new T.CylinderGeometry(.6,13,1,28,1,true);g.translate(0,-
 function stack(seed,w,h){const r=rng(seed*7919+3),g=new T.CylinderGeometry(w*.62,w,h,18,22),p=g.attributes.position,o=[r()*9,r()*9,r()*9];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),t=y/h+.5,R=Math.hypot(x,z);if(R<.01)continue;const la=Math.sin(y*1.15+o[0])*.05+Math.sin(y*2.7)*.035,k=1+.22*Math.sin(a*2+o[1]+t*2)+.13*Math.sin(a*5+o[2]-t*3)+.07*Math.sin(a*11+t*9)+la-(t>.86?(t-.86)*1.7:0)+(t<.1?(.1-t)*3:0);p.setXYZ(i,x*k,y+(t>.95?Math.sin(a*3+o[0])*h*.05:0),z*k)}g.computeVertexNormals();return g}
 /* a pine that has leaned away from the wind all its life */
 function bentPine(v){return once('bp'+v,()=>{const K=window.nkWild._k,r=rng(91+v*37),b=new T.Group(),H=7.5+v*1.6,L=2.6+v*.7,cv=new T.CatmullRomCurve3([[0,-.6,0],[.25,H*.3,.1],[L*.55,H*.66,-.1],[L*1.35,H*.93,.1]].map(q=>new T.Vector3(...q))),tb=new T.TubeGeometry(cv,14,.34,8),p=tb.attributes.position,q=new T.Vector3();for(let i=0;i<p.count;i++){const t=Math.floor(i/9)/14;cv.getPoint(t,q);const k=1.25-t*.95;p.setXYZ(i,q.x+(p.getX(i)-q.x)*k,q.y+(p.getY(i)-q.y)*k,q.z+(p.getZ(i)-q.z)*k)}tb.computeVertexNormals();
- const g=K.geo();for(let j=0;j<8;j++){const t=.52+j/8*.5,c=cv.getPoint(Math.min(1,t)),n=7,sz=1.9+r()*1.2,ox=(j%2?1:-1)*(.3+r()*1.3);for(let i=0;i<n;i++){const s=K.geo();K.strip(s,{a:i/n*PI*2+r(),y:0,l:sz*(.8+r()*.4),w:.62,dr:.42,up:.34,n:3,k0:.35,k1:1.1,x0:0});const m=s.done(),P=m.attributes.position,N=m.attributes.normal,U=m.attributes.uv,Cc=m.attributes.color;for(let k=0;k<P.count;k++)g.v([P.getX(k)+c.x+.7,P.getY(k)+c.y+.2+r()*.02,P.getZ(k)+c.z+ox],[N.getX(k),N.getY(k),N.getZ(k)],[U.getX(k),U.getY(k)],Cc.getX(k))}}
+ const g=K.geo();for(let j=0;j<8;j++){const t=.52+j/8*.5,c=cv.getPoint(Math.min(1,t)),n=11,sz=2.1+r()*1.2,ox=(j%2?1:-1)*(.3+r()*1.3);for(let i=0;i<n;i++){const s=K.geo();K.strip(s,{a:i/n*PI*2+r(),y:0,l:sz*(.8+r()*.4),w:1.05,dr:.42,up:.34,n:3,k0:.35,k1:1.1,x0:0});const m=s.done(),P=m.attributes.position,N=m.attributes.normal,U=m.attributes.uv,Cc=m.attributes.color;for(let k=0;k<P.count;k++)g.v([P.getX(k)+c.x+.7,P.getY(k)+c.y+.2+r()*.02,P.getZ(k)+c.z+ox],[N.getX(k),N.getY(k),N.getZ(k)],[U.getX(k),U.getY(k)],Cc.getX(k))}}
  return[[tb,K.M.bark()],[g.done(),K.M.frond(),K.M.frondD()]]})}
 
 /* ---------- the land ---------- */
 function build(L,ld,add,solid,free,r,q){if(!on(ld))return;const G=new T.Group(),K=window.nkWild._k,sk=L.group.children.find(o=>o.name==='sky').material.uniforms,H=L.H,lv=L.W.sea.lv,c=L.castle,E={G,L,sk,lamps:[],saved:!!X.saved(ld.id),fl:0,fn:6,t:0};G.name='epic';L.group.add(G);cur=E;
- sea(L,q,sk);const lx=c.x-c.dx*10,lz=c.z-c.dz*10,gy=H(lx,lz);L.lampY=gy+TOP;E.top=new T.Vector3(lx,L.lampY,lz);
+ sea(L,q,sk);const lx=c.x-c.dx*c.bk,lz=c.z-c.dz*c.bk,gy=H(lx,lz);L.lampY=gy+TOP;E.top=new T.Vector3(lx,L.lampY,lz);
  /* a gentle beach near the cliff, where the ship comes home (nikol-story.js) */
  {const a=Math.atan2(lz,lx)+L.side*.62;L.cove={x:Math.cos(a)*165,z:Math.sin(a)*165}}
  E.rays=[ray(),ray()];E.rays.forEach(o=>{o.position.copy(E.top);G.add(o)});E.glow=X.glow('#ffc878',16);E.glow.position.copy(E.top);E.glow.material.fog=false;G.add(E.glow);E.core=new T.Mesh(new T.SphereGeometry(1.05,18,12),new T.MeshBasicMaterial({color:new T.Color(3,1.7,.6),fog:false}));E.core.position.copy(E.top);G.add(E.core);
@@ -126,7 +126,7 @@ function build(L,ld,add,solid,free,r,q){if(!on(ld))return;const G=new T.Group(),
   E.pl=(q<2?[0,1]:q===2?[0]:[]).map(()=>{const l=new T.PointLight('#ffa04a',0,15,1.5);l.color.convertSRGBToLinear();G.add(l);return l})}
  dark(E,add,solid,r);
  /* leaning pines, mostly alone against the sky */
- {const A=[[],[]],n=[30,24,16,10][q]||10,put=(x,z,s)=>{A[r()>.5?1:0].push({x,z,y:H(x,z),s,ry:-.6+(r()-.5)*.9});solid(x,z,.6*s)};for(let t=0;t<n*30&&A[0].length+A[1].length<n;t++){const a=r()*7,d=60+r()*140,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,8)||Math.hypot(x-L.spawn.x,z-L.spawn.z)<26||A.some(l=>l.some(p=>Math.hypot(p.x-x,p.z-z)<9)))continue;/* never between the arrival and the lighthouse */const ux=lx-L.spawn.x,uz=lz-L.spawn.z,ul=Math.hypot(ux,uz),w=Math.abs((x-L.spawn.x)*uz-(z-L.spawn.z)*ux)/ul;if(w<14)continue;put(x,z,.85+r()*.6);if(r()>.6){const x2=x+4+r()*3,z2=z+2;if(free(x2,z2,6))put(x2,z2,.6+r()*.4)}}
+ {const A=[[],[]],n=[30,24,16,10][q]||10,put=(x,z,s)=>{A[r()>.5?1:0].push({x,z,y:H(x,z),s,ry:-.6+(r()-.5)*.9,c:lin(r()>.5?'#3d5540':'#4a5a3c')});solid(x,z,.6*s)};for(let t=0;t<n*30&&A[0].length+A[1].length<n;t++){const a=r()*7,d=60+r()*140,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,8)||Math.hypot(x-L.spawn.x,z-L.spawn.z)<26||A.some(l=>l.some(p=>Math.hypot(p.x-x,p.z-z)<9)))continue;/* never between the arrival and the lighthouse */const ux=lx-L.spawn.x,uz=lz-L.spawn.z,ul=Math.hypot(ux,uz),w=Math.abs((x-L.spawn.x)*uz-(z-L.spawn.z)*ux)/ul;if(w<14)continue;put(x,z,.85+r()*.6);if(r()>.6){const x2=x+4+r()*3,z2=z+2;if(free(x2,z2,6))put(x2,z2,.6+r()*.4)}}
   A.forEach((l,v)=>K.many(G,l,()=>bentPine(v),{max:400,cell:90}));E.cells=G.userData.cells||[];E.cells.forEach(c=>{c.m.visible=true})}
  if(q<3)gulls(E,q);
  L.anim.push((dt,t)=>tick(E,dt,t))}
@@ -150,6 +150,17 @@ function tick(E,dt,t){const G=X.g(),me=G?.me?.o?.position;if(!me||G.L!==E.L)retu
  /* the road lamps wake for you and stay awake */
  let n=[];for(const l of E.lamps){const d=Math.hypot(l.x-me.x,l.z-me.z);if(!l.on&&d<9){l.on=1;X.chime?.()}if(l.on&&l.k<1||l.k>0&&l.k<1)l.k=Math.min(1,l.k+dt*.9);if(l.k>0&&d<70){const f=l.k*(.9+.1*Math.sin(t*7+l.x));l.lp.material.color.setRGB(3*f+.02,1.55*f+.015,.5*f+.01);l.gl.material.opacity=f*.85}if(l.k>0&&d<40)n.push([d,l])}n.sort((a,b)=>a[0]-b[0]);E.pl.forEach((p,i)=>{const l=n[i]?.[1];p.intensity=0;if(l){p.position.set(l.wx,l.y,l.wz);p.intensity=2.6*l.k*sm(40,24,n[i][0])}})}
 
+/* ---------- the wind shows the way: a few soft ribbons that blow from you to the next step, in place of a pillar of light ---------- */
+let wind=null;
+function breeze(dt,G,L){const ok=on(L.ld)&&!G.battleCam&&!G.busy&&!shot;if(!wind){const n=26,k=5,P=[],A=[],I=[];for(let j=0;j<k;j++)for(let i=0;i<=n;i++)for(const s of[-1,1]){const v=P.length/3;P.push(i/n,s,j);A.push(0);if(i<n&&s<0)I.push(v,v+1,v+2,v+1,v+3,v+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);
+ wind=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{o:{value:new T.Vector3()},d:{value:new T.Vector3()},t:{value:0},a:{value:0}},vertexShader:`uniform vec3 o,d;uniform float t;varying float f,e;void main(){float j=position.z,u=position.x,h=t*1.25-j*.13,s=(h-u*.34);e=position.y;f=smoothstep(0.,.12,u)*smoothstep(1.,.55,u)*smoothstep(0.,.18,s)*smoothstep(1.,.7,s);
+  vec3 q=o+d*s*30.,p=vec3(-d.z,0.,d.x);q+=p*((j-2.)*1.7+sin(s*8.+j*2.1)*1.7);q.y+=1.1+j*.34+sin(s*10.+j*1.7)*.8+position.y*(.016+.014*sin(u*3.14));gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,fragmentShader:'uniform float a;varying float f,e;void main(){gl_FragColor=vec4(vec3(1.,.84,.62)*f*a*(1.-e*e),1.);}'}));wind.frustumCulled=false;wind.raycast=()=>{};wind.t=9;wind.w=2}
+ if(wind.parent!==G.scene)G.scene.add(wind);if(G.beam&&on(L.ld))G.beam.visible=false;const p=G.goalP,me=G.me.o.position,u=wind.material.uniforms;wind.t+=dt/2.6;if(wind.t>1.35){wind.visible=false;wind.w-=dt;if(ok&&p&&wind.w<0){const x=p.x-me.x,z=p.z-me.z,l=Math.hypot(x,z);if(l>12){wind.t=0;wind.w=still>1?2.2:5;const X1=me.x+x/l*30,Z1=me.z+z/l*30;u.o.value.copy(me);u.d.value.set(x/l,cl((L.H(X1,Z1)-me.y)/30,-.4,.5),z/l);wind.visible=true}else wind.w=1}}u.t.value=wind.t;u.a.value+=((ok?.4:0)-u.a.value)*Math.min(1,dt*4)}
+/* small side things rise out of the haze only when you are near: nothing is taken away */
+let far=[],fL=null,fA=0;
+function veil(dt,G,L){if(!on(L.ld))return;if(fL!==L){fL=L;far=[];fA=9}const me=G.me.o.position;if((fA+=dt)>1.2){fA=0;const has=new Set(far.map(a=>a.o)),put=(o,r)=>{if(o&&!has.has(o)&&o.parent){has.add(o);far.push({o,r,k:-1,s:o.scale.clone()})}};L.group.children.forEach(o=>{const r=o.userData.veil;if(r)put(o,r)});(L.folk||[]).forEach(n=>put(n.g.o,46));(L.actG?.children||[]).forEach(o=>put(o,30));if(L.puz)put(L.puz.g,48);far=far.filter(a=>a.o.parent)}
+ for(const a of far){const d=Math.hypot(a.o.position.x-me.x,a.o.position.z-me.z),go=G.battleCam?a.k>.5:d<a.r;if(a.k<0)a.k=go?1:0;else if(a.k===+go)continue;else a.k=cl(a.k+(go?dt:-dt)*1.4);const e=a.k*a.k*(3-2*a.k);a.o.visible=a.k>.01;a.o.scale.copy(a.s).multiplyScalar(.001+.999*e)}}
+
 /* ---------- quiet: names and signs only close by, sleeping gates, and a screen that steps back while you walk ---------- */
 let tags=[],tL=null,tA=9,still=0,walk=0,ql=null,lk='';
 function css(){if(document.getElementById('epCss'))return;const s=document.createElement('style');s.id='epCss';s.textContent=`
@@ -157,7 +168,8 @@ function css(){if(document.getElementById('epCss'))return;const s=document.creat
 #nkG.epQ .gStat,#nkG.epQ .gMiniW,#nkG.epQ .gFr,#nkG.epQ .gMisB,#nkG.epQ .gAtk,#nkG.epQ .gCar,#nkG.epQ .gVoc,#nkG.epQ .gCamL,#nkG.epQ .gBag,#nkG.epQ .gX,#nkG.epQ .skB{opacity:.12}
 #nkG.epQ .gGoal{opacity:.34}
 #nkG.epQ :is(.gStat,.gMiniW,.gFr,.gMisB,.gAtk,.gCar,.gVoc,.gCamL,.gBag,.gX,.gGoal):is(:hover,:focus-visible){opacity:1}
-#nkG.epS .gUi{opacity:0;transition:opacity .8s}
+#nkG.epS :is(.gUi,.gOnl,.gToastW){opacity:0;transition:opacity .8s}
+#nkG .gOnl{transition:opacity .9s ease}#nkG.epQ .gOnl{opacity:.12}#nkG.epQ .gOnl:is(:hover,:focus-within){opacity:1}
 #nkG .epB{position:absolute;inset:0;z-index:2;pointer-events:none}
 #nkG .epB::before,#nkG .epB::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
 #nkG .epB::before{top:0}#nkG .epB::after{bottom:0}#nkG .epB.go::before{transform:translateY(-100%)}#nkG .epB.go::after{transform:translateY(100%)}
@@ -172,12 +184,12 @@ function quiet(dt){const G=X.g(),L=G?.L;if(!L||!G.me)return;const me=G.me.o.posi
  const root=G.root,mv=(G.mvN>0)&&!G.busy&&!bt,s=G.hp+'|'+!!G.busy;if(s!==lk){lk=s;walk=0}if(mv){walk+=dt;still=0}else{still+=dt;if(still>.9||G.busy||bt)walk=0}const q=walk>3.2;if(q!==ql){ql=q;root.classList.toggle('epQ',q)}else if(q!==root.classList.contains('epQ'))root.classList.toggle('epQ',q)}
 
 /* ---------- the first look: low over the bay to the lighthouse, then down behind you ---------- */
-const LEN=7.4;
-function arrive(L){shot=null;const G=X.g();if(!cur||cur.L!==L||!on(L.ld)||calm()||!G?.root)return false;css();const b=document.createElement('div');b.className='epB';b.innerHTML='<i></i>';G.root.append(b);G.root.classList.add('epS');shot={L,t:0,b,a:new T.Vector3(),c:new T.Vector3(),n:G.L.lampY};
+const LEN=7.4,seen=new Set();
+function arrive(L){if(shot?.L===L)return true;shot=null;document.querySelectorAll('.epB').forEach(e=>e.remove());const G=X.g();if(!cur||cur.L!==L||!on(L.ld)||calm()||!G?.root)return false;/* once each time you open the game, and only when you come by the road from the village */if(seen.has(L.id)||Math.hypot(G.me.o.position.x-L.spawn.x,G.me.o.position.z-143)>8)return false;seen.add(L.id);css();/* you begin looking at the lighthouse */{const c=L.castle,m=G.me.o,a=Math.atan2(c.x-m.position.x,c.z-m.position.z);if(!L.ld.cave&&Math.hypot(m.position.x,m.position.z-143)<4){m.rotation.y=a;G.yaw=a+PI}}const b=document.createElement('div');b.className='epB';b.innerHTML='<i></i>';G.root.append(b);G.root.classList.add('epS');shot={L,t:0,b,a:new T.Vector3(),c:new T.Vector3(),n:G.L.lampY};
  const c=L.castle,k=L.lake;shot.p0=new T.Vector3(k.x-30,L.W.sea.lv+3.1,k.z+44);shot.p1=new T.Vector3(k.x-19,L.W.sea.lv+6.5,k.z+8);shot.l0=new T.Vector3(c.x-6,L.W.sea.lv+20,c.z);shot.l1=new T.Vector3(c.x-3,L.lampY-13,c.z);return true}
 function stop(){if(!shot)return;const s=shot;shot=null;s.b.classList.add('go');const G=X.g();G?.root?.classList.remove('epS');if(G)G.camP=null;setTimeout(()=>s.b.remove(),1200)}
 /* after the camera of the game is placed */
-function lens(dt,c){css();quiet(dt);const G=X.g(),s=shot;if(!s)return;if(G.L!==s.L||G.battleCam){stop();return}const k=G.keys,mv=G.joy.x||G.joy.y||k.w||k.a||k.s||k.d||k.arrowup||k.arrowdown||k.arrowleft||k.arrowright||G.move||G.busy;s.t+=dt;if(mv&&s.t<LEN-1)s.t=LEN-1;const blk=s.b.firstChild;blk.style.opacity=s.t<LEN-1?0:s.t<LEN-.45?sm(LEN-1,LEN-.45,s.t):1;if(s.t>LEN){blk.style.transition='opacity .9s';stop();requestAnimationFrame(()=>{blk.style.opacity=0});return}
+function lens(dt,c){css();quiet(dt);const G=X.g(),s=shot;if(G?.L&&G.me){veil(dt,G,G.L);breeze(dt,G,G.L);if(G.motes)G.motes.visible=!on(G.L.ld)}if(!s)return;if(G.L!==s.L||G.battleCam||window.nkStory?.on()){stop();return}const k=G.keys,mv=G.joy.x||G.joy.y||k.w||k.a||k.s||k.d||k.arrowup||k.arrowdown||k.arrowleft||k.arrowright||G.move;s.t+=dt;if(mv&&s.t<LEN-1)s.t=LEN-1;const blk=s.b.firstChild;blk.style.opacity=s.t<LEN-1?0:s.t<LEN-.45?sm(LEN-1,LEN-.45,s.t):1;if(s.t>LEN){blk.style.transition='opacity .9s';stop();requestAnimationFrame(()=>{blk.style.opacity=0});return}
  const u=cl(s.t/LEN),e=u*u*(3-2*u)*.55+u*.45;s.a.lerpVectors(s.p0,s.p1,e);s.a.y+=Math.sin(s.t*.8)*.12;s.c.lerpVectors(s.l0,s.l1,e);c.position.copy(s.a);c.lookAt(s.c);const f=c.aspect<.8?62:42;if(Math.abs(c.fov-f)>.02){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld()}
 window.nkEpic={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,sky,tower,build,arrive,lens,stop,_c:()=>cur,_s:()=>shot};
 })();
