@@ -69,7 +69,7 @@ function got(e){const d=e?.data,me=X.myKey(),G=X.G();if(!d||e.sameTab||!me||!G?.
  else if(d.t==='bye')c.left=1}
 /* what travels: place, side, speed, side speed, push on, finish time, right answers */
 const pack=c=>[f1(c.z),f1(c.lat),f1(c.v,10),f1(c.vl,10),c.push>0?1:0,Math.round(c.done||0),c.ok];
-function net(c,p){if(!Array.isArray(p))return;c.nz=clamp(fin(p[0]),-20,K.FIN+240);c.nl=clamp(fin(p[1]),-16,16);c.nv=clamp(fin(p[2]),0,70);c.nvl=clamp(fin(p[3]),-20,20);c.push=p[4]?.4:0;if(p[5]>0&&!c.done)c.done=fin(p[5]);c.ok=clamp(p[6]|0,0,K.GATES.length);c.nt=performance.now();if(!c.got){c.got=1;c.z=c.nz;c.lat=c.nl}}
+function net(c,p){if(!Array.isArray(p))return;c.nz=clamp(fin(p[0]),-20,K.FIN+240);c.nl=clamp(fin(p[1]),-16,16);c.nv=clamp(fin(p[2]),0,70);c.nvl=clamp(fin(p[3]),-20,20);c.push=p[4]?.4:0;if(p[5]>0&&!c.done)c.done=fin(p[5]);c.ok=clamp(p[6]|0,0,K.GATES.length);/* the gates behind it are done, for when the host leaves and this player drives the rivals on */c.gi=K.GATES.filter(z=>c.nz>=z).length;c.nt=performance.now();if(!c.got){c.got=1;c.z=c.nz;c.lat=c.nl}}
 
 /* ---------- building a run ---------- */
 async function start(o){const G=X.G();if(!G||R)return;const me=o.net?X.myKey():'me',r=R={...o,G,st:'load',sl:[],t:0,vis:0,shake:0,fov:62,inp:{l:0,r:0},gi:0,ok:0,miss:[],tch:touch()};G.move=null;G.busy={key:()=>{},esc:pause};Object.keys(G.keys).forEach(k=>G.keys[k]=0);

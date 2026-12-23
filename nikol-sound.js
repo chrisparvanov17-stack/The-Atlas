@@ -1,7 +1,7 @@
 /* The sound of game 2, made in code: a tune for every land, the air around you, footsteps, spells and hits.
    Everything runs through one quiet mix, so nothing gets louder than the voice that reads the questions. */
 (()=>{
-let X=null,A=null,mix=null,mus=null,fx=null,air=null,rev=null,noise=null,cur=null,tm=0,seed=7;
+let X=null,A=null,mix=null,mus=null,fx=null,air=null,rev=null,echo=null,door=null,sfx=true,noise=null,cur=null,tm=0,seed=7;
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647,mf=m=>440*Math.pow(2,(m-69)/12);
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],LYD=[0,2,4,6,7,9,11],HIJ=[0,1,4,5,7,8,10];
 /* tunes: eighth notes as steps of the scale, two bars in each phrase; a dot is a rest. The order of the phrases is f */
@@ -17,16 +17,24 @@ const TUNES={
  pagoda:{b:76,r:62,s:[0,2,4,7,9],ch:[0,1,0,2],f:'A.BA',A:'4.32 1... 2.34 ....',B:'5.43 4... 3.21 0...',lead:'harp',drone:1},
  fight:{b:126,r:57,s:MIN,ch:[0,0,5,6],f:'AABA',A:'7.7. 8.75 4.45 7...',B:'9.9. 8.76 7.65 4...',lead:'reed',bass:2,perc:'war',pad:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
+ quiz:{b:104,r:60,s:[0,2,4,5,7,9,11],ch:[0,3,1,4],f:'AABA',A:'4.5. 7.5. 4.2. 3...',B:'5.6. 8.6. 5.4. 2...',lead:'wood',bass:1,perc:'hand',arp:1},
  boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
 Object.values(TUNES).forEach(t=>'ABC'.split('').forEach(k=>{if(t[k])t[k]=t[k].replace(/ /g,'').split('').map(c=>c==='.'?null:+c)}));
 
+/* ---------- the switch for the sound effects ----------
+   Every sound the game sends to ctx.destination goes through this door: cars, races, rain and whatever is added later.
+   Only the desk below knows the way around it, so the music plays on when the effects are off. */
+function gate(ctx){if(X)sfx=X.g2().sfx!==0;const real=ctx.destination,d=ctx.createGain();d.gain.value=sfx?1:0;d.connect(real);Object.defineProperty(ctx,'destination',{value:d,configurable:true});door={d,real,ctx};return ctx}
+function effects(on){on=!!on;if(on===sfx)return;sfx=on;const set=(n,v)=>n&&n.gain.setTargetAtTime(on?v:0,n.context.currentTime,.02);set(door?.d,1);set(fx,FX);set(echo,ECHO);set(air,1)}
+
 /* ---------- the desk: music, effects and air, a small room echo, a limiter ---------- */
-function desk(ctx){A=ctx;const g=(v,to)=>{const n=A.createGain();n.gain.value=v;n.connect(to);return n},lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.2;lim.connect(A.destination);
- mix=g(.9,lim);mus=g(1,mix);fx=g(2.3,mix);air=g(1,mix);
+const FX=2.3,ECHO=.35;
+function desk(ctx){A=ctx;const g=(v,to)=>{const n=A.createGain();n.gain.value=v;n.connect(to);return n},lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.2;lim.connect(door?.ctx===A?door.real:A.destination);
+ mix=g(.9,lim);mus=g(1,mix);fx=g(sfx?FX:0,mix);air=g(sfx?1:0,mix);
  const n=A.sampleRate*2;noise=A.createBuffer(1,n,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const il=A.sampleRate*1.7|0,im=A.createBuffer(2,il,A.sampleRate);for(let c=0;c<2;c++){const q=im.getChannelData(c);for(let i=0;i<il;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/il,3.2)}
- const cv=A.createConvolver();cv.buffer=im;rev=g(.35,cv);cv.connect(mix)}
-const ready=()=>{if(!A){if(!X)return false;const c=X.audio();if(!c)return false;desk(c)}return A.state==='running'||A.constructor.name.startsWith('Offline')};
+ const cv=A.createConvolver();cv.buffer=im;rev=g(ECHO,cv);echo=g(sfx?ECHO:0,cv);cv.connect(mix)}
+const ready=()=>{if(!A){if(!X)return false;const c=X.audio();if(!c)return false;desk(gate(c))}return A.state==='running'||A.constructor.name.startsWith('Offline')};
 /* one note: a wave, a shape in time, an optional filter */
 function note(to,t,f,d,v,o={}){const os=A.createOscillator(),g=A.createGain(),a=o.a??.005;os.type=o.w||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);if(o.det)os.detune.value=o.det;
  let q=os;if(o.lp){const l=A.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(o.lp,t);if(o.lt)l.frequency.exponentialRampToValueAtTime(o.lt,t+d*.7);l.Q.value=o.q||.7;os.connect(l);q=l}
@@ -73,10 +81,10 @@ function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=ke
 /* ---------- the air: wind, sea, birds, crickets, drops ---------- */
 let W=null,nx=0;
 function bed(){if(W)return W;const mk=(k,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=k;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);b.connect(g);g.connect(air);s.start();return {b,g}};return W={wind:mk('bandpass',420,.7),sea:mk('lowpass',650,.3)}}
-const AIR={race:{},hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1},nature:{wind:.014,birds:2},bel:{wind:.024,birds:.4},math:{wind:.008,chime:1},hist:{wind:.03},eng:{sea:.04,wind:.01,birds:1},cave:{wind:.008,drip:1},pagoda:{wind:.012,chime:.6}};
+const AIR={quiz:{},race:{},hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1},nature:{wind:.014,birds:2},bel:{wind:.024,birds:.4},math:{wind:.008,chime:1},hist:{wind:.03},eng:{sea:.04,wind:.01,birds:1},cave:{wind:.008,drip:1},pagoda:{wind:.012,chime:.6}};
 const CALL={bird(t){const f=2300+rnd()*1700,n=2+rnd()*3|0;for(let i=0;i<n;i++)note(air,t+i*.13,f*(1+rnd()*.12),.09,.012,{to:f*(1.15+rnd()*.25),a:.015})},
  gull(t){for(let i=0;i<2;i++)note(air,t+i*.34,1250,.28,.011,{w:'triangle',to:800,a:.05})},cricket(t){for(let i=0;i<9;i++)note(air,t+i*.055,4300,.03,.007,{a:.008})},
- owl(t){note(air,t,410,.28,.02,{a:.06,to:380});note(air,t+.42,410,.55,.02,{a:.08,to:350})},drip(t){const f=900+rnd()*900;const g=note(air,t,f,.12,.035,{to:f*1.7});g.connect(rev)},chime(t){const f=mf(83+[0,2,4,7,9][rnd()*5|0]);const g=note(air,t,f,1.6,.012);g.connect(rev)}};
+ owl(t){note(air,t,410,.28,.02,{a:.06,to:380});note(air,t+.42,410,.55,.02,{a:.08,to:350})},drip(t){const f=900+rnd()*900;send(note(air,t,f,.12,.035,{to:f*1.7}))},chime(t){const f=mf(83+[0,2,4,7,9][rnd()*5|0]);send(note(air,t,f,1.6,.012))}};
 function around(key,night,mute){if(!ready())return;const a=AIR[key]||AIR.hub,w=bed(),t=A.currentTime,v=mute?0:1,sw=.6+.4*Math.sin(t*.37)*Math.sin(t*.13+1);w.wind.g.gain.setTargetAtTime((a.wind||0)*sw*v,t,.8);w.wind.b.frequency.setTargetAtTime(330+260*sw,t,.8);w.sea.g.gain.setTargetAtTime((a.sea||0)*(.35+.65*Math.pow(.5+.5*Math.sin(t*.7),2))*v,t,.35);
  if(mute||t<nx)return;nx=t+1.2+rnd()*3.4;const r=rnd();if(a.drip)CALL.drip(t);else if(a.chime&&r<a.chime*.5)CALL.chime(t);else if(night>.5){if(a.birds)r<.12?CALL.owl(t):CALL.cricket(t)}else if(a.gull&&r<.3)CALL.gull(t);else if(a.birds&&r<.4*a.birds+.15)CALL.bird(t)}
 
@@ -100,7 +108,7 @@ const V={
  orb(t,p){for(let i=0;i<8;i++)send(note(fx,t+i*.06,mf(74+[0,3,7,10][i%4]+(i>3?12:0)),.22,.04,{w:'triangle'}))},
  guard(t,p){[0,7,12].forEach((n,i)=>send(note(fx,t+i*.03,mf(60+n),1,.06,{w:'triangle',a:.05})));note(fx,t,300,.5,.05,{to:620})},
  bell(t,p){[1,2.01,2.98,4.2].forEach((m,i)=>send(note(fx,t,392*m,1.8/(i*.6+1),.08/(i+1))))}};
-const send=g=>{g.connect(rev);return g};
+const send=g=>{g.connect(echo);return g};
 const VOICE={zig:'zap',embers:'fire',column:'earth',spikes:'ice',tornado:'wind',feathers:'wind',dust:'earth',rocks:'earth',vines:'leaf',leaves:'leaf',rainbow:'star',rain:'star',crowns:'star',beast:'beast',roar:'beast',ink:'dark',wall:'guard',dome:'guard',blade:'blade',orbit:'orb',inf:'orb',bell:'bell'};
 /* names: the effects of the spell, in the order they are drawn */
 function spell(names,p=1){if(!ready())return;const t=A.currentTime+.01,s=[...new Set(names.map(n=>VOICE[n]).filter(Boolean))].slice(0,2);if(!s.length)s.push('orb');s.forEach((k,i)=>V[k](t+i*.22,Math.min(4,Math.max(1,p|0))))}
@@ -127,9 +135,9 @@ function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);retur
 /* phones allow sound only after a touch, and pause it when the page is hidden */
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening */
-function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
+function tick(o){if(!X)return;effects(X.g2().sfx!==0);if(!ready())return;const talk=!!(window.nkVoice?.speaking()||window.speechSynthesis?.speaking);if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
 function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
 window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
- start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,small,walk,spell,charge,
+ start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,effects,small,walk,spell,charge,
  _test:{desk,TUNES,V,S,VOICE,step,begin:(k,xm)=>{begin(k,xm);return cur},cur:()=>cur}};
 })();
