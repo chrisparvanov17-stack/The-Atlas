@@ -128,7 +128,7 @@ function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);retur
 /* phones allow sound only after a touch, and pause it when the page is hidden */
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening */
-function tick(o){if(!X||!ready())return;const talk=!!window.speechSynthesis?.speaking;if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
+function tick(o){if(!X||!ready())return;const talk=!!(window.nkVoice?.speaking()||window.speechSynthesis?.speaking);if(o.mute||document.hidden)end();else play(o.fight?(o.boss?'boss':'fight'):o.key,{xm:o.xm&&!o.fight,vol:(talk?.3:1)*(o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight)}
 function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
 window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
  start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,small,walk,spell,charge,
