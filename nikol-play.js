@@ -39,7 +39,7 @@ function fpTick(dt){DT=dt;const f=on(),me=X.me();if(!f){ly=null;oy=0;if(K)K.visi
  if(K&&K.parent!==X.cam())K=null;kit().visible=!X.busy()&&!X.car();me.visible=false;me.userData.fpH=1;sw=Math.max(0,sw-dt*2.9);const s=sw>0?Math.sin((1-sw)*Math.PI):0,b=X.moving(),t=tm+=dt,w=Math.sin(ph+=dt*(b>1?13:9))*(am+=((b?1:0)-am)*Math.min(1,dt*8)),n=X.cam().aspect<.8?.3:.52;
  K.position.set(n-s*.55,-.46+Math.abs(w)*.022+Math.sin(t*1.6)*.006+s*.16,-1.02-s*.18);K.rotation.set(-.42-s*1.05,-.25+w*.02,.2+s*1.15)}
 /* returns the place of the eyes, or null when the camera is behind the hero */
-function eyes(p,yaw,pitch,out,look){if(!on())return false;if(X.car()){const h=yaw+Math.PI,s=Math.sin(h),c=Math.cos(h);out.set(p.x+s*.02+c*.5,p.y+1.62,p.z+c*.02-s*.5);look.set(out.x+s*4,out.y+Math.sin(pitch)*4-.25,out.z+c*4);return true}const e=p.y+1.98+(X.mount()?.5:0),q=pitch,cx=Math.cos(q);
+function eyes(p,yaw,pitch,out,look){if(!on())return false;if(X.car()){const h=yaw+Math.PI,s=Math.sin(h),c=Math.cos(h);out.set(p.x+s*.02+c*.5,p.y+1.62,p.z+c*.02-s*.5);{const a=h+(window.nkFps?.carLook()||0);look.set(out.x+Math.sin(a)*4,out.y+Math.sin(pitch)*4-.25,out.z+Math.cos(a)*4)}return true}const e=p.y+1.98+(X.mount()?.5:0),q=pitch,cx=Math.cos(q);
  /* a stair or a doorstep lifts the eyes softly; slopes and jumps are followed exactly */
  const d=ly===null?0:e-ly;ly=e;oy*=Math.exp(-DT*12);if(Math.abs(d)>14*DT+.02&&Math.abs(d)<1.3)oy-=d;const y=e+oy;out.set(p.x,y,p.z);look.set(p.x-Math.sin(yaw)*cx,y+Math.sin(q),p.z-Math.cos(yaw)*cx);return true}
 
