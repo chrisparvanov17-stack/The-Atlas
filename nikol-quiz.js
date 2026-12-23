@@ -99,7 +99,7 @@ function tick(s){const now=s.clk;
  else if(s.ph==='q'){for(const p of s.pl)if(p.bot&&!p.ans[s.i]&&now>s.open+p.t)took(p,s.i,p.pickC,Math.round(p.t*1000));const all=act().every(p=>p.ans[s.i]);if(all&&!s.full)s.full=now;if(all&&now-s.full>.7||now>s.till+1.6)reveal()}
  else if(s.ph==='r'){if(el>1.2&&act().every(p=>p.bot||p.okd>=s.i)||el>s.Y)next()}
  if(s.net&&now-(s.beat||0)>2)beat()}
-function beat(){const s=S;if(!s.net||!leads())return;s.beat=s.clk;send({t:'st',id:s.id,tm:s.tm,ph:s.ph,i:s.i,x:s.x,n:s.n,e:Math.round((s.clk-s.at)*1000),sc:s.pl.map(p=>[p.sc,p.ok]),res:s.ph==='r'?s.res:null,got:s.pl.map(p=>p.ans[s.i]?1:0)})}
+function beat(){const s=S;if(!s?.net||!leads())return;s.beat=s.clk;send({t:'st',id:s.id,tm:s.tm,ph:s.ph,i:s.i,x:s.x,n:s.n,e:Math.round((s.clk-s.at)*1000),sc:s.pl.map(p=>[p.sc,p.ok]),res:s.ph==='r'?s.res:null,got:s.pl.map(p=>p.ans[s.i]?1:0)})}
 function ask(i){const s=S;if(i===s.qs.length){/* the questions most players missed come back */const m=s.hist.map((n,x)=>[n||0,x]).filter(h=>h[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,BACK);s.order=s.qs.map((_,j)=>j).concat(m.map(h=>h[1]));s.n=s.order.length}
  if(i>=s.order.length)return finish();question(i,s.order[i],0);beat()}
 const next=()=>ask(S.i+1);
