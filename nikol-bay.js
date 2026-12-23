@@ -24,7 +24,8 @@ const FOG=`uniform vec3 uCam;uniform float uFog;
 vec3 fogged(vec3 c,vec3 p){vec3 r=p-uCam;float l=length(r);r/=l;float b=.062,e=abs(r.y)<.0008?.0008:r.y,low=.0027*exp(-max(uCam.y,0.)*b)*(1.-exp(-min(l,900.)*e*b))/(e*b),a=1.-exp(-(low+l*.00030)*uFog);
  vec3 s=skyG(normalize(vec3(r.x,.035,r.z)));return mix(c,s*.94+vec3(.002,.008,.012),clamp(a,0.,1.));}`;
 const BOAT=`uniform vec3 uBt;uniform float uBk;vec3 warm(vec3 p,vec3 n){vec3 d=uBt-p;float l=length(d);return vec3(1.,.52,.2)*uBk*max(dot(n,d/l)*.75+.25,0.)/(1.+l*l*.012);}`;
-const END='\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}';
+/* pow() of a number a hair below zero, at the rim of a triangle, is a black dot that the glow spreads: keep such numbers out */
+const END='\ngl_FragColor=max(vec4(0.),min(vec4(60.),gl_FragColor));\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}';
 
 /* ---------- reading the baked shapes ---------- */
 async function bin(f){const r=await fetch('assets/bay/'+f+V);if(!r.ok)throw new Error(f+' '+r.status);return r.arrayBuffer()}
@@ -66,7 +67,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
  void main(){vec3 d=normalize(v),c=skyG(d);vec3 a=aur(d);
   if(d.y>.03){vec3 p=d*190.,i=floor(p);float s=h3(i);if(s>.9935){vec3 f=fract(p)-.5;float b=(s-.9935)/.0065;c+=mix(vec3(.7,.82,1.),vec3(1.,.86,.7),fract(b*7.))*smoothstep(.30,.02,length(f))*(.25+b*b*2.2)*smoothstep(.06,.5,d.y)*(.75+.25*sin(uT*(1.+b*3.)+b*90.));}}
   float cl=n2(vec2(atan(d.x,d.z)*5.,d.y*34.)+uT*.004)*.6+n2(vec2(atan(d.x,d.z)*13.,d.y*80.))*.4;cl=smoothstep(.52,.86,cl)*smoothstep(.015,.07,d.y)*smoothstep(.30,.10,d.y);c=mix(c,skyG(normalize(vec3(d.x,.02,d.z)))*.95,cl*.55);
-  c+=a*(1.-cl*.6);gl_FragColor=vec4(c,1.);${END}`,{},{side:T.BackSide,depthWrite:false}),1);sky.frustumCulled=false;sky.renderOrder=-10;own.push(skyG);
+  c+=a*(1.-cl*.6);gl_FragColor=vec4(c,1.);${END}`,{},{side:T.BackSide,depthWrite:false}),1);sky.frustumCulled=false;sky.renderOrder=5/* last of the solid things: only where nothing hides it */;own.push(skyG);
 
  /* ---------- mountains ---------- */
  {const n=o.grid,P=new Float32Array((n+1)**2*3),W=new Float32Array((n+1)**2*2),I=[],hz=(u,v)=>{const x=u*(kn-1),y=v*(kn-1),i=Math.min(kn-2,x|0),j=Math.min(kn-2,y|0),a=x-i,b=y-j;return ((K[j*kn+i]*(1-a)+K[j*kn+i+1]*a)*(1-b)+(K[j*kn+kn+i]*(1-a)+K[j*kn+kn+i+1]*a)*b)/65535};
@@ -104,7 +105,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
   /* cracks deep inside: the same picture once more, looked at through the surface */
   vec3 rf=refract(v,m,.76)*2.6,u=q+rf;in1=(texture2D(uIce,u.zy*.03).z*w.x+texture2D(uIce,u.xz*.03).z*w.y+texture2D(uIce,u.xy*.03).z*w.z);in1=smoothstep(.12,.75,in1);
   #endif
-  float up=smoothstep(.42,.80,m.y+(cr-.5)*-.12+(a.x-.6)*.22),ao=a.x*a.x*.6+a.x*.4,thin=a.y;
+  float up=smoothstep(.42,.80,m.y+(cr-.5)*-.12+(a.x-.6)*.22),ao=a.x*a.x*.6+a.x*.4,thin=clamp(a.y,0.,1.);
   vec3 al=mix(vec3(.012,.125,.29),vec3(.12,.37,.58),(ban*.62+.12)*(.45+.75*texture2D(uIce,q.xy*.004+q.z*.003).y));al=mix(al,vec3(.55,.76,.90),cr*.16+in1*.12);al=mix(al,vec3(.72,.80,.93),up);
   float wet=smoothstep(2.3,.3,p.y+b.x*.5);al*=1.-wet*.45;
   vec3 am=mix(vec3(.050,.115,.25),vec3(.12,.20,.40),m.y*.5+.5)*(.15+1.0*ao)+vec3(.02,.13,.09)*max(m.y,0.)*ao;
@@ -114,14 +115,14 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
   c+=vec3(.004,.034,.080)*(1.-up)*(.5+.5*ban)*(1.15-ao*.5);
   c+=vec3(.0,.13,.16)*smoothstep(4.,0.,p.y)*(1.-up)*(.35+.65*ao);
   c+=al*warm(p,m);
-  vec3 rr=reflect(v,m);float f=.035+.965*pow(1.-max(dot(-v,m),0.),5.);rr.y=abs(rr.y);c+=(skyG(rr)+aur(rr)*.8)*f*(.55+.45*wet)*(1.-up*.8)*ao*.9;
+  vec3 rr=reflect(v,m);float f=.035+.965*pow(1.-clamp(dot(-v,m),0.,1.),5.);rr.y=abs(rr.y);c+=(skyG(rr)+aur(rr)*.8)*f*(.55+.45*wet)*(1.-up*.8)*ao*.9;
   c+=vec3(1.,.75,.62)*pow(max(dot(rr,uL),0.),140.)*a.z*.9*(1.-up);
   #if DET>0
   float sp=texture2D(uIce,q.xz*.9+q.y*.7).x*texture2D(uIce,q.zy*1.3+v.xy).y;c+=vec3(.8,.9,1.)*smoothstep(.50,.62,sp)*up*nr*.5;
   #endif
   gl_FragColor=vec4(fogged(c,p),1.);${END}`;
- const iceM=mat(iceV,iceF,{},{defines:{DET:o.det}}),pos=[];
- for(const [k,x,z,ry,s] of ICE){const far=Math.hypot(x,z)>150,m=far?ML[k]:M[k],b=add(m.g,iceM,m===ML[k]?1:0);b.position.set(x,k==='arch'?0:-.4,z);b.rotation.y=ry;b.scale.setScalar(m.s*s);b.updateMatrixWorld();pos.push([ML[k],b]);/* the mirror in the water shows a simpler shape */if(m!==ML[k]){const c=add(ML[k].g,iceM,2);c.position.copy(b.position);c.rotation.copy(b.rotation);c.scale.setScalar(ML[k].s*s);c.updateMatrixWorld();pos[pos.length-1][1]=c}}for(const k in M)own.push(M[k].g,ML[k].g);
+ const iceM=mat(iceV,iceF,{},{defines:{DET:o.det}}),pos=[],fine=[];
+ for(const [k,x,z,ry,s] of ICE){const far=Math.hypot(x,z)>150,m=far?ML[k]:M[k],b=add(m.g,iceM,m===ML[k]?1:0);b.position.set(x,k==='arch'?0:-.4,z);b.rotation.y=ry;b.scale.setScalar(m.s*s);b.updateMatrixWorld();pos.push([ML[k],b]);if(m!==ML[k])fine.push([b,m,ML[k],s]);/* the mirror in the water shows a simpler shape */if(m!==ML[k]){const c=add(ML[k].g,iceM,2);c.position.copy(b.position);c.rotation.copy(b.rotation);c.scale.setScalar(ML[k].s*s);c.updateMatrixWorld();pos[pos.length-1][1]=c}}for(const k in M)own.push(M[k].g,ML[k].g);
 
  /* ---------- a map of the ice seen from above: foam, the glow under water and where the ship can't go ---------- */
  const cv=document.createElement('canvas');cv.width=cv.height=SIZE;const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#000';cx.fillRect(0,0,SIZE,SIZE);cx.fillStyle=cx.strokeStyle='#fff';cx.lineWidth=.6;{const v=new T.Vector3();
@@ -146,7 +147,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
    float inn=bh>12.?smoothstep(1.,-3.,arm)*exp(-bh*.02)*uBv:0.;n*=1.-inn*.35;
    vec3 N=normalize(vec3(n.x*.17,1.,n.y*.17));vec2 inM=q/${SIZE}.+.5;vec3 M=inM.x>0.&&inM.x<1.&&inM.y>0.&&inM.y<1.?texture2D(uMap,inM+n*.0016).rgb:vec3(0.);
    vec2 u=s.xy/s.w,e=n*k*vec2(.026,.075);vec3 rf=texture2D(rfT,u+e).rgb*.4+texture2D(rfT,u+e*1.7+vec2(0.,.004)).rgb*.3+texture2D(rfT,u+e*.45-vec2(0.,.004)).rgb*.3;
-   float f=.022+.978*pow(1.-max(dot(-v,N),0.),5.);f=mix(f,min(f*1.35+.05,1.),.8);
+   float f=.022+.978*pow(1.-clamp(dot(-v,N),0.,1.),5.);f=mix(f,min(f*1.35+.05,1.),.8);
    vec3 deep=vec3(.0018,.012,.030)+vec3(.002,.011,.014)*(b.z*.5+.5);
    /* ice goes on under the water and shines through it */
    deep+=vec3(.012,.30,.36)*M.b*M.b*1.5+vec3(.02,.42,.46)*M.g*.42;
@@ -159,13 +160,13 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
  /* ---------- the white water behind the ship ---------- */
  const WN=90,wP=new Float32Array(WN*6),wA=new Float32Array(WN*4),wG=new T.BufferGeometry(),tr=[];wG.setAttribute('position',new T.BufferAttribute(wP,3));wG.setAttribute('k',new T.BufferAttribute(wA,2));{const I=[];for(let i=0;i<WN-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}wG.setIndex(I)}own.push(wG);
  const wake=add(wG,mat('attribute vec2 k;varying vec2 v;varying vec3 p;void main(){v=k;p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',`varying vec2 v;varying vec3 p;uniform sampler2D uIce;uniform float uT,uBv;${SKY}${FOG}${BOAT}
-  void main(){float a=v.x,s=abs(v.y),t=texture2D(uIce,p.xz*.10+uT*.004).x*.5+texture2D(uIce,p.xz*.33).y*.5,e=smoothstep(1.,.35,s+(t-.5)*.7);float edge=smoothstep(.35,.85,s)*.24,f=smoothstep(.46+a*.36,.78+a*.26,t+edge+(1.-a)*.13)*e*pow(1.-a,1.5)*smoothstep(0.,.03,a+.012);
+  void main(){float a=v.x,s=abs(v.y),t=texture2D(uIce,p.xz*.10+uT*.004).x*.5+texture2D(uIce,p.xz*.33).y*.5,e=smoothstep(1.,.35,s+(t-.5)*.7);float edge=smoothstep(.35,.85,s)*.24,f=smoothstep(.46+a*.36,.78+a*.26,t+edge+(1.-a)*.13)*e*pow(max(1.-a,0.),1.5)*smoothstep(0.,.03,a+.012);
   vec3 c=vec3(.21,.29,.40)+warm(p,vec3(0.,1.,0.))*.35;gl_FragColor=vec4(fogged(c,p),f*.80*uBv);${END}`,{uBv:wu.uBv},{transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));wake.frustumCulled=false;wake.renderOrder=1;
 
  /* ---------- mist that hangs over the water, in soft sheets ---------- */
  if(o.mist){const g=new T.InstancedBufferGeometry(),A=[];g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);for(let i=0;i<o.mist;i++){const c=ICE[i%ICE.length],a=r()*PI2,d=22+r()*30;A.push(c[1]+Math.cos(a)*d,c[2]+Math.sin(a)*d,34+r()*40,r()*50)}g.setAttribute('m',new T.InstancedBufferAttribute(new Float32Array(A),4));g.instanceCount=o.mist;own.push(g);
   const f=add(g,mat('attribute vec4 m;varying vec2 v;varying float s,l;varying vec3 p;uniform float uT;uniform vec3 uCam;void main(){v=position.xy;s=m.w;vec2 c=m.xy+vec2(sin(uT*.013+m.w)*22.,cos(uT*.010+m.w*2.)*12.);vec2 d=normalize(c-uCam.xz);p=vec3(c.x-d.y*position.x*m.z,position.y*m.z*.30-.4,c.y+d.x*position.x*m.z);l=length(c-uCam.xz);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',`varying vec2 v;varying float s,l;varying vec3 p;uniform float uT;${NOISE}${SKY}uniform vec3 uCam;
-   void main(){float e=(1.-v.x*v.x);e*=e;float t=n2(vec2(v.x*2.6+s+uT*.03,v.y*2.2-uT*.012))*.65+n2(vec2(v.x*7.+s*2.-uT*.04,v.y*5.))*.35,h=smoothstep(0.,.10,v.y)*pow(1.-v.y,1.6),a=e*h*smoothstep(.22,.85,t)*smoothstep(12.,60.,l)*.60;vec3 d=normalize(p-uCam);gl_FragColor=vec4(skyG(normalize(vec3(d.x,.05,d.z)))*1.05+vec3(.012,.03,.04),a);${END}`,{},{transparent:true,depthWrite:false,side:T.DoubleSide}));f.frustumCulled=false;f.renderOrder=3}
+   void main(){float e=(1.-v.x*v.x);e*=e;float t=n2(vec2(v.x*2.6+s+uT*.03,v.y*2.2-uT*.012))*.65+n2(vec2(v.x*7.+s*2.-uT*.04,v.y*5.))*.35,h=smoothstep(0.,.10,v.y)*pow(max(1.-v.y,0.),1.6),a=e*h*smoothstep(.22,.85,t)*smoothstep(12.,60.,l)*.60;vec3 d=normalize(p-uCam);gl_FragColor=vec4(skyG(normalize(vec3(d.x,.05,d.z)))*1.05+vec3(.012,.03,.04),a);${END}`,{},{transparent:true,depthWrite:false,side:T.DoubleSide}));f.frustumCulled=false;f.renderOrder=3}
  /* ---------- a few dry snowflakes ---------- */
  if(o.flakes){const g=new T.BufferGeometry(),A=new Float32Array(o.flakes*3);for(let i=0;i<A.length;i++)A[i]=r();g.setAttribute('position',new T.BufferAttribute(A,3));own.push(g);const f=add(g,mat('uniform float uT,uH;uniform vec3 uCam;varying float a;void main(){vec3 b=vec3(46.,26.,46.),q=position*b+vec3(-.7,-.8,.4)*uT*(.6+position.x*.7);q.x+=sin(uT*.7+position.y*40.)*.7;q=mod(q-uCam,b)-b*.5;vec4 m=viewMatrix*vec4(q+uCam,1.);a=smoothstep(23.,12.,length(q))*smoothstep(1.,4.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=max(1.,(.035+position.z*.05)*uH/-m.z);}','varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.62,.74,.95),a*smoothstep(.5,.1,d)*.6);'+END,{uH:{value:800}},{transparent:true,depthWrite:false}),0,T.Points);f.frustumCulled=false;f.renderOrder=4;tick.push(()=>{f.material.uniforms.uH.value=ren.domElement.height*.9})}
 
@@ -174,7 +175,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
  S.fog=new T.Fog(lin('#6d6a94'),120,1400);aurora();{const s=new T.Scene(),k=new T.Mesh(skyG,sky.material);k.frustumCulled=false;s.add(k);const p=new T.PMREMGenerator(ren),t=ren.getRenderTarget();try{const e=p.fromScene(s,.02,.1,300);own.push(e);S.environment=e.texture}catch(e){console.warn(e)}p.dispose();ren.setRenderTarget(t)}
  const post=window.nkRFx.post(ren,q>0);if(post)own.push(post);
  let div=o.mir,skip=0;
- return {S,U,wall,post,q,o,set(k,d,every){if(post)post.k=k;div=o.mir+d;skip=every},
+ return {S,U,wall,post,q,o,set(k,d,every,lite){if(post)post.k=k;div=o.mir+d;skip=every;for(const [b,m,l,s] of fine){const x=lite?l:m;if(b.geometry!==x.g){b.geometry=x.g;b.scale.setScalar(x.s*s);b.updateMatrixWorld()}}},
   trail(x,z,w,dt,on){for(const t of tr)t[3]+=dt;const l=tr[0];if(on&&(!l||Math.hypot(l[0]-x,l[1]-z)>1.1))tr.unshift([x,z,0,0]);if(tr.length>WN)tr.pop();const n=tr.length;for(let i=0;i<WN;i++){const t=tr[Math.min(i,n-1)]||[x,z,0,9],a=tr[Math.max(0,Math.min(i,n-1)-1)]||t,b=tr[Math.min(n-1,i+1)]||t;let dx=a[0]-b[0],dz=a[1]-b[1];const m=Math.hypot(dx,dz)||1;dx/=m;dz/=m;const g=clamp(t[3]/15,0,1),h=w*(.8+g*2.6),ag=i>=n-1?1:Math.max(g,i/(WN-1));wP.set([t[0]-dz*h,.05,t[1]+dx*h,t[0]+dz*h,.05,t[1]-dx*h],i*6);wA.set([ag,-1,ag,1],i*4)}wG.attributes.position.needsUpdate=wG.attributes.k.needsUpdate=true},
   boat(x,z,fx,fz,v){wu.uBf.value.set(x,z,fx,fz);wu.uBv.value=v},
   draw(cam,t){U.uT.value=t%4000;U.uCam.value.setFromMatrixPosition(cam.matrixWorld);for(const f of tick)f();aurora();if(!(skip&&auN%2)){U.uCut.value=0;mir.draw(S,cam,0,1,div);U.uCut.value=-99}
@@ -259,7 +260,9 @@ function view(r,dt){const c=r.cam,el=r.G.R.domElement,as=el.clientWidth/Math.max
  const a=r.ca+r.lx-(up?.16:.34),D=(up?56:50)*(r.zoom||1),h=(up?12:7.2)+r.ly*30,x=r.x-Math.sin(a)*D,z=r.z-Math.cos(a)*D;let y=Math.max(1.6,h);c.position.set(x,y,z);const f=up?16:26;c.lookAt(r.x+Math.sin(a)*f-Math.cos(a)*(up?-2:-9),(up?14:13)-r.ly*8,r.z+Math.cos(a)*f+Math.sin(a)*(up?-2:-9));
  /* never inside the ice */r.near=1;for(let k=.3;k<=1.01;k+=.05)if(r.w.wall(r.x+(x-r.x)*k,r.z+(z-r.z)*k)>.12){r.near=Math.max(.3,k-.1);break}r.nk=(r.nk??1)+((r.near||1)-(r.nk??1))*Math.min(1,dt*3);if(r.nk<.99)c.position.lerp(new T.Vector3(r.x,9,r.z),1-r.nk);if(r.shot)r.shot(c,r);c.updateMatrixWorld()}
 /* late frames mean fewer pixels and a coarser mirror, never less of the place itself */
-function pace(r,dt){if(dt>.3||r.fix)return;r.n++;r.s+=dt;if(r.s<1.5)return;const ms=r.s/r.n*1000;r.ms=ms;r.n=r.s=0;if(r.t<3)return;if(ms>24&&r.lv<4)r.lv++;else if(ms<17.6&&r.lv>0&&!r.up){r.lv--;r.up=1}else return;r.w.set([1,.85,.72,.62,.52][r.lv],[0,1,1,2,3][r.lv],r.lv>1)}
+const fit=r=>{const c=r.G.R.domElement,k=Math.min(1,Math.sqrt(2.6e6/Math.max(1,c.width*c.height)));r.w.set(Math.max(.5,k*[1,.88,.78,.68,.58][r.lv]),[0,1,1,2,3][r.lv],r.lv>1,r.lv>1)};
+function pace(r,dt){const c=r.G.R.domElement,px=c.width*c.height;if(px!==r.px){r.px=px;fit(r)}if(dt>.3||r.fix)return;r.n++;r.s+=dt;if(r.s<1.5)return;const ms=r.s/r.n*1000;r.ms=ms;r.n=r.s=0;if(r.t<3||r.stop)return;
+ if(ms>24){if(!r.lv)r.ms0=ms;if(r.lv<4)r.lv++;else if(ms>r.ms0*.9){/* fewer pixels did not help, so something else sets the speed: give the sharp picture back */r.lv=1;r.stop=1}else return}else if(ms<17.6&&r.lv>0&&!r.up){r.lv--;r.up=1}else return;fit(r)}
 function frame(rdt){const r=R;if(!r)return;if(r.st!=='run'){r.G.R.setRenderTarget(null);r.G.R.clear();return}const dt=Math.min(.05,rdt);r.t+=dt;pace(r,rdt);sail(r,dt);view(r,dt);r.g?.mx?.update?.(dt);if(!r.hid&&(r.t>7||!r.auto&&r.t>3)){r.hid=1;r.h.querySelector('.bt').style.opacity=0}
  const U=window.nkLook?.U;if(U){if(U.t)U.t.value=r.t;U.cam?.value?.copy?.(r.cam.position);if(U.cut)U.cut.value=0}r.w.draw(r.cam,r.t)}
 function end(){const r=R;if(!r)return;R=null;r.un?.();r.h?.remove();r.G.root.classList.remove('bay');r.G.busy=null;try{r.b?.userData.free();r.w?.dispose()}catch(e){console.error(e)}r.G.R.setRenderTarget(null);r.G.last=performance.now();X.hud?.()}
