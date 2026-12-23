@@ -71,6 +71,22 @@ function dash(m,o){const me=X.me(),h=me.position.clone(),n=clamp((o.q|0)+1,1,3);
    else{impact(.7,o.c,{stop:.045});act(.13,null,()=>hit(i+1),{cine:1})}},{cine:1})};
  const home=()=>{if(S.dead){S.hh=null;return}const a=me.position.clone();S.shot=null;X.anim('jump',{once:true,ts:1.5});act(.4,k=>{me.position.x=mix(a.x,h.x,io(k));me.position.z=mix(a.z,h.z,io(k));X.lift(Math.sin(k*Math.PI)*1.1)},()=>{X.lift(0);S.hh=null;X.anim('idle')},{cine:1})}}
 
+/* ---------- a friend strikes: seen from where you stand, without taking the camera or the time ---------- */
+/* q: {of: where the shift of the friend's body is kept, o: the body, anim} */
+const move=(q,x,z,y)=>{if(q.me){q.o.position.x=x;q.o.position.z=z;X.lift(y)}else q.of.of={x:x-q.h.x,y,z:z-q.h.z}},rest=q=>{if(q.me)X.lift(0);else q.of.of=null};
+const stand=q=>{const o=q.of?.of;q.h={x:q.o.position.x-(o?.x||0),z:q.o.position.z-(o?.z||0)};return q};
+const near=(q,a,r)=>{const x=q.h.x-S.home.x,z=q.h.z-S.home.z,l=Math.hypot(x,z)||1,b=Math.atan2(x,z)+a;return {x:S.home.x+Math.sin(b)*Math.min(l,r),z:S.home.z+Math.cos(b)*Math.min(l,r)}};
+function ally(q,c,hit){if(!S||q.of.of){hit();return}stand(q);const t=near(q,0,1.4+.72*(S.m.s||1));q.anim('run',{ts:1.7});
+ act(.36,k=>move(q,mix(q.h.x,t.x,k*k),mix(q.h.z,t.z,k*k),0),()=>{if(!S)return rest(q);q.anim('slash',{once:true,ts:2});act(.15,null,()=>{if(!S)return rest(q);slash(mid(),c,1,1+(S.m.s||1)*.12);star(mid(),c,1.2);small('blow');hit();
+  act(.18,null,()=>{q.anim('jump',{once:true,ts:1.5});act(.4,k=>move(q,mix(t.x,q.h.x,io(k)),mix(t.z,q.h.z,io(k)),Math.sin(k*Math.PI)*1.1),()=>rest(q),{free:1})},{free:1})},{free:1})},{free:1})}
+/* ---------- the team attack: everybody who answered runs in, strikes one after another, and then all at once ---------- */
+function team(L,C,hit,done){if(!S||X.calm()||!L.length){hit();setTimeout(done,900);return}const s=S,z=S.m.s||1,n=L.length,D=dir(),a0=Math.atan2(-D.x,-D.z);S.hh={x:S.home.x-D.x*D.l,z:S.home.z-D.z*D.l};
+ L.forEach((q,i)=>{if(!q.me&&q.of.of)q.of.of=null;stand(q);const b=a0+(i-(n-1)/2)*.85,r=1.45+.8*z;q.t={x:S.home.x+Math.sin(b)*r,z:S.home.z+Math.cos(b)*r};q.r0=q.o.rotation.y;q.anim('run',{ts:1.8})});small('whoosh');OV.classList.add('go');shot('team',9);
+ const all=()=>{impact(3,C[0]);L.forEach((q,i)=>slash(mid(),C[i%C.length],i,1.5+z*.15));X.shock(S.m.g.o.position,C[0],1.9);X.flash('#fff2c8');X.light(mid(),C[0]);small('final');buzz([40,30,80]);slow(.12,.35);hit();act(.75,null,back,{cine:1})};
+ const back=()=>{S.shot=null;if(S.dead){L.forEach(rest);S.hh=null;done();return}L.forEach(q=>q.anim('jump',{once:true,ts:1.4}));act(.45,k=>L.forEach(q=>move(q,mix(q.t.x,q.h.x,io(k)),mix(q.t.z,q.h.z,io(k)),Math.sin(k*Math.PI)*1.3)),()=>{L.forEach(rest);S.hh=null;if(L.some(q=>q.me))X.anim('idle');done()},{cine:1})};
+ const one=i=>{if(S!==s)return;if(i>=n){act(.24,null,all,{cine:1});return}const q=L[i];q.anim('slash',{once:true,ts:2.2,fade:.05});small('whoosh');act(.13,null,()=>{slash(mid(),C[i%C.length],i,1.2);impact(.7,C[i%C.length],{stop:.04});one(i+1)},{cine:1})};
+ act(.5,k=>{const e=k*k*(1.6-.6*k);L.forEach(q=>move(q,mix(q.h.x,q.t.x,e),mix(q.h.z,q.t.z,e),0))},()=>{OV?.classList.remove('go');one(0)},{cine:1})}
+
 /* ---------- a spell from afar ---------- */
 function cast(){if(!S)return;S.wait=6;shot('cast',9)}
 function land(m,sp){if(!S||S.m!==m)return;S.wait=0;shot('hit',.55);impact(Math.min(3,1+sp.m*.55),sp.c)}
@@ -97,6 +113,8 @@ function cam(c,tgt,d,H,view){if(!S)return;if(!P){P=V();L=V();A=V()}const s=S.sho
   /* while you think: over the hero's shoulder, the monster in front of you */
   else if(s.k==='base'){const b=3.6+z*1.1,q=Math.sin(u*.35)*.35;P.set(hp.x-D.x*b+px*(2.5+q),hp.y+2.5+z*.2,hp.z-D.z*b+pz*(2.5+q));L.set(mix(hp.x,mp.x,.5),mix(hp.y,mp.y,.5)+(view?.7:-.25)*z,mix(hp.z,mp.z,.5))}
   else if(s.k==='foe'){P.set(hp.x-D.x*5.2*f+px*3.4,hp.y+1.7,hp.z-D.z*5.2*f+pz*3.4);L.set(mix(hp.x,mp.x,.5),hp.y+1.5,mix(hp.z,mp.z,.5))}
+  /* behind the whole team, low, slowly closing in */
+  else if(s.k==='team'){const r=(6.4+z*2.1-Math.min(1.2,u*.7))*(tall?1.45:1);P.set(mp.x-D.x*r+px*(3.4-u*.5),mp.y+1.7+z*.45,mp.z-D.z*r+pz*(3.4-u*.5));L.set(mp.x-D.x*.6,mp.y+1.1*z,mp.z-D.z*.6)}
   else{const e=s.k==='final',r=(e?5.4:4.9)*z*(tall?1.85:1),a=(e?-.35+u*.5:.1+u*.12),ca=Math.cos(a),sa=Math.sin(a);P.set(mp.x+(px*ca-D.x*sa)*r,mp.y+(e?1:1.5)*z,mp.z+(pz*ca-D.z*sa)*r);L.set(mp.x-D.x*.7*z,mp.y+1.15*z,mp.z-D.z*.7*z)}
   if(!S.on){S.cp.copy(P);S.cl.copy(L)}else{const k=1-Math.exp(-d*(s.k==='dash'?14:s.k==='base'?4.5:11));S.cp.lerp(P,k);S.cl.lerp(L,k)}}
  S.on=S.w>0&&!!s||S.on&&S.w>.02;const e=io(S.w);c.position.lerp(S.cp,e);const gy=H(c.position.x,c.position.z)+.55;if(c.position.y<gy)c.position.y=gy;A.copy(tgt).lerp(S.cl,e);
@@ -113,5 +131,5 @@ const CSS=`#nkG .skO{position:absolute;inset:0;z-index:11;pointer-events:none;ov
 #nkG .skO p{position:absolute;left:50%;bottom:calc(7.5% + 14px);transform:translate(-50%,12px);margin:0;width:max-content;max-width:min(680px,calc(100% - 28px));box-sizing:border-box;padding:9px 18px;border-radius:14px;background:#160c06d9;border:1.5px solid #d8a83c;color:#fff2d6;font:600 17px/1.35 system-ui;text-align:center;opacity:0;transition:opacity .2s,transform .2s}#nkG .skO p b{color:#9affb8}#nkG .skO p:empty{display:none}#nkG.skA .skO p{opacity:1;transform:translate(-50%,0)}
 #nkG .gBat,#nkG .gHandF{transition:opacity .22s,translate .3s cubic-bezier(.3,.7,.2,1)}#nkG.skA .gBat,#nkG.skA .gHandF{translate:0 70px;opacity:0!important;pointer-events:none}#nkG .gUi{transition:opacity .25s}#nkG.skA .gUi{opacity:0;pointer-events:none}#nkG .gFoe{z-index:12}#nkG.skA .gFoe .gTrick,#nkG.skA .gFoe .ftI{visibility:hidden}
 @media (max-width:700px){#nkG div.gHandF{scale:.88}#nkG .skO p{font-size:15px;padding:8px 13px}}@media (max-height:480px){#nkG .skO p{font-size:14px;padding:6px 12px;bottom:calc(7.5% + 6px)}}`;
-window.nkStrike={init(t,x){T=t;X=x;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);return this},start,stop,tick,then,dash,cast,land,hurt,impact,lunge,final,cam,say,on:()=>!!S,num:()=>!!S&&S.num(),_s:()=>S};
+window.nkStrike={init(t,x){T=t;X=x;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);return this},start,stop,tick,then,dash,ally,team,cast,land,hurt,impact,lunge,final,cam,say,on:()=>!!S,num:()=>!!S&&S.num(),_s:()=>S};
 })();
