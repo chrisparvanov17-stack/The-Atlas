@@ -23,7 +23,7 @@ function tick(L,dt){fpTick(dt);if(!W||W.L!==L)return;W.t+=dt;const p=X.me().posi
 function talk(){const s=X.g2(),lv=X.lvl(),b=X.boy(),first=!s.rash;s.rash=1;X.save();const max=lv>=100,left=100-lv;
  const L=first?[`Аз съм Рашков. Тук ме наричат Боса. Ниво 100, крал на Звездното селце и пазител на небето над него.`,`Не съм се ${'родил'} с тази корона. Спечелих я урок по урок, руна по руна.`,max?`А ти вече стоиш до мен, на самия връх. Това го могат малцина!`:`Ти си на ниво ${lv}. Още ${left} и ще летим един до друг.`]
   :max?[`${b?'Братко':'Легендо'}, ти също си ниво 100! Върхът е по-хубав, когато има с кого да го делиш.`]:[`Ниво ${lv}! Остават ти ${left} до моето. Продължавай така!`,['Който греши и опитва пак, става крал. Който се отказва, остава при портите.','Всеки верен отговор е перо в твоите криле.','Силният помага на приятелите си. Влез в битката им и ги подкрепи!'][Math.random()*3|0]];
- X.talk(ICO,NM,L,null,[['⚡ Покажи силата си!',show],['Накъде да тръгна?',()=>X.goal()],['Довиждане, Бос!']])}
+ const st=window.nkTale?.sky();if(st)L.splice(0,L.length,st);X.talk(ICO,NM,L,null,[['⚡ Покажи силата си!',show],['Накъде да тръгна?',()=>X.goal()],['Довиждане, Бос!']])}
 function show(){if(!W)return;const p=W.g.o.position.clone();X.play(W.g,'slash',{once:true});X.snd('cast');X.shake(.25);[0,260,520].forEach((t,i)=>setTimeout(()=>{if(!X.live(W?.L))return;const q=p.clone();q.y+=1.6+i;X.shock(p,['#ffe27a','#fff6d0','#ffb03a'][i],1.6+i*.6);X.boom(q,['#ffe27a','#ffffff','#ffb03a'][i],1.5);X.spark(q,'#ffe9a0',22,8);if(i===2){X.shake(.6);X.snd('win')}},t+250))}
 
 /* ---------- the view through the hero's eyes ---------- */

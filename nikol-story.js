@@ -1,5 +1,6 @@
 /* Game 2: the scenes of the story. A scene is a list of beats; every beat has its words, its camera and what moves.
    The first one is the grey evening: lantern night on a roof with Искрица, and the figure that takes the colours away.
+   The second one is the first light: the first rune gives the village its colours back.
    It only shows things: lessons, rewards and progress stay in nikol-game.js. window.nkStory */
 (()=>{'use strict';
 let T,X,B,S=null;
@@ -45,7 +46,7 @@ function moon(){const o=new T.Group(),d=new T.Mesh(new T.CircleGeometry(27,64),n
 /* the colours she takes: small lights that leave the houses and disappear under the cloak */
 function stream(){const n=170,P=new Float32Array(n*3),C=new Float32Array(n*3),L=[],pal=['#ff5a4a','#ffb43a','#5ad06a','#4aa8ff','#c46aff','#ff7ab8','#ffe27a'].map(lin);for(let i=0;i<n;i++){const c=pal[i%7];C.set([c.r*1.7,c.g*1.7,c.b*1.7],i*3);P[i*3+1]=-99;L.push({k:-rnd(i,3)*1.1,a:V(0,-99,0),q:rnd(i,4)*TAU})}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.35,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,32,32);
- const o=new T.Points(g,new T.PointsMaterial({map:new T.CanvasTexture(c),size:.34,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));o.frustumCulled=false;return {o,on:0,tick(dt,at,from,R){const q=V(0,0,0);for(let i=0;i<n;i++){const l=L[i];l.k+=dt*.42;if(l.k>1){l.k=this.on?-.15*rnd(i,l.q):-9;if(this.on){const f=from[(Math.random()*from.length)|0];l.a.set(f.x+(Math.random()-.5)*5,f.y+1+Math.random()*4,f.z+(Math.random()-.5)*5)}else l.a.y=-99}if(l.k<0||l.a.y<-90){if(this.on&&l.k<-1.2)l.k=1;P[i*3+1]=-99;continue}const k=l.k*l.k,s=Math.sin(l.k*Math.PI);q.copy(l.a).lerp(at,k);P[i*3]=q.x+Math.sin(l.q+l.k*7)*s*1.1;P[i*3+1]=q.y+s*.9;P[i*3+2]=q.z+Math.cos(l.q+l.k*7)*s*1.1}g.attributes.position.needsUpdate=true}}}
+ const o=new T.Points(g,new T.PointsMaterial({map:new T.CanvasTexture(c),size:.34,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));o.frustumCulled=false;return {o,on:0,back:0,tick(dt,at,from,R){const q=V(0,0,0);for(let i=0;i<n;i++){const l=L[i];l.k+=dt*.42;if(l.k>1){l.k=this.on?-.15*rnd(i,l.q):-9;if(this.on){const f=from[(Math.random()*from.length)|0];l.a.set(f.x+(Math.random()-.5)*5,f.y+1+Math.random()*4,f.z+(Math.random()-.5)*5)}else l.a.y=-99}if(l.k<0||l.a.y<-90){if(this.on&&l.k<-1.2)l.k=1;P[i*3+1]=-99;continue}const w=this.back?1-l.k:l.k,k=w*w,s=Math.sin(l.k*Math.PI);q.copy(l.a).lerp(at,k);P[i*3]=q.x+Math.sin(l.q+l.k*7)*s*1.1;P[i*3+1]=q.y+s*.9;P[i*3+2]=q.z+Math.cos(l.q+l.k*7)*s*1.1}g.attributes.position.needsUpdate=true}}}
 /* two planks and a blanket on the ridge, so any roof is a good place to sit */
 function perch(){const g=new T.Group(),w=(c,r=.9)=>own({color:lin(c),roughness:r}),A=w('#6b4527'),A2=w('#7d5432'),bx=(a,b,c,m,x,y,z)=>{const e=new T.Mesh(new T.BoxGeometry(a,b,c),m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;g.add(e);return e};for(let i=0;i<5;i++)bx(4.3,.11,.36,i%2?A:A2,(rnd(i)-.5)*.16,-.06,(i-2)*.39);for(const x of[-1.7,1.7]){bx(.16,1.5,.16,A,x,-.8,.7).rotation.x=.12;bx(.16,1.5,.16,A,x,-.8,-.7).rotation.x=-.12}
  const r=w('#b8402f',1);bx(1.35,.05,1.15,r,-.85,.02,.25);for(const z of[-.2,.1,.4,.7])bx(1.36,.055,.07,w('#f0d9a0',1),-.85,.022,z);
@@ -84,14 +85,14 @@ function picks(l){const el=document.createElement('div');el.className='stA';l.fo
 const WALK=[[12,-27],[8,-15],[3.5,-6.5],[4.6,1.5],[1.5,8.5]],path=k=>{const f=cl(k)*(WALK.length-1),i=Math.min(WALK.length-2,f|0),u=f-i,a=WALK[Math.max(0,i-1)],b=WALK[i],c=WALK[i+1],d=WALK[Math.min(WALK.length-1,i+2)],q=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u*u+(3*b[j]-a[j]-3*c[j]+d[j])*u*u*u);return [q(0),q(1)]};
 const BEATS=[
  {id:'wide',len:6.2,on:e=>{e.d.querySelector('.stP').classList.add('on')},cam:(e,u)=>{const k=io(cl(u/6.4));e.eye(mix(-30,-8.4,k),mix(17,3.1,k),mix(5,-.2,k));e.look(24,mix(1,7.5,k),0);e.fov=mix(52,46,k)}},
- {id:'hurry',who:'d',t:'Побързай! Ще изпуснем фенерите!',len:3.6,cam:(e,u)=>{e.eye(5.6-u*.12,1.5,2.7);e.look(-.2,1.25,-.1);e.fov=44}},
- {id:'count',who:'d',t:'Сто фенера! Преброих ги всичките. И Луната: сто и един!',len:6.2,cam:(e,u)=>{e.eye(-6.4+u*.16,2.5,.15);e.look(26,8.6,1.2);e.fov=48}},
- {id:'joke',pick:['Луната не е фенер!','Сто и един!'],cam:(e,u)=>{e.eye(4.3,1.6,1.7);e.look(0,1.35,.02);e.fov=42}},
- {id:'lamp',who:'d',t:'Фенер е! Само че никой не може да го духне.',len:4.6,cam:(e,u)=>{e.eye(3.7,1.75,2.3-u*.05);e.look(-.1,1.5,.85);e.fov=36}},
- {id:'why',who:'d',t:'А защо не пада?',len:3.4,cam:(e,u)=>{e.eye(-7.2,2.7-u*.05,.6);e.look(30,12.6,.4);e.fov=36-u*.7}},
- {id:'ask',pick:['Не знам. А ти как мислиш?','Хайде да разберем!'],cam:(e,u)=>{e.eye(4.6,1.7,.5);e.look(0,1.35,.05);e.fov=42}},
- {id:'vow',who:'d',t:'Обещай ми, че ще разберем заедно.',len:3.8,cam:(e,u)=>{e.eye(4,1.6,-.7+u*.05);e.look(0,1.45,.3);e.fov=38}},
- {id:'word',who:'d',t:'А аз ти обещавам никога да не те забравя, [име]. Драконска дума!',len:6.4,cam:(e,u)=>{e.eye(3.3-u*.07,1.75,-.55);e.look(0,1.62,.62);e.fov=34}},
+ {id:'hurry',free:1,who:'d',t:'Побързай! Ще изпуснем фенерите!',len:3.6,cam:(e,u)=>{e.eye(5.6-u*.12,1.5,2.7);e.look(-.2,1.25,-.1);e.fov=44}},
+ {id:'count',free:1,wave:1,who:'d',t:'Сто фенера! Преброих ги всичките. И Луната: сто и един!',len:6.2,cam:(e,u)=>{e.eye(-6.4+u*.16,2.5,.15);e.look(26,8.6,1.2);e.fov=48}},
+ {id:'joke',free:1,pick:['Луната не е фенер!','Сто и един!'],cam:(e,u)=>{e.eye(4.3,1.6,1.7);e.look(0,1.35,.02);e.fov=42}},
+ {id:'lamp',free:1,wave:1,who:'d',t:'Фенер е! Само че никой не може да го духне.',len:4.6,cam:(e,u)=>{e.eye(3.7,1.75,2.3-u*.05);e.look(-.1,1.5,.85);e.fov=36}},
+ {id:'why',free:1,wave:1,who:'d',t:'А защо не пада?',len:3.4,cam:(e,u)=>{e.eye(-7.2,2.7-u*.05,.6);e.look(30,12.6,.4);e.fov=36-u*.7}},
+ {id:'ask',free:1,pick:['Не знам. А ти как мислиш?','Хайде да разберем!'],cam:(e,u)=>{e.eye(4.6,1.7,.5);e.look(0,1.35,.05);e.fov=42}},
+ {id:'vow',free:1,who:'d',t:'Обещай ми, че ще разберем заедно.',len:3.8,cam:(e,u)=>{e.eye(4,1.6,-.7+u*.05);e.look(0,1.45,.3);e.fov=38}},
+ {id:'word',free:1,who:'d',t:'А аз ти обещавам никога да не те забравя, [име]. Драконска дума!',len:6.4,cam:(e,u)=>{e.eye(3.3-u*.07,1.75,-.55);e.look(0,1.62,.62);e.fov=34}},
  {id:'out',len:7,on:e=>{snd('lull');e.wind=0;e.lan.L.forEach((l,i)=>{l.off=e.t+.9+(i/N)*3.9+rnd(i,9)*.6})},cam:(e,u)=>{const k=io(cl(u/6.5));e.eye(mix(-6.6,-5.4,k),mix(2.5,2.7,k),.1);e.look(26,mix(8.6,7.2,k),.8);e.fov=mix(50,44,k)}},
  {id:'come',len:5.6,on:e=>{snd('wash');e.gr.on=1;e.str.on=1},cam:(e,u)=>{e.at(14.5,.75,-8.5-u*.25);e.to(mix(6,3,cl(u/5)),2.1,mix(-22,-9,cl(u/5)));e.fov=50}},
  {id:'iva',who:'i',t:'Аз... какво продавах?',len:3.4,cam:(e,u)=>{const p=e.iva;e.at(p.x-2.1,2,p.z+3.2);e.to(p.x-.35,1.85,p.z-.3);e.fov=36}},
@@ -105,35 +106,75 @@ const BEATS=[
  {id:'who',who:'d',t:'Здравей. Познаваме ли се?',len:5.6,cam:(e,u)=>{const p=e.dp;e.at(p.x+1.55-u*.03,1.85,p.z+4.9-u*.07);e.to(p.x-(e.G.cam.aspect<.8?.25:.4),1.5,p.z+.1);e.fov=30}},
  {id:'name',len:6.4,on:e=>{snd('name');e.d.querySelector('.stN').classList.add('on')},cam:null}];
 const idx=id=>BEATS.findIndex(b=>b.id===id),IX={};
-function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!=='hub'||!B){done?.();return}css();const root=X.root(),d=document.createElement('div');d.className='stB';d.innerHTML='<div class="stK" style="opacity:1"></div><u></u><u></u><div class="stP">Звездното селце</div><div class="stN"><b>АТЛАС</b><span>Името, което всички забравиха</span></div><div class="stT"></div><button type="button" class="stW" hidden>👋 Помахай</button><button type="button" class="stS">Пропусни ›</button>';
- /* the words sit above the black */d.append(d.querySelector('.stN'),d.querySelector('.stT'),d.querySelector('.stS'));root.append(d);root.classList.add('stIn');
- S={d,done,L,G,t:0,i:-1,u:0,age:0,load:1,hid:[],off:[],P:V(0,0,0),K:V(0,0,0),fov:46,wind:1,gr:{on:0,r:0,a:0},lx:0,ly:0,tl:0,black:1,wave:0};X.busy2({key:k=>{if(!S)return;if(k===' '||k==='enter'||k==='e'){if(S.pick){const a=document.activeElement;if(k==='e')S.pick.querySelector('button').click();else if(!S.pick.contains(a))S.pick.querySelector('button').click()}else tap()}},esc:()=>end()});
+/* ---------- the first light: the first rune, and the colours run back through the village ---------- */
+const LIGHT=[
+ {id:'glow',len:4.6,cam:(e,u)=>{const p=e.fp;e.at(p.x+4.6-u*.16,1.7,p.z+3.4);e.to(p.x-.5,1.75,p.z-1.1);e.fov=44}},
+ {id:'wave',len:6.8,on:e=>{snd('name');e.str.on=1;e.str.back=1;e.d.querySelector('.stP').classList.add('on');X.play(e.G.me,'cheer',{once:true})},cam:(e,u)=>{const p=e.fp,k=io(cl(u/6));e.at(mix(p.x+1.4,p.x-3,k),mix(2.6,11,k),mix(p.z+5.2,p.z+15,k));e.to(mix(p.x,3,k),mix(1.9,3.2,k),mix(p.z-2,-10,k));e.fov=mix(48,56,k)}},
+ {id:'face',who:'d',t:'Леле! Лицето ти ми е познато. Не ми казвай! Сама ще си спомня.',len:5.8,cam:(e,u)=>{const p=e.dp;e.at(p.x+1.55-u*.03,1.85,p.z+4.9-u*.07);e.to(p.x-(e.G.cam.aspect<.8?.25:.4),1.5,p.z+.1);e.fov=32}},
+ {id:'spoon',who:'d',t:'Лъжичка ли се казваш?',len:3.2,cam:(e,u)=>{const p=e.dp;e.at(p.x+2.3,1.75,p.z+2.9-u*.05);e.to(p.x-.15,1.62,p.z);e.fov=30}},
+ {id:'no',pick:['Не!','Лъжичка?!'],cam:(e,u)=>{const p=e.fp;e.at(p.x+2.5,1.7,p.z-2.9);e.to(p.x-.15,1.5,p.z);e.fov=38}},
+ {id:'with',who:'d',t:'Добре де, не е Лъжичка. Идвам с теб, докато позная!',len:5.4,cam:(e,u)=>{const p=e.fp;e.at(p.x+3.1-u*.05,1.8,p.z-4.6);e.to(p.x-.75,1.5,p.z-.3);e.fov=42}},
+ {id:'town',len:6.2,cam:(e,u)=>{const k=io(cl(u/6)),p=e.fp;e.at(p.x-1-k*2,2.6+k*3.4,p.z+7+k*5);e.to(2,2.4+k*1.4,-8);e.fov=52}}];
+async function setupLight(e){stage(e);const {G,L,o:g}=e;e.kr=1.45;await drake(e);if(S!==e)return;
+ /* the same two places as on the grey evening, so this is its answer */
+ e.dp.set(-3.4,X.H(-3.4,10.6),10.6);e.fp=V(-3.75,0,13.15);e.fp.y=X.H(e.fp.x,e.fp.z);e.dry=.2;
+ cast(e);e.put('shop',8.4,-4.2,4,2,'talk');e.put('forge',8.6,3.6,3,6,'talk');e.put('arena',-3.2,-8.6,3,-4,'talk');e.put('bard',-7.6,-3.4,0,4,'talk');e.put('race',-8.6,2.2,0,-2,'talk');
+ clear(e);/* people who walk about must not step in front of the picture */e.walk=L.group.children.filter(o=>{let k=0;if(o.visible&&!e.ppl.some(q=>q.n.g.o===o))o.traverse(m=>{k=k||m.isSkinnedMesh});return k});e.hid.push(...e.walk);e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
+ e.str=stream();g.add(e.str.o);
+ /* the rune: a small golden light that the player carries */
+ const r=new T.Group(),m=new T.Mesh(new T.OctahedronGeometry(.2),new T.MeshBasicMaterial({color:new T.Color(3,2.1,.7)})),q=X.glow('#ffd27a',2.4),q2=X.glow('#fff1c0',1);m.scale.y=1.5;r.add(q,q2,m);g.add(r);e.rune={r,m,q};e.warm=new T.PointLight('#ffc878',0,16,1.5);g.add(e.warm);
+ window.nkSky?.hold?.(.966,'clear');G.scene.add(g);X.ride();posesLight(e,0)}
+function posesLight(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,i=Math.max(0,e.i),u=e.u,t=e.t,m=e.dm,p=e.fp,a=e.dp,n=e.db;
+ for(const o of e.walk)o.visible=o.position.distanceTo(e.G.cam.position)>10&&Math.hypot(o.position.x-p.x,o.position.z-p.z)>6;
+ /* the colours grow from the player: slowly over Искрица, then faster over the houses */
+ if(id==='wave')e.kr=u<1.6?mix(1.45,6,seg(u,0,1.6)):6+Math.pow(u-1.6,2)*6;else if(i>1)e.kr=Math.max(e.kr,200);
+ const lit=e.kr>3.4?1:0;hero(e,p.x,p.y,p.z,id==='town'?Math.PI:Math.atan2(a.x-p.x,a.z-p.z),id==='wave'?null:'idle');if(id==='wave')e.an='';
+ const near=i>=5?seg(i>5?9:u,.4,1.7):0,x=mix(a.x,p.x-1.35,near),z=mix(a.z,p.z-.5,near),fl=V(x,X.H(x,z)+Math.sin(near*Math.PI)*1.1,z),hop=id==='face'&&u<1.5?Math.abs(Math.sin(u*6.3))*.45:0;fl.y+=hop;
+ const look=Math.atan2(p.x-a.x,p.z-a.z);e.dry=turn(e.dry,i>5?Math.PI:near>.9?Math.atan2(p.x-x-.8,p.z-z-1.4):look+(id==='glow'?.55:0),Math.min(1,dt*5));
+ m.droop+=((lit?0:1)-m.droop)*Math.min(1,dt*3);m.tilt+=((id==='spoon'||id==='no'?1:id==='face'&&u>2.4?-.7:0)-m.tilt)*Math.min(1,dt*3);m.nod=id==='with'?seg(u,.2,.6)*(1-seg(u,.9,1.3))*.25:0;
+ e.dr.fly=near>0&&near<1;e.dr.mv=hop>0||e.dr.fly;e.dr.mx.update(dt);e.dr.o.position.copy(fl);e.dr.o.rotation.y=e.dry;const talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length;m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.nk.rotation.x+=m.droop*.62+m.nod;n.hd.rotation.x+=m.droop*.3+m.nod;n.hd.rotation.z=m.tilt*.42;for(const s of[-1,1]){n['w'+s].rotation.z-=s*m.droop*.5;if(id==='face')n['w'+s].rotation.z+=s*.5*(1-seg(u,1.3,2))}
+ /* the rune rises out of the player's hands and opens */
+ const k=id==='glow'?seg(u,.6,3.8):1,o=id==='wave'?seg(u,0,.9):i>1?1:0,R=e.rune;R.r.position.set(p.x+Math.sin(look+Math.PI)*.55,p.y+1.2+k*1.5+o*1.2,p.z+Math.cos(look+Math.PI)*.55);R.m.rotation.y=t*2;R.m.scale.set(k*(1-o)+.001,(k*1.5)*(1-o)+.001,k*(1-o)+.001);R.q.scale.setScalar(.1+k*2.4+o*9);R.q.material.opacity=(.35+.45*k)*(1-o*.999);R.r.visible=i<2;e.warm.position.copy(R.r.position);e.warm.intensity=(id==='glow'?k*1.3:id==='wave'?1.3+Math.sin(o*Math.PI)*1.6:.5)*(id==='wave'?1-seg(u,3,6)*.6:1);
+ e.str.on=id==='wave'&&u<4.4?1:0;e.str.tick(dt,R.r.position,e.src);
+ /* people stood still in the middle of a word; now they remember it */
+ for(const q of e.ppl){const o=q.n.g,on=Math.hypot(q.x-p.x,q.z-p.z)<e.kr-2;o.mx.timeScale=on?1:0;if(on&&!q.woke){q.woke=1;X.play(o,'cheer',{once:true})}else if(on&&!o.lock&&o.name!==q.an&&o.name!=='cheer')X.play(o,q.an)}}
+function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!=='hub'||!B){done?.();return}css();const root=X.root(),d=document.createElement('div');d.className='stB';d.innerHTML='<div class="stK" style="opacity:1"></div><u></u><u></u><div class="stP"></div><div class="stN"><b>АТЛАС</b><span>Името, което всички забравиха</span></div><div class="stT"></div><button type="button" class="stW" hidden>👋 Помахай</button><button type="button" class="stS">Пропусни ›</button>';
+ /* the words sit above the black */d.append(d.querySelector('.stN'),d.querySelector('.stT'),d.querySelector('.stS'));const def=SCENES[o.id]||SCENES.grey;d.querySelector('.stP').textContent=def.place;root.append(d);root.classList.add('stIn');
+ S={d,def,B:def.beats,done,L,G,t:0,i:-1,u:0,age:0,load:1,hid:[],off:[],P:V(0,0,0),K:V(0,0,0),fov:46,wind:1,gr:{on:0,r:0,a:0},lx:0,ly:0,tl:0,black:1,wave:0};X.busy2({key:k=>{if(!S)return;if(k===' '||k==='enter'||k==='e'){if(S.pick){const a=document.activeElement;if(k==='e')S.pick.querySelector('button').click();else if(!S.pick.contains(a))S.pick.querySelector('button').click()}else tap()}},esc:()=>end()});
  d.querySelector('.stS').addEventListener('click',e=>{e.stopPropagation();end()});d.querySelector('.stW').addEventListener('click',e=>{e.stopPropagation();if(S){S.wave=1.9;X.play(X.view().me,'cheer',{once:true});snd('chirp')}});
  let pd=null;d.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,a:S?.lx||0,b:S?.ly||0,m:0}});d.addEventListener('pointermove',e=>{if(!pd||!S)return;const x=e.clientX-pd.x,y=e.clientY-pd.y;if(Math.hypot(x,y)>8)pd.m=1;if(pd.m&&S.free){S.lx=cl(pd.a-x*.004,-.9,.9);S.ly=cl(pd.b+y*.003,-.3,.4)}});d.addEventListener('pointerup',()=>{const m=pd?.m;pd=null;if(!m)tap()});d.addEventListener('pointercancel',()=>{pd=null});S.held=()=>!!pd?.m;
- setup(S).then(()=>{if(!S||S.d!==d)return;S.load=0;requestAnimationFrame(()=>d.classList.add('on'));next()}).catch(e=>{console.error('story',e);if(S?.d===d)end()})}
+ def.setup(S).then(()=>{if(!S||S.d!==d)return;S.load=0;requestAnimationFrame(()=>d.classList.add('on'));next()}).catch(e=>{console.error('story',e);if(S?.d===d)end()})}
 /* a tap first finishes the words, then goes on */
-function tap(){const e=S;if(!e||e.load||e.pick||e.u<.45)return;const b=BEATS[e.i];if(!b||b.pick)return;if(e.tx&&e.tx.n<e.tx.t.length){letters(e.tx.t.length);return}if(b.who||b.id==='name')next()}
-function next(){const e=S;e.i++;e.u=0;e.pick=null;e.d.querySelector('.stA')?.remove();mute();X.hush();const b=BEATS[e.i];if(!b){end();return}e.free=e.i<=idx('word')&&e.i>0&&!!b;e.d.querySelector('.stW').hidden=!['count','lamp','why'].includes(b.id);b.on?.(e);if(b.t)say(b);if(b.pick)picks(b.pick);e.cut=1}
-async function setup(e){const {G,L}=e,g=new T.Group();e.o=g;const me=G.me.o;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};
+function tap(){const e=S;if(!e||e.load||e.pick||e.u<.45)return;const b=e.B[e.i];if(!b||b.pick)return;if(e.tx&&e.tx.n<e.tx.t.length){letters(e.tx.t.length);return}if(b.who||b.id==='name')next()}
+function next(){const e=S;e.i++;e.u=0;e.pick=null;e.d.querySelector('.stA')?.remove();mute();X.hush();const b=e.B[e.i];if(!b){end();return}e.free=!!b.free;e.d.querySelector('.stW').hidden=!b.wave;b.on?.(e);if(b.t)say(b);if(b.pick)picks(b.pick);e.cut=1}
+/* what every scene in the village needs: the roof, the camera's helpers, Искрица, and nothing on the screen that belongs to playing */
+function stage(e){const {G,L}=e,g=new T.Group();e.o=g;const me=G.me.o;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};
  /* the roof: the house in the corner of the square, whatever it looks like today */
  let hx=-16,hz=16,top=0;const h=L.group.children.find(o=>Math.hypot(o.position.x-hx,o.position.z-hz)<1&&o.children.length)||null;if(h){hx=h.position.x;hz=h.position.z;const bb=new T.Box3().setFromObject(h);top=bb.max.y;const r=new T.Raycaster(V(hx,bb.max.y+4,hz),V(0,-1,0)),q=[];h.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)q.push(m)});const hit=r.intersectObjects(q,false)[0];if(hit)top=hit.point.y}if(!top)top=X.H(hx,hz)+6;
  const D=V(-hx,0,-hz).normalize(),R=V(hx,top+.14,hz),Q=V(-D.z,0,D.x);Object.assign(e,{D,R,Q,gy:X.H(0,0)});
  /* a: forwards, b: up, c: to the right of someone who looks at the square from the roof */
  e.on=(a,b,c,o)=>o.set(R.x+D.x*a+Q.x*c,R.y+b,R.z+D.z*a+Q.z*c);const tall=()=>G.cam.aspect<.8;e.eye=(a,b,c)=>{const f=tall()?1.32:1;e.on(a*f,b*(tall()?1.08:1),c*f,e.P)};e.look=(a,b,c)=>e.on(a,b,c,e.K);e.at=(x,y,z)=>e.P.set(x,X.H(x,z)+y,z);e.to=(x,y,z)=>e.K.set(x,X.H(x,z)+y,z);
- const pc=perch();pc.position.copy(R);pc.rotation.y=Math.atan2(D.x,D.z);g.add(pc);e.pc=pc;e.face=Math.atan2(D.x,D.z);
- const mo=moon();e.moon=mo;mo.position.set(R.x+D.x*330+Q.x*8,R.y+100,R.z+D.z*330+Q.z*8);mo.lookAt(R);g.add(mo);e.lan=lanterns(V(0,0,0),D,X.H);g.add(e.lan.o);e.str=stream();g.add(e.str.o);
- e.warm=new T.PointLight('#ffb066',1.5,15,1.7);e.on(1.6,1.9,-1.4,e.warm.position);g.add(e.warm);e.cold=new T.PointLight('#aebcff',0,13,1.6);g.add(e.cold);
- const [dr]=await Promise.all([X.rig('cr_dragon:#ff9a5a')]);if(S!==e)return;dr.o.scale.setScalar(.5);g.add(dr.o);e.dr=dr;e.dp=V(0,0,0);e.on(0,0,1.05,e.dp);e.dry=e.face;dr.o.traverse(o=>{if(o.userData.n?.jw)e.db=o.userData.n});if(!e.db)throw new Error('no dragon');e.dm={jaw:0,tilt:0,droop:0,nod:0,look:0};
- e.z=forgetting();e.z.o.scale.setScalar(1.12);e.z.o.visible=false;g.add(e.z.o);e.zp=V(12,0,-27);
- /* who is on the square tonight; everybody goes back to work afterwards */
- e.ppl=[];const put=(act,x,z,rx,rz,an)=>{const n=L.npcs.find(n=>n.act===act);if(!n)return null;const o=n.g.o,q={n,p:o.position.clone(),ry:o.rotation.y,an};o.position.set(x,X.H(x,z),z);o.rotation.y=Math.atan2(rx-x,rz-z);X.play(n.g,an);e.ppl.push(q);q.x=x;q.z=z;return q};
- e.iva=put('shop',8.4,-4.2,4,2,'talk')||{x:8.4,z:-4.2};e.mit=put('forge',8.6,3.6,3,6,'talk')||{x:8.6,z:3.6};put('arena',-3.2,-8.6,3,-4,'talk');put('bard',-7.6,-3.4,0,4,'talk');put('race',-8.6,2.2,0,-2,'talk');
- {const c=own({color:lin('#8b93a0'),roughness:.4,metalness:.7}),w=own({color:lin('#7a5230'),roughness:.9}),k=new T.Group(),a=new T.Mesh(new T.BoxGeometry(.34,.17,.17),c),b=new T.Mesh(new T.CylinderGeometry(.03,.035,.62,8),w);a.position.y=.31;k.add(a,b);e.ham=k}
+ e.face=Math.atan2(D.x,D.z)}
+async function drake(e){const dr=await X.rig('cr_dragon:#ff9a5a');if(S!==e)return;dr.o.scale.setScalar(.5);e.o.add(dr.o);e.dr=dr;e.dp=V(0,0,0);dr.o.traverse(o=>{if(o.userData.n?.jw)e.db=o.userData.n});if(!e.db)throw new Error('no dragon');e.dm={jaw:0,tilt:0,droop:0,nod:0,look:0}}
+/* people of the village take a place in the scene; everybody goes back to work afterwards */
+function cast(e){e.ppl=[];e.put=(act,x,z,rx,rz,an)=>{const n=e.L.npcs.find(n=>n.act===act);if(!n)return null;const o=n.g.o,q={n,p:o.position.clone(),ry:o.rotation.y,an};o.position.set(x,X.H(x,z),z);o.rotation.y=Math.atan2(rx-x,rz-z);X.play(n.g,an);e.ppl.push(q);q.x=x;q.z=z;return q}}
+function clear(e){const {G,L,o:g}=e,me=G.me.o;
  const keep=new Set([g,L.group,me,G.sun,G.hemi,G.sun.target,G.cam]);const hide=o=>{if(o&&o.visible){o.visible=false;e.hid.push(o)}};G.scene.children.forEach(o=>{if(!keep.has(o)&&o.type==='Group')hide(o);/* the golden beam is for lessons */if(o.isMesh&&o.position.y>20&&o.visible){hide(o);e.off.push(o)}});L.npcs.forEach(n=>{hide(n.lb);if(n.bang)hide(n.bang);if(['boyan','rashkov','santa','dragon'].includes(n.act)){hide(n.g.o);e.off.push(n.g.o)}});
  /* signs, name plates and portal rings are for playing, not for the story */
  L.group.traverse(o=>{if(o.isSprite&&o.material.map?.image?.width>=300)hide(o)});L.group.children.forEach(o=>{if(Math.hypot(o.position.x+5,o.position.z-15)<2.2)hide(o)});
  /* nothing else in the sky tonight: no airship in front of the Moon and no second dragon */
- L.group.children.forEach(o=>{if(o.type==='Group'&&o.position.y>15&&o.visible){hide(o);e.off.push(o)}});
+ L.group.children.forEach(o=>{if(o.type==='Group'&&o.position.y>15&&o.visible){hide(o);e.off.push(o)}});}
+async function setup(e){stage(e);const {G,L,o:g,R,D,Q}=e;
+ const pc=perch();pc.position.copy(R);pc.rotation.y=e.face;g.add(pc);e.pc=pc;
+ const mo=moon();e.moon=mo;mo.position.set(R.x+D.x*330+Q.x*8,R.y+100,R.z+D.z*330+Q.z*8);mo.lookAt(R);g.add(mo);e.lan=lanterns(V(0,0,0),D,X.H);g.add(e.lan.o);e.str=stream();g.add(e.str.o);
+ e.warm=new T.PointLight('#ffb066',1.5,15,1.7);e.on(1.6,1.9,-1.4,e.warm.position);g.add(e.warm);e.cold=new T.PointLight('#aebcff',0,13,1.6);g.add(e.cold);
+ await drake(e);if(S!==e)return;e.on(0,0,1.05,e.dp);e.dry=e.face;
+ e.z=forgetting();e.z.o.scale.setScalar(1.12);e.z.o.visible=false;g.add(e.z.o);e.zp=V(12,0,-27);
+ /* who is on the square tonight; everybody goes back to work afterwards */
+ cast(e);const put=e.put;
+ e.iva=put('shop',8.4,-4.2,4,2,'talk')||{x:8.4,z:-4.2};e.mit=put('forge',8.6,3.6,3,6,'talk')||{x:8.6,z:3.6};put('arena',-3.2,-8.6,3,-4,'talk');put('bard',-7.6,-3.4,0,4,'talk');put('race',-8.6,2.2,0,-2,'talk');
+ {const c=own({color:lin('#8b93a0'),roughness:.4,metalness:.7}),w=own({color:lin('#7a5230'),roughness:.9}),k=new T.Group(),a=new T.Mesh(new T.BoxGeometry(.34,.17,.17),c),b=new T.Mesh(new T.CylinderGeometry(.03,.035,.62,8),w);a.position.y=.31;k.add(a,b);e.ham=k}
+ clear(e);
  e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
  window.nkSky?.hold?.(.645,'clear');G.scene.add(g);X.ride();poses(e,0);e.lan.tick(0,0,1)}
 /* the hero is placed here every picture, because the game itself puts them on the ground */
@@ -159,24 +200,31 @@ function poses(e,dt){const b=BEATS[e.i]||BEATS[0],id=b.id,i=Math.max(0,e.i),u=e.
  /* light, wind, colours */
  e.pc.userData.lamp[1].material.opacity=.5+.08*Math.sin(t*9);e.warm.intensity=(1.5+.12*Math.sin(t*8))*(i<I('come')?1:.8);e.lan.tick(dt,t,e.wd=(e.wd??1)+((e.wind-(e.wd??1))*Math.min(1,dt*1.4)));e.str.on=i>=I('come')&&i<I('turn')?1:0;e.str.tick(dt,V(e.zp.x,e.zp.y+.7,e.zp.z),e.src);
  const gr=e.gr;if(gr.on){if(e.gx==null){e.gx=10;e.gz=-24}gr.a+=(1-gr.a)*Math.min(1,dt*2);const want=[['come',8,28],['iva',28,33],['mit',33,38],['hush',38,42],['brave',42,58],['turn',58,420]].find(q=>q[0]===id);gr.r=want?mix(want[1],want[2],cl(u/b.len)):i>I('turn')?1500:gr.r}}
-function tick(dt){const e=S;if(!e)return;if(e.G!==X.view()||e.G.L!==e.L){end(true);return}if(e.load)return;e.t+=dt;e.u+=dt;e.age+=dt;const b=BEATS[e.i];/* the game shows people again when they are near */e.off.forEach(o=>{o.visible=false});poses(e,dt);
+function tick(dt){const e=S;if(!e)return;if(e.G!==X.view()||e.G.L!==e.L){end(true);return}if(e.load)return;e.t+=dt;e.u+=dt;e.age+=dt;const b=e.B[e.i];/* the game shows people again when they are near */e.off.forEach(o=>{o.visible=false});e.def.poses(e,dt);
  if(e.tx){const x=e.tx;x.at+=dt;const n=Math.min(x.t.length,Math.floor(x.at*(x.who==='z'?22:32)));if(n>x.n){const s=Math.floor(n/3)>Math.floor(x.n/3)&&/\p{L}/u.test(x.t[n-1]);letters(n);if(s&&!window.nkVoice?.speaking?.())snd(x.who==='d'?'chirp':x.who==='z'?'whisper':x.who==='i'?'chirp':'hum')}}
- /* through black at both ends */
- const bk=b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='who'?seg(e.u,4.7,5.6):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0;if(Math.abs(bk-e.black)>.001){e.black=bk;e.d.querySelector('.stK').style.opacity=bk.toFixed(3)}
- const P=e.G.post,g=e.gr,k=['gone','run','who'].includes(b.id),me=e.G.me.o.position;if(P){P.ex*=k?.86:1.12;if(g.on){const o=P.grey=P.grey||{};const roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}}}
+ const bk=e.def.black(e,b);if(Math.abs(bk-e.black)>.001){e.black=bk;e.d.querySelector('.stK').style.opacity=bk.toFixed(3)}if(e.G.post)e.def.light(e,b,e.G.post);
  if(!e.held?.()){e.lx*=1-Math.min(1,dt*1.6);e.ly*=1-Math.min(1,dt*1.6)}
  if(b.len&&!b.pick){const L=e.tx?Math.max(b.len,e.tx.t.length/(e.tx.who==='z'?22:32)+1.9):b.len;if(e.u>=L&&!(window.nkVoice?.speaking?.()&&e.u<L+5&&b.who))next()}}
 /* the camera; returns true while it holds the picture */
-function cam(c){const e=S;if(!e||e.load||!e.o)return false;const b=BEATS[e.i];if(!b)return false;const u=X.calm()?1.5:e.u;if(b.cam)b.cam(e,u);const P=e.P.clone(),K=e.K.clone();
+function cam(c){const e=S;if(!e||e.load||!e.o)return false;const b=e.B[e.i];if(!b)return false;const u=X.calm()?1.5:e.u;if(b.cam)b.cam(e,u);const P=e.P.clone(),K=e.K.clone();
  if(!X.calm()){P.y+=Math.sin(e.t*.8)*.02;K.x+=Math.sin(e.t*.53)*.03;K.y+=Math.sin(e.t*.67)*.03}
  if(e.lx||e.ly){const v=K.sub(P),l=Math.hypot(v.x,v.z),a=Math.atan2(v.x,v.z)+e.lx;K.set(P.x+Math.sin(a)*l,P.y+v.y+e.ly*l,P.z+Math.cos(a)*l)}
- const gy=X.H(P.x,P.z)+.35;if(P.y<gy)P.y=gy;c.position.copy(P);const f=e.fov*(c.aspect<.8?1.3:c.aspect<1.2?1.12:1);if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix()}c.lookAt(K);e.lan.eye=P;e.lan.pt.material.uniforms.h.value=X.root().clientHeight*(e.G.R.getPixelRatio?.()||1);
+ const gy=X.H(P.x,P.z)+.35;if(P.y<gy)P.y=gy;c.position.copy(P);const f=e.fov*(c.aspect<.8?1.3:c.aspect<1.2?1.12:1);if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix()}c.lookAt(K);if(e.lan){e.lan.eye=P;e.lan.pt.material.uniforms.h.value=X.root().clientHeight*(e.G.R.getPixelRatio?.()||1)}
  const z=e.G.post;if(z){z.dof=b.who&&b.id!=='count'&&b.id!=='why'?.55:0;z.focus=P.distanceTo(K)*(b.id==='who'?1.05:1.6)}return true}
 function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.remove();X.root()?.classList.remove('stIn');window.nkSky?.hold?.();if(!G)return;if(G.post){G.post.grey=null;G.post.dof=0}
  e.hid.forEach(o=>{o.visible=true});(e.ppl||[]).forEach(q=>{q.n.g.o.position.copy(q.p);q.n.g.o.rotation.y=q.ry;if(q.n.g.mx.timeScale!=null)q.n.g.mx.timeScale=1;X.play(q.n.g,'idle')});
  if(e.o){e.o.parent?.remove(e.o);e.o.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();if(m.material?.userData?.lin&&m.material.type!=='MeshStandardMaterial')m.material.dispose()}})}
  if(e.back){G.me.o.position.copy(e.back.p);G.me.o.rotation.y=e.back.ry;G.yaw=e.back.yaw;G.cam.fov=e.back.fov;G.cam.updateProjectionMatrix();G.camP=null;X.play(G.me,'idle')}
  if(!lost){X.busy2(null);e.done?.()}else if(G.busy)X.busy2(null)}
-const tune=()=>{if(!S)return null;const b=BEATS[S.i];if(!b)return 'still';const i=S.i;return i<IX.out||i<idx('out')?'lantern':b.id==='out'||b.id==='run'?'still':i<=idx('gone')?'grey':'lost'};
-window.nkStory={init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,tune,on:()=>!!S,end,_s:()=>S,_b:BEATS,_go:id=>{if(S){S.i=idx(id)-1;next()}}};
+/* every scene: its beats, who stands where, how it fades, what happens to the colours, and its music */
+const SCENES={
+ grey:{place:'Звездното селце',beats:BEATS,setup,poses,
+  black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='who'?seg(e.u,4.7,5.6):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
+  light(e,b,P){const g=e.gr,k=['gone','run','who'].includes(b.id),me=e.G.me.o.position;P.ex*=k?.86:1.12;if(!g.on)return;const o=P.grey=P.grey||{},roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}},
+  tune(){const b=BEATS[S.i];if(!b)return 'still';const i=S.i;return i<IX.out||i<idx('out')?'lantern':b.id==='out'||b.id==='run'?'still':i<=idx('gone')?'grey':'lost'}},
+ light:{place:'Първата светлина',beats:LIGHT,setup:setupLight,poses:posesLight,
+  black:(e,b)=>b.id==='glow'?1-seg(e.u,.1,1.3):b.id==='town'?seg(e.u,5.4,6.1):0,
+  light(e,b,P){const p=e.fp,k=e.kr;P.grey=e.done1?null:Object.assign(P.grey||{},{x:0,z:0,y:e.gy,r:1500,a:.94*(1-cl((k-70)/60)),kx:p.x,ky:p.y+1.2,kz:p.z,kr:k,sky:1-cl((k-14)/50),all:(1-cl((k-3)/40))*.86});if(k>130)e.done1=1},
+  tune:()=>S.i<2?'still':'lantern'}};
+window.nkStory={init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
 })();
