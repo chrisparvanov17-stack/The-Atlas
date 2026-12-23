@@ -84,7 +84,7 @@ function wall(m){if(ROOT)return;const a=m.g.o.position,h=X.me().position,x=(a.x+
 function wallOff(now){if(!ROOT)return;if(now){gone(ROOT);ROOT=null}else if(ROOT.off==null)ROOT.off=ROOT.t}
 function runAt(m){if(X.calm())return;const a=m.g.o.position,h=X.me().position,l=[],dx=h.x-a.x,dz=h.z-a.z,D=Math.hypot(dx,dz)||1,n=6;for(let i=0;i<n;i++){const k=mix(.28,.8,i/(n-1)),s=(i%2?1:-1)*.35,x=a.x+dx*k+dz/D*s,z=a.z+dz*k-dx/D*s;l.push({x,y:X.H(x,z)-.1,z,r:i*2.1,s:.42+i*.05,d:.1+i*.05})}RUN.push(roots(l,.95));snd('creak')}
 const line=(t,c)=>{const r=X.root();if(!r)return;css();r.querySelectorAll('.bsP').forEach(e=>e.remove());const d=document.createElement('div');d.className='bsP';d.style.setProperty('--b',c);d.setAttribute('role','status');d.textContent=t;r.append(d);setTimeout(()=>d.remove(),3000)};
-const bs=m=>{const b=m?.g?.o?.children[0],S=b?.userData.bs;if(S&&!S.r)S.r=m.g;return S};
+const bs=m=>{const b=m?.g?.o?.children[0],S=b?.userData.bs||b?.children[0]?.userData.bs;/* the body may sit inside one more group */if(S&&!S.r)S.r=m.g;return S};
 
 /* ---------- the entrance: dark tree, silence, two eyes, and then it stands up ---------- */
 const LONG=7.6,CUT=3.9;
