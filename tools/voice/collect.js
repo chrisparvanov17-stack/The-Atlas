@@ -15,7 +15,8 @@ for(const L of Object.values(w.atlasLessons)){for(const s of L.steps||[]){add(tx
 /* lines whose number never changes */
 fs.readFileSync(path.join(__dirname,'extra.txt'),'utf8').split('\n').forEach(add);
 const lit=/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
-for(const f of fs.readdirSync(D).filter(f=>/^nikol-.*\.js$/.test(f)&&!/^nikol-(voice|world|quest|duel)\.js$/.test(f)))for(const m of read(f).matchAll(lit)){const t=(m[1]??m[2]??m[3]).replace(/\\n/g,' ').replace(/\\(.)/g,'$1');
+/* nikol-story.js stays out: a girl and a dragon can't speak with the one recorded voice */
+for(const f of fs.readdirSync(D).filter(f=>/^nikol-.*\.js$/.test(f)&&!/^nikol-(voice|world|quest|duel|story)\.js$/.test(f)))for(const m of read(f).matchAll(lit)){const t=(m[1]??m[2]??m[3]).replace(/\\n/g,' ').replace(/\\(.)/g,'$1');
  if(!/[а-я]/.test(t)||/<\w|class=/.test(t))continue;
  /* a line with ${…} still has whole sentences around it */
  for(const v of both(t.replace(/\$\{'([^'{}]*)'\}/g,'$1').replace(/\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,'$')))for(const s of V.sentences(v))if(!s.includes('$')&&/[.!?…]["”“»)]*$/.test(s))add(s)}
