@@ -5,8 +5,8 @@
 (()=>{
 let T=null,X=null,A=null,files=null;
 const V='?v=1',PI2=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-/* 0 = computer to 3 = as light as it gets. grid: points of a mountain, sky: size and steps of the northern lights and how often they are painted, mir: how small the mirror is */
-const Q=[{grid:95,sky:[1024,256,34,3],mist:22,mir:2,far:70,pts:160e3,n:110},{grid:63,sky:[512,128,22,4],mist:12,mir:3,far:42,pts:45e3,n:36},{grid:47,sky:[384,96,16,6],mist:6,mir:0},{grid:31,sky:[256,64,12,8],mist:0,mir:0}];
+/* 0 = computer to 3 = as light as it gets. grid: points of a mountain, sky: size and steps of the northern lights and in how many parts they are painted, one part a frame, mir: how small the mirror is */
+const Q=[{grid:95,sky:[1024,256,34,8],mist:22,mir:2,far:70,pts:160e3,n:110},{grid:63,sky:[512,128,22,8],mist:12,mir:3,far:42,pts:45e3,n:36},{grid:47,sky:[384,96,16,8],mist:6,mir:0},{grid:31,sky:[256,64,12,8],mist:0,mir:0}];
 /* x, z, turn, width, height */
 const LAND={hub:{peaks:[[-430,-640,.35,1150,250],[330,-720,2.9,1240,300],[860,-150,1.35,1100,225],[-850,60,4.4,1100,230],[-240,860,3.4,1250,235],[660,640,.4,1180,215]]}};
 const NOISE=`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -38,7 +38,7 @@ function mountains(me,d,F,o,mat,add){const n=o.grid,K=F.h,kn=Math.round(Math.sqr
    vec3 c=al*l,r=p-uCam;float D=length(r);r/=D;float k=1.-exp(-D*.00062-exp(-max(p.y,0.)*.020)*.95);c=mix(c,hor(normalize(vec3(r.x,.03,r.z))),clamp(k,0.,.97));gl_FragColor=vec4(c,1.);${END}`,{uPk:{value:F.pk}});
  d.peaks.forEach(([x,z,ry,s,h])=>{const k=add(g,m,1);k.position.set(x,-14,z);k.rotation.y=ry;k.scale.set(s,h,s)})}
 
-/* northern lights in winter, the Milky Way in the other seasons; painted on a small picture once in a while */
+/* northern lights in winter, the Milky Way in the other seasons; painted on a small picture, a part of it every frame */
 function lights(me,o,mat,add,R){const hf=R.capabilities.isWebGL2&&(R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float'))?T.HalfFloatType:T.UnsignedByteType,rt=new T.WebGLRenderTarget(o.sky[0],o.sky[1],{minFilter:T.LinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,type:hf,depthBuffer:false,stencilBuffer:false});me.own.push(rt);
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat('varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',`varying vec2 v;uniform float uT,uSnow;${NOISE}
   float band(vec2 p,out float s){float w=n2(p*.42+vec2(uT*.018,3.))*2.3+n2(p*1.05-uT*.02)*.62;s=p.x+w*.55;float q=p.y*.62+w+uT*.006;q=abs(fract(q*.36)-.5)*2.;return smoothstep(.17,0.,q)+.16*smoothstep(.62,0.,q);}
@@ -50,7 +50,7 @@ function lights(me,o,mat,add,R){const hf=R.capabilities.isWebGL2&&(R.extensions.
    else{vec3 ax=normalize(vec3(.55,.45,-.7));float q=dot(d,ax);vec3 e=normalize(d-ax*q);vec2 p=vec2(atan(e.x+e.z,e.y)*3.,q*5.);float f=n2(p*1.3)*.5+n2(p*3.1+4.)*.3+n2(p*7.3)*.2,g=exp(-q*q*16.),dk=smoothstep(.42,.70,n2(p*2.1+9.)*.6+n2(p*5.)*.4)*exp(-q*q*70.);
     c=mix(vec3(.10,.13,.26),vec3(.30,.24,.27),exp(-q*q*50.)*f)*g*(.25+f)*(1.-dk*.75)*1.5+vec3(.9,.95,1.)*pow(h2(floor(v*vec2(1400.,420.))),240.)*g*.5;c*=smoothstep(.0,.22,d.y);}
    gl_FragColor=vec4(c,1.);}`,{},{defines:{N:o.sky[2]},depthTest:false,depthWrite:false,toneMapped:false}));quad.frustumCulled=false;me.own.push(quad.geometry);const S=new T.Scene(),C=new T.OrthographicCamera(-1,1,1,-1,0,1);S.add(quad);
- let k=0;me.paint=()=>{if(k++%o.sky[3])return;const t=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(t);R.shadowMap.autoUpdate=sh;R.shadowMap.needsUpdate=nu};
+ let k=0;me.paint=()=>{const w=o.sky[0]/o.sky[3];if(k){rt.scissorTest=true;rt.scissor.set(k++%o.sky[3]*w,0,w,o.sky[1])}else k=1;const t=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);const ac=R.autoClear;R.autoClear=false;R.render(S,C);R.autoClear=ac;R.setRenderTarget(t);R.shadowMap.autoUpdate=sh;R.shadowMap.needsUpdate=nu};
  const g=new T.SphereGeometry(690,32,16,0,PI2,0,Math.PI/2);me.own.push(g);const m=me.dome=add(g,mat('varying vec3 v;void main(){v=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',`varying vec3 v;uniform sampler2D uAu;uniform float uN,uG;void main(){vec3 d=normalize(v);vec3 c=texture2D(uAu,vec2(atan(d.x,d.z)*.1591549+.5,clamp(asin(clamp(d.y,0.,1.))*.6366198,.004,.99))).rgb;gl_FragColor=vec4(c*smoothstep(.35,1.,uN)*(1.-uG),1.);${END}`,{uAu:{value:rt.texture}},{side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),1);m.frustumCulled=false;m.renderOrder=-9;m.visible=false}
 
 /* soft sheets of mist where the land ends */
