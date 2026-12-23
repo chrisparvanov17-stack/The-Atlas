@@ -214,5 +214,5 @@ Object.assign(MAKE,{
 const b2=n=>n._b;
 /* one template per kind and color; copies share their shapes and surfaces */
 function build(kind,color,b){const key=kind+color;let q=TPL[key];if(!q){const g=new T.Group();q=TPL[key]={g,an:MAKE[kind](g,color)}}const c=q.g.clone(),n=b.userData.n={_b:b};c.traverse(o=>{if(o.name)n[o.name]=o});while(c.children.length)b.add(c.children[0]);return q.an(n)}
-window.nkBeasts={init(t){T=t;return this},has:k=>!!MAKE[k],build,mat,blob,limb,cone,flat:c=>flat(c),merge,noise};
+window.nkBeasts={init(t){T=t;return this},extend:(k,f)=>{MAKE[k]=f},has:k=>!!MAKE[k],build,mat,blob,limb,cone,flat:c=>flat(c),merge,noise};
 })();

@@ -2,7 +2,7 @@
    otherwise the recorded sentences in assets/voice/bg. A sentence with neither stays silent, because a voice of another
    language would read it wrong. English words inside a line are read by an English voice. */
 (()=>{
-const DIR='assets/voice/bg/',V='?p=2';/* bump when the recordings change */
+const DIR='assets/voice/bg/',V='?p=3';/* bump when the recordings change */
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 /* ---- the text as it is spoken ---- */
 /* numbers that Bulgarian says as "which one": dates, years, centuries, 3-та */
