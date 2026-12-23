@@ -1,22 +1,16 @@
-/* First person with a mouse for game 2: the pointer is locked, the mouse turns the view and a crosshair stays in the middle.
+/* First person with a mouse for game 2: the pointer is locked, the mouse turns the view and a dot stays in the middle as a crosshair.
    WASD walks and steps sideways, a click uses what the crosshair is on (or strikes), E acts, Tab frees the mouse (tap: until the next tap, hold: while held).
    The mouse comes back by itself for every menu, talk and battle, and is locked again after it. Phones keep the finger controls. */
 (()=>{
 let X=null,want=false,ours=false,man=0,bad=false,once=false,raw=true,asked=false,tryT=0,av=0,cl=0,still=0,xh=null,hint=null,seenT=0,cur=null;
 const KEY='nkG.sens',fine=matchMedia('(pointer: fine)'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sens=1;try{sens=clamp(+localStorage.getItem(KEY)||1,.2,3)}catch(e){}
-const css=`#nkG .gXh{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:4;filter:drop-shadow(0 0 1.5px #000c)}
-#nkG .gXh i{position:absolute;background:#fff;border-radius:2px;transition:transform .12s,background .12s}
-#nkG .gXh i:nth-child(1){left:12px;top:0;width:2px;height:8px}#nkG .gXh i:nth-child(2){left:12px;bottom:0;width:2px;height:8px}
-#nkG .gXh i:nth-child(3){top:12px;left:0;height:2px;width:8px}#nkG .gXh i:nth-child(4){top:12px;right:0;height:2px;width:8px}
-#nkG .gXh i:nth-child(5){left:12px;top:12px;width:2px;height:2px}
-#nkG .gXh.hot i{background:#ffd65a}#nkG .gXh.foe i{background:#ff6a5a}
-#nkG .gXh:is(.hot,.foe) i:nth-child(1){transform:translateY(3px)}#nkG .gXh:is(.hot,.foe) i:nth-child(2){transform:translateY(-3px)}
-#nkG .gXh:is(.hot,.foe) i:nth-child(3){transform:translateX(3px)}#nkG .gXh:is(.hot,.foe) i:nth-child(4){transform:translateX(-3px)}
+const css=`#nkG .gXh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0009,0 0 4px #0008;pointer-events:none;z-index:4;transition:transform .12s,background .12s}
+#nkG .gXh.hot{background:#ffd65a;transform:scale(1.6)}#nkG .gXh.foe{background:#ff4d3d;transform:scale(1.6)}
 #nkG .gXhH{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:none;z-index:4;background:rgba(30,20,12,.82);color:#fff2cf;border:2px solid #d8a83c;border-radius:14px;padding:7px 14px;font-weight:700;font-size:14px;width:max-content;max-width:60vw}
 #nkG .gXhH kbd{background:#fff2cf;color:#3a2412;border-radius:6px;padding:1px 7px;margin-right:4px;font:inherit}
 #nkG .gSens{display:block;padding:10px 14px}#nkG .gSens input{width:100%;margin-top:8px;accent-color:#d8a83c}
-@media (prefers-reduced-motion:reduce){#nkG .gXh i{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#nkG .gXh{transition:none}}`;
 const G=()=>X?.G();
 const locked=()=>{const g=G();return !!g?.cv&&document.pointerLockElement===g.cv};
 /* a mouse player in first person, menus or not */
@@ -59,7 +53,7 @@ function tick(dt){const g=G();if(!g)return;const a=active();
  if(lk&&!X.car()&&g.me)g.me.o.rotation.y=g.yaw+Math.PI;
  /* in the car you can look around; the view comes back to the road while driving */
  if(!a||!X.car())cl=0;else if((still+=dt)>1.2&&Math.abs(g.carV||0)>1)cl*=Math.exp(-dt*3);
- if(a&&!xh?.isConnected){xh=document.createElement('div');xh.className='gXh';xh.setAttribute('aria-hidden','true');xh.innerHTML='<i></i><i></i><i></i><i></i><i></i>';hint=document.createElement('div');hint.className='gXhH';hint.innerHTML='<kbd>Tab</kbd> или щрак: обратно в играта';g.root.append(xh,hint)}
+ if(a&&!xh?.isConnected){xh=document.createElement('div');xh.className='gXh';xh.setAttribute('aria-hidden','true');hint=document.createElement('div');hint.className='gXhH';hint.innerHTML='<kbd>Tab</kbd> или щрак: обратно в играта';g.root.append(xh,hint)}
  if(!xh)return;xh.hidden=!lk;hint.hidden=!a||lk;xh.style.display=lk?'':'none';hint.style.display=a&&!lk?'':'none';
  if((seenT-=dt)<0){seenT=.08;cur=aim();xh.classList.toggle('foe',cur?.kind==='mon');xh.classList.toggle('hot',!!cur&&cur.kind!=='mon')}}
 function end(){free();man=0;want=false;xh=hint=cur=null}
