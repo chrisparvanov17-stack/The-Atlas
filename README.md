@@ -13,4 +13,5 @@ Static site: no build step. Hosted on Vercel, logins, saving and live play on Su
 ## Files
 - `claude-shim.js` gives the app the small `window.claude.use('db'|'user'|'room')` API it was written for, backed by Supabase.
 - `web.js` locks each game profile to the email that owns it (table `members`).
+- `nikol-chat.js` is the public chat; its rules (who may type, word filter, mute, parents' switch) are in `chat.sql`, run once in the SQL Editor.
 - `nikol-*.js` are the game; `vendor/` holds three.js r128 and supabase-js.
