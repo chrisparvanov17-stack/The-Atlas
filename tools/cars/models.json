@@ -1,0 +1,704 @@
+{
+ "c004": {
+  "L": 2.4,
+  "drop": "License|WindshieldWipers$|HoodInterior|InteriorPedal|InteriorSteeringCylinder",
+  "node": [
+   [
+    "Taillights$",
+    "t"
+   ],
+   [
+    "Headlights",
+    "l"
+   ],
+   [
+    "Turnsignals",
+    "a"
+   ],
+   [
+    "Gasket|WipersBase|HoodUnder|Handle0|TaillightsPanels",
+    "k"
+   ],
+   [
+    "^Interior",
+    "i"
+   ]
+  ],
+  "mat": [
+   [
+    "^Paint 1",
+    "p"
+   ],
+   [
+    "^Paint 2",
+    "u"
+   ],
+   [
+    "^Glass",
+    "g"
+   ],
+   [
+    "Mirror|Hardware",
+    "c"
+   ],
+   [
+    "Mechanical",
+    "k"
+   ],
+   [
+    "Rim",
+    "r"
+   ],
+   [
+    "^Brake$",
+    "b"
+   ],
+   [
+    "Disc",
+    "d"
+   ],
+   [
+    "Tire",
+    "y"
+   ],
+   [
+    "^-$",
+    "k"
+   ],
+   [
+    "Interior|Floormat|Panel|Dash",
+    "i"
+   ]
+  ],
+  "pb": 0.62,
+  "pf": 0.43
+ },
+ "superA": {
+  "L": 2.42,
+  "tris": {
+   "p": 17000,
+   "u": 2500,
+   "c": 2500,
+   "g": 3400
+  },
+  "mat": [
+   [
+    "Logo",
+    "x"
+   ],
+   [
+    "ChargeIcon",
+    "x"
+   ],
+   [
+    "Glass",
+    "g"
+   ],
+   [
+    "CarSurface|ChargeLid",
+    "p"
+   ],
+   [
+    "Disks",
+    "r"
+   ],
+   [
+    "Brake",
+    "b"
+   ],
+   [
+    "Tyre",
+    "y"
+   ],
+   [
+    "Backlight",
+    "t"
+   ],
+   [
+    "HeadlightsEdge",
+    "u"
+   ],
+   [
+    "Headlights|Tumanka",
+    "l"
+   ],
+   [
+    "PipeEdge",
+    "u"
+   ],
+   [
+    "ExhaustPipe",
+    "c"
+   ],
+   [
+    "Doorstep",
+    "u"
+   ]
+  ],
+  "lathe": 1,
+  "src": 1,
+  "pb": 0.66,
+  "pf": 0.3
+ },
+ "zudlic": {
+  "L": 2.4,
+  "tris": {
+   "p": 17000,
+   "k": 6000,
+   "y": 900
+  },
+  "mat": [
+   [
+    "^Logo|RearLightsGlass",
+    "x"
+   ],
+   [
+    "^CarBody",
+    "p"
+   ],
+   [
+    "Tyres",
+    "y"
+   ],
+   [
+    "DiscHold|^Discs|DiscDecor|Bolts",
+    "r"
+   ],
+   [
+    "Brakes",
+    "b"
+   ],
+   [
+    "Windshields|Material.002",
+    "g"
+   ],
+   [
+    "DoorHandle|CoversAndParts|BumperTag",
+    "u"
+   ],
+   [
+    "ExhaustPipe",
+    "c"
+   ],
+   [
+    "Headlights|Tumanka",
+    "l"
+   ],
+   [
+    "RearLights",
+    "t"
+   ],
+   [
+    ".",
+    "k"
+   ]
+  ],
+  "lathe": 1,
+  "src": 1,
+  "pb": 0.42,
+  "pf": 0.37
+ },
+ "zxr": {
+  "L": 2.36,
+  "tris": {
+   "m": 7000,
+   "r": 5000
+  },
+  "mat": [
+   [
+    "_37",
+    "p"
+   ],
+   [
+    "_50",
+    "g"
+   ],
+   [
+    "_31",
+    "m"
+   ],
+   [
+    "Rueda",
+    "y"
+   ],
+   [
+    "Llanta",
+    "r"
+   ],
+   [
+    "Freno",
+    "d"
+   ],
+   [
+    "Pinzas",
+    "b"
+   ],
+   [
+    "Faro",
+    "u"
+   ],
+   [
+    "frontal",
+    "l"
+   ],
+   [
+    "trasera",
+    "t"
+   ]
+  ],
+  "pb": 0.55,
+  "pf": 0.5
+ },
+ "zxg": {
+  "L": 2.44,
+  "tris": {
+   "m": 7000,
+   "r": 5000
+  },
+  "mat": [
+   [
+    "_37",
+    "p"
+   ],
+   [
+    "_50",
+    "g"
+   ],
+   [
+    "_31",
+    "m"
+   ],
+   [
+    "Rueda",
+    "y"
+   ],
+   [
+    "Llanta",
+    "r"
+   ],
+   [
+    "Freno",
+    "d"
+   ],
+   [
+    "Pinzas",
+    "b"
+   ],
+   [
+    "Faro",
+    "u"
+   ],
+   [
+    "frontal",
+    "l"
+   ],
+   [
+    "trasera",
+    "t"
+   ]
+  ],
+  "f": "zxr",
+  "drop": "Line006",
+  "pb": 0.55,
+  "pf": 0.5
+ },
+ "gourami": {
+  "L": 2.5,
+  "turn": 180,
+  "drop": "Logo|NumberPlate|Background|Floor|LightGlass",
+  "tris": {
+   "c": 8000,
+   "u": 5000,
+   "p": 13000
+  },
+  "mat": [
+   [
+    "^Paint",
+    "p"
+   ],
+   [
+    "Mesh|MatteBlack",
+    "k"
+   ],
+   [
+    "Chrome",
+    "c"
+   ],
+   [
+    "^material",
+    "l"
+   ],
+   [
+    "^Glass",
+    "g"
+   ],
+   [
+    "Rear",
+    "t"
+   ],
+   [
+    "Indicator",
+    "a"
+   ],
+   [
+    "GlossBlack",
+    "u"
+   ],
+   [
+    "Tire",
+    "y"
+   ],
+   [
+    "BrakeDisc",
+    "d"
+   ],
+   [
+    "Wheel",
+    "r"
+   ],
+   [
+    "Caliper",
+    "b"
+   ]
+  ],
+  "pb": 0.52,
+  "pf": 0.26,
+  "cut": [
+   [
+    "c",
+    [
+     -0.4,
+     0.4,
+     0.765,
+     0.93,
+     -2.6,
+     -2.39
+    ]
+   ],
+   [
+    "c",
+    [
+     -0.2,
+     0.2,
+     0.7,
+     1.1,
+     1.6,
+     2.5
+    ]
+   ]
+  ]
+ },
+ "esedan": {
+  "L": 2.5,
+  "turn": 90,
+  "drop": "Material.(069|070|071|072)$",
+  "tris": {
+   "p": 18000,
+   "u": 6000,
+   "k": 6000
+  },
+  "mat": [
+   [
+    ".018",
+    "p"
+   ],
+   [
+    ".019",
+    "g"
+   ],
+   [
+    ".061|.065|.066",
+    "l"
+   ],
+   [
+    ".057",
+    "t"
+   ],
+   [
+    ".073|.067|.068|.062",
+    "c"
+   ],
+   [
+    ".002",
+    "y"
+   ],
+   [
+    ".001|.003|.004",
+    "r"
+   ],
+   [
+    ".005",
+    "d"
+   ],
+   [
+    ".020|.021|.056|.052|material_0",
+    "u"
+   ],
+   [
+    ".058",
+    "m"
+   ],
+   [
+    ".",
+    "k"
+   ]
+  ],
+  "lathe": 1,
+  "pb": 0.62,
+  "pf": 0.42
+ },
+ "vanguard": {
+  "L": 2.45,
+  "turn": 90,
+  "drop": "^material_0|Shiny_Metal.001",
+  "node": [
+   [
+    "Object_(94|98|102|106)$",
+    "y"
+   ],
+   [
+    "Object_(96|100|104|108)$",
+    "r"
+   ]
+  ],
+  "mat": [
+   [
+    "^material$|CarBackface",
+    "p"
+   ],
+   [
+    "CarGlass",
+    "g"
+   ],
+   [
+    "Metallic_White",
+    "q"
+   ],
+   [
+    "Shiny|Mirror",
+    "c"
+   ],
+   [
+    "White_Em",
+    "l"
+   ],
+   [
+    "Red_Em",
+    "t"
+   ],
+   [
+    "Yellow",
+    "a"
+   ],
+   [
+    ".",
+    "i"
+   ]
+  ],
+  "tris": {
+   "p": 9000,
+   "c": 9000,
+   "i": 5000
+  },
+  "pb": 0.45,
+  "pf": 0.48
+ },
+ "c040": {
+  "L": 2.2,
+  "drop": "chrome.001",
+  "tris": {
+   "p": 16000
+  },
+  "mat": [
+   [
+    "body_color",
+    "p"
+   ],
+   [
+    "plasticShiny",
+    "g"
+   ],
+   [
+    "plasticBlur|blockers",
+    "k"
+   ],
+   [
+    "headlightCovers",
+    "u"
+   ],
+   [
+    "StopLight|Material.002",
+    "t"
+   ],
+   [
+    "turnlight",
+    "a"
+   ],
+   [
+    "^chrome",
+    "c"
+   ],
+   [
+    "Calipers",
+    "b"
+   ],
+   [
+    "metal_1",
+    "d"
+   ],
+   [
+    "rubber|tireProtector",
+    "y"
+   ],
+   [
+    "rims",
+    "r"
+   ]
+  ],
+  "pb": 0.72,
+  "pf": 0.48
+ },
+ "c038": {
+  "L": 2.3,
+  "drop": "chrome.001",
+  "tris": {
+   "p": 16000
+  },
+  "mat": [
+   [
+    "body_color",
+    "p"
+   ],
+   [
+    "plasticShiny",
+    "g"
+   ],
+   [
+    "Matte|blockers",
+    "k"
+   ],
+   [
+    "headlightCovers|plasticBlur",
+    "u"
+   ],
+   [
+    "Material.001",
+    "t"
+   ],
+   [
+    "Material.002",
+    "l"
+   ],
+   [
+    "^chrome",
+    "c"
+   ],
+   [
+    "Calipers",
+    "b"
+   ],
+   [
+    "metal_1",
+    "d"
+   ],
+   [
+    "rubber|tireProtector",
+    "y"
+   ],
+   [
+    "rims",
+    "r"
+   ]
+  ],
+  "pb": 0.62,
+  "pf": 0.35
+ },
+ "c002": {
+  "L": 2.4,
+  "drop": "glass2",
+  "tris": {
+   "p": 16000
+  },
+  "mat": [
+   [
+    "carpaint",
+    "p"
+   ],
+   [
+    "blocker",
+    "k"
+   ],
+   [
+    "glass1",
+    "g"
+   ],
+   [
+    "glass3|taillights",
+    "t"
+   ],
+   [
+    "plastic",
+    "u"
+   ],
+   [
+    "metal1|chrome",
+    "c"
+   ],
+   [
+    "metal2",
+    "r"
+   ],
+   [
+    "rubber",
+    "y"
+   ]
+  ]
+ },
+ "c001": {
+  "L": 1.9,
+  "mat": [
+   [
+    "Material.003",
+    "p"
+   ],
+   [
+    "Material.00[56]",
+    "g"
+   ],
+   [
+    "Material.007",
+    "u"
+   ],
+   [
+    "Material.001",
+    "t"
+   ],
+   [
+    "Material.008",
+    "l"
+   ],
+   [
+    "rims|metal_2|chrome",
+    "r"
+   ],
+   [
+    "Calipers",
+    "b"
+   ],
+   [
+    "metal_1",
+    "d"
+   ],
+   [
+    "rubber|tireProtector",
+    "y"
+   ],
+   [
+    ".",
+    "k"
+   ]
+  ],
+  "pb": 0.62,
+  "pf": 0.38
+ }
+}
