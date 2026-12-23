@@ -99,7 +99,10 @@ function cam(c,tgt,d,H,view){if(!S)return;if(!P){P=V();L=V();A=V()}const s=S.sho
   else if(s.k==='foe'){P.set(hp.x-D.x*5.2*f+px*3.4,hp.y+1.7,hp.z-D.z*5.2*f+pz*3.4);L.set(mix(hp.x,mp.x,.5),hp.y+1.5,mix(hp.z,mp.z,.5))}
   else{const e=s.k==='final',r=(e?5.4:4.9)*z*(tall?1.85:1),a=(e?-.35+u*.5:.1+u*.12),ca=Math.cos(a),sa=Math.sin(a);P.set(mp.x+(px*ca-D.x*sa)*r,mp.y+(e?1:1.5)*z,mp.z+(pz*ca-D.z*sa)*r);L.set(mp.x-D.x*.7*z,mp.y+1.15*z,mp.z-D.z*.7*z)}
   if(!S.on){S.cp.copy(P);S.cl.copy(L)}else{const k=1-Math.exp(-d*(s.k==='dash'?14:s.k==='base'?4.5:11));S.cp.lerp(P,k);S.cl.lerp(L,k)}}
- S.on=S.w>0&&!!s||S.on&&S.w>.02;const e=io(S.w);c.position.lerp(S.cp,e);const gy=H(c.position.x,c.position.z)+.55;if(c.position.y<gy)c.position.y=gy;A.copy(tgt).lerp(S.cl,e);if(X.shaking()>0){c.position.x+=(Math.random()-.5)*X.shaking()*.4*e;c.position.y+=(Math.random()-.5)*X.shaking()*.4*e}c.lookAt(A);
+ S.on=S.w>0&&!!s||S.on&&S.w>.02;const e=io(S.w);c.position.lerp(S.cp,e);const gy=H(c.position.x,c.position.z)+.55;if(c.position.y<gy)c.position.y=gy;A.copy(tgt).lerp(S.cl,e);
+ /* a hill between the camera and the fight would hide both: look over it */
+ {const mp=S.m.g.o.position,ty=mp.y+.7;let y=c.position.y;for(let i=2;i<8;i++){const k=i/8,h=H(mix(mp.x,c.position.x,k),mix(mp.z,c.position.z,k))+.35;y=Math.max(y,ty+(h-ty)/k)}y=Math.min(y,c.position.y+7)-c.position.y;S.up=mix(S.up||0,y,1-Math.exp(-d*14));c.position.y+=Math.max(S.up,0)*e}
+ if(X.shaking()>0){c.position.x+=(Math.random()-.5)*X.shaking()*.4*e;c.position.y+=(Math.random()-.5)*X.shaking()*.4*e}c.lookAt(A);
  view?.(io(S.vo||0));if(!s&&S.w<.05)S.on=0}
 
 /* what was right stays on the screen during the action, like a subtitle */
