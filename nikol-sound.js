@@ -26,7 +26,7 @@ const TUNES={
  still:{b:50,r:50,s:MIN,ch:[0,0,0,0],f:'.',lead:'glass'},
  dread:{b:44,r:38,s:MIN,ch:[0,0,5,0],f:'..A.',A:'7... .... 6... ....',lead:'glass',drone:1},
  chase:{b:138,r:50,s:MIN,ch:[0,5,3,4],f:'AABC',A:'7.77 .5.7 8.75 4...',B:'9.98 7.5. 8.7. 5...',C:'9..8 7..5 9.89 7...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
- stand:{b:96,r:57,s:MAJ,ch:[5,3,0,4],f:'AB',A:'4... 5.7. 9... 8.7.',B:'9... 8.7. 11.. 9...'.replace('11','99'),lead:'horn',bass:1,perc:'war',pad:1,arp:1},
+ stand:{b:96,r:57,s:MAJ,ch:[5,3,0,4],f:'AB',A:'4... 5.7. 9... 8.7.',B:'9... 8.7. 99.. 9...',lead:'horn',bass:1,perc:'war',pad:1,arp:1},
  grey:{b:46,r:50,s:MIN,ch:[0,0,5,0],f:'A..B',A:'7... .... 8... ....',B:'9... .... 7... ....',lead:'glass',drone:1},
  lost:{b:58,r:57,s:MIN,ch:[0,5,3,4],f:'AB',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',lead:'glass',pad:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
