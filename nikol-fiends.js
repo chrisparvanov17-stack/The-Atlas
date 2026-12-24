@@ -47,7 +47,7 @@ float fM=min(1.,texelRoughness.b*2.),fG=smoothstep(.55,.95,texelRoughness.b),fO=
 ${fade?'if(vOy<1.1){float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(d>smoothstep(.1,.95,vOy)+.02)discard;}':''}`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uG*fG*.85;')
   /* a thin cold edge of sky light, so the outline reads in the dark */
-  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.5)*saturate(normal.y*.6+.55);reflectedLight.indirectDiffuse*=mix(.5,1.,fO);reflectedLight.indirectDiffuse+=(ambientLightColor+.02)*rm*fO*.32;}')};
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.5)*saturate(normal.y*.6+.55);reflectedLight.indirectDiffuse*=mix(.5,1.,fO);reflectedLight.indirectDiffuse+=(ambientLightColor+.02)*rm*fO*.32;\n#if NUM_DIR_LIGHTS>0\nreflectedLight.indirectDiffuse+=directionalLights[0].color*(diffuseColor.rgb*.11*(.4+.6*saturate(dot(normal,normalize(vViewPosition))))*mix(.5,1.,fO)+rm*.02);\n#endif\n}')};
  m.customProgramCacheKey=()=>'fiend'+(fade?1:0);m.userData.u=u;return m}
 /* a small burning eye deep in its hole */
 let EG=null;function eyeMat(c){const k='e'+c;return MT[k]||(MT[k]=new T.MeshBasicMaterial({color:lin(c).multiplyScalar(1.5)}))}
