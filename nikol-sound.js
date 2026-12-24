@@ -1,7 +1,12 @@
-/* The sound of game 2, made in code: a tune for every land, the air around you, footsteps, spells and hits.
+/* The sound of game 2: music, the air around you, footsteps, spells and hits.
+   The recorded score and the real sounds come from nikol-score.js (SC). The tunes and sounds made in code here stay as the
+   second layer, and play alone when the recordings can't be loaded.
    Everything runs through one quiet mix, so nothing gets louder than the voice that reads the questions. */
 (()=>{
-let X=null,A=null,mix=null,mus=null,fx=null,air=null,rev=null,echo=null,door=null,sfx=true,noise=null,cur=null,tm=0,seed=7;
+/* the player of the recordings comes with this file, in the same version */
+let SC=window.nkScore||null,scBad=false;if(!SC){const src=document.currentScript?.src||'',q=document.createElement('script');q.src=src.replace(/nikol-sound\.js.*$/,'')+'nikol-score.js'+(src.match(/\?.*$/)?.[0]||'');q.onload=()=>{SC=window.nkScore||null;if(A)SC?.desk(A,{mus,air,fx,echo})};q.onerror=()=>{scBad=true};document.head.append(q)}
+const C=(n,v,o)=>!!SC?.clip(n,v,o);
+let X=null,A=null,dip=null,mix=null,mus=null,fx=null,air=null,rev=null,echo=null,door=null,sfx=true,noise=null,cur=null,tm=0,seed=7;
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647,mf=m=>440*Math.pow(2,(m-69)/12);
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],LYD=[0,2,4,6,7,9,11],HIJ=[0,1,4,5,7,8,10];
 /* tunes: eighth notes as steps of the scale, two bars in each phrase; a dot is a rest. The order of the phrases is f */
@@ -26,6 +31,9 @@ const TUNES={
  still:{b:50,r:50,s:MIN,ch:[0,0,0,0],f:'.',lead:'glass'},
  grey:{b:46,r:50,s:MIN,ch:[0,0,5,0],f:'A..B',A:'7... .... 8... ....',B:'9... .... 7... ....',lead:'glass',drone:1},
  lost:{b:58,r:57,s:MIN,ch:[0,5,3,4],f:'AB',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',lead:'glass',pad:1},
+ dread:{b:46,r:46,s:MIN,ch:[0,0,5,0],f:'.',lead:'glass',drone:1},
+ chase:{b:140,r:50,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'horn',bass:2,perc:'war',pad:1},
+ stand:{b:126,r:52,s:MIN,ch:[0,5,3,4],f:'AABA',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  race:{b:140,r:52,s:MIN,ch:[0,5,3,6],f:'AABA',A:'7.77 .8.7 5.55 .4.5',B:'9.99 .8.7 7.77 .5.4',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
  quiz:{b:104,r:60,s:[0,2,4,5,7,9,11],ch:[0,3,1,4],f:'AABA',A:'4.5. 7.5. 4.2. 3...',B:'5.6. 8.6. 5.4. 2...',lead:'wood',bass:1,perc:'hand',arp:1},
  boss:{b:132,r:52,s:HIJ,ch:[0,0,1,0],f:'AABC',A:'7..7 8..7 5.45 4...',B:'9..8 7..5 8.75 4...',C:'7777 8.8. 9.87 8...',lead:'horn',bass:2,perc:'war',pad:1}};
@@ -39,11 +47,11 @@ function effects(on){on=!!on;if(on===sfx)return;sfx=on;const set=(n,v)=>n&&n.gai
 
 /* ---------- the desk: music, effects and air, a small room echo, a limiter ---------- */
 const FX=2.3,ECHO=.35;
-function desk(ctx){A=ctx;const g=(v,to)=>{const n=A.createGain();n.gain.value=v;n.connect(to);return n},lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.2;lim.connect(door?.ctx===A?door.real:A.destination);
- mix=g(.9,lim);mus=g(1,mix);fx=g(sfx?FX:0,mix);air=g(sfx?1:0,mix);
+function desk(ctx){A=ctx;const g=(v,to)=>{const n=A.createGain();n.gain.value=v;n.connect(to);return n},lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.2;const top=A.createWaveShaper(),cv0=new Float32Array(2049);/* a soft ceiling: the loudest blows round off instead of crackling */for(let i=0;i<2049;i++){const v=i/1024-1,q=Math.abs(v);cv0[i]=Math.sign(v)*(q<.7?q:.7+.25*Math.tanh((q-.7)/.25))}top.curve=cv0;lim.connect(top);top.connect(door?.ctx===A?door.real:A.destination);
+ mix=g(.9,lim);dip=g(1,mix);mus=g(1,dip);fx=g(sfx?FX:0,mix);air=g(sfx?1:0,mix);
  const n=A.sampleRate*2;noise=A.createBuffer(1,n,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
  const il=A.sampleRate*1.7|0,im=A.createBuffer(2,il,A.sampleRate);for(let c=0;c<2;c++){const q=im.getChannelData(c);for(let i=0;i<il;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/il,3.2)}
- const cv=A.createConvolver();cv.buffer=im;rev=g(ECHO,cv);echo=g(sfx?ECHO:0,cv);cv.connect(mix)}
+ const cv=A.createConvolver();cv.buffer=im;rev=g(ECHO,cv);echo=g(sfx?ECHO:0,cv);cv.connect(mix);SC?.desk(A,{mus,air,fx,echo})}
 const ready=()=>{if(!A){if(!X)return false;const c=X.audio();if(!c)return false;desk(gate(c))}return A.state==='running'||A.constructor.name.startsWith('Offline')};
 /* one note: a wave, a shape in time, an optional filter */
 function note(to,t,f,d,v,o={}){const os=A.createOscillator(),g=A.createGain(),a=o.a??.005;os.type=o.w||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);if(o.det)os.detune.value=o.det;
@@ -95,13 +103,32 @@ const AIR={quiz:{},race:{},hub:{wind:.012,birds:1},geo:{wind:.012,sea:.05,gull:1
 const CALL={bird(t){const f=2300+rnd()*1700,n=2+rnd()*3|0;for(let i=0;i<n;i++)note(air,t+i*.13,f*(1+rnd()*.12),.09,.012,{to:f*(1.15+rnd()*.25),a:.015})},
  gull(t){for(let i=0;i<2;i++)note(air,t+i*.34,1250,.28,.011,{w:'triangle',to:800,a:.05})},cricket(t){for(let i=0;i<9;i++)note(air,t+i*.055,4300,.03,.007,{a:.008})},
  owl(t){note(air,t,410,.28,.02,{a:.06,to:380});note(air,t+.42,410,.55,.02,{a:.08,to:350})},drip(t){const f=900+rnd()*900;send(note(air,t,f,.12,.035,{to:f*1.7}))},chime(t){const f=mf(83+[0,2,4,7,9][rnd()*5|0]);send(note(air,t,f,1.6,.012))}};
+/* the real place: loops of wind, water and animals, and now and then one single sound from far away */
+const PLACE={hub:{wind:.5,birds:.55,night:.3},geo:{sea:.75,gale:.22,night:.12,far:[['gull',.1,.5,1]]},nature:{wind:.75,birds:.6,stream:.3,night:.4,far:[['owl',.09,.5,2],['creak',.05,.25]]},bel:{gale:.35,wind:.6,birds:.15,far:[['raven',.07,.3],['creak',.05,.2]]},
+ math:{gale:.3,night:.2,far:[['chime',.07,.6]]},hist:{gale:.65,wind:.2,far:[['raven',.06,.35],['quake',.04,.12]]},eng:{rain:.75,wind:.25,far:[['thunder',.3,.3],['bell',.06,.25]]},bay:{calm:.45,gale:.5,far:[['ice',.09,.45],['quake',.05,.15]]},
+ cave:{gale:.16,far:[['drip',.12,1.6],['quake',.05,.12]]},pagoda:{wind:.4,stream:.25,far:[['chime',.08,.5]]},race:{gale:.2},quiz:{}};
+let far=0;
+/* objects in the land that make a sound of their own: userData.hum='fire'|'sea'|'stream'|'lamp'|'tree'; it grows as you come near */
+const HUM={fire:['fire',1,16],lamp:['fire',.3,7],stream:['stream',.9,24],sea:['sea',1,60],tree:['wind',.9,22]};let hums=null,humL=null,humT=0;
+function near(w){const G=X.view?.(),L=G?.L,me=G?.me?.o;if(!L?.group||!me)return;const t=performance.now();if(humL!==L||t>humT){humL=L;humT=t+6000;hums=[];L.group.traverse(o=>{if(HUM[o.userData.hum])hums.push(o)})}
+ for(const o of hums){const [f,v,r]=HUM[o.userData.hum],e=o.matrixWorld.elements,d=Math.hypot(e[12]-me.position.x,e[14]-me.position.z);if(d<r&&o.visible)w[f]=Math.max(w[f]||0,v*Math.pow(1-d/r,1.6))}}
+function place(o,k){if(!SC?.ready())return false;const a=PLACE[o.key]||PLACE.hub,n=o.night||0,w={},t=A.currentTime,sw=.75+.25*Math.sin(t*.21)*Math.sin(t*.083+1);
+ for(const b of['wind','gale','sea','calm','stream','rain'])if(a[b])w[b]=a[b]*(b==='wind'||b==='gale'?sw:1);if(o.snow){w.gale=(w.gale||0)+.22;w.wind=(w.wind||0)*.5}else{w.birds=(a.birds||0)*(1-n);w.night=(a.night||0)*n}
+ if(k>0)try{near(w)}catch(e){}for(const b in w)w[b]*=k;SC.beds(w,1.8);
+ if(k>.5&&t>far){far=t+5+rnd()*9;for(const [c,v,p,only] of a.far||[])if(rnd()<p&&!(only===1&&n>.6)&&!(only===2&&n<.4)){C(c,v,{air:1,pan:rnd()*1.6-.8,r:.88+rnd()*.24,echo:c==='drip'||c==='chime'});break}}return true}
 function around(key,night,mute){if(!ready())return;const a=AIR[key]||AIR.hub,w=bed(),t=A.currentTime,v=mute?0:1,sw=.6+.4*Math.sin(t*.37)*Math.sin(t*.13+1);w.wind.g.gain.setTargetAtTime((a.wind||0)*sw*v,t,.8);w.wind.b.frequency.setTargetAtTime(330+260*sw,t,.8);w.sea.g.gain.setTargetAtTime((a.sea||0)*(.35+.65*Math.pow(.5+.5*Math.sin(t*.7),2))*v,t,.35);
  if(mute||t<nx)return;nx=t+1.2+rnd()*3.4;const r=rnd();if(a.drip)CALL.drip(t);else if(a.chime&&r<a.chime*.5)CALL.chime(t);else if(night>.5){if(a.birds)r<.12?CALL.owl(t):CALL.cricket(t)}else if(a.gull&&r<.3)CALL.gull(t);else if(a.birds&&r<.4*a.birds+.15)CALL.bird(t)}
 
 /* ---------- footsteps ---------- */
-let foot=0;
+let foot=0,told=-9e9;
 const GROUND={grass:[[900,.03,.09,.7]],snow:[[2600,.03,.11,.9],[700,.025,.08,.8]],stone:[[1700,.028,.035,1.6]],sand:[[1300,.026,.12,.5]],wood:[[420,.05,.05,2]]};
-function walk(g,run){if(!ready())return;const t=A.currentTime,v=run?1.25:.9;foot^=1;for(const [f,a,d,q] of GROUND[g]||GROUND.grass)hiss(fx,t,d,a*v*.55,{f:f*(foot?1:.88)*(1+rnd()*.12),q});note(fx,t,g==='stone'||g==='wood'?150:95,.05,.018*v,{to:55})}
+const TREAD={grass:.085,snow:.2,stone:.17,sand:.26,wood:.28};
+/* one step, told by the hero's own feet: g the ground, run, armour 0 to 1. While a hero does this, the step timer of the game stays quiet */
+function tread(g,run,armour){if(!ready())return;told=performance.now();pace(g,run,armour)}
+function walk(g,run){if(!ready()||performance.now()-told<1500)return;pace(g,run,0)}
+function pace(g,run,armour){const t=A.currentTime,v=run?1.25:.9;foot^=1;if(armour>0)C('armour',.07*armour*v,{wob:.2});
+ const k=TREAD[g]?g:'grass';if(C(k,TREAD[k]*v*(.85+rnd()*.3),{r:foot?1:.94,pan:foot?.12:-.12,wob:.12})){note(fx,t,g==='stone'||g==='wood'?120:85,.07,.03*v,{to:45});return}
+ for(const [f,a,d,q] of GROUND[g]||GROUND.grass)hiss(fx,t,d,a*v*.55,{f:f*(foot?1:.88)*(1+rnd()*.12),q});note(fx,t,g==='stone'||g==='wood'?150:95,.05,.018*v,{to:55})}
 
 /* ---------- spells: every shape of magic has a voice of its own; p is its strength, 1 to 4 ---------- */
 const V={
@@ -121,7 +148,9 @@ const V={
 const send=g=>{g.connect(echo);return g};
 const VOICE={zig:'zap',embers:'fire',column:'earth',spikes:'ice',tornado:'wind',feathers:'wind',dust:'earth',rocks:'earth',vines:'leaf',leaves:'leaf',rainbow:'star',rain:'star',crowns:'star',beast:'beast',roar:'beast',ink:'dark',wall:'guard',dome:'guard',blade:'blade',orbit:'orb',inf:'orb',bell:'bell'};
 /* names: the effects of the spell, in the order they are drawn */
-function spell(names,p=1){if(!ready())return;const t=A.currentTime+.01,s=[...new Set(names.map(n=>VOICE[n]).filter(Boolean))].slice(0,2);if(!s.length)s.push('orb');s.forEach((k,i)=>V[k](t+i*.22,Math.min(4,Math.max(1,p|0))))}
+function spell(names,p=1){if(!ready())return;const t=A.currentTime+.01,s=[...new Set(names.map(n=>VOICE[n]).filter(Boolean))].slice(0,2);if(!s.length)s.push('orb');s.forEach((k,i)=>V[k](t+i*.22,Math.min(4,Math.max(1,p|0))));REAL[s[0]]?.(Math.min(4,Math.max(1,p|0)))}
+/* what the magic does to the real world around it */
+const REAL={zap:p=>{C('crack',.2);C('thunder',.12*p,{r:1.5})},fire:p=>{C('swoop',.26,{r:.8});C('heavy',.1*p,{r:.8,lp:1200})},ice:p=>{C('ice',.24,{r:1.15,echo:1})},wind:p=>{C('swoop',.35,{r:.7,echo:1})},earth:p=>{C('quake',.2+.05*p);C('crack',.14,{r:.7})},leaf:()=>C('grass',.16,{r:.8}),beast:p=>C('growl',.2+.05*p),dark:()=>C('swoop',.22,{r:.45,echo:1}),blade:()=>C('whoosh',.32),bell:()=>C('bell',.25,{echo:1}),guard:()=>C('swoop',.15,{r:1.2,echo:1})};
 function charge(ms){if(!ready())return;const t=A.currentTime,d=ms/1000;note(fx,t,130,d,.05,{w:'sawtooth',to:780,lp:500,lt:4000,a:d*.8});hiss(fx,t,d,.07,{f:300,to:4200,q:1.5,a:d*.85});for(let i=0;i<6;i++)send(note(fx,t+d*i/6,mf(67+i*3),.18,.018+.004*i))}
 
 /* ---------- the small sounds of the game ---------- */
@@ -159,14 +188,41 @@ const S={
  tick(t){note(fx,t,880,.09,.07,{w:'triangle'})},
  chime(t){for(let i=0;i<4;i++)[1,2.01,2.98].forEach((m,j)=>send(note(fx,t+i*.9,262*m,1.9/(j*.6+1),.09/(j+1))))},
  ok(t){note(fx,t,660,.12,.07,{w:'triangle'});send(note(fx,t+.09,990,.3,.07,{w:'triangle'}))}};
-function small(k){if(!S[k]||!ready())return false;S[k](A.currentTime+.002);return true}
+/* the same sounds with something real in them; each says if it was enough on its own */
+const LIVE={hit(){C('hit',.3)},hurt(){C('hit',.22,{r:.8})},whoosh(){return C('whoosh',.3)},blow(){C('hit',.4,{r:.9});C('whoosh',.12)},heavy(){C('heavy',.34)},final(){C('heavy',.36,{r:.85});C('boom',.34)},
+ growl(){return C('growl',.3,{r:.95,wob:.2})},roar(){return C('roar',.42,{echo:1})},coin(){C('coin',.1)},creak(){return C('creak',.3)},rumble(){C('quake',.42)},boom(){C('boom',.36)},lull(){return C('swoop',.3,{r:.36,lp:900,echo:1})},
+ chime(t){let r=false;for(let i=0;i<4;i++)r=C('bell',.3,{t:t+i*1.9,wob:0,echo:1});return r},puff(){C('swoop',.05,{r:1.5})},wash(){C('swoop',.3,{r:.5,echo:1})},open(){C('whoosh',.05,{r:.8})},step(){return true},win(){return performance.now()-mom<2500}};
+/* a great wing or a fall through the air */
+S.swoop=t=>{hiss(fx,t,.7,.13,{f:260,to:1500,q:.8,a:.28});hiss(fx,t+.4,.8,.1,{f:1300,to:160,q:.8,a:.1})};LIVE.swoop=()=>C('swoop',.55,{echo:1});
+/* the music bows for a moment under the greatest blows */
+const BOW={heavy:.45,final:.3,boom:.4,roar:.4,rumble:.6};
+function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(BOW[k]){dip.gain.cancelScheduledValues(t);dip.gain.setTargetAtTime(BOW[k],t,.02);dip.gain.setTargetAtTime(1,t+.3,.4)}if(LIVE[k]?.(t)!==true)S[k](t);return true}
 
 /* phones allow sound only after a touch, and pause it when the page is hidden */
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
-/* what plays now, chosen from where the player is and what is happening */
-function tick(o){if(!X)return;effects(X.g2().sfx!==0);if(!ready())return;const talk=!!(window.nkVoice?.speaking()||window.speechSynthesis?.speaking);if(o.mute||document.hidden)end();else play(o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),{xm:o.xm&&!o.fight&&!o.tune,vol:(talk?.3:1)*(o.tune?.8:o.fight?.62:o.quiet?.55:.8)});around(o.key,o.night||0,!!o.mute||document.hidden||o.fight||o.tune)}
-function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
-window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2)}else wake()});return this},
- start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,effects,small,walk,spell,charge,
+/* what plays now, chosen from where the player is and what is happening.
+   o: key the land, tune a story piece, fight, boss, heat 0..1 how hard the fight is, near 0..1 a monster is close, quiet a window is open, night 0..1, snow, mute */
+const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
+const HOME={hub:1,geo:1,nature:1,bel:1,math:1,hist:1,eng:1,bay:1,cave:1,pagoda:1};let was={},late=0,calmT=0;
+function music(o){const k=o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),[key,heat]=AS[k]||[k,o.heat||0],t=performance.now();
+ if(!SC)return !scBad;const r=SC.play(key,{heat,near:o.tune||o.fight?0:o.near||0,quiet:o.quiet,fade:o.fight?.7:o.tune?1.2:2.6,rise:o.fight?.5:o.tune?.9:3.5});
+ if(r===true){late=0;(NEXT[key]||[]).forEach(SC.warm);
+  if(!o.tune&&!o.fight){if(!calmT)calmT=t+4000;else if(t>calmT&&(calmT=Infinity))['m_fight','m_boss','m_win','m_great','m_down','m_land','tense','fight'].forEach(SC.warm)}else calmT=0;return true}
+ if(r===false)return false;if(!late)late=t;return t-late<9000}
+/* the great moments: a new land opens, a fight begins */
+function turns(o){const w=was;was={key:o.key,fight:o.fight,tune:o.tune};if(!SC||o.tune||!o.key)return;if(o.fight&&!w.fight)SC.moment(o.boss?'m_boss':'m_fight',{v:1.35});else if(!o.fight&&!w.fight&&w.key&&o.key!==w.key&&HOME[o.key]&&o.key!=='hub')SC.moment('m_land',{v:1.4})}
+/* k: win, great, down, find */
+let mom=-9e9;
+function moment(k){if(!X||!ready()||X.g2().mute)return false;const y=!!SC?.moment('m_'+k,{v:1.45});if(y)mom=performance.now();return y}
+/* sleigh bells on the beat of the village tune, at Christmas */
+let jing=0;function sleigh(on){const c=SC?._.cur();if(!on||c?.key!=='hub'){jing=0;return}const b=c.i.l/72,n=A.currentTime;if(jing<n)jing=c.t0+Math.ceil((n-c.t0)/b)*b;while(jing<n+.6){const k=Math.round((jing-c.t0)/b)%3;DR.jing(mus,jing,k?.006:.012);jing+=b}}
+function tick(o){if(!X)return;effects(X.g2().sfx!==0);if(!ready())return;const hid=document.hidden,off=o.mute||hid||o.key==null,talk=!!(window.nkVoice?.speaking()||window.speechSynthesis?.speaking);
+ if(off){end();SC?.stop(hid?.25:.8);was={key:o.key,fight:o.fight}}
+ else{turns(o);const real=music(o),vol=(talk?.3:1)*(o.tune?.8:o.fight?.6:o.quiet?.36:.54);if(real){end();mus.gain.setTargetAtTime(vol,A.currentTime,.3);sleigh(o.xm&&!o.fight&&!o.tune)}
+  else play(o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),{xm:o.xm&&!o.fight&&!o.tune,vol:(talk?.3:1)*(o.tune?.8:o.fight?.62:o.quiet?.55:.8)})}
+ const quiet=hid||o.key==null;if(place(o,quiet?0:o.tune?(o.tune==='still'?.5:.2):o.fight?.35:talk?.5:1))around(o.key,0,true);else around(o.key,o.night||0,quiet||o.fight||!!o.tune)}
+function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);SC?.stop(.4);SC?.beds({},.4);was={};if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
+window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2);SC?.stop(.25);SC?.beds({},.2)}else wake()});return this},
+ start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,effects,small,walk,step:tread,moment,spell,charge,
  _test:{desk,TUNES,V,S,VOICE,step,begin:(k,xm)=>{begin(k,xm);return cur},cur:()=>cur}};
 })();
