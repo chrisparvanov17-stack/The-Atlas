@@ -566,6 +566,9 @@ function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(
  const z=e.z,on=id==='came';z.o.visible=on;if(on){z.o.position.copy(e.zp);z.o.rotation.y=Math.atan2(e.P.x-e.zp.x,e.P.z-e.zp.z);z.go=0;z.lift=0;z.eye=1;z.U.dis.value=1-seg(u,1.6,3.8);z.tick(dt,t);const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl}
  if(past)e.cold.position.set(P.x,2.2,P.z);else e.cold.position.set(-5.5,3,17.5);e.cold.intensity=g0*1.5+(on?seg(u,1.6,3.6)*1.2:0);e.warm.intensity=1.1+.08*Math.sin(t*8)}
 /* every scene: its beats, who stands where, how it fades, what happens to the colours, and its music */
+/* a land with its own strong low sun (nikol-wild.js) would bleach the faces and the cloak, so the scene stands in softer light: ex0 = brightness elsewhere, ex and si = brightness and sun there */
+function soft(e,P,ex0,ex,si,cool){const s=e.G.sun;if(!window.nkWild||!s){P.ex*=ex0;return}if(!e.sun0)e.sun0={i:s.intensity,c:s.color.clone()};P.ex*=ex;s.intensity=Math.min(e.sun0.i,si);if(cool)s.color.copy(e.sun0.c).lerp(lin('#8fa4d8'),.75);else s.color.copy(e.sun0.c)}
+function unsoft(e){const s=e.G.sun;if(e.sun0&&s){s.intensity=e.sun0.i;s.color.copy(e.sun0.c)}}
 const SCENES={
  grey:{place:'Звездното селце',beats:BEATS,setup,poses,
   black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='blank'?seg(e.u,5.3,6.2):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
@@ -577,11 +580,11 @@ const SCENES={
   tune:()=>S.i<2?'still':'lantern'},
  shore:{land:'geo',place:'Брегът на Компаса',beats:SHORE,setup:setupShore,poses:posesShore,
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.6):b.id==='dont'?seg(e.u,4.4,5.1):b.id==='late'?1-seg(e.u,0,.4):b.id==='mem'?1-seg(e.u,0,.5):0,
-  light(e,b,P){P.ex*=1.1},
+  light(e,b,P){soft(e,P,1.1,.8,1.15,['mist','how','dont'].includes(b.id))},close:unsoft,
   tune:()=>['mist','how','dont'].includes(S.B[S.i]?.id)?'grey':S.i<2?'still':'lantern'},
  tree:{land:'nature',place:'Старото дърво',beats:TREE,setup:setupTree,poses:posesTree,
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.7):b.id==='mem'?1-seg(e.u,0,.5):b.id==='touch'?1-seg(e.u,0,.5):b.id==='far'?Math.max(1-seg(e.u,0,.4),seg(e.u,4.7,5.3)):0,
-  light(e,b,P){const c=e.top,k=e.kr;P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},
+  light(e,b,P){const c=e.top,k=e.kr;soft(e,P,1,.84,1.5);P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},close:unsoft,
   tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'},
  word:{land:'bel',place:'Кулата от книги',beats:LOST,setup:setupLost,poses:posesLost,
   black:(e,b)=>b.id==='still'?1-seg(e.u,.1,1.8):['page','mem','self'].includes(b.id)?1-seg(e.u,0,.5):b.id==='last'?Math.max(1-seg(e.u,0,.4),seg(e.u,5.4,6.3)):0,
