@@ -183,14 +183,14 @@ function groundMat(path,grit,wetOk,real){const m=new T.MeshStandardMaterial({ver
   s.vertexShader='attribute float pth;varying float vPth;varying vec3 vGW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPth=pth;vGW=position;');
   s.fragmentShader=(real?'uniform sampler2D uSo,uSn,uRk;':'')+'uniform sampler2D uGr;uniform vec3 uPc;uniform float uWet,uLo;varying float vPth;varying vec3 vGW;float gPa=0.;vec2 gNm=vec2(0.);float gPud=0.;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec2 p=vGW.xz;vec3 a=texture2D(uGr,p*.031).rgb,b=texture2D(uGr,p*.13+.31).rgb;vec2 fq=p*.41+a.rg*.05;vec3 c=texture2D(uGr,fq).rgb,k=vec3(.5);
- if(uLo<.5){/* a slow phone skips the finest grain and the pebbles */k=texture2D(uGr,p*1.37+a.gb*.03).rgb;float e=.012;gNm=vec2(texture2D(uGr,fq+vec2(e,0.)).r,texture2D(uGr,fq+vec2(0.,e)).r)*2.1-c.r*2.1;}
+ ${real?'':`if(uLo<.5){/* a slow phone skips the finest grain and the pebbles */k=texture2D(uGr,p*1.37+a.gb*.03).rgb;float e=.012;gNm=vec2(texture2D(uGr,fq+vec2(e,0.)).r,texture2D(uGr,fq+vec2(0.,e)).r)*2.1-c.r*2.1;}`}
  float near=1.-smoothstep(14.,46.,-vVPz());
  float pa=smoothstep(.55,-.55,vPth-3.1+(b.r-.5)*2.6+(a.r-.5)*1.6);gPa=pa;
- vec3 earth=diffuseColor.rgb*mix(.7,1.28,smoothstep(.25,.75,a.r*.55+b.r*.45));earth=mix(earth,earth*vec3(1.12,.98,.74),smoothstep(.52,.72,b.r)*.6);earth*=mix(.82,1.12,c.g)*mix(.72,1.2,k.r*.6+k.g*.4)*mix(1.,.56,smoothstep(1.2,2.4,vPth)*near);earth=mix(earth,earth*vec3(.74,.94,.8),near);
- vec3 way=mix(diffuseColor.rgb,uPc,.8)*mix(.74,1.2,b.r*.5+c.r*.5)*mix(.9,1.08,c.g);way*=mix(1.,.8,smoothstep(.62,.3,b.b)*.5)*mix(.78,1.16,k.r*.55+k.g*.45);way*=mix(1.,.8,smoothstep(.5,.1,k.b)*near);
- float sTo=0.;/* small stones pressed into the path */
- if(uLo<.5&&pa*near>.01){vec2 g=p*1.9,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.42;q.x*=1.+h2*.6;float R=.09+.14*fract(h1*13.7),st=step(.7,fract(h1*91.7))*smoothstep(R,R-.07,length(q))*pa*near;
- float rim=step(.7,fract(h1*91.7))*smoothstep(R+.12,R,length(q))*pa*near;way*=1.-rim*.35;way=mix(way,mix(uPc,vec3(.13,.125,.115),.7)*(.75+h2*.5)*mix(.8,1.2,c.g),st);gNm=mix(gNm,-q/R*.35,st);sTo=st;}
+ vec3 earth,way;${real?'':`earth=diffuseColor.rgb*mix(.7,1.28,smoothstep(.25,.75,a.r*.55+b.r*.45));earth=mix(earth,earth*vec3(1.12,.98,.74),smoothstep(.52,.72,b.r)*.6);earth*=mix(.82,1.12,c.g)*mix(.72,1.2,k.r*.6+k.g*.4)*mix(1.,.56,smoothstep(1.2,2.4,vPth)*near);earth=mix(earth,earth*vec3(.74,.94,.8),near);
+ way=mix(diffuseColor.rgb,uPc,.8)*mix(.74,1.2,b.r*.5+c.r*.5)*mix(.9,1.08,c.g);way*=mix(1.,.8,smoothstep(.62,.3,b.b)*.5)*mix(.78,1.16,k.r*.55+k.g*.45);way*=mix(1.,.8,smoothstep(.5,.1,k.b)*near);
+ `}float sTo=0.;/* small stones pressed into the path, only on the painted ground */
+ ${real?'':`if(uLo<.5&&pa*near>.01){vec2 g=p*1.9,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.42;q.x*=1.+h2*.6;float R=.09+.14*fract(h1*13.7),st=step(.7,fract(h1*91.7))*smoothstep(R,R-.07,length(q))*pa*near;
+ float rim=step(.7,fract(h1*91.7))*smoothstep(R+.12,R,length(q))*pa*near;way*=1.-rim*.35;way=mix(way,mix(uPc,vec3(.13,.125,.115),.7)*(.75+h2*.5)*mix(.8,1.2,c.g),st);gNm=mix(gNm,-q/R*.35,st);sTo=st;}`}
  ${real?`/* real earth: two sizes of the same picture, so that it never repeats in a visible way; bare rock where it is steep */
  {vec2 p1=p*.235,p2=mat2(.80,.60,-.60,.80)*p*.093+.37;vec3 s1=texture2D(uSo,p1).rgb,s2=texture2D(uSo,p2).rgb,n1=texture2D(uSn,p1).rgb,n2=texture2D(uSn,p2).rgb;float w=smoothstep(.35,.65,a.r*.6+b.g*.4+(n2.b-n1.b)*.5);s1=mix(s1,s2,w*.75);vec3 ns=mix(n1,n2,w*.75);
   float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 ti=mix(vec3(1.),diffuseColor.rgb/(lm+.015),.55);earth=s1*ti*mix(.62,1.0,smoothstep(.03,.22,lm))*mix(.7,1.2,a.r);way=s1*mix(vec3(1.),uPc/(dot(uPc,vec3(.3,.6,.1))+.015),.25)*mix(.38,.62,b.r);
