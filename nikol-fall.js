@@ -147,19 +147,32 @@ async function setup(e){css();S=e;const {G}=e,me=G.me.o;K=window.nkRock;await Pr
 /* Искрица after that night: small again, with a big head and short wings */
 function small(){const y=window.nkDrake.make();y.o.scale.setScalar(.36);y.bone.head.scale.setScalar(1.5);y.bone.n1.scale.setScalar(.86);for(const q of['l','r'])y.bone[q+'w1'].scale.setScalar(.8);y.mesh.material.color.setRGB(1.5,1.45,1.4);y.eyes.forEach(q=>q.scale.set(.040,.060,.070));return y}
 /* dark cloaks over the bright clothes, for this night only */
+function bareHead(o,hd){const out=[];let top=0;o.traverse(m=>{if(m.isSkinnedMesh&&/real_Skin_Head/.test(m.name)){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();top=g.boundingBox.max.y}});if(!top)return out;
+ const on=new Set;hd.traverse(b=>on.add(b));o.traverse(m=>{if(!m.isSkinnedMesh||!/real_(Gear|Glow|Cloth)/.test(m.name)||!m.geometry.index)return;const g=m.geometry,P=g.attributes.position,I=g.index,K=g.attributes.skinIndex,W=g.attributes.skinWeight,b=m.skeleton.bones,up=i=>P.getY(i)>top-.10,mine=i=>{let w=0;for(const c of['X','Y','Z','W'])if(on.has(b[K['get'+c](i)]))w+=W['get'+c](i);return w>.5};
+  /* pieces that touch belong together, so a hat goes with its brim. ids: corners at the same place are one */
+  const id=new Int32Array(P.count).fill(-1),at=new Map,par=[],hot=[],root=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};
+  for(let i=0;i<P.count;i++)if(P.getY(i)>top-.45&&mine(i)){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let q=at.get(k);if(q===undefined){at.set(k,q=par.length);par.push(q);hot.push(0)}id[i]=q;if(up(i))hot[q]=1}
+  for(let i=0;i<I.count;i+=3){const t=[0,1,2].map(j=>id[I.getX(i+j)]).filter(x=>x>=0).map(root);for(const x of t){const a=root(x),c=root(t[0]);if(a!==c){par[a]=c;hot[c]|=hot[a]}}}
+  const hat=i=>id[i]>=0&&hot[root(id[i])];
+  const n=[];for(let i=0;i<I.count;i+=3){const x=I.getX(i),y=I.getX(i+1),z=I.getX(i+2);if(!hat(x)&&!hat(y)&&!hat(z))n.push(x,y,z)}if(n.length===I.count)return;
+  const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(n);q.boundingBox=g.boundingBox;q.boundingSphere=g.boundingSphere;out.push([m,g]);m.geometry=q});return out}
 function dress(e,r,color){const B={};r.o.traverse(b=>{if(b.isBone)B[b.name]=b});const hd=B.Head,ch=B.spine_03;if(!hd||!ch)return;const bare=color===null,c=window.nkDrake.cloak(r,{color,len:1.24,r:.31}),o=r.o,p=o.position.clone(),q=o.rotation.clone(),k=o.scale.x;const par=o.parent;/* measured alone, wherever the hero stands */par?.remove(o);o.position.set(0,0,0);o.rotation.set(0,0,0);
  /* and standing straight: a head that is just turning would wear its hood sideways ever after */
  const bs=[],sk=[];o.traverse(b=>{if(b.isBone)bs.push([b,b.position.clone(),b.quaternion.clone(),b.scale.clone()]);if(b.isSkinnedMesh&&!sk.includes(b.skeleton))sk.push(b.skeleton)});sk.forEach(q=>q.pose());for(const [b,p0,,s0]of bs){b.position.copy(p0);b.scale.copy(s0)}o.updateMatrixWorld(true);
+ /* some skeletons rest turned to the side (the realistic people by a quarter): they face forward while the cloak is put on */
+ const ul=B.upperarm_l||B.clavicle_l,ur=B.upperarm_r||B.clavicle_r;if(ul&&ur){const w=ul.getWorldPosition(V()).sub(ur.getWorldPosition(V())),y=Math.atan2(-w.z,w.x);if(Math.abs(y)>.2){o.rotation.y=-y;o.updateMatrixWorld(true)}}
  const h=hd.getWorldPosition(V()),s=ch.getWorldPosition(V());const f=(m,b,y,z,n)=>{const w=new T.Group();w.add(m);w.position.set(b.x,b.y+y*k,b.z+z*k);w.scale.setScalar(k*n);w.updateMatrixWorld(true);return w};const a=f(c.cape,s,.22,-.01,1),d=f(c.hood,h,.10,-.02,1);if(!bare){ch.attach(a);hd.attach(d)}for(const [b,,q0]of bs)b.quaternion.copy(q0);o.position.copy(p);o.rotation.copy(q);
  /* crowns and hats stay at home, bright cloth goes dark. Hair keeps its colour: Боян is an old man */
  const off=[],col=[];if(!bare)for(const m of[...hd.children])if(m!==d&&!m.isBone){const b=new T.Box3().setFromObject(m),y=(b.min.y+b.max.y)/2-h.y;if(y>.13*k&&b.max.z-h.z<.4*k){off.push([m,m.visible]);m.visible=false}}
+ /* the realistic people wear their crowns and hats as a part of the body: what sits above the forehead is left out under the hood */
+ const cut=!bare&&r.real?bareHead(o,hd):[];
  par?.add(o);
  /* realistic faces, hair and fur are painted lighter than the old ones: a little less light on them */
  r.o.traverse(m=>{const k=r.real&&m.isMesh&&/real_(Skin|Hair|Fur)/.exec(m.name)?.[1];if(k)for(const q of[].concat(m.material))if(!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);q.color.multiplyScalar({Skin:.42,Hair:.42,Fur:.3}[k])}});
  r.o.traverse(m=>{if(!m.isMesh||/^H_|Skin_Head|Eye|Lids|Brows/.test(m.name)||r.real&&/real_Fur/.test(m.name)||m===c.cape||m===c.hood)return;for(const q of[].concat(m.material))if(q.color&&!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);const g=q.color.r*.3+q.color.g*.5+q.color.b*.2;if(/Skin_Hands/.test(m.name))q.color.setRGB(.20,.17,.17);else q.color.setRGB(g*.075,g*.07,g*.08);q.emissive?.multiplyScalar(.1)}});
- (e.dressed=e.dressed||[]).push({a,d,c,r,off,col})}
+ (e.dressed=e.dressed||[]).push({a,d,c,r,off,col,cut})}
 /* what has to be put back; it runs at every way out */
-function undress(e){for(const x of e.dressed||[]){x.a.parent?.remove(x.a);x.d.parent?.remove(x.d);x.off.forEach(([m,v])=>m.visible=v);x.col.forEach(([q,c,g])=>{q.color.copy(c);if(g)q.emissive.copy(g)})}e.dressed=null}
+function undress(e){for(const x of e.dressed||[]){x.a.parent?.remove(x.a);x.d.parent?.remove(x.d);x.off.forEach(([m,v])=>m.visible=v);x.cut.forEach(([m,g])=>m.geometry=g);x.col.forEach(([q,c,g])=>{q.color.copy(c);if(g)q.emissive.copy(g)})}e.dressed=null}
 function close(e){e.wheel?.(false);const G=e.G;if(e.room&&G.room===e.room)G.room=null;const me=G.me?.o;undress(e);if(e.back&&me){(e.back.par||G.scene).add(me);me.rotation.set(0,e.back.ry,0);me.visible=e.back.vis!==false}if(e.sc){/* give the memory of the graphics card back; everything can be uploaded again for a replay */e.sc.traverse(o=>{if(o.isLight)o.shadow?.map?.dispose?.();o.geometry?.dispose?.();for(const m of[].concat(o.material||[]))m.dispose?.();o.skeleton?.dispose?.()});window.nkDrake.free()}S=null}
 
 /* ---------- who does what ---------- */
