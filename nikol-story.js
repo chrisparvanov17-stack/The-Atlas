@@ -391,7 +391,7 @@ const BAY=[
  {id:'sixty',who:'o',t:'Само аз го помнех. Казвах го всяка вечер, шестдесет години.',len:6.4,cam:(e,u)=>e.face('b',0.75,0.66,1.6-u*0.03,30,0.1)},
  {id:'tired',who:'o',t:'Една вечер бях уморен и не го казах.',len:7.4,cam:(e,u)=>{e.loc(.75,e.dk+1.45,3.2,e.P);e.loc(-1.9,e.dk+1.6,9,e.K);e.fov=54}},
  {id:'came',who:'o',t:'На сутринта го нямаше. А вечерта дойде тя.',len:7,cam:(e,u)=>{const k=io(cl(u/6)),q=e.zp;e.loc(mix(-.4,-.9,k),e.dk+2.25,mix(6.2,7.4,k),e.P);e.K.set(q.x,1.9,q.z);e.fov=mix(44,26,k)}},
- {id:'who',who:'d',t:'Чакай. Забравата е... сестра ти?',len:4.8,cam:(e,u)=>e.face('d',-0.15,1,2.3-u*0.03,35,0.1)},
+ {id:'who',who:'d',t:'Чакай. Забравата е... сестра ти?',len:4.8,cam:(e,u)=>e.face('d',-0.4,1,1.75-u*0.03,35,0.1)},
  {id:'why',pick:['Защо не ми каза?'],cam:(e,u)=>e.face('me',0.1,1,1.75-u*0.03,33,0.1)},
  {id:'fear',who:'o',t:'Страх ме беше, че ще спреш да ми вярваш.',len:5.4,cam:(e,u)=>e.face('b',0.9,0.42,1.6-u*0.03,30,0.1)},
  {id:'feel',pick:['Ядосвам ти се.','Ще я върнем заедно.'],cam:(e,u)=>e.face('me',0.1,1,1.6-u*0.03,31,0.1)},
@@ -409,17 +409,22 @@ function carving(){const c=document.createElement('canvas');c.width=512;c.height
 async function setupBay(e){const by=X.bay();if(!by||by.on())throw new Error('no bay');const r=await by.open({story:{tick,cam}});if(S!==e||!r)return;e.by=r;r.auto=0;r.slow=.3;r.v=.3;r.x=8;r.z=14;r.a=r.ca=Math.atan2(19,-36);r.b.position.set(r.x,0,r.z);r.b.rotation.set(0,r.a,0);r.b.updateMatrixWorld(true);
  const g=e.o=new T.Group(),w=e.w=new T.Group(),both=o=>o.traverse(m=>m.layers.enable(1));r.b.add(g);r.w.S.add(w);const dk=r.b.userData.deck;e.dk=dk(4);e.loc=(x,y,z,o)=>{o.set(x,y,z);return r.b.localToWorld(o)};e.me=r.g;if(!e.me)throw new Error('no hero');
  /* a close picture of one face: from which side, how far away */
- const hv=V(0,0,0);e.face=(k,dx,dz,far,fov,drop)=>{const q=k==='d'?e.db.hd:e.hb[k],l=Math.hypot(dx,dz);r.b.worldToLocal(q.getWorldPosition(hv));const y=hv.y+(k==='d'?0:.07);e.loc(hv.x+dx/l*far,y+.06,hv.z+dz/l*far,e.P);e.loc(hv.x,y-drop,hv.z,e.K);e.fov=fov};
+ const hv=V(0,0,0);e.face=(k,dx,dz,far,fov,drop)=>{const q=k==='d'?e.kid?e.kid.bone.head:e.db.hd:e.hb[k],l=Math.hypot(dx,dz);r.b.worldToLocal(q.getWorldPosition(hv));const y=hv.y+(k==='d'?0:.07);e.loc(hv.x+dx/l*far,y+.06,hv.z+dz/l*far,e.P);e.loc(hv.x,y-drop,hv.z,e.K);e.fov=fov};
  /* she stands on the water next to the bow, where the evening is brightest */
  e.pond=(u,n)=>{e.loc(-4.3+n*.3,.95+n*.1,8.4-u*.05,e.P);e.loc(-7.6,1.05,12.4,e.K);e.fov=44-n*2};
- const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH);const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};
+ const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
+ /* the same Искрица and the same dark cloaks as in the opening; the old ones only if a file is missing */
+ try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12/SH);g.add(y.o);window.nkFall.dress(e,e.me);window.nkFall.dress(e,bo,null)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH)}
+ const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};
  e.gm=[];[gi,a1,a2].forEach((q,i)=>{q.o.scale.multiplyScalar((i?.92:.72)/SH);g.add(q.o);const l=[];q.o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false,fog:false});l.push(m.material)});e.gm.push(l)});gi.o.position.set(-7.6,.03,12.4);a1.o.position.set(-9,.03,12.7);a2.o.position.set(-7.4,.03,14);
  const soft=(c,s)=>{const m=X.glow(c,s);m.material.fog=false;return m};e.gg=soft('#6aa8ff',5);/* the water must not cut it in half */e.gg.material.depthTest=false;e.gg.position.set(-7.6,.95,12.4);g.add(e.gg);
  e.st=carving();e.st.scale.setScalar(.44/SH);g.add(e.st);
  /* ten small lights where the ice meets the water */
  e.li=[];const wall=r.w.wall,F=r.a;for(let i=0;i<10;i++){const a=F+(i-4.5)*.17+(rnd(i,2)-.5)*.07,sx=Math.sin(a),sz=Math.cos(a);let d=14;while(d<46+rnd(i,3)*16&&wall(r.x+sx*(d+3),r.z+sz*(d+3))<.14)d+=1;const o=new T.Group(),b=new T.Mesh(new T.CylinderGeometry(.2,.26,.55,10),new T.MeshBasicMaterial({color:'#fff',fog:false})),h=soft('#ffb45a',4.4);b.position.y=.4;h.position.y=.5;o.add(b,h);o.position.set(r.x+sx*d,0,r.z+sz*d);w.add(o);e.li.push({o,b,h,k:1,q:rnd(i,5)*9})}
  const mo=moon(),ma=F+.27,D=2300;mo.scale.setScalar(5.6);mo.position.set(r.x+Math.sin(ma)*D,D*.36,r.z+Math.cos(ma)*D);mo.lookAt(r.x,0,r.z);w.add(mo);
- e.z=forgetting();e.z.br.visible=true;e.z.o.visible=false;w.add(e.z.o);e.zp=e.loc(-5.5,0,19,V(0,0,0));e.zp.y=.05;e.eyes=[-1,1].map(s=>{const q=soft('#cfe2ff',.15);q.position.set(s*.1,.02,.36);e.z.hd.add(q);return q});
+ e.zp=e.loc(-5.5,0,19,V(0,0,0));e.zp.y=.05;if(e.kid){e.z=window.nkFall.shade();e.z.o.scale.setScalar(.66);e.zp.y=.55;e.eyes=[]}else{e.z=forgetting();e.z.br.visible=true;e.eyes=[-1,1].map(s=>{const q=soft('#cfe2ff',.15);q.position.set(s*.1,.02,.36);e.z.hd.add(q);return q})}e.z.o.visible=false;w.add(e.z.o);
+ /* at night the bright paint of the boat is almost black; its lamps stay warm */
+ e.paint=[];if(e.kid)r.b.children.forEach(m=>{if(!m.isMesh||!m.material.vertexColors)return;const c=m.material.color;e.paint.push([c,c.clone()]);if(m.material.isMeshBasicMaterial)c.multiplyScalar(.55);else c.setRGB(c.r*.17,c.g*.19,c.b*.24)});
  e.warm=new T.PointLight('#ffb870',1.1,11,1.6);e.warm.position.set(.4,e.dk+2.3,3.2);g.add(e.warm);e.cold=new T.PointLight('#7fb0ff',0,16,1.4);g.add(e.cold);both(g);both(w);e.warm.layers.enable(1);e.cold.layers.enable(1);posesBay(e,0)}
 function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(q=>q.id===k),i=Math.max(0,e.i),u=e.u,t=e.t,dk=e.by.b.userData.deck,put=(o,p,ry)=>{o.position.set(p[0],dk(p[1]),p[1]);o.rotation.y=ry};e.by.b.updateMatrixWorld(true);
  const past=i>=I('knew')&&i<=I('lost'),to=(a,p)=>Math.atan2(p[0]-a[0],p[1]-a[1]);
@@ -428,8 +433,9 @@ function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(
  const hw=id==='count'||id==='far'?.2:i<I('quiet')?to(HE,DR)*.55:past||id==='came'||id==='tired'?-.75:i>=I('plan')?0:to(HE,BO);e.hy=e.hy==null?hw:turn(e.hy,hw,Math.min(1,dt*3));put(e.me.o,HE,e.hy);
  /* Боян looks at the water. He turns only when somebody asks */
  const bw=i<=I('stone')||id==='sixty'||id==='tired'?-1.35:past||id==='came'?-.6:i>=I('plan')?.1:id==='sis'?seg(u,.6,1.8)>.5?1.75:-1.35:to(BO,HE)-.75;e.by1=e.by1==null?bw:turn(e.by1,bw,Math.min(1,dt*1.7));put(e.bo.o,BO,e.by1);e.bo.mx.update(dt);
- const m=e.dm,n=e.db,talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length,dw=id==='count'||id==='far'||i>=I('plan')?.15:i<I('quiet')?to(DR,HE)*.35:past||id==='came'?-.8:to(DR,BO)*.8;e.dry=e.dry==null?dw:turn(e.dry,dw,Math.min(1,dt*3));e.dr.fly=e.dr.mv=false;e.dr.mx.update(dt);put(e.dr.o,DR,e.dry);
- m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);m.tilt+=((id==='almost'&&u>3.4||id==='guess'||id==='who'?1:0)-m.tilt)*Math.min(1,dt*3);m.nod=id==='count'?Math.max(0,Math.sin(u*7.5))*.13*(u<3.4?1:0):0;n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.hd.rotation.x+=m.nod;n.hd.rotation.z=m.tilt*.42;
+ const m=e.dm||(e.dm={jaw:0,tilt:0,nod:0}),n=e.db,talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length,dw=id==='count'||id==='far'||i>=I('plan')?.15:i<I('quiet')?to(DR,HE)*.35:past||id==='came'?-.8:to(DR,BO)*.8;e.dry=e.dry==null?dw:turn(e.dry,dw,Math.min(1,dt*3));const dg=e.kid||e.dr;if(!e.kid){dg.fly=dg.mv=false;dg.mx.update(dt)}put(dg.o,DR,e.dry);
+ m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);m.tilt+=((id==='almost'&&u>3.4||id==='guess'||id==='who'?1:0)-m.tilt)*Math.min(1,dt*3);m.nod=id==='count'?Math.max(0,Math.sin(u*7.5))*.13*(u<3.4?1:0):0;if(e.kid){const k=e.kid,sad=past||id==='came'||id==='tired'||id==='who';Object.assign(k.S,{fold:1,low:.35,neck:sad?-.12:.18,look:id==='count'||id==='far'?.28-m.nod*2:id==='plan'?.2:0,tilt:m.tilt*.34,turn:id==='quiet'?.25:0,jaw:talk?.06+.13*Math.abs(Math.sin(t*10)):.01,shut:Math.sin(t*.9)>.985?1:0,heat:.12,tail:.6});k.o.updateMatrixWorld(true);k.tick(dt,t,3)}else{n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.hd.rotation.x+=m.nod;n.hd.rotation.z=m.tilt*.42}
+ for(const x of e.dressed||[]){x.c.U.t.value=t;x.c.U.w.value=id==='arch'?.7:.4}
  /* the stone lies in your hands, then he holds it */
  const s=e.st;s.visible=i>=I('stone')&&i<=I('sis');if(s.visible){const k=id==='stone'?io(cl(e.hk||0)):1;s.position.set(-.42,e.dk+mix(.72,1,k),4.62);s.rotation.set(-.32,-.42,.05)}
  /* a memory made of blue light: a girl whom everybody asks */
@@ -437,7 +443,7 @@ function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(
  /* one evening the lights go out, one after another; in the end they come back */
  const out=id==='tired'?u*1.75-.9:i>I('tired')&&i<I('plan')?99:-1,back=id==='plan'?u*1.9-.6:id==='arch'?99:-1;e.li.forEach((l,j)=>{const on=i<I('tired')||j>out&&i===I('tired')||i>=I('plan')&&j<back?1:0;if(!on&&l.on)snd('puff');if(on&&l.on===0&&id==='plan')snd('chirp');l.on=on;l.k+=(on-l.k)*Math.min(1,dt*4);const f=l.k*(1+.08*Math.sin(t*7+l.q));l.b.material.color.setRGB(.05+2.3*f,.05+1.15*f,.06+.36*f);l.h.material.opacity=.62*f;l.o.position.y=Math.sin(t*.9+l.q)*.05});
  /* she stands on the dark water, far away, and waits */
- const z=e.z,on=id==='came';z.o.visible=on;if(on){z.o.position.copy(e.zp);z.o.rotation.y=Math.atan2(e.P.x-e.zp.x,e.P.z-e.zp.z);z.go=0;z.lift=0;z.U.dis.value=1-seg(u,1.6,3.8);z.tick(dt,t);const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl}
+ const z=e.z,on=id==='came';z.o.visible=on;if(on){z.o.position.copy(e.zp);z.o.rotation.y=Math.atan2(e.P.x-e.zp.x,e.P.z-e.zp.z);z.go=0;z.lift=0;z.eye=1;z.U.dis.value=1-seg(u,1.6,3.8);z.tick(dt,t);const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl}
  if(past)e.cold.position.set(P.x,2.2,P.z);else e.cold.position.set(-5.5,3,17.5);e.cold.intensity=g0*1.5+(on?seg(u,1.6,3.6)*1.2:0);e.warm.intensity=1.1+.08*Math.sin(t*8)}
 /* every scene: its beats, who stands where, how it fades, what happens to the colours, and its music */
 const SCENES={
@@ -459,7 +465,7 @@ const SCENES={
   tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'},
  bay:{place:'Леденият залив',floor:.5,beats:BAY,setup:setupBay,poses:posesBay,
   black:(e,b)=>b.id==='far'?1-seg(e.u,.2,2):b.id==='knew'||b.id==='sixty'?(1-seg(e.u,0,.5))*.6:b.id==='arch'?Math.max(1-seg(e.u,0,.5),seg(e.u,7.3,8.3)):0,
-  light(){},close(e){if(e.me)e.me.o.rotation.y=0;e.w?.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();m.material?.dispose?.()}});X.bay()?.end()},
+  light(e,b,P){P.ex*=.72},close(e){e.paint?.forEach(([c,q])=>c.copy(q));window.nkFall?.undress?.(e);if(e.me)e.me.o.rotation.y=0;e.w?.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();m.material?.dispose?.()}});X.bay()?.end();if(e.kid)window.nkDrake.free()},
   tune:()=>{const i=S.i,at=k=>BAY.findIndex(b=>b.id===k);return i<at('quiet')||i>=at('plan')?'lantern':i<at('sis')?'still':i>=at('tired')&&i<at('who')?'grey':'lost'}}};
 /* what a scene in a file of its own needs from here */
 const HELP={lanterns,mine,stream,drake,turn,flower:()=>{const f=flowers([{x:0,y:0,z:0,s:1.15}]),g=new T.Group();f.set(1);g.add(f.m);return g},you:()=>you(),cur:()=>S,old:'elder',ver:''};
