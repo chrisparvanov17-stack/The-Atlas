@@ -51,8 +51,8 @@ const letters=w=>[...WORD].map((c,i)=>PLACES.slice(0,w).some(p=>p.l===i)?c:null)
 /* for the well in the village */
 const word=()=>open1()?(seen()?'🏮 Тъмната долина':'🏮 Нещо светна в Тъмната долина'):'';
 const line=()=>open1()?`На дъното на кладенеца се вижда тъмна долина. ${status(state())}`:'';
-/* one clear next thing for a player whose story has no step left, or nothing */
-const goal=()=>open1()&&!seen()?{txt:'Виж какво светна в Тъмната долина',why:'Отвори я през Звездния кладенец в селото'}:null;
+/* one clear next thing for a player whose story has no step left, or nothing. It is asked several times a second, so the counting is done every few seconds */
+let ask0=0,has=false;const goal=()=>{if(!open1())return null;const n=performance.now();if(n>ask0){ask0=n+6000;has=!seen()}return has?{txt:'Виж какво светна в Тъмната долина',hint:'🏮 През Звездния кладенец в селото',land:'hub',kind:'well'}:null};
 
 /* ---------- the ground ---------- */
 const PADS=[[-58,-46,20,16,5.5],[76,-34,7,27,15],[-12,-99,9,30,18],[-3,88,9,26,13.5]],rivX=z=>16+Math.sin((z+36)*.035)*6*ss(-44,-80,z);
@@ -281,6 +281,6 @@ function pace(r,rdt){if(!r.w.post||rdt>.3||r.fix)return;const c=r.G.R.domElement
 function frame(rdt){const r=R;if(!r)return;if(r.st!=='run'){r.G.R.setRenderTarget(null);r.G.R.clear();return}const dt=Math.min(.05,rdt);r.t+=dt;pace(r,rdt);if((r.poll=(r.poll||0)+dt)>5){r.poll=0;if(!r.film&&!r.q){const a=r.stt.n;r.stt=state();if(r.stt.n!==a||r.stt.w>(mine().s|0))wakes(r)}}
  r.w.step(dt,cl(r.w.n0/ALL));view(r,dt);r.g?.mx?.update(dt);r.w.lamp0.intensity=1.5+Math.sin(r.t*7)*.08+Math.sin(r.t*17)*.05;
  const U=window.nkLook?.U;if(U){if(U.t)U.t.value=r.t;U.cam?.value?.copy?.(r.cam.position);if(U.cut)U.cut.value=0;/* no snow in the valley, also when the village is white */U.snow.value=0}r.w.draw(r.cam,r.t)}
-function end(){const r=R;if(!r)return;R=null;if(window.nkLook)window.nkLook.U.snow.value=r.snow0;r.un?.();r.h?.remove();r.G.root.classList.remove('vale');r.G.busy=null;window.nkSky?.eve?.(0);X.hush?.();try{if(r.g){r.w?.S.remove(r.g.o)}r.lan?.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});r.w?.dispose()}catch(e){console.error(e)}r.G.R.setRenderTarget(null);scan=6;X.hud?.()}
+function end(){const r=R;if(!r)return;R=null;if(window.nkLook)window.nkLook.U.snow.value=r.snow0;r.un?.();r.h?.remove();r.G.root.classList.remove('vale');r.G.busy=null;window.nkSky?.eve?.(0);X.hush?.();try{if(r.g){r.w?.S.remove(r.g.o)}r.lan?.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});r.w?.dispose()}catch(e){console.error(e)}r.G.R.setRenderTarget(null);scan=6;ask0=0;X.hud?.()}
 window.nkVale={init(t,x){T=t;X=x;window.nkRFx?.init(t);return this},add,tick,open,frame,end,on:()=>!!R,word,line,goal,state,_:{count,PLACES,CUM,ALL,N,H,letters,status,r:()=>R,make,spots}};
 })();
