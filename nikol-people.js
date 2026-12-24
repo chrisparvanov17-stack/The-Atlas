@@ -5,7 +5,7 @@ const AL=window.nkAlive,ST=window.nkStyle,DIR='assets/people/',TEXN=['skin_m','s
 let T=null,getBuf=null,loader=null,ready=null;const GL={},IMG={},TX={},MT={};
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const FILES=[...['body_m','body_f','moves'].map(n=>DIR+n+'.glb'),...TEXN.map(n=>DIR+n+'.jpg')];
-function init(t,gb){T=t;getBuf=gb;ST.init(t)}
+function init(t,gb){T=t;getBuf=gb;ST.init(t);window.nkReal?.init(t,gb)}
 const load=()=>ready||(ready=(async()=>{loader=new T.GLTFLoader();
  const gl=async n=>{const b=await getBuf(DIR+n+'.glb');GL[n]=await new Promise((ok,no)=>loader.parse(b,'',ok,no))},im=async n=>{const b=await getBuf(DIR+n+'.jpg'),u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));IMG[n]=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})};
  await Promise.all([gl('body_m'),gl('body_f'),gl('moves'),...TEXN.map(im)]);
@@ -426,6 +426,6 @@ function assemble(r,L){L=L||{};const d=r.def,b=d.pick&&(L.b==='m'||L.b==='f')?L.
  if(!d.bones)for(const n of['H_long','H_part','H_buns']){const h=root.getObjectByName(n);if(h)AL.wave(S,h,'hair',S.HY+.02,.3)}AL.person(r,root,S,b)}
 const M={yes:'yes',ready:'ready',idle:'idle',walk:'walk',run:'run',cast:'cast',jump:'jump',hit:'hit',die:'die',cheer:'cheer',use:'use',talk:'talk',slash:'slash',sit:'sit',arms:'arms'};
 const has=n=>!!HERO[n]||n==='rogue'||/^v\d+$/.test(n);
-async function rig(name,wst,L){await load();const base=HERO[name]||villager(name==='rogue'?undefined:+name.slice(1)),r={o:new T.Group(),mx:{stopAllAction(){}},acts:{},M:base.M||M,cur:null,name:'',lock:0,people:1,def:name==='classic'&&wst?wearIt(base,wst):base};r.setLook=l=>{if(JSON.stringify(l||{})!==r.dress)assemble(r,l)};assemble(r,L);return r}
+async function rig(name,wst,L){if(window.nkReal?.has(name))return window.nkReal.rig(name);await load();const base=HERO[name]||villager(name==='rogue'?undefined:+name.slice(1)),r={o:new T.Group(),mx:{stopAllAction(){}},acts:{},M:base.M||M,cur:null,name:'',lock:0,people:1,def:name==='classic'&&wst?wearIt(base,wst):base};r.setLook=l=>{if(JSON.stringify(l||{})!==r.dress)assemble(r,l)};assemble(r,L);return r}
 window.nkPeople={init,FILES,has,rig,load,SKINS,bodyOf:n=>HERO[n]?.b||'f',_S:()=>({HERO,X})};
 })();
