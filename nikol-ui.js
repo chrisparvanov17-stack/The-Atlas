@@ -29,11 +29,10 @@ const css=`
 #nkG .gDock{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5}
 #nkG .gDock .more{position:absolute;right:calc(100% + 10px);bottom:78px;display:none;gap:10px;padding:8px 10px;border-radius:30px;background:linear-gradient(#5a3a20f5,#38220ff5);border:2px solid #d8a83c;box-shadow:0 8px 20px #0008}
 #nkG .gDock.op .more{display:flex}
-#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar,.gMore){position:relative;inset:auto;width:54px;height:54px;border-radius:50%;border:3px solid #d8a83c;background:radial-gradient(circle at 38% 28%,#a9713e,#5f3a1c 72%);color:#fff2cf;box-shadow:inset 0 2px 1px #ffffff50,0 0 0 2px #3a220f,0 6px 12px #0007;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
-#nkG .gDock :is(.gBag,.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar,.gMore)[hidden]{display:none}
+#nkG .gDock :is(.gBag,.gFr,.gAtk,.gVoc,.gCamL,.gCar,.gMore){position:relative;inset:auto;width:54px;height:54px;border-radius:50%;border:3px solid #d8a83c;background:radial-gradient(circle at 38% 28%,#a9713e,#5f3a1c 72%);color:#fff2cf;box-shadow:inset 0 2px 1px #ffffff50,0 0 0 2px #3a220f,0 6px 12px #0007;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
+#nkG .gDock :is(.gBag,.gFr,.gAtk,.gVoc,.gCamL,.gCar,.gMore)[hidden]{display:none}
 #nkG .gDock button:active{transform:scale(.93)}
 #nkG .gDock button.gBag{width:66px;height:66px}
-#nkG .gDock button.gMisB{background:radial-gradient(circle at 38% 28%,#ffe79a,#d9962a 72%);color:#4a2708}
 #nkG .gDock button.gFr.on{background:radial-gradient(circle at 38% 28%,#7fd08f,#2f8f5b 72%)}
 #nkG .gDock button.gMore{width:44px;height:44px}
 #nkG .gDock svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -61,22 +60,18 @@ const css=`
 #nkG .gShop b{font:700 17px/1.15 Philosopher,Georgia,serif}#nkG .gShop small{opacity:.85}
 #nkG .gShop em{margin-top:auto;font-style:normal;font-weight:900;background:${wood};color:#ffe9b8;border:1px solid #d8a83c;border-radius:10px;padding:4px 12px;font-size:14px}
 #nkG .gShop button:disabled{opacity:.92}#nkG .gShop button:disabled :is(i,.por){filter:saturate(.55) opacity(.8)}
-#nkG .gMi{background:linear-gradient(#fffaea,#f0dcac);border-color:#b98a4a;box-shadow:0 4px 0 #a5783c}
-#nkG .gMi b{font:700 17px/1.2 Philosopher,Georgia,serif}#nkG .gMi::before{content:'';position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#a3262e 70%);box-shadow:0 3px 3px #0006}
-#nkG .gMi.pin{background:linear-gradient(#fff6d2,#ffdf94);border-color:#e8a51c;box-shadow:0 4px 0 #c0801c}
-#nkG .gMi u{background:${wood};color:#ffe9b8;border:1px solid #d8a83c}#nkG .gMi.pin u{background:${gold};color:#3b2309}
 #nkG .gCard.gMisC:not(.gScroll):not(.gTome){padding-top:18px;background:repeating-linear-gradient(90deg,#0000 0 118px,#4a2a1055 118px 121px),linear-gradient(#a06c3a,#7d5029);color:#fff2d6}
-#nkG .gCard.gMisC:not(.gTome) .kk{color:#fff2d6;text-shadow:0 2px 3px #0008}#nkG .gCard.gMisC p.gMisP{opacity:1;color:#fff2d6;font-size:15px;text-shadow:0 1px 2px #0008}#nkG .gMisC .gMis{padding-top:8px}
+#nkG .gCard.gMisC:not(.gTome) .kk{color:#fff2d6;text-shadow:0 2px 3px #0008}#nkG .gCard.gMisC p.gMisP{opacity:1;color:#fff2d6;font-size:15px;text-shadow:0 1px 2px #0008}
 @media (max-width:700px),(max-height:500px){
 #nkG .gDock{gap:8px;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
-#nkG .gDock :is(.gFr,.gMisB,.gAtk,.gVoc,.gCamL,.gCar){width:46px;height:46px}#nkG .gDock button.gBag{width:56px;height:56px}#nkG .gDock button.gMore{width:40px;height:40px}#nkG .gDock .more{bottom:62px}
+#nkG .gDock :is(.gFr,.gAtk,.gVoc,.gCamL,.gCar){width:46px;height:46px}#nkG .gDock button.gBag{width:56px;height:56px}#nkG .gDock button.gMore{width:40px;height:40px}#nkG .gDock .more{bottom:62px}
 #nkG .gDock button>small{display:none}#nkG .gJump{right:78px;width:52px;height:52px;bottom:max(12px,env(safe-area-inset-bottom))}
 #nkG .gCard:not(.gScroll):not(.gTome),#nkG .gTalk{border-width:4px;border-radius:16px}
 #nkG .gBook:not(.gTome)>.kk{top:-14px;margin:-14px -14px 8px;padding:8px 10px 8px 14px}
 #nkG .gHeroes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#nkG .gHeroes .por{height:92px}#nkG .gHeroes button{font-size:14px;min-height:0}
 #nkG .gShop{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}#nkG .gStall::before{margin:-48px -14px 18px}#nkG .gStall>.kk{margin-top:-18px!important}
-#nkG .gMis{grid-template-columns:1fr}#nkG .gMi{min-height:0}#nkG .gTalk{padding:14px 14px 12px}#nkG .gGoal small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:block}#nkG .gOnl.none{display:none}}
-@media (max-height:500px) and (min-width:500px){#nkG .gMis{grid-template-columns:repeat(3,1fr)}#nkG .gOnl{top:auto;bottom:90px;left:10px;right:auto;max-width:190px}#nkG .gOnl .r:nth-of-type(n+3){display:none}#nkG .gHeroes{grid-template-columns:repeat(6,1fr)}#nkG .gJoy{bottom:70px;left:14px}#nkG:has(.gJoy) .gOnl{left:160px;bottom:12px}}
+#nkG .gTalk{padding:14px 14px 12px}#nkG .gGoal small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:block}#nkG .gOnl.none{display:none}}
+@media (max-height:500px) and (min-width:500px){#nkG .gOnl{top:auto;bottom:90px;left:10px;right:auto;max-width:190px}#nkG .gOnl .r:nth-of-type(n+3){display:none}#nkG .gHeroes{grid-template-columns:repeat(6,1fr)}#nkG .gJoy{bottom:70px;left:14px}#nkG:has(.gJoy) .gOnl{left:160px;bottom:12px}}
 
 #nkG .itP{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 4px #2a1200a0)}#nkG .itP.shp{width:92px;height:92px;margin:0 auto}#nkG .itP.dim{filter:brightness(0) opacity(.45)}
 #nkG .fgI{display:flex;align-items:center;gap:12px}#nkG .fgI .itP{width:58px;height:58px;flex:none}#nkG .fgI>span{display:grid}
@@ -89,6 +84,6 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></s
 window.nkUi={init(){if(document.getElementById('nkUiCss'))return this;const s=document.createElement('style');s.id='nkUiCss';s.textContent=css;document.head.append(s);return this},svg,
  /* the buttons on the right: missions, friends, more, bag */
  dock(ui){const q=c=>ui.querySelector(c),d=document.createElement('div');d.className='gDock';const more=document.createElement('div');more.className='more';const put=(c,k)=>{const b=q(c),n=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(n)n.remove();b.querySelector('span')?.remove();b.insertAdjacentHTML('afterbegin',svg(k));return b};
-  more.append(put('.gVoc','set'),put('.gCamL','cam'));const atk=put('.gAtk','atk'),car=put('.gCar','car');const m=document.createElement('button');m.type='button';m.className='gMore';m.setAttribute('aria-label','Още бутони');m.innerHTML=svg('more');m.querySelector('path').style.strokeWidth=4;m.onclick=e=>{e.stopPropagation();d.classList.toggle('op')};more.prepend(put('.gMisB','mis'),put('.gFr','fr'),atk);d.append(car,m,put('.gBag','bag'),more);ui.append(d)},
+  more.append(put('.gVoc','set'),put('.gCamL','cam'));const atk=put('.gAtk','atk'),car=put('.gCar','car');const m=document.createElement('button');m.type='button';m.className='gMore';m.setAttribute('aria-label','Още бутони');m.innerHTML=svg('more');m.querySelector('path').style.strokeWidth=4;m.onclick=e=>{e.stopPropagation();d.classList.toggle('op')};more.prepend(put('.gFr','fr'),atk);d.append(car,m,put('.gBag','bag'),more);ui.append(d)},
  pic:(t,id,c)=>`<span class="por" ${c?`style="--pc:${c}"`:''}><img src="assets/ui/${t}_${id}.webp" alt="" loading="lazy"></span>`};
 })();

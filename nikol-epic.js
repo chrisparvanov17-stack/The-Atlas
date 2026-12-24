@@ -164,7 +164,7 @@ let wind=null;
 function breeze(dt,G,L){const ok=soft(L.ld)&&!G.battleCam&&!G.busy&&!shot;if(!wind){const n=26,k=5,P=[],A=[],I=[];for(let j=0;j<k;j++)for(let i=0;i<=n;i++)for(const s of[-1,1]){const v=P.length/3;P.push(i/n,s,j);A.push(0);if(i<n&&s<0)I.push(v,v+1,v+2,v+1,v+3,v+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);
  wind=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{o:{value:new T.Vector3()},d:{value:new T.Vector3()},t:{value:0},a:{value:0}},vertexShader:`uniform vec3 o,d;uniform float t;varying float f,e;void main(){float j=position.z,u=position.x,h=t*1.25-j*.13,s=(h-u*.34);e=position.y;f=smoothstep(0.,.12,u)*smoothstep(1.,.55,u)*smoothstep(0.,.18,s)*smoothstep(1.,.7,s);
   vec3 q=o+d*s*30.,p=vec3(-d.z,0.,d.x);q+=p*((j-2.)*1.7+sin(s*8.+j*2.1)*1.7);q.y+=1.1+j*.34+sin(s*10.+j*1.7)*.8+position.y*(.016+.014*sin(u*3.14));gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,fragmentShader:'uniform float a;varying float f,e;void main(){gl_FragColor=vec4(vec3(1.,.84,.62)*f*a*(1.-e*e),1.);}'}));wind.frustumCulled=false;wind.raycast=()=>{};wind.t=9;wind.w=2}
- if(wind.parent!==G.scene)G.scene.add(wind);if(G.beam&&soft(L.ld))G.beam.visible=false;const p=G.goalP,me=G.me.o.position,u=wind.material.uniforms;wind.t+=dt/2.6;if(wind.t>1.35){wind.visible=false;wind.w-=dt;if(ok&&p&&wind.w<0){const x=p.x-me.x,z=p.z-me.z,l=Math.hypot(x,z);if(l>12){wind.t=0;wind.w=still>1?2.2:5;const X1=me.x+x/l*30,Z1=me.z+z/l*30;u.o.value.copy(me);u.d.value.set(x/l,cl((L.H(X1,Z1)-me.y)/30,-.4,.5),z/l);wind.visible=true}else wind.w=1}}u.t.value=wind.t;u.a.value+=((ok?(on(L.ld)?.4:.2):0)-u.a.value)*Math.min(1,dt*4)}
+ if(wind.parent!==G.scene)G.scene.add(wind);if(G.beam&&soft(L.ld))G.beam.visible=false;const p=G.goalP,me=G.me.o.position,u=wind.material.uniforms;wind.t+=dt/2.6;if(wind.t>1.35){wind.visible=false;wind.w-=dt;if(ok&&p&&wind.w<0){const q=window.nkWay?.ahead(24)||p,x=q.x-me.x,z=q.z-me.z,l=Math.hypot(x,z);if(l>12){wind.t=0;wind.w=still>1?2.2:5;const X1=me.x+x/l*30,Z1=me.z+z/l*30;u.o.value.copy(me);u.d.value.set(x/l,cl((L.H(X1,Z1)-me.y)/30,-.4,.5),z/l);wind.visible=true}else wind.w=1}}u.t.value=wind.t;u.a.value+=((ok?(on(L.ld)?.4:.2):0)-u.a.value)*Math.min(1,dt*4)}
 /* small side things rise out of the haze only when you are near: nothing is taken away */
 let far=[],fL=null,fA=0;
 function veil(dt,G,L){if(!soft(L.ld))return;if(fL!==L){fL=L;far=[];fA=9}const me=G.me.o.position;if((fA+=dt)>1.2){fA=0;const has=new Set(far.map(a=>a.o)),put=(o,r)=>{if(o&&!has.has(o)&&o.parent){has.add(o);far.push({o,r,k:-1,s:o.scale.clone()})}};L.group.children.forEach(o=>{const r=o.userData.veil;if(r)put(o,r)});(L.folk||[]).forEach(n=>put(n.g.o,46));(L.actG?.children||[]).forEach(o=>put(o,30));if(L.puz)put(L.puz.g,48);far=far.filter(a=>a.o.parent)}
@@ -173,10 +173,10 @@ function veil(dt,G,L){if(!soft(L.ld))return;if(fL!==L){fL=L;far=[];fA=9}const me
 /* ---------- quiet: names and signs only close by, sleeping gates, and a screen that steps back while you walk ---------- */
 let tags=[],tL=null,tA=9,still=0,walk=0,ql=null,lk='';
 function css(){if(document.getElementById('epCss'))return;const s=document.createElement('style');s.id='epCss';s.textContent=`
-#nkG .gStat,#nkG .gMiniW,#nkG .gFr,#nkG .gMisB,#nkG .gAtk,#nkG .gCar,#nkG .gVoc,#nkG .gCamL,#nkG .gBag,#nkG .gX,#nkG .gGoal,#nkG .skB{transition:opacity .9s ease}
-#nkG.epQ .gStat,#nkG.epQ .gMiniW,#nkG.epQ .gFr,#nkG.epQ .gMisB,#nkG.epQ .gAtk,#nkG.epQ .gCar,#nkG.epQ .gVoc,#nkG.epQ .gCamL,#nkG.epQ .gBag,#nkG.epQ .gX,#nkG.epQ .skB{opacity:.12}
+#nkG .gStat,#nkG .gMiniW,#nkG .gFr,#nkG .gAtk,#nkG .gCar,#nkG .gVoc,#nkG .gCamL,#nkG .gBag,#nkG .gX,#nkG .gGoal,#nkG .skB{transition:opacity .9s ease}
+#nkG.epQ .gStat,#nkG.epQ .gMiniW,#nkG.epQ .gFr,#nkG.epQ .gAtk,#nkG.epQ .gCar,#nkG.epQ .gVoc,#nkG.epQ .gCamL,#nkG.epQ .gBag,#nkG.epQ .gX,#nkG.epQ .skB{opacity:.12}
 #nkG.epQ .gGoal{opacity:.34}
-#nkG.epQ :is(.gStat,.gMiniW,.gFr,.gMisB,.gAtk,.gCar,.gVoc,.gCamL,.gBag,.gX,.gGoal):is(:hover,:focus-visible){opacity:1}
+#nkG.epQ :is(.gStat,.gMiniW,.gFr,.gAtk,.gCar,.gVoc,.gCamL,.gBag,.gX,.gGoal):is(:hover,:focus-visible){opacity:1}
 #nkG.epS :is(.gUi,.gOnl,.gToastW){opacity:0;transition:opacity .8s}
 #nkG .gOnl{transition:opacity .9s ease}#nkG.epQ .gOnl{opacity:.12}#nkG.epQ .gOnl:is(:hover,:focus-within){opacity:1}
 #nkG .epB{position:absolute;inset:0;z-index:2;pointer-events:none}
