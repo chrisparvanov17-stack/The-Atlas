@@ -61,8 +61,10 @@ function small(clips){const T0=clips.find(c=>c.name==='idle').tracks,rest=n=>T0.
  return clips.map(c=>{const m=STEP[c.name];if(!m)return c;const q=c.clone();for(const t of q.tracks){const r=rest(t.name);if(!r)continue;const k=/^thigh_[lr]\.q/.test(t.name)?m[0]:/^calf_[lr]\.q/.test(t.name)?m[1]:/^foot_[lr]\.q/.test(t.name)?m[0]*.6:/^pelvis\.p/.test(t.name)?m[2]:0;if(!k)continue;const v=t.values=t.values.slice();
    if(/quat/.test(t.name)){v0.fromArray(r);for(let i=0;i<v.length;i+=4)u.fromArray(v,i).slerp(v0,k).toArray(v,i)}else for(let i=0;i<v.length;i++)v[i]+=(r[i%3]-v[i])*k}return q})}
 const MV={},moves=s=>MV[s]||(MV[s]=glb('moves_'+s).then(g=>{for(const c of g.animations)for(const t of c.tracks){const i=t.name.lastIndexOf('.'),a=t.name.slice(0,i);if(NAME[a])t.name=NAME[a]+t.name.slice(i)}return g.animations}).catch(e=>{delete MV[s];throw e}));
+/* skipped while out of the picture: the circle is wide enough for any movement */
+function wide(o){const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox,c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),k=1/o.getWorldScale(new T.Vector3()).x;g.boundingSphere=new T.Sphere(c,z.length()/2+.9*k);o.frustumCulled=true}
 function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const one=n.startsWith('w_'),[g,clips]=await Promise.all([glb(n),one?[]:moves(FILES[n].s)]);
- const root=g.scene;root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;o.name='real_'+k+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;o.frustumCulled=false;
+ const root=g.scene;root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;o.name='real_'+k+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;wide(o);
    if(k==='Glow'){o.material=new T.MeshBasicMaterial({vertexColors:true,skinning:true,name:'Glow'});o.castShadow=false;return}
    for(const q of['map','normalMap','roughnessMap'])if(m[q])m[q].anisotropy=4;
    if(k==='Gear'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'gear')}
@@ -116,7 +118,7 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
  r.sex=sx;r.wear=async l=>{const list=OWNHAIR.test(name)?outfit(wst,l,own1):[];if(l.xh&&!/^(witch|rogue_hooded|ninja|skeleton|santa)/.test(name))list.push('head_santa');const key=list.join();if(key===want){tint(l);return}want=key;const got=await Promise.all(list.map(p=>load('w_'+p+'_'+sx).catch(e=>{console.warn('piece',p,e)})));if(want!==key)return;
   for(const p in on)if(!list.includes(p)){for(const m of on[p]){m.parent.remove(m);m.material.dispose()}delete on[p]}
   list.forEach((p,i)=>{if(on[p]||!got[i])return;const ms=on[p]=[];got[i].root.traverse(o=>{if(o.name==='cl00'||o.name==='cl10'||o.name==='cl20')if(!B[o.name]){const c=o.clone();B.spine_03.add(c);c.traverse(q=>{B[q.name]=q})}});
-   got[i].root.traverse(o=>{if(!o.isSkinnedMesh)return;const m=o.material.clone();m.userData={};if(m.name!=='Glow')light(m,m.name==='Gear'?'gear':'soft');const q=new T.SkinnedMesh(o.geometry,m);q.name=o.name;q.castShadow=o.castShadow;q.receiveShadow=true;q.frustumCulled=false;q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);(body0.parent).add(q);q.bind(new T.Skeleton(o.skeleton.bones.map(b=>B[b.name]||B.Head),o.skeleton.boneInverses),o.bindMatrix);ms.push(q)})});
+   got[i].root.traverse(o=>{if(!o.isSkinnedMesh)return;const m=o.material.clone();m.userData={};if(m.name!=='Glow')light(m,m.name==='Gear'?'gear':'soft');const q=new T.SkinnedMesh(o.geometry,m);q.name=o.name;q.castShadow=o.castShadow;q.receiveShadow=true;q.frustumCulled=true;q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);(body0.parent).add(q);q.bind(new T.Skeleton(o.skeleton.bones.map(b=>B[b.name]||B.Head),o.skeleton.boneInverses),o.bindMatrix);ms.push(q)})});
   if(hair0)hair0.visible=!list.some(p=>p.startsWith('hs_'));tint(l)};
  const body0=root.getObjectByName('real_Skin')||root.children[0];
  const tint=l=>{for(const p in on)for(const m of on[p]){const t=m.material;if(t.name==='Gear'){setTier(t,ARMOUR[l.at|0]||ARMOUR[0]);const c=wst?.tc&&/^(top_|cape_|bot_skirt)/.test(p)?new T.Color(wst.tc).convertSRGBToLinear():null;(t.userData.dye||(t.userData.dye={value:new T.Vector4()})).value.set(c?c.r:0,c?c.g:0,c?c.b:0,c?.85:0)}else if(t.name==='Fur'&&p.startsWith('hs_'))t.color.set(l.hc||'#4a2a1a').convertSRGBToLinear().multiplyScalar(1.7)}};
@@ -146,6 +148,7 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
   r.level=(work=0)=>{root.updateWorldMatrix(true,true);root.getWorldQuaternion(Q);if(l0){B.propl.parent.getWorldQuaternion(Q2).invert();B.propl.quaternion.copy(Q2.multiply(Q).multiply(l0))}
    if(work&&B.sword&&FILES[name].w==='spy'){B.sword.parent.getWorldQuaternion(Q2);ahead.setFromUnitVectors(up,fw).premultiply(Q);B.sword.quaternion.slerp(Q2.invert().multiply(ahead),work)}};
   const go=mx.update;mx.update=dt=>{const o=go(dt);r.level();return o}}
+ r.near=on=>{if(r.nr===on)return;r.nr=on;root.traverse(o=>{if(o.isMesh){if(o.userData.cs===undefined)o.userData.cs=o.castShadow;o.castShadow=on&&o.userData.cs}})};
  r.setLook(L);return r}
 window.nkReal={init(t,g){T=t;get=g;return this},FILES,has:n=>!!FILES[n],rig,load};
 })();
