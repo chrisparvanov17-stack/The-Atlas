@@ -49,7 +49,7 @@ function fight(m){const L=X.view().L,list=X.shuffle(open().slice(0,MAX));if(!lis
    X.save()},
   hit:()=>untie(m,last),
   onQuit(){cur=null;L.kn=null;setTimeout(()=>{if(X.live(L)){spawn(L);X.goal()}},9000)},
-  end(score,asked,won){cur=null;const tok=good*12+back.length*6;if(tok)X.gain(score*4,tok);X.heal();gone(L,m,won?2300:600);
+  end(score,asked,won){cur=null;const tok=good*12+back.length*6;if(tok)X.gain(score*4,tok);X.heal();gone(L,m,won?2300:600);if(won&&m.lbB)setTimeout(()=>{m.lbB.visible=false},0);
    if(!won)setTimeout(()=>{if(X.live(L))spawn(L)},20000);
    const later=back.length?`${pl(back.length,'въпрос ще се върне','въпроса ще се върнат')} друг ден, за да ${back.length===1?'го':'ги'} запомниш за дълго.`:'';
    const show=back.concat(list.filter(x=>again.has(x.k)&&!back.some(q=>key(q)===x.k)).map(x=>x.q)),pre=show.length?`<div class="knB"><b>За следващия път:</b>${show.map(q=>`<p>${X.fr(q.q)}<br><strong>${X.fr(q.a[q.c])}</strong></p>`).join('')}</div>`:'';
