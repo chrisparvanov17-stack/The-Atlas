@@ -132,10 +132,12 @@ const TAU=Math.PI*2,QUIRK={
  cr_mush:(n,g,u,e)=>{n.cap.rotation.x+=Math.sin(u*TAU)*.2;g.rotation.z=Math.sin(u*TAU*2)*.1},
  cr_spider:(n,g,u,e)=>{for(const s of[-1,1])n['g'+s+0].rotation.z+=s*e*(.45+Math.sin(u*40+s)*.12);g.rotation.x=-e*.12},
  cr_wisp:(n,g,u,e)=>{g.rotation.y=u*u*(3-2*u)*TAU;n.lt.position.y+=e*.55},
+ cr_tangle:(n,g,u,e)=>{n.hd.rotation.z+=e*.5;n.hd.rotation.y+=Math.sin(u*TAU)*.5;n.a1.rotation.x-=e*.9;n.h1.rotation.x-=e*.5},
  cr_crab:(n,g,u,e)=>{for(const d of[-1,1]){n['p'+d].rotation.x-=Math.abs(Math.sin(u*TAU*1.5+d))*.6;n['c'+d].rotation.z+=d*e*.5}g.position.x=Math.sin(u*TAU)*.25},
  cr_dragon:(n,g,u,e)=>{n.nk.rotation.x-=e*.35;n.jw.rotation.x+=e*.55;for(const s of[-1,1])n['w'+s].rotation.z+=s*e*.35}};
 /* the attack: gather, then throw the whole body into it */
 const HITS={
+ cr_tangle:(n,a,h)=>{for(const s of[-1,1]){n['a'+s].rotation.x=-2.3*a-1.1*h;n['a'+s].rotation.z=s*(.5*a-.25*h);n['h'+s].rotation.x=-.5*a}n.hd.rotation.x+=-a*.4+h*.4},
  cr_golem:(n,a,h)=>{for(const s of[-1,1]){n['a'+s].rotation.x=-2.5*a+h*.9;n['a'+s].rotation.z=-s*.3*a}},cr_crab:(n,a,h)=>{for(const d of[-1,1]){n['c'+d].rotation.y=-d*a*.5;n['p'+d].rotation.x=-.9*a}},
  cr_spider:(n,a,h)=>{for(const s of[-1,1])for(const i of[0,1])n['g'+s+i].rotation.z+=s*a*.9},cr_dragon:(n,a,h)=>{n.nk.rotation.x-=a*.5-h*.5;n.jw.rotation.x+=.75*Math.max(a,h);for(const s of[-1,1])n['w'+s].rotation.z+=s*a*.7},
  cr_bat:(n,a,h)=>{for(const s of[-1,1])n['w'+s].rotation.z=s*(a*1.1-h*.5)},cr_mush:(n,a,h)=>{n.cap.rotation.x+=-a*.2+h*.3},cr_wisp:(n,a,h)=>{for(const s of[-1,1])n['h'+s].position.y+=a*.6;n.ck.scale.multiplyScalar(1+a*.12)}};

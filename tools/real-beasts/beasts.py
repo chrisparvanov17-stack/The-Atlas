@@ -322,6 +322,74 @@ def treant():
     f.add(tube([(-.06,-.60,.18),(-.16,-.78,.30),(-.14,-.98,.32)],[.05,.04,.005]),k=.03)
     f.rough(lambda P:bark(P,.026));f.paint=oldwood((),(0,0,0),.7,7)
     return[l,u,h,j,a,f]
+# ---------- the tangler: a bent shape wound from old cord; every knot on it is a question that waits (nikol-knots.js) ----------
+def cord(pts,r,tw=1.5,n=0,ph=0.):
+    """a rope laid of three strands; r = thickness at even steps"""
+    e=np.array(pts,float);m=n or int(np.clip(np.linalg.norm(np.diff(e,axis=0),axis=1).sum()/(1.5*max(r)),12,60));C=spline(pts,m) if len(pts)>2 else np.linspace(pts[0],pts[1],m).astype(np.float32);D=np.gradient(C,axis=0);D/=np.linalg.norm(D,axis=1)[:,None]+1e-9;R=np.interp(np.linspace(0,1,m),np.linspace(0,1,len(r)),r);S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];o=[]
+    x=np.cross(D,(.13,.21,1.));x/=np.linalg.norm(x,axis=1)[:,None]+1e-9;y=np.cross(D,x)
+    for k in range(3):
+        a=(S/max(r)/tw+ph+k*2*PI/3)[:,None];p=C+(np.cos(a)*x+np.sin(a)*y)*R[:,None]*.56;f=tube([tuple(q)for q in p],[v*.56 for v in r],n=m);o.append(f)
+    def f(P):
+        d=o[0](P)
+        for g in o[1:]:d=np.minimum(d,g(P))
+        return d
+    f.b=(np.min([g.b[0]for g in o],0),np.max([g.b[1]for g in o],0));return f
+def wound(n,line,rad,out,seed,r,tw=1.1,span=(0,1),k=8):
+    """cords wound round a limb"""
+    g=np.random.default_rng(seed);C=spline(line,24);D=np.gradient(C,axis=0);D/=np.linalg.norm(D,axis=1)[:,None];o=[]
+    for i in range(n):
+        a0=i/n*2*PI+g.uniform(-.25,.25);w=tw*g.uniform(.5,1.3)*(1 if i%2 else -1);p=[];q0,q1=span[0]+g.uniform(0,.1),span[1]-g.uniform(0,.12);ou=out*g.uniform(.96,1.08)
+        for t in np.linspace(q0,q1,k):
+            j=min(23,int(t*23.99));u=D[j];x=np.cross(u,(0,.1,1));x/=np.linalg.norm(x);y=np.cross(u,x);R=np.interp(t,np.linspace(0,1,len(rad)),rad)*ou;a=a0+w*t*2*PI;p.append(tuple(C[j]+R*(math.cos(a)*x+math.sin(a)*y)))
+        q=r*g.uniform(.75,1.3);o.append(cord(p,[q*.9,q,q,q*.6],ph=i))
+    return o
+def fibre(c,seed=0,warm=.0):
+    P=c.P;c.base('#25211e','#4e4539',5,4,seed);c.R[:]=.94;c.to('#75674f',st(noise(P*np.array([1,.5,1],np.float32),9,3,seed+2),.52,.8)*.5);c.wear('#b59f7c','#070504',.75,1.);c.M[:]=.12
+    c.to('#16110e',st(-P[:,1],-.75,-.1)*.6)
+def tangle():
+    g=np.random.default_rng(21)
+    # ---- the body: a hollow ribcage of cord above a trailing skirt of loose ends, no legs
+    b=Part('body',res=.010,tris=5600);L=[(0,.62,-.02),(0,.98,-.10),(0,1.34,-.17),(.01,1.66,-.10),(0,1.84,.06)];Rd=[.27,.24,.31,.36,.17];b.add(tube(L,[v*.72 for v in Rd]),k=0)
+    for f in wound(24,L,Rd,1.,5,.044,.55,k=9):b.add(f,k=.012)
+    b.add(tube([(-.52,1.66,-.10),(-.24,1.79,-.10),(0,1.80,-.06),(.24,1.79,-.10),(.52,1.66,-.10)],[.12,.15,.17,.15,.12]),k=.05)
+    for f in wound(9,[(-.54,1.64,-.10),(-.24,1.79,-.10),(0,1.80,-.06),(.24,1.79,-.10),(.54,1.64,-.10)],[.13,.16,.18,.16,.13],1.,6,.042,.8,k=9):b.add(f,k=.012)
+    hole=ell((0,1.40,.16),(.17,.25,.24));b.cut(hole,.03)
+    for s in(-1,1):
+        for i in range(4):y=1.22+i*.115;b.add(cord([(s*.29,y+.05,-.05),(s*.31,y+.07,.10),(s*.20,y+.03,.24),(s*.03,y-.03+.02*(i%2),.27)],[.034,.036,.03,.018],ph=i),k=.01)
+    for i in range(26):                                                   # the skirt: cords that hang, drag and curl on the ground
+        a=i/26*2*PI+g.uniform(-.1,.1);R=g.uniform(.42,.78);l=g.uniform(.0,.26);w=g.uniform(-.35,.35);y0=g.uniform(.62,.95)
+        p=[(math.sin(a)*.22,y0,math.cos(a)*.2-.04),(math.sin(a+w*.3)*.33,.55,math.cos(a+w*.3)*.31),(math.sin(a+w*.6)*(.3+R*.25),.27+l*.4,math.cos(a+w*.6)*(.3+R*.25)),(math.sin(a+w)*R,.05+l,math.cos(a+w)*R),(math.sin(a+w*1.5)*(R+.16),.035+l*.8,math.cos(a+w*1.5)*(R+.16))]
+        q=g.uniform(.03,.05);b.add(cord(p,[q,q,q*.9,q*.65,q*.2],ph=i),k=.012)
+    for i in range(9):                                                    # frayed ends off the back and the shoulders
+        x=g.uniform(-.5,.5);z=-.24+abs(x)*.2;b.add(cord([(x,1.72,z),(x*1.05,1.62,z-.13),(x*1.1,1.25+g.uniform(-.1,.1),z-.12),(x*1.12,.85+g.uniform(-.2,.2),z-.2)],[.03,.026,.02,.004],ph=i),k=.01)
+    b.rough(lambda P:.010*(noise(P*np.array([1,.5,1],np.float32),26,2)-.5)+.012*(noise(P,7,2)-.5))
+    def pb(c):fibre(c,1);c.to('#030202',st(-(hole(c.P)),-.01,.05)*.95,1.)
+    b.paint=pb
+    # ---- the head: a drooping hood of cord, an empty face inside
+    h=Part('hd',res=.0085,tris=3200);h.add(ell((0,.20,.02),(.20,.27,.23),rot(.25)),k=0);h.add(tube([(0,-.10,-.06),(0,.08,-.03)],[.12,.15]),k=.05)
+    for i in range(13):                                                   # cords from the crown down over the sides
+        a=-2.5+i*(5.0/12)+g.uniform(-.05,.05);x=math.sin(a);z=math.cos(a);f=.10 if abs(a)<.55 else 0
+        if abs(a)<.75:p=[(x*.05,.50,-.10),(x*.13,.485,.10),(x*.22,.41,.245),(x*.32,.335+.02*(i%2),.29-abs(x)*.12)]
+        else:p=[(x*.05,.50,-.10),(x*.16,.44,z*.14-.02),(x*.245,.22,z*.24+.02),(x*.22,-.02,z*.22+.03),(x*.27,-.22-g.uniform(0,.22),z*.26+.05)]
+        h.add(cord(p,[.03,.04,.042,.034,.008] if len(p)==5 else [.03,.04,.04,.028],ph=i),k=.012)
+    face=ell((0,.17,.22),(.125,.165,.17),rot(.12));h.cut(face,.02)
+    for x,l_ in[(-.07,.2),(.02,.27),(.085,.16)]:h.add(cord([(x,.33,.235),(x*1.1,.18,.262),(x*.8,.18-l_,.225)],[.012,.012,.004]),k=.006)        # threads across the face
+    h.add(cord([(0,.50,-.10),(.04,.60,-.20),(-.02,.56,-.34),(.05,.40,-.42),(.0,.22,-.44)],[.045,.045,.035,.026,.006]),k=.02)
+    h.rough(lambda P:.008*(noise(P*np.array([1,.5,1],np.float32),30,2)-.5));h.paint=lambda c:(fibre(c,3),c.to('#020101',st(-(face(c.P)),-.012,.03),1.))
+    # ---- an arm down to the wrist, and a hand of long cord fingers
+    a=Part('a',res=.0095,tris=1700);AL=[(-.03,.03,0),(.12,-.04,.02),(.22,-.30,.02),(.25,-.62,.12)];a.add(tube(AL,[.085,.08,.06,.05]),k=0)
+    for f in wound(7,AL,[.105,.10,.078,.062],1.,8,.034,.9):a.add(f,k=.01)
+    for i in range(6):x=.06+i*.03;l_=g.uniform(.25,.5);a.add(cord([(x,-.06,.0),(x+.03,-.14-l_*.3,-.05),(x+.01,-.12-l_,-.04)],[.02,.018,.003],ph=i),k=.008)
+    a.rough(lambda P:.008*(noise(P,28,2)-.5));a.paint=lambda c:fibre(c,5)
+    f=Part('h',res=.0075,tris=1500);f.add(tube([(0,.05,0),(.01,-.10,.03)],[.052,.075]),k=0)
+    for q in wound(5,[(0,.06,0),(.0,-.02,.01),(.01,-.13,.035)],[.055,.07,.075],1.,9,.026,1.):f.add(q,k=.01)
+    for i in range(5):x=(i-2)*.034;l_=[.36,.5,.56,.48,.3][i];f.add(cord([(x,-.10,.03),(x*1.7,-.12-l_*.35,.10),(x*2.1,-.12-l_*.7,.10),(x*1.8,-.12-l_,.02)],[.027,.024,.019,.004],ph=i),k=.008)
+    f.rough(lambda P:.007*(noise(P,30,2)-.5));f.paint=lambda c:fibre(c,7)
+    # ---- one knot: cord turned over itself, something warm caught inside
+    k=Part('k',res=.0055,tris=950);t=np.linspace(0,2*PI,30);K=np.stack([np.sin(t)+2*np.sin(2*t),np.cos(t)-2*np.cos(2*t),-1.25*np.sin(3*t)],1)*.046;k.add(cord([tuple(q)for q in K],[.036,.036],n=66),k=0);t=t+.5;K=np.stack([-1.2*np.sin(3*t),np.sin(t)+2*np.sin(2*t),np.cos(t)-2*np.cos(2*t)],1)*.040;k.add(cord([tuple(q)for q in K],[.028,.028],n=66),k=.004);t=t+.4;K=np.stack([np.cos(t)-2*np.cos(2*t),-1.2*np.sin(3*t),np.sin(t)+2*np.sin(2*t)],1)*.043;k.add(cord([tuple(q)for q in K],[.027,.027],n=66),k=.004);k.add(ell((0,0,0),(.084,.084,.084)),k=.004)
+    k.add(cord([(.05,-.09,.05),(.10,-.20,.08),(.07,-.32,.06)],[.024,.02,.004]),cord([(-.06,-.08,.05),(-.08,-.19,.09),(-.12,-.26,.07)],[.022,.018,.004]),k=.008);k.rough(lambda P:.005*(noise(P,34,2)-.5))
+    def pk(c):fibre(c,9);r=np.linalg.norm(c.P,axis=1);q=st(.108-r,0,.03);c.to('#ff9a3c',q);c.glow(q*(.6+.4*noise(c.P,14,2)))
+    k.paint=pk;return[b,h,a,f,k]
 # ---------- the boss of the lighthouse land: what the sea made of a lost ship ----------
 def hull(c,r,h,ya,yb,gap,seed,th=.02,lap=.028,back=9.):
     """planks nailed over each other round a body, broken off at the front; gap = how far open each row is"""
