@@ -240,5 +240,5 @@ const scene={own:1,air:1,place:'Нощта на фенерите',get beats(){re
  light(e,b,P){P.grey=null},/* the colours leave through room.sat */
  tune(){const id=BEATS[e0()?.i]?.id,i=I(id);return i<0?'still':i<2?'still':i<I('out')?'lantern':i<I('rise')?'still':i<I('hop')?'dread':i<I('hit')?'chase':i<I('stand')?'dread':i<I('give')?'stand':i<I('jump')?'dread':i<I('hurt')?'grey':i<I('one')?'lost':'lantern'}};
 const e0=()=>H?.cur();
-window.nkFall={init(t,x,h){T=t;X=x;H=h;B=window.nkBeasts;return scene},small,dress,undress,cloth,shade,_way:way,_i:I,ROCKS};
+window.nkFall={init(t,x,h){T=t;X=x;H=h;B=window.nkBeasts;return scene},small,dress,undress,cloth,shade,_way:way,_i:I,ROCKS,/* the last battle comes back to this place */kit:{sky,mist,build:(g,q)=>{K=window.nkRock;build(g,q)},town,dust,ringO,END,MOON}};
 })();
