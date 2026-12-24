@@ -72,5 +72,5 @@ const M={bel:{f:library,bk:17,flat:24,solid:[[-14.5,0,5.6],[14.5,0,5.6],[-23,-1,
  math:{f:pyramid,bk:50,flat:46,solid:[[0,0,34],[0,36,5.4],[0,41,5]],look:[38,-12,1.5,20,-6,3,9,40]},
  hist:{f:temple,bk:34,flat:46,solid:[[0,0,17],[-14,0,12],[14,0,12],[-33,14,9],[33,14,9]],look:[36,-10,1.4,22,-5,2.6,10,30]},
  eng:{f:clock,bk:22,flat:28,solid:[[0,0,8.4],[-13,-1,7],[13,-1,7],[-20,-1,6],[20,-1,6]],look:[30,-8,1.4,20,-4,2.4,8,38]}};
-window.nkMarks={init(t,v,x){T=t;V=v||'';NL=x.NL;return this},load:ld=>ld.id==='hist'?load():true,of:ld=>M[ld?.id]||null,make:ld=>once('mk'+ld.id+(GI.giant?1:0),()=>M[ld.id].f()).clone(true)};
+window.nkMarks={init(t,v,x){T=t;V=v||'';NL=x.NL;return this},giant:()=>GI.giant||null,load:ld=>ld.id==='hist'||ld.id==='d_hist'?load():true,of:ld=>M[ld?.id]||null,make:ld=>once('mk'+ld.id+(GI.giant?1:0),()=>M[ld.id].f()).clone(true)};
 })();

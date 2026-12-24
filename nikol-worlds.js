@@ -60,7 +60,7 @@ const AIR={
  hist:{nt:0,gl:.2,sun:[-.42,.2,-.88],sc:'#ffc070',si:3,hc:'#9a9aa8',hg:'#4a3a22',hi:.6,sky:['#4f6f92','#f3cf92'],fog:'#d0a86c',fn:30,ff:430,ex:1,sat:.9,cl:.3},
  /* English: night and rain */
  eng:{nt:.4,sun:[.35,.5,-.6],sc:'#8fb0d8',si:1,hc:'#5f7ea4',hg:'#222c32',hi:.95,sky:['#070d18','#25384c'],fog:'#22313f',fn:8,ff:180,ex:1.25,sat:.9,cl:.6}};
-const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);
+const air=ld=>ld.cave?(window.nkDeep?.on(ld)?window.nkDeep.air(ld):null):window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);
 
 /* ---------- building parts ---------- */
 const mt=(c,k='plaster',o)=>NS.gmat(c,k,o),gold='#d8a83c';
