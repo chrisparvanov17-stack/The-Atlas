@@ -138,7 +138,9 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
   /* the sword points down while nothing happens and comes up for a fight */
   if(B.sword){const h=HOLD[FILES[name].w],v=h?(h[r.name]??(['idle','walk','talk','look','yes','use','sit',''].includes(r.name)?h.def:0)):TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
   if(fire){if(r.name==='die'){s.fire=(s.fire||0)+dt;if(s.fire>.45){fire.b.value=Math.min(1.2,(s.fire-.45)/1.05);(r.em=r.em||window.nkFiends.embers(r.o,'#ffb060',1.5,.5))(s.fire-.45);if(!s.sh){s.sh=1;root.traverse(o=>{if(o.material?.name==='Glow')o.visible=false;if(s.fire>.8)o.castShadow=false});if(s.fire<=.8)s.sh=0}}}else s.fire=0}
-  flow?.(dt);return out};
+  flow?.(dt);if(r.onStep&&FT)feet();return out};
+ /* a foot lands just after it has reached furthest forward, once in every stride: the sound of the step comes from here */
+ const FT=B.foot_l&&B.foot_r?[B.foot_l,B.foot_r].map(b=>({b,z:0,top:-9,up:false})):null,feet=()=>{const go=r.name==='walk'||r.name==='run',e=root.matrixWorld.elements,k=1/(e[8]*e[8]+e[9]*e[9]+e[10]*e[10]);for(const f of FT){const q=f.b.matrixWorld.elements,z=((q[12]-e[12])*e[8]+(q[13]-e[13])*e[9]+(q[14]-e[14])*e[10])*k;if(z<f.z-.0005&&f.up&&z<f.top-.02){f.up=false;if(go&&f.top>.08)r.onStep(r.name==='run')}if(!f.up&&z>f.low+.12){f.up=true;f.top=z}f.top=f.up?Math.max(f.top,z):f.top;f.low=f.up?z:Math.min(f.low??z,z);f.z=z}};
  /* what the left hand carries hangs straight, whatever the arm does; a spyglass points where its owner looks */
  if(B.propl||FILES[name].w==='spy'){root.updateMatrixWorld(true);const inv=root.getWorldQuaternion(new T.Quaternion()).invert(),l0=B.propl&&inv.clone().multiply(B.propl.getWorldQuaternion(new T.Quaternion())),ahead=new T.Quaternion(),up=new T.Vector3(0,1,0),fw=new T.Vector3(.05,.10,1).normalize();
   r.level=(work=0)=>{root.updateWorldMatrix(true,true);root.getWorldQuaternion(Q);if(l0){B.propl.parent.getWorldQuaternion(Q2).invert();B.propl.quaternion.copy(Q2.multiply(Q).multiply(l0))}
