@@ -189,6 +189,7 @@ function poses(e,dt){const b=BEATS[Math.max(0,e.i)],id=b.id,i=Math.max(0,e.i),u=
  for(const x of e.dressed||[]){x.c.U.t.value=t;x.c.U.w.value=ease(x.c.U.w.value,air?1.5:on('push','loom','jump')?1.1:.35,2);x.c.U.b.value=ease(x.c.U.b.value,x.r===e.G.me&&air?.55:0,3)}
  /* Боян comes last, out of the dark of the gate */
  e.bo.o.visible=i>=I('old')&&i<I('name');if(e.bo.o.visible){const k=id==='old'?seg(u,0,1.2):1;e.bo.o.position.set(e.op.x,0,e.op.z+(1-k)*1.2);e.bo.o.rotation.y=H.turn(Math.PI,Math.atan2(-2.3-e.op.x,END+4.3-e.op.z),.9);const w=k<1?'walk':'idle';if(e.ba!==w){e.ba=w;X.play(e.bo,w,{fade:.3})}e.bo.mx.update(dt)}
+ my.hot=i>=I('hurt')?1:0;
  /* the lantern with your name: it falls, stands on the tower, flies, and comes back into your hands for the last stand */
  const n=my.n;mo.visible=true;mo.scale.setScalar(i>=I('hurt')?.6:.82);mo.rotation.set(0,Math.PI,0);
  if(fall){mo.position.set(1.5+Math.sin(u*.9)*.4,9-u*2.2,22+u*.4);mo.rotation.set(Math.sin(u*1.1)*.22,.35+Math.sin(u*.7)*.25,Math.sin(u*.9)*.28);const k=mix(n,1,seg(u,2,6.2));my.show(k);my.lit=mix(1,.42,seg(u,2,6.2))*(u>7.2?.6+.4*Math.sin(u*40):1);const l=Math.ceil(k);if(l!==e.lv){if(e.lv!=null)snd('puff');e.lv=l}}
@@ -199,7 +200,7 @@ function poses(e,dt){const b=BEATS[Math.max(0,e.i)],id=b.id,i=Math.max(0,e.i),u=
   else if(i<=I('last')){mo.position.set(-2.1,1.5+Math.sin(t*1.5)*.05,END+4.3);const k=id==='lose'?mix(n,1+(n-1)*.35,seg(u,2.2,7.2)):id==='last'?mix(1+(n-1)*.35,1,seg(u,2.6,5.4)):n;my.show(k);my.lit=mix(.3,.85,k/n);const l=Math.ceil(k);if(l!==e.lv){if(e.lv!=null&&l<e.lv)snd('puff');e.lv=l}}
   else{const k=id==='hurt'?seg(u,.2,1.4):1;mo.position.set(-2.1,1.5,END+4.3).lerp(e.lp,k);mo.rotation.set(.1*k,Math.PI*(1-k)+.5*k,-.2*k);my.show(1);my.lit=.6+.14*Math.sin(t*2.2)}}
  else mo.visible=false;
- my.tick(t);mo.children[0].material.color.multiplyScalar(end?.32:.5);if(i>=I('hurt')){const f=my.lit;mo.children[0].material.emissive.setRGB(1.9*f,.60*f,.07*f)}e.ml.position.copy(mo.position).y+=.45;const lp=on('stand')?1+2.6*cl(e.hk||0):on('push','yes')?mix(2.6,1.7,seg(u,1,4)):id==='give'?1.6:1;e.ml.intensity=mo.visible?my.lit*(i>=I('small')?2.3:1.25)*lp:0;e.ml.distance=16+lp*7;
+ my.tick(t);my.paper.color.multiplyScalar(end?.32:.5);if(i>=I('hurt')){/* the paper is dark, only one letter still burns */const f=my.lit;my.paper.color.setRGB(.11,.085,.075);my.paper.emissive.setRGB(.20*f,.055*f,.012*f);mo.children[1].material.color.setScalar(1.1+f*.9)}e.ml.position.copy(mo.position).y+=.45;const lp=on('stand')?1+2.6*cl(e.hk||0):on('push','yes')?mix(2.6,1.7,seg(u,1,4)):id==='give'?1.6:1;e.ml.intensity=mo.visible?my.lit*(i>=I('small')?2.3:1.25)*lp:0;e.ml.distance=16+lp*7;
  e.warm.position.copy(mo.position);e.warm.position.y+=2;e.warm.intensity=on('stand','push','yes')?(lp-1)*.7:0;
  /* the light that pushes it away */
  e.ringO.visible=id==='push'&&u<2.6;if(e.ringO.visible){e.ringO.position.copy(mo.position);e.ringO.scale.setScalar(1+u*u*7+u*5);e.ringO.material.uniforms.o.value=1.2*(1-seg(u,.6,2.6))}
