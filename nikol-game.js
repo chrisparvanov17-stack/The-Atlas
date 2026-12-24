@@ -1115,7 +1115,7 @@ function talkNpc(n){const L=G.L;if(['shop','forge','arena'].includes(n.act)){con
  talk(n.ico,n.nm,n.lines)}
 /* the story: the grey evening (nikol-story.js) plays once, then Боян explains; again=1 is for watching it once more */
 function story(then,again,n=0){const g0=G;if(!g0)return;if(!SY||g0.L?.id!=='hub'||(ST().g2.st&&!again))return then();if(g0.busy){if(n<40)setTimeout(()=>{if(G===g0)story(then,again,n+1)},800);return}
- SY.open(()=>{const g=ST().g2;if(!g.st){g.st=1;save()}if(G===g0)setTimeout(()=>{if(G===g0&&!G.busy)then()},350)})}
+ SY.open(()=>{const g=ST().g2;if(!g.st||!g.lamp){g.st=1;/* the empty lantern from the scene lies in the book */g.lamp=1;save()}if(G===g0)setTimeout(()=>{if(G===g0&&!G.busy)then()},350)})}
 function storyTalk(done=()=>goal(true)){const s=ST(),all=LANDS.filter(l=>l.sub&&!l.cave&&landLes(l).length).every(l=>s.g2.saved?.[l.id]);
  if(all)return talk('🛡️','Майстор Боян',['Кристалите светят, а тя пак дойде. Значи търси нещо друго.','Знаеш всички уроци. Сега ще разберем защо тя ги взимаше.'],done);
  talk('🛡️','Майстор Боян',['Ти помниш? Значи не всичко е изгубено!','Това беше Забравата. Тя отнася всичко, което хората знаят.','Но знанието се връща, когато някой го научи отново. Виждаш ли златния лъч?'],done,[['А Искрица?',()=>talk('🛡️','Майстор Боян',['Тя не е спряла да те обича. Само не помни кого.','Докато си спомни, ти ще помниш и за двама ви.'],done)]])}

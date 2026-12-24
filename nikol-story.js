@@ -45,6 +45,14 @@ function lanterns(at,far,H){const p=[[.2,0],[.27,.02],[.36,.34],[.4,.62],[.34,.8
  const pt=new T.Points(pg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{h:{value:600}},vertexShader:'attribute float al;uniform float h;varying float a;void main(){vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(260.,3.6*h/max(1.,-q.z));a=al;}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;float k=max(0.,1.-d);gl_FragColor=vec4(vec3(1.,.5,.16)*k*k*k*a*.62,1.);}'}));pt.frustumCulled=false;
  const o=new T.Group();o.add(m,pt);const D=new T.Object3D(),c=new T.Color();
  return {o,L,pt,eye:null,tick(dt,t,wind){const E=this.eye;for(let i=0;i<N;i++){const l=L[i],on=t<l.off,k=on?1:0;l.b+=(k-l.b)*Math.min(1,dt*7);if(!on&&!l.done){l.done=1;if(i%4===0)snd('puff')}l.fall+=((on?0:1)-l.fall)*dt*.9;l.y+=(l.v*wind*(1-l.fall)-2.6*l.fall)*dt;if(l.y<.2)l.y=.2;const w=Math.sin(t*.5+l.q)*.9*wind,x=l.x+w,z=l.z+Math.cos(t*.4+l.q)*.7*wind,y=l.g+l.y,f=1+.09*Math.sin(t*7+l.q*5)*k;D.position.set(x,y,z);D.rotation.set(Math.sin(t*.8+l.q)*.09+l.fall*.3,l.q,Math.cos(t*.7+l.q)*.09);const near=E?cl((Math.hypot(x-E.x,y-E.y,z-E.z)-3.5)/2.5):1;D.scale.setScalar(Math.max(.001,l.s*near*(1-.35*l.fall)));D.updateMatrix();m.setMatrixAt(i,D.matrix);m.setColorAt(i,c.setScalar(.13+l.b*f*.87));P[i*3]=x;P[i*3+1]=y+.4*l.s;P[i*3+2]=z;A[i]=l.b*f*near}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;pg.attributes.position.needsUpdate=pg.attributes.al.needsUpdate=true}}}
+/* your own lantern: Искрица wrote your name on it, and later the letters go out one by one. show(k) = how many letters are left */
+function mine(name){const g=new T.Group(),q=[[.2,0],[.27,.02],[.36,.34],[.4,.62],[.34,.86],[.16,.93],[0,.93]].map(a=>new T.Vector2(a[0],a[1])),pc=document.createElement('canvas'),px=(pc.width=8,pc.height=128,pc.getContext('2d')),c=document.createElement('canvas');c.width=512;c.height=176;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;
+ /* thin paper on bamboo rings, brighter near the flame */
+ const pg=px.createLinearGradient(0,0,0,128);pg.addColorStop(0,'#b98a55');pg.addColorStop(.45,'#f0d9ae');pg.addColorStop(1,'#fff3d2');px.fillStyle=pg;px.fillRect(0,0,8,128);px.fillStyle='rgba(120,80,40,.16)';for(let i=1;i<7;i++)px.fillRect(0,i*19,8,1);const pt=new T.CanvasTexture(pc);pt.encoding=T.sRGBEncoding;const paper=own({map:pt,roughness:.95,side:T.DoubleSide,emissive:new T.Color(0,0,0),emissiveMap:pt});
+ const ink=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),geo=new T.CylinderGeometry(.402,.392,.3,20,1,true,-1.15,2.3);g.add(new T.Mesh(new T.LatheGeometry(q,14),paper));for(const a of[0,Math.PI]){const m=new T.Mesh(geo,ink);m.position.y=.52;m.rotation.y=a;m.renderOrder=2;g.add(m)}
+ const fl=X.glow('#ffb45a',2.6);fl.position.y=.45;g.add(fl);const L=[...name];let z=150;x.textBaseline='middle';const font=()=>{x.font=`700 ${z}px Philosopher,Georgia,serif`};font();while(x.measureText(name).width>350&&z>40){z-=6;font()}let was=-1;
+ return {o:g,n:L.length,lit:0,show(k){const v=Math.round(k*12);if(v===was)return;was=v;x.clearRect(0,0,512,176);font();let w=(512-x.measureText(name).width)/2;L.forEach((l,i)=>{const a=cl(k-i);const lw=x.measureText(l).width;if(a>0){x.save();x.globalAlpha=a;x.fillStyle='#3a1606';x.translate(w+lw/2,88+(rnd(i,3)-.5)*20);x.rotate((rnd(i,5)-.5)*(i===1?.5:.22));x.textAlign='center';x.fillText(l,0,0);x.restore()}w+=lw});t.needsUpdate=true},
+  tick(t){const f=this.lit*(1+.05*Math.sin(t*8)+.03*Math.sin(t*17)),k=1-this.lit*.6;paper.color.setRGB(k,k,k);paper.emissive.setRGB(1.5*f,.72*f,.24*f);fl.material.opacity=f*.34}}}
 function moonTex(){const s=512,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),m=s/2;let g=x.createRadialGradient(m-40,m-50,30,m,m,m);g.addColorStop(0,'#fffdf2');g.addColorStop(.7,'#fbeecb');g.addColorStop(1,'#e9cf9c');x.fillStyle=g;x.beginPath();x.arc(m,m,m-3,0,7);x.fill();x.save();x.clip();for(let i=0;i<46;i++){const a=rnd(i,1)*7,r=Math.sqrt(rnd(i,2))*m*.92,q=(i<9?46:14)*(.5+rnd(i,3)),px=m+Math.cos(a)*r,py=m+Math.sin(a)*r;g=x.createRadialGradient(px,py,0,px,py,q);g.addColorStop(0,`rgba(176,148,110,${i<9?.3:.2})`);g.addColorStop(.75,'rgba(176,148,110,.12)');g.addColorStop(1,'rgba(176,148,110,0)');x.fillStyle=g;x.fillRect(px-q,py-q,q*2,q*2)}x.restore();const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
 function moon(){const o=new T.Group(),d=new T.Mesh(new T.CircleGeometry(27,64),new T.MeshBasicMaterial({map:moonTex(),transparent:true,fog:false,depthWrite:false,color:new T.Color(1.35,1.3,1.18)})),h=X.glow('#ffe2a0',150);h.material.opacity=.36;h.material.fog=false;h.position.z=-1;h.renderOrder=-2;d.renderOrder=-1;o.add(h,d);return o}
 /* the colours she takes: small lights that leave the houses and disappear under the cloak */
@@ -67,6 +75,7 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 #nkG .stT small{display:block;margin-bottom:4px;font:800 clamp(14px,1.7vw,17px)/1.2 system-ui;color:var(--c,#ffcf7a);letter-spacing:.02em}#nkG .stT p{margin:0;font:700 clamp(21px,3.1vw,32px)/1.28 Philosopher,Georgia,serif;text-shadow:0 2px 14px #000,0 0 3px #000;text-wrap:balance}#nkG .stT.z p{font-style:italic;color:#dfe4f4;letter-spacing:.03em}#nkG .stT p i{font-style:inherit;opacity:0}
 #nkG .stA{position:absolute;left:50%;bottom:calc(9% + 20px);transform:translateX(-50%);display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(760px,calc(100% - 32px))}
 #nkG .stA button{min-height:54px;padding:12px 24px;border-radius:27px;border:2px solid #ffd98a;background:#2a1a10e6;color:#fff2d6;font:700 clamp(17px,2.1vw,21px)/1.2 system-ui;cursor:pointer;box-shadow:0 8px 26px #0009;animation:stP .35s both}#nkG .stA button:nth-child(2){animation-delay:.08s}#nkG .stA button:hover{background:#4a2f1a}
+#nkG .stA .stH{position:relative;overflow:hidden;min-width:260px;touch-action:none;user-select:none;-webkit-user-select:none}#nkG .stH i{position:absolute;inset:0;background:#c8641e;transform:scaleX(0);transform-origin:left}#nkG .stH span{position:relative}
 #nkG .stS{position:absolute;right:16px;top:calc(9% + 12px);min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid #ffffff55;background:#0c0912a6;color:#fff2d6;font:700 15px/1.2 system-ui;cursor:pointer}
 #nkG .stW{position:absolute;left:16px;top:calc(9% + 12px);min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid #ffd98a88;background:#0c0912a6;color:#fff2d6;font:700 15px/1.2 system-ui;cursor:pointer}#nkG .stW[hidden]{display:none}
 #nkG .stB button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
@@ -78,18 +87,25 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
 const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка']};
-function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace(/, \[име\]/,X.name()?', '+X.name():''));e.tx={t,n:0,at:0,who:b.who};el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
+function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace('[име]',you()));e.tx={t,n:0,at:0,who:b.who};if(b.lose)e.tx.keep=t.indexOf(you());el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
  /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
- X.voice(b.t.replace(', [име]',''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
+ X.voice(b.t.replace(/,? ?\[име\]/,''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
 function letters(n){const x=S.tx;x.n=n;const p=S.d.querySelector('.stT p');if(!p)return;p.textContent=x.t.slice(0,n);if(n<x.t.length){const i=document.createElement('i');i.setAttribute('aria-hidden','true');i.textContent=x.t.slice(n);p.append(i)}}
+const you=()=>X.name()||'приятелю';
 const mute=()=>{S.tx=null;S.d.querySelector('.stT').className='stT'};
 function picks(l){const el=document.createElement('div');el.className='stA';l.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();if(!S||!S.pick)return;S.pick=null;S.took=i;el.remove();snd('ok');next()});el.append(b)});S.d.append(el);S.pick=el;setTimeout(()=>el.isConnected&&el.querySelector('button')?.focus({preventScroll:true,focusVisible:false}),60)}
+
+/* a button to hold; quick taps and the keyboard fill it too, and it fills by itself for a player who only watches */
+function holds(t){const el=document.createElement('div'),b=document.createElement('button'),e=S;el.className='stA';b.type='button';b.className='stH';b.innerHTML='<i></i><span></span>';b.lastChild.textContent=t;const off=()=>{e.hd=0};b.addEventListener('pointerdown',q=>{q.stopPropagation();e.hd=1;try{b.setPointerCapture(q.pointerId)}catch(_){}});for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,off);b.addEventListener('click',q=>{q.stopPropagation();e.hk+=.22});el.append(b);e.d.append(el);e.pick=el;e.hk=0;e.hd=0;e.bar=b.firstChild}
 
 /* ---------- the grey evening ---------- */
 const WALK=[[12,-27],[8,-15],[3.5,-6.5],[4.6,1.5],[1.5,8.5]],path=k=>{const f=cl(k)*(WALK.length-1),i=Math.min(WALK.length-2,f|0),u=f-i,a=WALK[Math.max(0,i-1)],b=WALK[i],c=WALK[i+1],d=WALK[Math.min(WALK.length-1,i+2)],q=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u*u+(3*b[j]-a[j]-3*c[j]+d[j])*u*u*u);return [q(0),q(1)]};
 const BEATS=[
- {id:'wide',len:6.2,on:e=>{e.d.querySelector('.stP').classList.add('on')},cam:(e,u)=>{const k=io(cl(u/6.4));e.eye(mix(-30,-8.4,k),mix(17,3.1,k),mix(5,-.2,k));e.look(24,mix(1,7.5,k),0);e.fov=mix(52,46,k)}},
- {id:'hurry',free:1,who:'d',t:'Побързай! Ще изпуснем фенерите!',len:3.6,cam:(e,u)=>{e.eye(5.6-u*.12,1.5,2.7);e.look(-.2,1.25,-.1);e.fov=44}},
+ {id:'wide',len:5.6,on:e=>{e.d.querySelector('.stP').classList.add('on')},cam:(e,u)=>{const k=io(cl(u/6.4));e.eye(mix(-30,-8.4,k),mix(17,3.1,k),mix(5,-.2,k));e.look(24,mix(1,7.5,k),0);e.fov=mix(52,46,k)}},
+ {id:'hurry',free:1,who:'d',t:'Побързай, [име]! Ще изпуснем фенерите!',len:3.6,cam:(e,u)=>{e.eye(5.6-u*.12,1.5,2.7);e.look(-.2,1.25,-.1);e.fov=44}},
+ {id:'gift',free:1,who:'d',t:'Виж, написах го сама! Едната буква малко избяга.',len:5.4,cam:(e,u)=>{e.eye(4.3-u*.09,1.35,.5);e.look(.2,.98,.05);e.fov=38}},
+ {id:'fire',free:1,hold:'🔥 Задръж: пази пламъка',cam:(e,u)=>{e.eye(4,1.45,-.7);e.look(.2,.98,.1);e.fov=37}},
+ {id:'fly',free:1,who:'d',t:'Лети, [име]! Лети до Луната!',len:5.2,on:()=>snd('name'),cam:(e,u)=>{const k=io(cl(u/4.6));e.eye(-5.6,1.9,.5);e.look(mix(.8,16,k),mix(1,6.2,k),mix(0,2.4,k));e.fov=46}},
  {id:'count',free:1,wave:1,who:'d',t:'Сто фенера! Преброих ги всичките. И Луната: сто и един!',len:6.2,cam:(e,u)=>{e.eye(-6.4+u*.16,2.5,.15);e.look(26,8.6,1.2);e.fov=48}},
  {id:'joke',free:1,pick:['Луната не е фенер!','Сто и един!'],cam:(e,u)=>{e.eye(4.3,1.6,1.7);e.look(0,1.35,.02);e.fov=42}},
  {id:'lamp',free:1,wave:1,who:'d',t:'Фенер е! Само че никой не може да го духне.',len:4.6,cam:(e,u)=>{e.eye(3.7,1.75,2.3-u*.05);e.look(-.1,1.5,.85);e.fov=36}},
@@ -98,16 +114,20 @@ const BEATS=[
  {id:'vow',free:1,who:'d',t:'Обещай ми, че ще разберем заедно.',len:3.8,cam:(e,u)=>{e.eye(4,1.6,-.7+u*.05);e.look(0,1.45,.3);e.fov=38}},
  {id:'word',free:1,who:'d',t:'А аз ти обещавам никога да не те забравя, [име]. Драконска дума!',len:6.4,cam:(e,u)=>{e.eye(3.3-u*.07,1.75,-.55);e.look(0,1.62,.62);e.fov=34}},
  {id:'out',len:7,on:e=>{snd('lull');e.wind=0;e.lan.L.forEach((l,i)=>{l.off=e.t+.9+(i/N)*3.9+rnd(i,9)*.6})},cam:(e,u)=>{const k=io(cl(u/6.5));e.eye(mix(-6.6,-5.4,k),mix(2.5,2.7,k),.1);e.look(26,mix(8.6,7.2,k),.8);e.fov=mix(50,44,k)}},
+ {id:'last',len:6.4,cam:(e,u)=>{e.on(e.G.cam.aspect<.8?8+u*.05:9.2+u*.05,7.35,e.G.cam.aspect<.8?3.4:3.7,e.P);e.look(12,7.45-seg(u,4.6,6.4)*2.4,3.1);e.fov=34}},
  {id:'come',len:5.6,on:e=>{snd('wash');e.gr.on=1;e.str.on=1},cam:(e,u)=>{e.at(14.5,.75,-8.5-u*.25);e.to(mix(6,3,cl(u/5)),2.1,mix(-22,-9,cl(u/5)));e.fov=50}},
  {id:'iva',who:'i',t:'Аз... какво продавах?',len:3.4,cam:(e,u)=>{const p=e.iva;e.at(p.x-2.1,2,p.z+3.2);e.to(p.x-.35,1.85,p.z-.3);e.fov=36}},
  {id:'mit',who:'m',t:'Чий е този чук?',len:3.2,cam:(e,u)=>{const p=e.mit;e.at(p.x-3,1.9,p.z+2.2);e.to(p.x-.2,1.8,p.z-.3);e.fov=36}},
  {id:'hush',who:'z',t:'Шшт. Няма страшно. Остави го за утре.',len:5.8,cam:(e,u)=>{const z=e.zp;e.at(z.x+2.7-u*.06,1.75,z.z+4.3);e.to(z.x+.45,2.15,z.z);e.fov=42}},
- {id:'brave',len:5.4,cam:(e,u)=>{e.at(-1+u*.05,1.15,14.6);e.to(-1.35,1.8,9.6);e.fov=52}},
+ {id:'brave',who:'d',t:'Няма да те забравя, [име]!',lose:[2.5,4.7],len:6.6,cam:(e,u)=>{const n=e.G.cam.aspect<.8;e.at(-1+u*.05,1.15,n?18.4:14.6);e.to(-1.35,n?2.1:1.8,9.6);e.fov=52}},
  {id:'turn',len:3.6,cam:(e,u)=>{e.at(6.6,3.1,4.2);e.to(-9,4.6,13);e.fov=44-u}},
  {id:'you',who:'z',t:'Ти още питаш „защо“. Затова не мога да те хвана.',len:6,cam:(e,u)=>{const z=e.zp;e.at(z.x-3.3+u*.14,2.35,z.z+1.5-u*.05);e.to(z.x,2.62,z.z);e.fov=36}},
  {id:'gone',len:3,on:e=>{snd('wash')},cam:(e,u)=>{e.at(-6.2,2.6,14.4);e.to(1.5,1.9,8.5);e.fov=44}},
  {id:'run',len:3.6,cam:(e,u)=>{const p=e.dp;e.at(p.x+2.9,1.35,p.z-3.4);e.to(p.x-1.7,1.5,p.z+1.6);e.fov=48}},
  {id:'who',who:'d',t:'Здравей. Познаваме ли се?',len:5.6,cam:(e,u)=>{const p=e.dp;e.at(p.x+1.55-u*.03,1.85,p.z+4.9-u*.07);e.to(p.x-(e.G.cam.aspect<.8?.25:.4),1.5,p.z+.1);e.fov=30}},
+ {id:'me',pick:['Искрице, аз съм!','Ти ми обеща...'],cam:(e,u)=>{const p=e.dp;e.at(p.x+1.15,1.7,p.z+.75-u*.02);e.to(p.x-.3,1.5,p.z+2.5);e.fov=44}},
+ {id:'sorry',who:'d',t:'Извинявай. Сигурно ме бъркаш с друг дракон.',len:5,cam:(e,u)=>{const p=e.dp;e.at(p.x+1.25,1.75,p.z+4.2-u*.05);e.to(p.x-.2,1.45,p.z);e.fov=28}},
+ {id:'blank',who:'d',t:'Този фенер е празен. Твой ли е?',len:6.4,cam:(e,u)=>{const p=e.lp;e.at(p.x+1.2-u*.03,.6,p.z+2.6-u*.05);e.to(p.x-.45,.8,p.z-.3);e.fov=40}},
  {id:'name',len:6.4,on:e=>{snd('name');e.d.querySelector('.stN').classList.add('on')},cam:null}];
 const idx=id=>BEATS.findIndex(b=>b.id===id),IX={};
 /* ---------- the first light: the first rune, and the colours run back through the village ---------- */
@@ -269,7 +289,7 @@ function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!==((SCE
  def.setup(S).then(()=>{if(!S||S.d!==d)return;S.load=0;requestAnimationFrame(()=>d.classList.add('on'));next()}).catch(e=>{console.error('story',e);if(S?.d===d)end()})}
 /* a tap first finishes the words, then goes on */
 function tap(){const e=S;if(!e||e.load||e.pick||e.u<.45)return;const b=e.B[e.i];if(!b||b.pick)return;if(e.tx&&e.tx.n<e.tx.t.length){letters(e.tx.t.length);return}if(b.who||b.id==='name')next()}
-function next(){const e=S;e.i++;e.u=0;e.pick=null;e.d.querySelector('.stA')?.remove();mute();X.hush();const b=e.B[e.i];if(!b){end();return}e.free=!!b.free;e.d.querySelector('.stW').hidden=!b.wave;b.on?.(e);if(b.t)say(b);if(b.pick)picks(b.pick);e.cut=1}
+function next(){const e=S;e.i++;e.u=0;e.pick=null;e.d.querySelector('.stA')?.remove();mute();X.hush();const b=e.B[e.i];if(!b){end();return}e.free=!!b.free;e.d.querySelector('.stW').hidden=!b.wave;b.on?.(e);if(b.t)say(b);if(b.pick)picks(b.pick);if(b.hold)holds(b.hold);e.cut=1}
 /* what every scene in the village needs: the roof, the camera's helpers, Искрица, and nothing on the screen that belongs to playing */
 function stage(e){const {G,L}=e,g=new T.Group();e.o=g;const me=G.me.o;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};
  /* the roof: the house in the corner of the square, whatever it looks like today */
@@ -290,6 +310,7 @@ function clear(e){const {G,L,o:g}=e,me=G.me.o;
 async function setup(e){stage(e);const {G,L,o:g,R,D,Q}=e;
  const pc=perch();pc.position.copy(R);pc.rotation.y=e.face;g.add(pc);e.pc=pc;
  const mo=moon();e.moon=mo;mo.position.set(R.x+D.x*330+Q.x*8,R.y+100,R.z+D.z*330+Q.z*8);mo.lookAt(R);g.add(mo);e.lan=lanterns(V(0,0,0),D,X.H);g.add(e.lan.o);e.str=stream();g.add(e.str.o);
+ e.my=mine(you());g.add(e.my.o);e.ml=new T.PointLight('#ffb45a',0,7,1.6);g.add(e.ml);e.lp=V(-1.95,X.H(-1.95,11.7),11.7);
  e.warm=new T.PointLight('#ffb066',1.5,15,1.7);e.on(1.6,1.9,-1.4,e.warm.position);g.add(e.warm);e.cold=new T.PointLight('#aebcff',0,13,1.6);g.add(e.cold);
  await drake(e);if(S!==e)return;e.on(0,0,1.05,e.dp);e.dry=e.face;
  e.z=forgetting();e.z.o.scale.setScalar(1.12);e.z.o.visible=false;g.add(e.z.o);e.zp=V(12,0,-27);
@@ -299,22 +320,30 @@ async function setup(e){stage(e);const {G,L,o:g,R,D,Q}=e;
  {const c=own({color:lin('#8b93a0'),roughness:.4,metalness:.7}),w=own({color:lin('#7a5230'),roughness:.9}),k=new T.Group(),a=new T.Mesh(new T.BoxGeometry(.34,.17,.17),c),b=new T.Mesh(new T.CylinderGeometry(.03,.035,.62,8),w);a.position.y=.31;k.add(a,b);e.ham=k}
  clear(e);
  e.src=L.group.children.filter(o=>o.children.length>4&&Math.hypot(o.position.x,o.position.z)>14&&Math.hypot(o.position.x,o.position.z)<34).map(o=>o.position.clone());if(!e.src.length)e.src=[V(18,0,-16)];
- window.nkSky?.hold?.(.645,'clear');G.scene.add(g);X.ride();poses(e,0);e.lan.tick(0,0,1)}
+ window.nkSky?.hold?.(.69,'clear');G.scene.add(g);X.ride();poses(e,0);e.lan.tick(0,0,1)}
 /* the hero is placed here every picture, because the game itself puts them on the ground */
 function hero(e,x,y,z,ry,an){const g=e.G.me,o=g.o;o.visible=true;o.position.set(x,y,z);o.rotation.y=ry;if(an&&e.an!==an){e.an=an;X.play(g,an,{fade:e.an?.2:0})}}
+/* where your lantern is: on the roof, up among the others, the last one that shines, and empty on the ground */
+function mineAt(e,id,i,u,t,dt,I){const m=e.my,o=m.o,up=e.on(12,7.1,3.2,V(0,0,0)),roof=e.on(.68,.02,.02,V(0,0,0));o.visible=true;o.scale.setScalar(.82);o.rotation.set(0,e.face,0);
+ if(i<=I('fire')){o.position.copy(roof);m.show(id==='gift'?u*m.n/1.8:i<I('gift')?0:m.n);const k=id==='fire'?cl(e.hk||0):0;m.lit=k*(.85+.15*Math.sin(t*23))*.9;o.position.y+=k*.05}
+ else if(i<=I('out')){m.show(m.n);m.lit=1;if(id==='fly')e.lk=u;else e.lk=99;const k=io(cl((e.lk-.3)/4.9));o.position.copy(roof).lerp(up,k);o.position.y+=Math.sin(k*Math.PI)*1.2+(k===1?Math.sin(t*.7)*.12:0);o.rotation.y=e.face+Math.sin(t*.5)*.25}
+ else if(id==='last'){m.show(m.n*(1-cl((u-1.1)/2.7)));m.lit=1-seg(u,3.8,4.5);const k=cl((u-4.4)/2);o.position.copy(up);o.position.y+=.12*Math.sin(t*.7)*(1-k)-k*k*5;o.rotation.set(k*.5,e.face+k*1.2,k*.4);const v=Math.ceil(m.n*(1-cl((u-1.1)/2.7)));if(v!==e.lv){if(e.lv!=null)snd('puff');e.lv=v}}
+ else if(i<I('run'))o.visible=false;
+ else{const p=e.lp;m.show(0);m.lit=0;o.position.set(p.x,p.y+.02,p.z);o.rotation.set(.1,.5,-.24)}m.tick(t);e.ml.position.copy(o.position).y+=.5;e.ml.intensity=o.visible?m.lit*1.3:0}
 function poses(e,dt){const b=BEATS[e.i]||BEATS[0],id=b.id,i=Math.max(0,e.i),u=e.u,t=e.t,I=k=>IX[k]??(IX[k]=idx(k)),R=e.R,D=e.D,m=e.dm,p=V(0,0,0);
  /* the player */
  if(i<I('hurry')||(id==='hurry'&&u<1.5)){const k=id==='hurry'?seg(u,.1,1.3):0;e.on(mix(-1.5,-.25,k),mix(-2.3,.02,k),-.95,p);hero(e,p.x,p.y,p.z,e.face,'walk')}
- else if(i<I('gone')){const w=e.wave>0;e.wave-=dt;const st=i>=I('out')&&(i>I('out')||u>4.6);e.on(st?-.1:.28,st?.02:e.sit??.02,-.95,p);let ry=e.face;if(['joke','lamp','ask','vow','word'].includes(id))ry=turn(ry,e.face-1,.5*seg(u+(id==='joke'||id==='ask'?0:9),0,.7));hero(e,p.x,p.y,p.z,ry,w?null:st?'idle':'sit');if(w)e.an=''}
+ else if(i<I('gone')){const w=e.wave>0;e.wave-=dt;const st=i>=I('out')&&(i>I('out')||u>4.6);e.on(st?-.1:.28,st?.02:e.sit??.02,-.95,p);let ry=e.face;if(['fire','joke','lamp','ask','vow','word'].includes(id))ry=turn(ry,e.face-1,.5*seg(u+(id==='joke'||id==='ask'?0:9),0,.7));hero(e,p.x,p.y,p.z,ry,w?null:st?'idle':'sit');if(w)e.an=''}
  else{const a=e.dp,k=id==='run'?seg(u,0,2.5):i>I('run')?1:0,x0=-15,z0=21.5,x1=a.x-.35,z1=a.z+2.55,x=mix(x0,x1,k),z=mix(z0,z1,k);hero(e,x,X.H(x,z),z,Math.atan2(a.x-x,a.z-z),k<1?'run':'idle')}
  /* Искрица */
  let fly=false,mv=false;const fl=e.dp;
  if(i<I('hurry')){e.on(0,Math.abs(Math.sin(t*3.4))*.1,1.05,fl);e.dry=e.face}
  else if(id==='hurry'){e.on(.1,Math.abs(Math.sin(t*6.4))*.34,1.05,fl);e.dry=turn(e.face,e.face+1.15,.95);mv=true}
- else if(i<=I('out')&&!(id==='out'&&u>4.9)){e.on(.05,0,1.05,fl);const h=['joke','lamp','ask','vow','word'].includes(id)?.75:0;e.dry+=(e.face+h-e.dry)*Math.min(1,dt*4)}
+ else if(i<=I('out')&&!(id==='out'&&u>4.9)){e.on(.05,0,1.05,fl);const h=['gift','fire','joke','lamp','ask','vow','word'].includes(id)?.75:0;e.dry+=(e.face+h-e.dry)*Math.min(1,dt*4)}
  else{/* down to the square: she stands between the figure and her friend */const k=id==='out'?seg(u,4.9,7.6)*.55:i<I('brave')?1:1,g=V(-3.4,X.H(-3.4,10.6),10.6);if(id==='out'){e.on(.05,0,1.05,p);fl.copy(p).lerp(g,k);fl.y+=Math.sin(k*Math.PI)*2.4;fly=true;e.dry=e.face}else{fl.copy(g);const h=Math.atan2(e.zp.x-g.x,e.zp.z-g.z);e.dry=i<I('run')?h:turn(h,Math.atan2(-.1,2.55),id==='run'?seg(u,2.3,3.4):1)}
   if(i<I('brave')){fl.y+=6;e.dr.o.visible=i<=I('out')}else e.dr.o.visible=true}
- const br=id==='brave'?seg(u,.2,.7)*(1-seg(u,2.4,3.6)):0,gone=i>I('brave')?1:id==='brave'?seg(u,2.4,3.8):0;m.droop+=(gone*(i>=I('who')?.35:1)-m.droop)*Math.min(1,dt*4);m.tilt+=((id==='who'?1:0)-m.tilt)*Math.min(1,dt*2.2);m.nod=id==='count'?Math.max(0,Math.sin(u*7.5))*.13*(u<3.2?1:0):id==='word'?seg(u,3.6,4.1)*(1-seg(u,4.5,5))*.3:0;m.look+=((id==='why'||id==='count'?.26:0)-m.look)*Math.min(1,dt*3);
+ mineAt(e,id,i,u,t,dt,I);
+ const br=id==='brave'?seg(u,.2,.7)*(1-seg(u,2.4,3.6)):0,gone=i>I('brave')?1:id==='brave'?seg(u,2.4,3.8):0;m.droop+=(gone*(i>=I('who')?id==='sorry'?.6:.35:1)-m.droop)*Math.min(1,dt*4);m.tilt+=((id==='who'?1:0)-m.tilt)*Math.min(1,dt*2.2);m.nod=id==='count'?Math.max(0,Math.sin(u*7.5))*.13*(u<3.2?1:0):id==='word'?seg(u,3.6,4.1)*(1-seg(u,4.5,5))*.3:0;m.look+=((id==='why'||id==='count'||id==='fly'?.26:id==='blank'||id==='gift'||id==='fire'?-.2:0)-m.look)*Math.min(1,dt*3);
  e.dr.fly=fly;e.dr.mv=mv;e.dr.mx.update(dt);e.dr.o.position.copy(fl);e.dr.o.rotation.y=e.dry;const n=e.db,talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length;m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);n.jw.rotation.x=m.jaw+br*.4;if(i>0){n.hd.rotation.y*=.3;n.nk.rotation.x+=m.droop*.62-m.look+m.nod;n.hd.rotation.x+=m.droop*.3-m.look*.7+m.nod}n.hd.rotation.z=m.tilt*.42;for(const s of[-1,1]){n['w'+s].rotation.z-=s*m.droop*.5;n['w'+s].rotation.z+=s*br*.55;n['w'+s].rotation.y*=1-br}if(id==='count'&&u>3.3){const k=seg(u,3.3,3.8)*(1-seg(u,5.4,6));n['w-1'].rotation.z-=k*.6;n['w-1'].rotation.y*=1-k*.8}
  /* the figure: it never walks, it only comes nearer */
  const z=e.z,gz=i>=I('come')&&i<=I('gone');z.o.visible=gz;if(gz){const k=id==='come'?mix(.12,.56,cl(u/5.6)):id==='iva'?mix(.56,.63,cl(u/3.4)):id==='mit'?mix(.68,.76,cl(u/3.2)):id==='hush'?.78+.02*seg(u,0,4):id==='brave'?1:1,[x,y]=path(k);e.zp.set(x,X.H(x,y),y);const q=path(Math.min(1,k+.02));let ry=k<1?Math.atan2(q[0]-x,q[1]-y):e.zr??0;if(id==='hush')ry=turn(ry,Math.atan2(e.mit.x-x,e.mit.z-y),.8);if(id==='brave')ry=Math.atan2(fl.x-x,fl.z-y);const rf=Math.atan2(R.x-x,R.z-y);if(i===I('turn'))ry=turn(Math.atan2(fl.x-x,fl.z-y),rf,seg(u,.5,2.5));if(i>I('turn'))ry=rf;if(e.zr==null)e.zr=ry;e.zr=turn(e.zr,ry,Math.min(1,dt*(i>=I('turn')?9:3)));z.o.position.copy(e.zp);z.o.rotation.y=e.zr;z.go=['come','iva','mit'].includes(id)?1:0;z.lift=id==='hush'?seg(u,.1,.7)*(1-seg(u,4.6,5.5)):id==='brave'?seg(u,1.3,2.2)*(1-seg(u,3.6,4.6))*.72:0;z.U.dis.value=id==='gone'?seg(u,.2,2.3):0;z.tick(dt,t);e.cold.position.set(x,e.zp.y+2.4,y);D.cold=0;e.cold.position.x+=(R.x-x)*.09;e.cold.position.z+=(R.z-y)*.09}if(i>=I('run')){e.warm.position.set(fl.x-.6,fl.y+2.6,fl.z+2.6);e.warm.intensity=.08}e.cold.intensity+=((gz&&id!=='gone'?.75:0)-e.cold.intensity)*Math.min(1,dt*3);
@@ -325,9 +354,11 @@ function poses(e,dt){const b=BEATS[e.i]||BEATS[0],id=b.id,i=Math.max(0,e.i),u=e.
  const gr=e.gr;if(gr.on){if(e.gx==null){e.gx=10;e.gz=-24}gr.a+=(1-gr.a)*Math.min(1,dt*2);const want=[['come',8,28],['iva',28,33],['mit',33,38],['hush',38,42],['brave',42,58],['turn',58,420]].find(q=>q[0]===id);gr.r=want?mix(want[1],want[2],cl(u/b.len)):i>I('turn')?1500:gr.r}}
 function tick(dt){const e=S;if(!e)return;if(e.G!==X.view()||e.G.L!==e.L){end(true);return}if(e.load)return;e.t+=dt;e.u+=dt;e.age+=dt;const b=e.B[e.i];/* the game shows people again when they are near */e.off.forEach(o=>{o.visible=false});e.def.poses(e,dt);
  if(e.tx){const x=e.tx;x.at+=dt;const n=Math.min(x.t.length,Math.floor(x.at*(x.who==='z'?22:32)));if(n>x.n){const s=Math.floor(n/3)>Math.floor(x.n/3)&&/\p{L}/u.test(x.t[n-1]);letters(n);if(s&&!window.nkVoice?.speaking?.())snd(x.who==='d'?'chirp':x.who==='z'?'whisper':x.who==='i'||x.who==='l'||x.who==='g'?'chirp':'hum')}}
+ if(b.hold&&e.pick){e.hk+=dt*(e.hd?.62:e.u>7?.4:-.12);e.hk=cl(e.hk,0,1.05);e.bar.style.transform=`scaleX(${Math.min(1,e.hk)})`;if(e.hk>=1){snd('name');next();return}}
  const bk=e.def.black(e,b);if(Math.abs(bk-e.black)>.001){e.black=bk;e.d.querySelector('.stK').style.opacity=bk.toFixed(3)}if(e.G.post)e.def.light(e,b,e.G.post);
  if(!e.held?.()){e.lx*=1-Math.min(1,dt*1.6);e.ly*=1-Math.min(1,dt*1.6)}
- if(b.len&&!b.pick){const L=e.tx?Math.max(b.len,e.tx.t.length/(e.tx.who==='z'?22:32)+1.9):b.len;if(e.u>=L&&!(window.nkVoice?.speaking?.()&&e.u<L+5&&b.who))next()}}
+ /* the name leaves her words letter by letter */if(b.lose&&e.tx&&e.u>b.lose[0]){const x=e.tx,l=[...x.t.slice(x.keep,x.keep+you().length)],k=Math.ceil(l.length*(1-cl((e.u-b.lose[0])/(b.lose[1]-b.lose[0]))));if(k!==x.left){if(x.left!=null)snd('puff');x.left=k;x.n=x.t.length;const p=e.d.querySelector('.stT p');if(p)p.textContent=x.t.slice(0,x.keep)+l.slice(0,k).join('')+(k<l.length?'...':'')}}
+ if(b.len&&!b.pick&&!b.hold){const L=e.tx?Math.max(b.len,e.tx.t.length/(e.tx.who==='z'?22:32)+1.9):b.len;if(e.u>=L&&!(window.nkVoice?.speaking?.()&&e.u<L+5&&b.who))next()}}
 /* the camera; returns true while it holds the picture */
 function cam(c){const e=S;if(!e||e.load||!e.o)return false;const b=e.B[e.i];if(!b)return false;const u=X.calm()?1.5:e.u;if(b.cam)b.cam(e,u);const P=e.P.clone(),K=e.K.clone();
  if(!X.calm()){P.y+=Math.sin(e.t*.8)*.02;K.x+=Math.sin(e.t*.53)*.03;K.y+=Math.sin(e.t*.67)*.03}
@@ -342,9 +373,9 @@ function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.r
 /* every scene: its beats, who stands where, how it fades, what happens to the colours, and its music */
 const SCENES={
  grey:{place:'Звездното селце',beats:BEATS,setup,poses,
-  black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='who'?seg(e.u,4.7,5.6):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
-  light(e,b,P){const g=e.gr,k=['gone','run','who'].includes(b.id),me=e.G.me.o.position;P.ex*=k?.86:1.12;if(!g.on)return;const o=P.grey=P.grey||{},roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}},
-  tune(){const b=BEATS[S.i];if(!b)return 'still';const i=S.i;return i<IX.out||i<idx('out')?'lantern':b.id==='out'||b.id==='run'?'still':i<=idx('gone')?'grey':'lost'}},
+  black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='blank'?seg(e.u,5.3,6.2):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
+  light(e,b,P){const g=e.gr,k=['gone','run','who','me','sorry','blank'].includes(b.id),me=e.G.me.o.position;P.ex*=k?.86:1.12;if(!g.on)return;const o=P.grey=P.grey||{},roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}},
+  tune(){const b=BEATS[S.i];if(!b)return 'still';const i=S.i;return i<IX.out||i<idx('out')?'lantern':b.id==='out'||b.id==='last'||b.id==='run'?'still':i<=idx('gone')?'grey':'lost'}},
  light:{place:'Първата светлина',beats:LIGHT,setup:setupLight,poses:posesLight,
   black:(e,b)=>b.id==='glow'?1-seg(e.u,.1,1.3):b.id==='town'?seg(e.u,5.4,6.1):0,
   light(e,b,P){const p=e.fp,k=e.kr;P.grey=e.done1?null:Object.assign(P.grey||{},{x:0,z:0,y:e.gy,r:1500,a:.94*(1-cl((k-70)/60)),kx:p.x,ky:p.y+1.2,kz:p.z,kr:k,sky:1-cl((k-14)/50),all:(1-cl((k-3)/40))*.86});if(k>130)e.done1=1},
