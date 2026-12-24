@@ -154,7 +154,9 @@ function dress(e,r,color){const B={};r.o.traverse(b=>{if(b.isBone)B[b.name]=b});
  /* crowns and hats stay at home, bright cloth goes dark. Hair keeps its colour: Боян is an old man */
  const off=[],col=[];if(!bare)for(const m of[...hd.children])if(m!==d&&!m.isBone){const b=new T.Box3().setFromObject(m),y=(b.min.y+b.max.y)/2-h.y;if(y>.13*k&&b.max.z-h.z<.4*k){off.push([m,m.visible]);m.visible=false}}
  par?.add(o);
- r.o.traverse(m=>{if(!m.isMesh||/^H_|Skin_Head|Eye|Lids|Brows/.test(m.name)||m===c.cape||m===c.hood)return;for(const q of[].concat(m.material))if(q.color&&!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);const g=q.color.r*.3+q.color.g*.5+q.color.b*.2;if(/Skin_Hands/.test(m.name))q.color.setRGB(.20,.17,.17);else q.color.setRGB(g*.075,g*.07,g*.08);q.emissive?.multiplyScalar(.1)}});
+ /* realistic faces, hair and fur are painted lighter than the old ones: a little less light on them */
+ r.o.traverse(m=>{const k=r.real&&m.isMesh&&/real_(Skin|Hair|Fur)/.exec(m.name)?.[1];if(k)for(const q of[].concat(m.material))if(!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);q.color.multiplyScalar({Skin:.42,Hair:.42,Fur:.3}[k])}});
+ r.o.traverse(m=>{if(!m.isMesh||/^H_|Skin_Head|Eye|Lids|Brows/.test(m.name)||r.real&&/real_Fur/.test(m.name)||m===c.cape||m===c.hood)return;for(const q of[].concat(m.material))if(q.color&&!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);const g=q.color.r*.3+q.color.g*.5+q.color.b*.2;if(/Skin_Hands/.test(m.name))q.color.setRGB(.20,.17,.17);else q.color.setRGB(g*.075,g*.07,g*.08);q.emissive?.multiplyScalar(.1)}});
  (e.dressed=e.dressed||[]).push({a,d,c,r,off,col})}
 /* what has to be put back; it runs at every way out */
 function undress(e){for(const x of e.dressed||[]){x.a.parent?.remove(x.a);x.d.parent?.remove(x.d);x.off.forEach(([m,v])=>m.visible=v);x.col.forEach(([q,c,g])=>{q.color.copy(c);if(g)q.emissive.copy(g)})}e.dressed=null}

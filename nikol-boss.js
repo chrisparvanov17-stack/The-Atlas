@@ -7,10 +7,21 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),io=k=>k*k*(3-2*k),seg=(t,a,b)=>i
 const is=m=>!!m&&String(m.type||'').startsWith(KIND),snd=k=>{try{window.nkSound?.small(k)}catch(e){}};
 /* the three parts of the fight: how much life is left decides, nothing else */
 const phase=m=>{const k=m.max?m.hp/m.max:1;return k>2/3?1:k>1/3?2:3};
-const LOOK=[null,{eye:'#c77dff',vein:'#7a3fd0',v:0,leaf:'#4a3560',cry:.5},{eye:'#ff3d7a',vein:'#c02a8a',v:1.5,leaf:'#5a2f4e',cry:.9},{eye:'#ffc46b',vein:'#ffcf5a',v:2.2,leaf:'#6f9a3a',cry:2.6}];
+const LOOK=[null,{eye:'#bfe6ea',vein:'#4f9a98',v:.12,leaf:'#4a5430',cry:.22},{eye:'#ff6a2c',vein:'#ff5a1e',v:1.5,leaf:'#5e3a24',cry:.5},{eye:'#ffc46b',vein:'#ffb84a',v:2.2,leaf:'#7a8a3a',cry:1.7}];
 
 /* ---------- the body: an old tree that holds the crystal between its ribs ---------- */
-function body(b){const {limb,blob,cone,flat,merge,mat,noise}=B,crack=(x,y,z)=>Math.abs(noise(x*5.5+9,y*1.5,z*5.5)-.5),bark=mat('bark',{b:.12,f:1.9,lo:.36,hi:1.35,r:.97});
+function body(b){const G=window.nkFiends?.raw?.(KIND);if(!G)drawn(b);return move(G&&real(b,G),G)}
+/* the sculpted body, tools/real-beasts/beasts.py treant(): the same joints as the drawn one below, which stands in when the file can't be fetched */
+function real(b,G){const m=G.skin('#5a6a34','#7a3fd0'),me=(p,k,s)=>{const o=new T.Mesh(G.parts[k],m);o.castShadow=o.receiveShadow=true;if(s<0)o.scale.x=-1;p.add(o);return o},node=(p,n,x=0,y=0,z=0)=>{const g=new T.Group();g.name=n;g.position.set(x,y,z);p.add(g);return g},own=(n,o)=>{const q=new T.MeshStandardMaterial(o);q.name=n;return q};
+ for(const s of[-1,1])me(node(b,'r'+s,s*.3,0,0),'leg',s);const up=node(b,'up',0,.55,0);me(up,'trunk');
+ const cryM=own('cry',{color:lin('#2f6f78'),emissive:lin('#4fd6c8'),emissiveIntensity:.5,roughness:.22,metalness:.05,flatShading:true}),cry=node(up,'cry',0,.76,.16);
+ /* a cluster of quartz, grown into the wood */
+ for(const [x,y,z,r,h,a,c] of[[0,0,.02,.062,.34,.05,.08],[.07,-.07,0,.036,.20,.1,-.5],[-.075,-.05,.01,.04,.22,0,.55],[.03,-.12,.07,.026,.13,.5,-.2]]){const g=new T.Group();g.position.set(x,y,z);g.rotation.set(a,0,c);const q=(ge,y)=>{const o=new T.Mesh(ge,cryM);o.position.y=y;g.add(o)};q(new T.CylinderGeometry(r,r*.86,h,6,1,true),0);q(new T.ConeGeometry(r,r*1.7,6,1,true),h/2+r*.85);cry.add(g)}
+ const hd=node(up,'hd',0,1.72,.04),jaw=node(hd,'jaw',0,-.06,.06);me(hd,'mask');me(jaw,'chin');
+ const eyeM=own('eye',{color:0,emissive:lin('#c77dff'),emissiveIntensity:0}),eg=new T.SphereGeometry(1,14,10);for(const s of[-1,1]){const e=new T.Mesh(eg,eyeM);e.scale.set(.034,.015,.014);e.rotation.z=s*.4;node(hd,'e'+s,s*.135,.235,.205).add(e)}
+ for(const s of[-1,1]){const a=node(up,'a'+s,s*.52,1.4,-.04);me(a,'arm',s);me(node(a,'f'+s,s*.34,-.6,.05),'hand',s)}
+ return m}
+function drawn(b){const {limb,blob,cone,flat,merge,mat,noise}=B,crack=(x,y,z)=>Math.abs(noise(x*5.5+9,y*1.5,z*5.5)-.5),bark=mat('bark',{b:.12,f:1.9,lo:.36,hi:1.35,r:.97});
  const paint=(()=>{const o=new T.Color(),a=lin('#6d5642'),k=lin('#1d1613'),g=lin('#4a5f2a');return(x,y,z,nx,ny)=>{o.copy(k).lerp(a,cl(.3+y*.14+(noise(x*4,y*2,z*4)-.5)*.8)*cl(crack(x,y,z)*5+.12));return ny>.62?o.lerp(g,cl((ny-.62)*2.2*noise(x*5,y*5,z*5))):o}})();
  /* old bark: long ridges with dark cracks between them */
  const rough=(g,amp)=>{const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=(cl(crack(x,y,z)*4)-.6)*amp;p.setXYZ(i,x+n.getX(i)*d,y+n.getY(i)*d,z+n.getZ(i)*d)}g.computeVertexNormals();return g};
@@ -42,26 +53,27 @@ function body(b){const {limb,blob,cone,flat,merge,mat,noise}=B,crack=(x,y,z)=>Ma
  /* long arms that end in fingers of wood */
  for(const s of[-1,1]){const a=node(up,'a'+s,s*.52,1.4,-.04);put(a,bark,limb([[0,.02,0],[s*.24,-.16,.04],[s*.34,-.6,.05]],[.17,.11,.085],{sides:12,n:.35,seed:s,paint}));put(a,leafM,blob([.25,.15,.25],{d:9,n:.75,f:3.2,seed:s+7,at:[s*.06,.2,-.03],paint:flat('#ffffff')}));
   const f=node(a,'f'+s,s*.34,-.6,.05);put(f,bark,limb([[0,.03,0],[s*.05,-.32,.06],[s*.02,-.7,.13]],[.09,.1,.12],{sides:12,n:.4,seed:s+4,paint}),...[-1,0,1,2].map(i=>limb([[s*.02+(i-.5)*.07,-.7,.14],[(i-.5)*.13,-.92,.24],[(i-.5)*.15,-1.14,.2]],[.055,.04,.01],{sides:6,n:.2,seed:i,paint})))}
- return n=>{const S=n._b.userData.bs={rise:1,ph:1,look:Object.assign({},LOOK[1]),k:{},n};
+}
+function move(m,G){return n=>{const own=m&&G.skin('#5a6a34','#7a3fd0'),sk=own&&own.userData.u,S=n._b.userData.bs={rise:1,ph:1,look:Object.assign({},LOOK[1]),k:m?{vein:new T.MeshStandardMaterial({color:0,emissive:lin('#7a3fd0'),emissiveIntensity:0}),leaf:new T.MeshStandardMaterial({color:lin('#4a5a30')})}:{},n};if(m)n._b.traverse(o=>{if(o.material===m)o.material=own});
   n._b.traverse(o=>{if(o.isMesh&&['eye','vein','cry','leaf'].includes(o.material.name))o.material=S.k[o.material.name]=S.k[o.material.name]||o.material.clone()});
   return(t,mv)=>{const r=S.r,u=r?r.at:0,a=r?r.act:'',z=S.rise,hurt=a==='hit'?Math.sin(cl(u/.4)*Math.PI):0,weak=S.ph===3?1:0,
     wind=a==='cast'?(u<.28?seg(u,0,.28):1-seg(u,.34,.6)):0,down=a==='cast'?seg(u,.26,.38)*(1-seg(u,.45,.62)):0,roar=S.roar||0;
    const br=Math.sin(t*1.1)*(1+weak*.8);n.up.position.y=mix(.1,.55,z)+br*.018*z-weak*.05;n.up.rotation.x=mix(.62,.04+weak*.12,z)-wind*.2+down*.42-roar*.24-hurt*.22;n.up.rotation.z=Math.sin(t*.7)*.035*z+hurt*.08;n.up.rotation.y=Math.sin(t*.43)*.06*z;
    const wk=Math.max(z,(S.wake||0)*.9);n.jaw.rotation.x=roar*.85+hurt*.3+Math.max(0,br)*.05;n.hd.rotation.x=mix(.7,-.06+(1-z)*-.55,wk)+br*.03-roar*.42+hurt*.25+weak*.12;n.hd.rotation.y=Math.sin(t*.37)*.12*z;n.hd.rotation.z=Math.sin(t*.9)*.04*z;
    for(const s of[-1,1]){const A=n['a'+s],F=n['f'+s],o=s>0?.4:0;A.rotation.x=mix(-.35,-.1,z)+Math.sin(t*.9+o)*.07*z-wind*2.3+down*1.5-roar*.5;A.rotation.z=s*(mix(.02,.2,z)+wind*.35+roar*.95+br*.02);F.rotation.x=mix(-.3,-.35,z)-wind*.5-roar*.55+Math.sin(t*1.2+o)*.06*z;n['r'+s].rotation.x=Math.sin(t*.7+s)*.02*z}
-   n.cry.rotation.y=t*.9;n.cry.position.y=.76+Math.sin(t*1.7)*.025;n.cry.visible=!S.gone;
+   if(!sk){n.cry.rotation.y=t*.9;n.cry.position.y=.76+Math.sin(t*1.7)*.025}n.cry.visible=!S.gone;
    const L=S.look,K=LOOK[S.ph],q=.045;L.v+=(K.v*z-L.v)*q;L.cry+=(K.cry-L.cry)*q;if(!S.col)S.col={e:lin(K.eye),v:lin(K.vein),l:lin(K.leaf),p:0};if(S.col.p!==S.ph){S.col.p=S.ph;S.col.e=lin(K.eye);S.col.v=lin(K.vein);S.col.l=lin(K.leaf)}
-   const on=(S.eyes??1)*(1-.92*(Math.sin(t*.8)>.985?1:0));S.k.eye.emissive.lerp(S.col.e,q);S.k.eye.emissiveIntensity=on*(2.4+roar*2);S.k.vein.emissive.lerp(S.col.v,q);S.k.vein.emissiveIntensity=L.v*(.75+.25*Math.sin(t*3));S.k.leaf.color.lerp(S.col.l,q);S.k.cry.emissiveIntensity=L.cry*(.8+.2*Math.sin(t*2.6))}}}
+   const on=(S.eyes??1)*(1-.92*(Math.sin(t*.8)>.985?1:0));S.k.eye.emissive.lerp(S.col.e,q);S.k.eye.emissiveIntensity=on*(2.4+roar*2);S.k.vein.emissive.lerp(S.col.v,q);S.k.vein.emissiveIntensity=L.v*(.75+.25*Math.sin(t*3));S.k.leaf.color.lerp(S.col.l,q);S.k.cry.emissiveIntensity=L.cry*(.8+.2*Math.sin(t*2.6));if(sk){sk.uG.value.copy(S.k.vein.emissive).multiplyScalar(S.k.vein.emissiveIntensity*1.5);sk.uT.value.copy(S.k.leaf.color).multiplyScalar(1.2)}}}}
 
 /* ---------- the air of the moment: a dim edge, a wind of leaves, roots around the ring ---------- */
 function css(){if(document.getElementById('bsCss'))return;const s=document.createElement('style');s.id='bsCss';s.textContent=`
-#nkG .bsV{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(120% 95% at 50% 46%,rgba(18,8,30,0) 28%,rgba(18,8,30,.62) 72%,rgba(10,4,18,.9))}
-#nkG .bsV.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(50,6,40,0) 30%,rgba(58,6,46,.6) 76%,rgba(34,3,30,.9))}#nkG .bsV.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(90,70,10,0) 40%,rgba(70,64,12,.42) 82%,rgba(40,44,8,.7))}
+#nkG .bsV{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(120% 95% at 50% 46%,rgba(6,14,14,0) 28%,rgba(6,14,14,.62) 72%,rgba(3,8,9,.9))}
+#nkG .bsV.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(60,20,6,0) 30%,rgba(52,18,8,.6) 76%,rgba(28,8,4,.9))}#nkG .bsV.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(90,70,10,0) 40%,rgba(70,64,12,.42) 82%,rgba(40,44,8,.7))}
 #nkG .bsB{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer}#nkG .bsB>u{position:absolute;left:0;right:0;height:9%;background:#07040c;transition:transform .5s cubic-bezier(.2,.8,.2,1)}#nkG .bsB>u:first-child{top:0;transform:translateY(-101%)}#nkG .bsB>u+u{bottom:0;transform:translateY(101%)}#nkG .bsB.on>u{transform:none}
 #nkG .bsB button{position:absolute;right:16px;bottom:calc(9% + 14px + env(safe-area-inset-bottom));min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid #ffffff66;background:#160c06b3;color:#fff2d6;font:700 16px/1.2 system-ui;cursor:pointer}#nkG .bsB button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
 #nkG .bsN{position:absolute;left:0;right:0;bottom:19%;padding:0 18px;text-align:center;color:#fff4de;pointer-events:none;opacity:0}#nkG .bsN.on{animation:bsN 2.7s both}
-#nkG .bsN::before{content:"";position:absolute;inset:-34px 0;background:radial-gradient(closest-side,rgba(10,4,18,.78),rgba(10,4,18,0))}#nkG .bsN small,#nkG .bsN b{position:relative;display:block}
-#nkG .bsN small{font:700 clamp(14px,1.8vw,19px)/1.3 system-ui;color:#e6c4ff}#nkG .bsN b{font:700 clamp(34px,6.6vw,76px)/1.06 Philosopher,Georgia,serif;letter-spacing:.03em;text-shadow:0 3px 24px #000;text-wrap:balance;animation:none}#nkG .bsN.on b{animation:bsT 2.7s both cubic-bezier(.15,.8,.2,1)}
+#nkG .bsN::before{content:"";position:absolute;inset:-34px 0;background:radial-gradient(closest-side,rgba(3,8,9,.78),rgba(3,8,9,0))}#nkG .bsN small,#nkG .bsN b{position:relative;display:block}
+#nkG .bsN small{font:700 clamp(14px,1.8vw,19px)/1.3 system-ui;color:#cfe6e0}#nkG .bsN b{font:700 clamp(34px,6.6vw,76px)/1.06 Philosopher,Georgia,serif;letter-spacing:.03em;text-shadow:0 3px 24px #000;text-wrap:balance;animation:none}#nkG .bsN.on b{animation:bsT 2.7s both cubic-bezier(.15,.8,.2,1)}
 /* the entrance has already said the name */#nkG .bsV~.cnF{display:none}
 #nkG.bsIn .gUi,#nkG.bsIn .gPrompt,#nkG.bsIn .gToast,#nkG.bsIn .bsW,#nkG.bsIn .gOnl{opacity:0!important;pointer-events:none!important}
 #nkG .bsW{position:absolute;left:50%;top:24%;z-index:14;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 22px;border-radius:16px;pointer-events:none;background:#160c06d9;border:1.5px solid var(--b);color:#fff4de;text-align:center;font:700 clamp(18px,2.6vw,28px)/1.25 Philosopher,Georgia,serif;animation:bsW 3s both}
@@ -70,8 +82,8 @@ function css(){if(document.getElementById('bsCss'))return;const s=document.creat
 let ex=1;function veil(k,ph,dt,dark=0){const r=X.root();if(!r)return;ex+=(1-dark-ex)*Math.min(1,dt*2.6);if(dark||ex<.998)X.expo(ex);else if(ex!==1)X.expo(ex=1);if(!OV||OV.parentNode!==r){if(k<=0)return;css();OV=document.createElement('div');OV.className='bsV';r.append(OV);dim=0}dim+=(k-dim)*Math.min(1,dt*2.2);if(k<=0&&dim<.01){OV.remove();OV=null;return}OV.style.opacity=dim.toFixed(3);const c='bsV p'+ph;if(OV.className!==c)OV.className=c}
 let LT=null;function leafTex(){if(LT)return LT;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.moveTo(4,28);x.quadraticCurveTo(4,6,28,4);x.quadraticCurveTo(26,28,4,28);x.fill();return LT=new T.CanvasTexture(c)}
 function leaves(on,at,ph,dt,gust){const sc=X.scene();if(!on){if(LEAF){LEAF.o.parent?.remove(LEAF.o);LEAF.o.geometry.dispose();LEAF.o.material.dispose();LEAF=null}return}
- if(!LEAF||LEAF.sc!==sc){const N=X.q()>1?40:80,g=new T.BufferGeometry(),P=new Float32Array(N*3),S=[];for(let i=0;i<N;i++){P[i*3]=at.x+(Math.random()-.5)*30;P[i*3+1]=at.y+Math.random()*9;P[i*3+2]=at.z+(Math.random()-.5)*30;S.push(Math.random()*6)}g.setAttribute('position',new T.BufferAttribute(P,3));const o=new T.Points(g,new T.PointsMaterial({map:leafTex(),color:lin('#6a4a86'),size:.26,transparent:true,alphaTest:.3,depthWrite:false}));o.frustumCulled=false;sc.add(o);LEAF={o,S,N,sc,t:0}}
- const p=LEAF.o.geometry.attributes.position,A=p.array;LEAF.t+=dt;const w=1.2+gust*6;for(let i=0;i<LEAF.N;i++){const s=LEAF.S[i],j=i*3;let x=A[j]-at.x,y=A[j+1]-at.y,z=A[j+2]-at.z;const r=Math.hypot(x,z)||1;x+=(-z/r*w+Math.sin(LEAF.t*1.3+s)*.7)*dt;z+=(x/r*w+Math.cos(LEAF.t*1.1+s)*.7)*dt;y+=(gust*2.4-.75+Math.sin(LEAF.t*2+s)*.5)*dt;if(y<.1)y=8;if(y>10)y=.2;if(r>17){x*=.25;z*=.25}A[j]=at.x+x;A[j+1]=at.y+y;A[j+2]=at.z+z}p.needsUpdate=true;LEAF.o.material.color.lerp(lin(ph===3?'#8fd04a':ph===2?'#c04a7a':'#6a4a86'),.04)}
+ if(!LEAF||LEAF.sc!==sc){const N=X.q()>1?40:80,g=new T.BufferGeometry(),P=new Float32Array(N*3),S=[];for(let i=0;i<N;i++){P[i*3]=at.x+(Math.random()-.5)*30;P[i*3+1]=at.y+Math.random()*9;P[i*3+2]=at.z+(Math.random()-.5)*30;S.push(Math.random()*6)}g.setAttribute('position',new T.BufferAttribute(P,3));const o=new T.Points(g,new T.PointsMaterial({map:leafTex(),color:lin('#5c5236'),size:.26,transparent:true,alphaTest:.3,depthWrite:false}));o.frustumCulled=false;sc.add(o);LEAF={o,S,N,sc,t:0}}
+ const p=LEAF.o.geometry.attributes.position,A=p.array;LEAF.t+=dt;const w=1.2+gust*6;for(let i=0;i<LEAF.N;i++){const s=LEAF.S[i],j=i*3;let x=A[j]-at.x,y=A[j+1]-at.y,z=A[j+2]-at.z;const r=Math.hypot(x,z)||1;x+=(-z/r*w+Math.sin(LEAF.t*1.3+s)*.7)*dt;z+=(x/r*w+Math.cos(LEAF.t*1.1+s)*.7)*dt;y+=(gust*2.4-.75+Math.sin(LEAF.t*2+s)*.5)*dt;if(y<.1)y=8;if(y>10)y=.2;if(r>17){x*=.25;z*=.25}A[j]=at.x+x;A[j+1]=at.y+y;A[j+2]=at.z+z}p.needsUpdate=true;LEAF.o.material.color.lerp(lin(ph===3?'#a8a84a':ph===2?'#a8482a':'#5c5236'),.04)}
 /* roots break out of the ground: a wall around the ring, or a row that runs at the hero */
 let RG=null;function rootGeo(){return RG||(RG=B.merge([B.limb([[0,-.4,0],[.12,.5,.05],[-.08,1.2,.1],[.28,2,.3]],[.3,.24,.15,.02],{sides:8,n:.3,seed:2,paint:()=>lin('#4a382c')}),B.limb([[.05,.5,0],[.4,.95,-.1],[.42,1.35,-.02]],[.12,.07,.012],{sides:6,n:.3,paint:()=>lin('#4a382c')})]))}
 function roots(list,life){const sc=X.scene(),m=new T.InstancedMesh(rootGeo(),B.mat('bark',{b:.07,f:1.3,lo:.42,hi:1.3,r:.95}),list.length);m.castShadow=true;m.frustumCulled=false;sc.add(m);const o={m,list,t:0,life,sc};draw(o,0);return o}
@@ -101,7 +113,7 @@ function enterTick(dt){const e=E,S=e.S,a=e.m.g.o.position;if(X.land()!==e.L){end
  once('h1',.3,()=>snd('heart'));once('h2',1.4,()=>snd('heart'));once('cr',2.1,()=>snd('creak'));once('h3',2.4,()=>snd('heart'));
  S.wake=seg(t,2.75,3.5);S.eyes=t<2.9?0:cl((t-2.9)/.16)*(t>3.08&&t<3.18?.2:1);once('ey',2.9,()=>snd('eyes'));
  once('up',CUT+.05,()=>{snd('creak');snd('rumble')});S.rise=e.calm?1:seg(t,CUT+.05,CUT+1.35);if(t>CUT&&t<CUT+1.3)X.shake(.1);
- S.roar=e.calm?0:seg(t,CUT+1.2,CUT+1.5)*(1-seg(t,CUT+2.5,CUT+2.95));once('ro',CUT+1.4,()=>{snd('roar');if(!e.calm){X.shake(.55);X.shock(a,'#b06bff',2.6);X.shock(a,'#ffffff',1.7)}try{navigator.vibrate?.([60,40,140])}catch(_){}});
+ S.roar=e.calm?0:seg(t,CUT+1.2,CUT+1.5)*(1-seg(t,CUT+2.5,CUT+2.95));once('ro',CUT+1.4,()=>{snd('roar');if(!e.calm){X.shake(.55);X.shock(a,'#8fd0c8',2.6);X.shock(a,'#ffffff',1.7)}try{navigator.vibrate?.([60,40,140])}catch(_){}});
  once('nm',CUT+(e.calm?.1:1.45),()=>e.d.querySelector('.bsN').classList.add('on'));
  if(t>=LONG)endEnter(true)}
 /* the camera of the entrance; returns true while it holds the picture */
@@ -133,9 +145,9 @@ function tick(dt){const L=X.view()?.L;if(!L)return;if(L!==LL){clear();LL=L}
   veil(ph===1?.45:ph===2?.8:.5,ph,dt,ph===1?.03:ph===2?.1:0);leaves(true,c.g.o.position,ph,dt,ph===2?.5:.12+S.roar);return}
  /* walking towards it: the forest grows dark and quiet, and something beats */
  if(c.st==='wander')c.st='guard';wallOff();S.ph=1;S.roar=0;const h=X.me().position,a=c.g.o.position,d=Math.hypot(h.x-a.x,h.z-a.z);near=X.free()?cl(1-(d-10)/30):0;S.eyes=c.seen?1:0;S.rise+=((c.seen?1:0)-S.rise)*Math.min(1,dt*3);
- veil(near*.8,1,dt,near*.28);leaves(near>.02,h,1,dt,near*.15);if(near>.05&&told!==L){told=L;line('🌑 Гората притихна…','#b06bff')}if(near>.12){beat-=dt;if(beat<=0){beat=mix(2.3,1.05,near);snd('heart')}}}
+ veil(near*.8,1,dt,near*.28);leaves(near>.02,h,1,dt,near*.15);if(near>.05&&told!==L){told=L;line('🌑 Гората притихна…','#8fd0c8')}if(near>.12){beat-=dt;if(beat<=0){beat=mix(2.3,1.05,near);snd('heart')}}}
 /* a new part of the fight */
-function turn(m,ph){const S=bs(m);S.roar=1;setTimeout(()=>{if(!X.view()||cur!==m||m.st==='dead')return;const a=m.g.o.position;snd(ph===2?'roar':'free');X.shake(.5);if(ph===2){X.shock(a,'#ff3d7a',2.4);wall(m);snd('rumble');line('🌑 Гората се затваря! Отскачай по-бързо!','#ff5a8a')}else{wallOff();X.shock(a,'#ffe08a',2.6);X.spark(a.clone().add(V(0,1.6*(m.s||1),.4)),'#ffe08a',X.q()>1?8:18,5);line('💎 Кристалът свети! Пазителят отслабва!','#ffd25a')}},650)}
+function turn(m,ph){const S=bs(m);S.roar=1;setTimeout(()=>{if(!X.view()||cur!==m||m.st==='dead')return;const a=m.g.o.position;snd(ph===2?'roar':'free');X.shake(.5);if(ph===2){X.shock(a,'#ff6a2c',2.4);wall(m);snd('rumble');line('🌑 Гората се затваря! Отскачай по-бързо!','#ff7a3a')}else{wallOff();X.shock(a,'#ffe08a',2.6);X.spark(a.clone().add(V(0,1.6*(m.s||1),.4)),'#ffe08a',X.q()>1?8:18,5);line('💎 Кристалът свети! Пазителят отслабва!','#ffd25a')}},650)}
 /* which tune: silence with a heartbeat, then three parts that grow */
 const tune=()=>E?E.t<CUT+1.35?'forest0':'forest1':is(X.battle())?'forest'+(bs(X.battle())?.ph||1):near>.12?'forest0':null;
 window.nkBoss={init(t,x){T=t;X=x;B=window.nkBeasts;B.extend(KIND,b=>body(b));return this},KIND,is,enter,tick,cam,tune,phase,on:()=>!!E,clear,_s:()=>({E,cur,ROOT,LEAF,OUT,near})};

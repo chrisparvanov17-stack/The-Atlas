@@ -1,4 +1,5 @@
-"""Paints the repeating surfaces of the lands into assets/rock/: wall (rough blocks of stone) and soil (earth, pebbles, dead grass).
+"""Paints the repeating surfaces of the lands into assets/rock/: wall (rough blocks of stone), soil (earth, pebbles, dead grass)
+and cave (bare cracked rock with gravel).
 
 Each one is built as a real height first, so light, dirt and moss sit where they would. name.webp is the colour, name-n.webp
 holds the direction of the surface in red and green and its height in blue.
@@ -71,6 +72,23 @@ def soil():
         for o in (-1, 0, 1):
             k = np.abs(o) <= w; i, j = (px - np.sin(an) * o)[k].astype(int) % N, (py + np.cos(an) * o)[k].astype(int) % N; z = BL[j, i] + z0 + 2.2 - abs(o); m = z > h[j, i] - 2; h[j[m], i[m]] = z[m]; C[j[m], i[m]] = t * (1.1 if o == 0 else .8)
     ao = shade(h, .9); C = C * (.22 + .78 * ao)[..., None]; save('soil', C, h, .42)
+def cave():
+    """bare rock under the ground: cracked plates worn by water, with gravel in the low places; grey, each land tints it"""
+    r = np.random.default_rng(12); n = 46; P = r.uniform(0, 1, (n, 2)); u, v = X + fbm(51, 4, 6) * .055 + fbm(52, 20, 4) * .010, Y + fbm(53, 4, 6) * .055 + fbm(54, 20, 4) * .010
+    f1, f2, who = np.full((N, N), 9, np.float32), np.full((N, N), 9, np.float32), np.zeros((N, N), int)
+    for i, (a, b) in enumerate(P):
+        dx, dy = np.abs(u - a) % 1, np.abs(v - b) % 1; d = np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy) * 1.35); m = d < f1; f2 = np.where(m, f1, np.minimum(f2, d)); f1 = np.where(m, d, f1); who[m] = i
+    e = (f2 - f1) * N; lift = r.uniform(-9, 9, n)[who]; grain = fbm(55, 14, 7) - np.abs(fbm(56, 9, 7)) * .8 + .2; vein = np.abs(fbm(57, 5, 6))
+    h = (1 - np.exp(-e / 9)) * 10 + lift * (1 - np.exp(-e / 26)) + fbm(58, 3, 7) * 34 + grain * 20 - np.exp(-vein * 60) * 6; ao = shade(h, .9)
+    C = c('#7b7874')[None, None] * (1 + fbm(59, 5, 6)[..., None] * .55) * (1 + grain * .9)[..., None] * r.uniform(.82, 1.14, n)[who][..., None]; C += (c('#5f5a50') - C) * step(.05, .5, fbm(60, 6, 5))[..., None] * .55
+    low = blur(h, 26); wh = step(np.percentile(low, 34), np.percentile(low, 12), low); cols = [c(k) for k in ('#7a756d', '#62605d', '#89837a', '#555558', '#71695f')]
+    for lo, hi, k in ((3, 6, 5200), (6, 13, 900), (14, 26, 60)):
+        for _ in range(k):
+            R, a, q = r.uniform(lo, hi), r.uniform(0, 6.28), r.uniform(.6, .95); cx, cy = r.integers(0, N, 2)
+            if wh[cy, cx] < r.uniform(.05, .9): continue
+            g = int(R) + 2; jj, ii = np.mgrid[-g:g + 1, -g:g + 1]; y, x = (jj + cy) % N, (ii + cx) % N; p, s = ii * np.cos(a) + jj * np.sin(a), (-ii * np.sin(a) + jj * np.cos(a)) / q; an = np.arctan2(s, p); d = np.hypot(p, s) / (R * (.88 + .08 * np.sin(an * 3 + a) + .06 * np.sin(an * 5 + cx)))
+            z = low[cy, cx] + R * (.7 * np.sqrt(np.clip(1 - d ** 2.6, 0, 1)) + .1); m = (d < 1) & (z > h[y, x]); h[y[m], x[m]] = z[m]; C[y[m], x[m]] = cols[r.integers(5)] * r.uniform(.7, 1.25)
+    ao = np.minimum(ao, shade(h, .9)); C = C * (.2 + .8 * ao)[..., None] * (1 + np.clip(h - blur(h, 3), -4, 4) * .10)[..., None]; save('cave', C * .4, h, .5)
 GR = fbm(70, 40, 4); PT = fbm(71, 3, 4); BL = fbm(1, 4, 7) * 16
 fbm_at = lambda x, y: PT[int(y) % N, int(x) % N]
-if __name__ == '__main__': os.makedirs(OUT, exist_ok=True); wall(); soil()
+if __name__ == '__main__': os.makedirs(OUT, exist_ok=True); wall(); soil(); cave()

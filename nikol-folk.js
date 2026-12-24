@@ -102,7 +102,7 @@ function tick(L,dt){if(!L||!W||W.L!==L){W={L,t:1.5,s:null,n:null,b:null};return}
   if(j[0][0]!=='~'){if(rest)continue;n.jt=(n.jt??Math.random()*3)-dt;if(n.jt<0)n.jt=X.play(n.g,j[0],{once:true,ts:j[1]})+j[2]*(.7+Math.random()*.6);continue}
   /* some seconds of work, then a pause; the arms ease in and out */
   n.jt=(n.jt??-Math.random()*j[2])+dt;if(n.jt>5.5)n.jt=-j[2]*(.7+Math.random()*.6);const on=!rest&&n.jt>0;n.jk=Math.max(0,Math.min(1,(n.jk||0)+(on?dt:-dt)*2.5));if(!n.jk)continue;
-  const p0=n.jp||0;n.jp=p0+dt*j[1];swing(n,MV[j[0].slice(1)](n.jp),n.jk*n.jk*(3-2*n.jk));if(j[3]&&on&&d<30&&n.jk===1&&p0%1<.7&&n.jp%1>=.7&&!X.calm())FX[j[3]](n)}}
+  const p0=n.jp||0;n.jp=p0+dt*j[1];swing(n,MV[j[0].slice(1)](n.jp),n.jk*n.jk*(3-2*n.jk));n.g.level?.(n.jk);if(j[3]&&on&&d<30&&n.jk===1&&p0%1<.7&&n.jp%1>=.7&&!X.calm())FX[j[3]](n)}}
 /* the one who speaks moves their hands */
 function speak(n){if(!W||!n.g.people)return;W.sp=n;X.play(n.g,'talk')}
 const css='#nkG .fkC{width:min(620px,100%)}#nkG .fkH{display:flex;gap:12px;align-items:center}#nkG .fkH i{font-style:normal;font-size:40px;line-height:1}#nkG .fkH b{display:block;font:700 21px/1.2 Philosopher,Georgia,serif}#nkG .fkH small{font-size:14px;font-weight:700;color:#8a4b1c}#nkG .fkQ{font-size:19px;line-height:1.45;margin:12px 0}#nkG .fkC .gAns{grid-template-columns:1fr}#nkG .fkR p{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:17px;line-height:1.45}#nkG .fkN{background:#fbe3d3;color:#5a2412}#nkG .fkY{background:#e0f2d8;color:#1f4318}#nkG .fkB{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#nkG .fkC .gAns .no{opacity:.55}@media(max-height:480px){#nkG .fkQ{font-size:16px;margin:6px 0}#nkG .fkH i{font-size:28px}}';

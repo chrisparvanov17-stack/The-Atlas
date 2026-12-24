@@ -1,0 +1,1 @@
+cd /home/user/hero3d/bk; echo "$@" | tr ' ' '\n' | xargs -P 4 -I{} sh -c 'timeout 400 /tmp/bl/bin/python beasts.py {} > /tmp/h/lb_{}.txt 2>&1; cp /tmp/h/b_{}/b_{}.glb /home/user/The-Atlas/assets/beasts/{}.glb; tail -n1 /tmp/h/lb_{}.txt'

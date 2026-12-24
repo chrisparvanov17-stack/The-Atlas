@@ -185,15 +185,15 @@ function sailer(){const o=new T.Group(),b=window.nkLook.builder(),w1=own({color:
 function ray(){const g=new T.CylinderGeometry(.5,5.5,1,28,1,true);g.translate(0,-.5,0);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:1}},vertexShader:'varying float v;varying vec3 n,e;void main(){v=position.z;vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float k;varying float v;varying vec3 n,e;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.82,.5)*k*pow(f,1.6)*(1.-v)*.55,1.);}'}));m.frustumCulled=false;return m}
 async function setupShore(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
  /* from the lighthouse straight out to the sea, until the ground is under water */
- const c=L.castle,lv=L.W?.sea?.lv??-1.25,lx=c.x-(c.dx||0)*10,lz=c.z-(c.dz||0)*10;let O=V(lx,0,lz).normalize(),k=6;while(k<120&&X.H(lx+O.x*k,lz+O.z*k)>lv+.55)k+=.5;const E=V(lx+O.x*k,0,lz+O.z*k),Q=V(-O.z,0,O.x);
+ const c=L.castle,lv=L.W?.sea?.lv??-1.25,lx=c.x-(c.dx||0)*(c.bk||10),lz=c.z-(c.dz||0)*(c.bk||10);/* or from the beach next to it, when the lighthouse stands on a cliff */const co=L.cove||{x:lx,z:lz};let O=V(co.x,0,co.z).normalize(),k=L.cove?-30:6;while(k<120&&X.H(co.x+O.x*k,co.z+O.z*k)>lv+.55)k+=.5;const E=V(co.x+O.x*k,0,co.z+O.z*k),Q=V(-O.z,0,O.x);
  e.pt=(a,c2,o)=>{o=o||V(0,0,0);o.set(E.x+O.x*a+Q.x*c2,0,E.z+O.z*a+Q.z*c2);o.y=Math.max(lv,X.H(o.x,o.z));return o};const y0=e.pt(-2,0).y;e.y0=y0;e.lv=lv;
  e.sea=(a,b,c2)=>{const f=G.cam.aspect<.8?1.22:1;e.pt(a,c2,e.P);e.P.y=y0+b;if(f>1)e.back2=f};e.see=(a,b,c2)=>{e.pt(a,c2,e.K);e.K.y=y0+b;if(e.back2){e.P.sub(e.K).multiplyScalar(e.back2).add(e.K);e.back2=0}};
  e.ry=(a)=>Math.atan2(O.x,O.z)+a;e.O=O;clear(e);
  e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));for(const o of L.amb||[])o.visible=false;
- e.top=V(lx,X.H(lx,lz)+27.8,lz);/* the room with the lamp */
+ e.top=V(lx,L.lampY||X.H(lx,lz)+27.8,lz);/* the room with the lamp */
  e.ray=ray();e.ray.position.copy(e.top);const h=X.glow('#ffe2a0',13);h.position.copy(e.top);g.add(e.ray,h);
  e.sh=sailer();g.add(e.sh);e.sa=46;e.sc=-16;
- const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('j_flor')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
+ const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('nezab')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
  /* the memory is made of blue light, and we only ever see her from behind */
  gi.o.scale.multiplyScalar(.7);gi.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false})}});e.gm=[];gi.o.traverse(m=>{if(m.isMesh)e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
@@ -235,7 +235,7 @@ function grove(L,open){if(L.grove){L.grove.set(open?1:0);return L.grove}if(!(L.c
  /* four pairs along the road; nobody plants on top of an old tree */
  KIDS.forEach((n,i)=>{const s=i%2?1:-1;let a=17+(i>>1)*7.5,b=s*(6.4+rnd(i,2)*1.4),p=at(a,b);for(let k=0;k<5&&L.col.some(c=>Math.hypot(p.x-c.x,p.z-c.z)<c.r+1.3);k++){a+=1.5;p=at(a,b)}const old=n==='Билка'?1:0;tr.push({k:old?'oak':i%3?'birch':'oak',x:p.x,z:p.z,y:X.H(p.x,p.z)-.1,s:old?.62:.34+rnd(i,5)*.12});L.col.push({x:p.x,z:p.z,r:.35});const q=at(a+.9,b-s*1.15);list.push({x:q.x,z:q.z,t:n,r:face(q,at(a+7,0))})});
  const me=X.name(),y=at(9.5,7.6),e=at(1.5,-6.6);if(me){tr.push({k:'birch',x:y.x,z:y.z,y:X.H(y.x,y.z)-.05,s:.17});const q=at(10.6,6.7);list.push({x:q.x,z:q.z,t:me,r:face(q,at(16,0)),s:1.05})}
- list.push({x:e.x,z:e.z,t:'',r:face(e,at(12,-1)),s:1.8});g.add(window.nkLook.trees(tr,X.q()),signs(list));
+ list.push({x:e.x,z:e.z,t:'',r:face(e,at(12,-1)),s:1.8});g.add(window.nkWood?.on?window.nkWood.small(tr):window.nkLook.trees(tr,X.q()),signs(list));
  /* two marks, as high as two children, on the side of the trunk that the road passes */
  const from=at(4,5.4),dir=mid.clone().sub(from).setY(0).normalize(),R=new T.Raycaster(),big=L.group.children.filter(o=>Math.hypot(o.position.x-mid.x,o.position.z-mid.z)<3),mk=new T.Group(),mt=own({color:lin('#e6c99c'),roughness:.9,emissive:lin('#c99a5a'),emissiveIntensity:.25}),gy=X.H(from.x,from.z);let hit=null;
  for(const h of[1.02,1.46]){const pts=[];/* a thin line that follows the bark */for(let j=-4;j<=4;j++){const w=j*.055;R.set(V(from.x-dir.z*w,gy+h+Math.abs(j)*.004,from.z+dir.x*w),dir);R.far=16;const q=R.intersectObjects(big,true)[0];if(q)pts.push(q.point.addScaledVector(dir,-.012))}
@@ -257,7 +257,7 @@ async function setupTree(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back
  e.sea=(a,b,c)=>{e.pt(a,c,e.P);e.P.y=y0+b;e.nr=G.cam.aspect<.8?1.2:0};e.see=(a,b,c)=>{e.pt(a,c,e.K);e.K.y=y0+b;if(e.nr){const y=e.P.y;e.P.sub(e.K).multiplyScalar(e.nr).add(e.K);e.P.y=y;e.nr=0}};e.ry=a=>Math.atan2(F.O.x,F.O.z)+a;
  clear(e);e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));
  e.mk=gr.mark.clone();e.gd=gr.dir;e.fc=gr.fl.reduce((a,b)=>{const q=F.at(-1,5);return Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a});
- const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('j_flor'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
+ const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('nezab'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
  /* the memory is made of blue light */
  gi.o.scale.multiplyScalar(.7);bo.o.scale.multiplyScalar(.8);e.gm=[];for(const o of[gi.o,bo.o,sap])o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',6);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
@@ -418,7 +418,7 @@ function lightUp(o){const l=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=f
 const headOf=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});return h||o};
 async function setupLost(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
  yard(e,19);
- const [st,za,gi,...cr]=await Promise.all(['j_poet','j_scribe','j_flor','j_shop','j_trad','j_gran'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{st,za,gi,cr});g.add(st.o,za.o);
+ const [st,za,gi,...cr]=await Promise.all(['j_poet','j_scribe','nezab','j_shop','j_trad','j_gran'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{st,za,gi,cr});g.add(st.o,za.o);
  e.gm=[];[gi,...cr].forEach((q,i)=>{q.o.scale.multiplyScalar(i?1:.7);g.add(q.o);const l=lightUp(q.o);e.gm.push(l)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
  await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
  try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12);g.add(y.o);e.z=window.nkFall.shade();e.z.o.scale.setScalar(.66);e.eyes=[]}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;e.eyes=[-1,1].map(s=>{const o=X.glow('#cfe2ff',.13);o.position.set(s*.1,.02,.36);o.material.fog=false;e.z.hd.add(o);return o})}
@@ -477,7 +477,7 @@ function oldDoor(){const g=new T.Group(),m=()=>new T.MeshBasicMaterial({color:ne
  for(let i=0;i<5;i++)add(.19,1.95,.05,(i-2)*.2,1.04,.34);add(.12,2.2,.14,-.6,1.1,.6);add(.12,2.2,.14,.6,1.1,.6);add(1.32,.12,.14,0,2.2,.6);add(.96,.08,.07,0,.55,.5);add(.96,.08,.07,0,1.6,.5);add(.07,.07,.12,.36,1.05,1);
  const l=new T.Mesh(new T.PlaneGeometry(1,.9),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{k:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float k;void main(){float a=pow(v.y,2.2)*smoothstep(0.,.16,v.x)*smoothstep(1.,.84,v.x);gl_FragColor=vec4(vec3(1.9,1.05,.38)*k*a,a*k);}'}));l.rotation.x=-Math.PI/2;l.position.set(0,.05,.5);g.add(l);g.userData={l,set(s,k){g.visible=s>.01;g.children.forEach(o=>{if(o!==l)o.material.opacity=s*o.material.userData.k});l.material.uniforms.k.value=s*k}};return g}
 async function setupSlice(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];yard(e,14);
- const [k,o,u,a,m,gi]=await Promise.all(['j_count','elder','teacherm','j_gran','j_trad','j_flor'].map(q=>X.rig(q)));if(S!==e)return;e.at8={k,o,u,a,m};for(const q in e.at8)g.add(e.at8[q].o);e.gi=gi;gi.o.scale.multiplyScalar(.7);g.add(gi.o);e.gm=lightUp(gi.o);e.hg=headOf(gi.o);e.gg=X.glow('#6aa8ff',4.5);g.add(e.gg);
+ const [k,o,u,a,m,gi]=await Promise.all(['j_count','elder','teacherm','j_gran','j_trad','nezab'].map(q=>X.rig(q)));if(S!==e)return;e.at8={k,o,u,a,m};for(const q in e.at8)g.add(e.at8[q].o);e.gi=gi;gi.o.scale.multiplyScalar(.7);g.add(gi.o);e.gm=lightUp(gi.o);e.hg=headOf(gi.o);e.gg=X.glow('#6aa8ff',4.5);g.add(e.gg);
  await window.nkDrake?.load(HELP.ver).catch(()=>0);if(S!==e)return;try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12);g.add(y.o)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return}
  e.fe=feast();e.pt(0,0,e.fe.position);e.fe.rotation.y=e.ry(0);g.add(e.fe);e.door=oldDoor();e.pt(0,0,e.door.position);e.door.rotation.y=e.ry(0);g.add(e.door);
  /* sixteen paper lanterns; the last one is blue */
@@ -540,7 +540,7 @@ async function setupBay(e){const by=X.bay();if(!by||by.on())throw new Error('no 
  const hv=V(0,0,0);e.face=(k,dx,dz,far,fov,drop)=>{const q=k==='d'?e.kid?e.kid.bone.head:e.db.hd:e.hb[k],l=Math.hypot(dx,dz);r.b.worldToLocal(q.getWorldPosition(hv));const y=hv.y+(k==='d'?0:.07);e.loc(hv.x+dx/l*far,y+.06,hv.z+dz/l*far,e.P);e.loc(hv.x,y-drop,hv.z,e.K);e.fov=fov};
  /* she stands on the water next to the bow, where the evening is brightest */
  e.pond=(u,n)=>{e.loc(-4.3+n*.3,.95+n*.1,8.4-u*.05,e.P);e.loc(-7.6,1.05,12.4,e.K);e.fov=44-n*2};
- const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
+ const [bo,gi,a1,a2]=await Promise.all(['elder','nezab','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
  /* the same Искрица and the same dark cloaks as in the opening; the old ones only if a file is missing */
  try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12/SH);g.add(y.o);window.nkFall.dress(e,e.me);window.nkFall.dress(e,bo,null)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH)}
  const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};
@@ -574,6 +574,9 @@ function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(
  const z=e.z,on=id==='came';z.o.visible=on;if(on){z.o.position.copy(e.zp);z.o.rotation.y=Math.atan2(e.P.x-e.zp.x,e.P.z-e.zp.z);z.go=0;z.lift=0;z.eye=1;z.U.dis.value=1-seg(u,1.6,3.8);z.tick(dt,t);const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl}
  if(past)e.cold.position.set(P.x,2.2,P.z);else e.cold.position.set(-5.5,3,17.5);e.cold.intensity=g0*1.5+(on?seg(u,1.6,3.6)*1.2:0);e.warm.intensity=1.1+.08*Math.sin(t*8)}
 /* every scene: its beats, who stands where, how it fades, what happens to the colours, and its music */
+/* a land with its own strong low sun (nikol-wild.js) would bleach the faces and the cloak, so the scene stands in softer light: ex0 = brightness elsewhere, ex and si = brightness and sun there */
+function soft(e,P,ex0,ex,si,cool){const s=e.G.sun;if(!window.nkWild||!s){P.ex*=ex0;return}if(!e.sun0)e.sun0={i:s.intensity,c:s.color.clone()};P.ex*=ex;s.intensity=Math.min(e.sun0.i,si);if(cool)s.color.copy(e.sun0.c).lerp(lin('#8fa4d8'),.75);else s.color.copy(e.sun0.c)}
+function unsoft(e){const s=e.G.sun;if(e.sun0&&s){s.intensity=e.sun0.i;s.color.copy(e.sun0.c)}}
 const SCENES={
  grey:{place:'Звездното селце',beats:BEATS,setup,poses,
   black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='blank'?seg(e.u,5.3,6.2):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
@@ -585,11 +588,11 @@ const SCENES={
   tune:()=>S.i<2?'still':'lantern'},
  shore:{land:'geo',place:'Брегът на Компаса',beats:SHORE,setup:setupShore,poses:posesShore,
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.6):b.id==='dont'?seg(e.u,4.4,5.1):b.id==='late'?1-seg(e.u,0,.4):b.id==='mem'?1-seg(e.u,0,.5):0,
-  light(e,b,P){P.ex*=1.1},
+  light(e,b,P){soft(e,P,1.1,.8,1.15,['mist','how','dont'].includes(b.id))},close:unsoft,
   tune:()=>['mist','how','dont'].includes(S.B[S.i]?.id)?'grey':S.i<2?'still':'lantern'},
  tree:{land:'nature',place:'Старото дърво',beats:TREE,setup:setupTree,poses:posesTree,
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.7):b.id==='mem'?1-seg(e.u,0,.5):b.id==='touch'?1-seg(e.u,0,.5):b.id==='far'?Math.max(1-seg(e.u,0,.4),seg(e.u,4.7,5.3)):0,
-  light(e,b,P){const c=e.top,k=e.kr;P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},
+  light(e,b,P){const c=e.top,k=e.kr;soft(e,P,1,.84,1.5);P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},close:unsoft,
   tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'},
  word:{land:'bel',place:'Кулата от книги',beats:LOST,setup:setupLost,poses:posesLost,
   black:(e,b)=>b.id==='still'?1-seg(e.u,.1,1.8):['page','mem','self'].includes(b.id)?1-seg(e.u,0,.5):b.id==='last'?Math.max(1-seg(e.u,0,.4),seg(e.u,5.4,6.3)):0,

@@ -185,7 +185,7 @@ function hill(){const G=X.view();hush();X.film('hill',()=>{const s=t(),q=g();s.c
 /* ---------- Незабравка is home: she lives beside her brother, and some days she is the one who needs help ---------- */
 const GIRL='Незабравка',NO=['Днес помня всичко. А ти какво научи?','Батко ми разказва по една история всяка вечер. Имаме да наваксаме шестдесет години!','Знам как идва забравата: тихо, ден след ден. Затова си струва да преговаряш по малко.'];
 let GL=null;
-async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('j_flor');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
+async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('nezab');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
 /* once a day she has forgotten one thing the player knows. A wrong answer is never written down as the player's mistake */
 function help(){const s=t(),d=X.today(),n=+d.slice(-2),pool=s.ask===d?[]:X.known();
  if(!pool.length)return X.talk('💙',GIRL,[NO[n%NO.length]]);
@@ -226,7 +226,7 @@ function first(){const s=t(),d=X.today();if(s.d===d)return;const back=s.d;s.d=d;
 function gift(L){const G=g(),d=X.today();if(L.id!=='hub'||!flies())return;G.drg=G.drg||{};if(G.drg.hub===d)return;G.drg.hub=d;X.gain(5,15);X.save();say('Пазех ти подарък за днес: 15 монети!',4200)}
 
 /* ---------- before the first light the village is grey, except around the player ---------- */
-function grey(){const G=X.view(),P=G.post;if(!P)return;const want=act()&&!t().wave&&G.L.id==='hub'&&!away();if(want){const p=G.me.o.position;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:.8,kx:p.x,ky:p.y+1.2,kz:p.z,kr:4.5,sky:.75,all:.6})}else if(G.L.id===WOOD&&act3()&&!away()){const a=dark3(),p=G.me.o.position;shade+=(a-shade)*.03;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:shade,kx:p.x,ky:p.y+1.2,kz:p.z,kr:6,sky:.8,all:.6});P.ex*=1-a*.42}else if(P.grey?.tale){P.grey=null;shade=.72}}
+function grey(){const G=X.view(),P=G.post;if(!P)return;const want=act()&&!t().wave&&G.L.id==='hub'&&!away();if(want){const p=G.me.o.position;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:.8,kx:p.x,ky:p.y+1.2,kz:p.z,kr:4.5,sky:.75,all:.6})}else if(G.L.id===WOOD&&act3()&&!away()){const a=dark3(),p=G.me.o.position;shade+=(a-shade)*.03;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:shade,kx:p.x,ky:p.y+1.2,kz:p.z,kr:6,sky:.8,all:.6});P.ex*=1-a*.16}else if(P.grey?.tale){P.grey=null;shade=.72}}
 function tick(dt){const G=X.view();if(!G?.L||!on()||X.scene())return;fly(dt);bubble(dt);grey();
  if(G.busy||away()){cool=Math.max(cool,.8);return}cool-=dt;if(cool>0)return;cool=.5;
  if(day!==G.L){day=G.L;first();gift(G.L);nest(G.L);home(G.L);if(G.L.id===WOOD)X.grove(t().ch>=3);cool=1;return}
