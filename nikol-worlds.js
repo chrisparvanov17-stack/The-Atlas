@@ -69,8 +69,19 @@ function door(b,z,c='#5a3a22',w=1.4,h=2.3,x=0,y=0){b.add(new T.BoxGeometry(w+.4,
 const dome=(r,a=PI/2)=>new T.SphereGeometry(r,26,14,0,PI*2,0,a);
 
 /* ---------- houses: three kinds for each land ---------- */
+/* fishermen's cottages of rough stone under dark roofs, for the lands with realistic stone */
+const COT={};
+function cottage(b,v){const m=(k,c)=>COT[k]||(COT[k]=window.nkRock.mat({wall:1,c,n:1.5,haze:.6})),wa=m('a','#c9c0b4'),tr=m('b','#8f8a86'),ro=mt('#2c2d31','stone'),wd=mt('#4a3a2c','wood'),fr='#3d3126';
+ /* the wall picture keeps its real size: four metres for one repeat */
+ const box=(w,h,d)=>{const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<u.count;i++){const[x,y]=D[i>>2];u.setXY(i,u.getX(i)*x*.25,u.getY(i)*y*.25)}return g},tube=(r,R,h)=>{const g=cyl(r,R,h,24),u=g.attributes.uv;for(let i=0;i<24*2+2;i++)u.setXY(i,u.getX(i)*Math.round(R*PI*.5),u.getY(i)*h*.25);return g};
+ const pr=(w,h,d)=>{const g=prism(w,h,d),u=g.attributes.uv,p=g.attributes.position;if(u)for(let i=0;i<u.count;i++)u.setXY(i,(p.getX(i)+p.getZ(i))*.25,p.getY(i)*.25);return g};
+ if(v===2){/* a round net store */b.add(tube(2.5,2.9,3.6),wa,0,1.8,0);b.add(tube(2.75,2.75,.3),tr,0,3.65,0);b.add(new T.ConeGeometry(3.3,2.6,24),ro,0,5.05,0);door(b,2.62,'#4d3a2a');for(const k of[-1,1])win(b,k*1.9,2.2,1.9,k*.78,.6,.8,fr);return}
+ const W=v?5:5.8,L=v?4.8:5.2,H=v?4.6:2.9;b.add(box(W+.5,.6,L+.5),tr,0,.2,0);b.add(box(W,H,L),wa,0,H/2,0);b.add(pr(W,2.5,L),wa,0,H-.02,0);gable(b,W,L,H,2.7,ro,{ov:.4});
+ b.add(box(1,2.6,1),tr,W*.28,H+2,-L*.22);b.add(box(1.25,.25,1.25),tr,W*.28,H+3.3,-L*.22);door(b,L/2+.02,'#4d3a2a');
+ for(const k of[-1,1]){win(b,k*W*.32,1.7,L/2+.02,0,.7,.9,fr);if(v)win(b,k*W*.28,3.7,L/2+.02,0,.7,.9,fr)}win(b,W/2+.02,1.7,0,PI/2,.7,.9,fr);
+ b.add(new T.BoxGeometry(2.2,.12,1.1),wd,0,2.75,L/2+.5,.22,0,0)}
 const HOUSE={
- coast(b,v){const wh=mt('#f3eee2'),bl=mt('#2f6fb8'),te=mt('#c9653a','plain');
+ coast(b,v){if(window.nkRock?.on)return cottage(b,v);const wh=mt('#f3eee2'),bl=mt('#2f6fb8'),te=mt('#c9653a','plain');
   if(v===0){b.add(new T.BoxGeometry(5.6,3.6,5),wh,0,1.8,0);b.add(new T.BoxGeometry(6,.35,5.4),wh,0,3.75,0);b.add(cyl(1.7,1.7,.9),wh,-.6,4.3,-.4);b.add(dome(1.8),bl,-.6,4.7,-.4);b.add(new T.SphereGeometry(.18,8,6),mt(gold),-.6,6.6,-.4);door(b,2.5,'#2f6fb8');win(b,-1.9,2,2.52,0,.8,1,'#2f6fb8',1);win(b,1.9,2,2.52,0,.8,1,'#2f6fb8',1);win(b,2.82,2,0,PI/2,.8,1,'#2f6fb8',1);for(let i=0;i<5;i++)b.add(new T.BoxGeometry(1.1,.34*(i+1),.5),wh,3.3,.17*(i+1),1.8-i*.5)}
   else if(v===1){b.add(new T.BoxGeometry(5,5.6,4.6),mt('#f0dcb8'),0,2.8,0);const r=new T.ConeGeometry(4.3,1.7,4);r.rotateY(PI/4);b.add(r,te,0,6.5,0);door(b,2.3,'#7a4a2a');for(const x of[-1.6,1.6]){win(b,x,4.2,2.32,0,.8,1.2,'#3f7a6a');win(b,x*1.02,1.7,2.32,0,.7,.9,'#3f7a6a')}b.add(new T.BoxGeometry(3.6,.16,1),mt('#6a4a30','wood'),0,3.1,2.8);for(let i=0;i<8;i++)b.add(new T.BoxGeometry(.08,.8,.08),mt('#6a4a30','wood'),-1.7+i*.485,3.55,3.25);b.add(new T.BoxGeometry(3.6,.1,.12),mt('#6a4a30','wood'),0,3.95,3.25)}
   else{b.add(cyl(2.5,2.8,4.2,24),wh,0,2.1,0);b.add(dome(2.6),bl,0,4.1,0);door(b,2.62,'#2f6fb8');win(b,-1.9,2.4,1.9,-.78,.7,.9,'#2f6fb8',1);win(b,1.9,2.4,1.9,.78,.7,.9,'#2f6fb8',1)}},
@@ -113,7 +124,7 @@ const CASTLE={
   for(const k of[-1,1]){b.add(new T.BoxGeometry(10,7,6),st,k*8.4,3.5,-.6);b.add(prism(6,3.4,10),dk,k*8.4,7,-.6,0,PI/2,0);for(let i=0;i<4;i++)win(b,k*(5+i*2.3),4,2.44,0,.9,2.6,'#8a7a58',1)}door(b,3.36,'#6a2a24',2.2,3.4)}
 };
 const PR={};
-function make(f,env,v){const k=f+env+(v||0);if(!PR[k]){const b=NL.builder(),R=({h:HOUSE,c:CASTLE})[f][env];R(b,v||0);PR[k]=b.done()}const p=PR[k],o=p.clone(true);o.userData={r:p.userData.r,h:p.userData.h};return o}
+function make(f,env,v){const k=f+env+(v||0)+(window.nkRock?.on?'r':'');if(!PR[k]){const b=NL.builder(),R=({h:HOUSE,c:CASTLE})[f][env];R(b,v||0);PR[k]=b.done()}const p=PR[k],o=p.clone(true);o.userData={r:p.userData.r,h:p.userData.h};return o}
 const house=(env,v)=>HOUSE[env]?make('h',env,v%3):null,castle=env=>CASTLE[env]?make('c',env):null;
 
 /* ---------- the school beside the arrival portal ---------- */
