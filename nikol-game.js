@@ -167,6 +167,7 @@ function creature(name){const [k,cc]=name.split(':'),def=CRE[k]||CRE.cr_slime,c=
  r.mx={update(dt){r.t+=dt;r.at+=dt;b.position.y=0;anim(r.t,r.mv,r.fly);const a=r.act,u=r.at;b.rotation.x=0;
   if(a==='cast'){const k2=Math.sin(Math.min(1,u/.5)*Math.PI);b.position.z=k2*.9;b.rotation.x=k2*.25;if(u>.6)r.act=''}
   else if(a==='hit'){b.position.z=-Math.sin(Math.min(1,u/.35)*Math.PI)*.5;b.rotation.x=-Math.sin(Math.min(1,u/.35)*Math.PI)*.3;if(u>.4)r.act=''}
+  else if(a==='die'&&b.userData.burn){const k2=1-Math.pow(1-Math.min(1,u/.7),3);b.rotation.x=-k2*.42;b.position.y=-k2*.16;b.userData.burn(u)}
   else if(a==='die'){const k2=Math.min(1,u/.8);b.rotation.x=-k2*1.4;o.children[0].scale.multiplyScalar(1-dt*.9);b.position.y=-k2*.4}
   else if(a==='spawn'){const k2=Math.min(1,u/.5);b.scale.setScalar(Math.max(.05,k2<1?k2*1.15:1));if(u>.55)r.act=''}
   else if(a==='cheer'){b.position.y+=Math.abs(Math.sin(u*7))*.5;if(u>1.4)r.act=''}

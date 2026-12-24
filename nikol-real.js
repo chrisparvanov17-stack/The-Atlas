@@ -34,11 +34,11 @@ float rD=dot(rN,directionalLights[0].direction),rW=(rD-.02)/.24;reflectedLight.d
 #endif
 }`,
  soft:`reflectedLight.directDiffuse+=(diffuseColor.rgb+.015)*rS*rF*.8;}`};
-function light(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',HEAD+LIT[k]);
+function light(m,k,fire){m.onBeforeCompile=s=>{if(fire)window.nkFiends.burnable(s,fire);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',HEAD+LIT[k]);
   if(k==='gear'){const t=m.userData.tier||(m.userData.tier=plainTier());s.uniforms.uTierC=t.c;s.uniforms.uTierG=t.g;
    s.fragmentShader='uniform vec4 uTierC;uniform vec3 uTierG;\n'+s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
 float tM=smoothstep(.3,.75,metalnessFactor),tL=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uTierC.rgb*(.3+tL*1.15),tM*uTierC.a);`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-totalEmissiveRadiance+=uTierG*tM*(.25+1.6*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.));`)}};m.customProgramCacheKey=()=>'real'+k;return m}
+totalEmissiveRadiance+=uTierG*tM*(.25+1.6*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.));`)}};m.customProgramCacheKey=()=>'real'+k+(fire?'b':'');return m}
 /* better armour and weapons show in the metal: its colour, and a glow for the best ones. [metal, how much of it, glow] */
 const plainTier=()=>({c:{value:new T.Vector4(1,1,1,0)},g:{value:new T.Color(0,0,0)}}),
  ARMOUR=[['#ffffff',0,'#000000'],['#6e5238',.55,'#000000'],['#cfd4d6',.5,'#000000'],['#5f7f92',.6,'#06202e'],['#5a2a22',.75,'#3c0e03']],
@@ -105,7 +105,9 @@ const TILT={'':.8,idle:.8,walk:.8,run:.6,talk:.8,look:.8,yes:.8,use:.8,sit:.8,ch
 async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:FILES[name].s,job:window.nkPeople?._S().HERO[name]?.job},body:root,bn:B,dress:'',hat:null};
  root.traverse(o=>{if(o.isBone)B[o.name]=o});const face=root.getObjectByName('real_Skin')/* the skeletons have none */,D=face?.morphTargetDictionary||{},I=face?.morphTargetInfluences||[];
  /* own copies of the metal and the skin, so two players with the same hero can wear different things */
- const own={};root.traverse(o=>{if(!o.isMesh||!/^(Gear|Skin)$/.test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,o.material.name==='Gear'?'gear':'skin')}o.material=own[k]});
+ /* the skeletons burn away when they are beaten */
+ const fire=name.startsWith('skeleton')&&window.nkFiends?{b:{value:0},c:{value:window.nkFiends.lin('#ffb060')}}:null;
+ const own={};root.traverse(o=>{if(!o.isMesh||!(fire?/^(Gear|Skin|Bones|Hair|Fur|Eyes)$/:/^(Gear|Skin)$/).test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,m.name==='Gear'?'gear':m.name==='Skin'?'skin':'soft',fire)}o.material=own[k]});
  r.setLook=l=>{l=l||{};const d=JSON.stringify(l);if(d===r.dress)return;r.dress=d;if(own.Gear)setTier(own.Gear,ARMOUR[l.at|0]||ARMOUR[0]);if(own.Gears)setTier(own.Gears,BLADE[l.wt|0]||BLADE[0]);
   if(own.Skin)own.Skin.color.set(window.nkPeople?.SKINS?.[l.sk|0]||'#ffffff').convertSRGBToLinear();
   if(l.xh&&!r.hat){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
@@ -122,6 +124,7 @@ async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A
   if(al&&eq.l)for(const n of['l','r']){const o=B['eye_'+n];o.quaternion.copy(eq[n]);o.updateWorldMatrix(true,false);root.getWorldQuaternion(Q);o.getWorldQuaternion(Q2);Q3.setFromEuler(E.set(-al.ep*.8,al.ey*.8,0,'YXZ'));Q3.premultiply(Q).multiply(Q.invert());Q2.premultiply(Q3);o.parent.getWorldQuaternion(Q);o.quaternion.copy(Q.invert().multiply(Q2))}
   /* the sword points down while nothing happens and comes up for a fight */
   if(B.sword){const h=HOLD[FILES[name].w],v=h?(h[r.name]??(['idle','walk','talk','look','yes','use','sit',''].includes(r.name)?h.def:0)):TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
+  if(fire){if(r.name==='die'){s.fire=(s.fire||0)+dt;if(s.fire>.45){fire.b.value=Math.min(1.2,(s.fire-.45)/1.05);(r.em=r.em||window.nkFiends.embers(r.o,'#ffb060',1.5,.5))(s.fire-.45);if(!s.sh){s.sh=1;root.traverse(o=>{if(o.material?.name==='Glow')o.visible=false;if(s.fire>.8)o.castShadow=false});if(s.fire<=.8)s.sh=0}}}else s.fire=0}
   flow?.(dt);return out};
  /* what the left hand carries hangs straight, whatever the arm does; a spyglass points where its owner looks */
  if(B.propl||FILES[name].w==='spy'){root.updateMatrixWorld(true);const inv=root.getWorldQuaternion(new T.Quaternion()).invert(),l0=B.propl&&inv.clone().multiply(B.propl.getWorldQuaternion(new T.Quaternion())),ahead=new T.Quaternion(),up=new T.Vector3(0,1,0),fw=new T.Vector3(.05,.10,1).normalize();
