@@ -195,7 +195,7 @@ async function setupShore(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.bac
  e.sh=sailer();g.add(e.sh);e.sa=46;e.sc=-16;
  const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('nezab')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
  /* the memory is made of blue light, and we only ever see her from behind */
- gi.o.scale.multiplyScalar(.7);gi.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false})}});e.gm=[];gi.o.traverse(m=>{if(m.isMesh)e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
+ gi.o.scale.multiplyScalar(.7);e.gm=lightUp(gi.o);e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
  e.warm=new T.PointLight('#ffc878',1.1,20,1.5);g.add(e.warm);e.cold=new T.PointLight('#7fb0ff',0,14,1.5);g.add(e.cold);e.pt(-1,1.5,e.warm.position).y+=2.6;
  window.nkSky?.hold?.(.715,'clear');G.scene.add(g);X.ride();posesShore(e,0)}
@@ -259,7 +259,7 @@ async function setupTree(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back
  e.mk=gr.mark.clone();e.gd=gr.dir;e.fc=gr.fl.reduce((a,b)=>{const q=F.at(-1,5);return Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a});
  const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('nezab'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
  /* the memory is made of blue light */
- gi.o.scale.multiplyScalar(.7);bo.o.scale.multiplyScalar(.8);e.gm=[];for(const o of[gi.o,bo.o,sap])o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',6);g.add(e.gg);
+ gi.o.scale.multiplyScalar(.7);bo.o.scale.multiplyScalar(.8);e.gm=[...lightUp(gi.o),...lightUp(bo.o)];sap.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',6);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
  e.str=stream();g.add(e.str.o);e.src=[...Array(9)].map((_,i)=>e.pt(6+i*4,(i%2?1:-1)*7));e.top=V(F.mid.x,y0+9,F.mid.z);
  e.warm=new T.PointLight('#d8ffa0',0,60,1.2);g.add(e.warm);e.pt(3,0,e.warm.position).y+=6;e.near=new T.PointLight('#ffdca8',.7,14,1.6);g.add(e.near);e.pt(7.5,-.5,e.near.position).y+=3;e.cold=new T.PointLight('#7fb0ff',0,14,1.5);g.add(e.cold);e.kr=.01;
@@ -416,11 +416,14 @@ function yard(e,A){const {G,L}=e,F=bed({castle:L.castle});e.pt=(a,c,o)=>{const p
 /* people of a memory are made of blue light; the list holds their materials */
 function lightUp(o){const l=[],pre=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;const q=[].concat(m.material)[0],sk=!!m.isSkinnedMesh,cut=q?.alphaTest||0;
  /* the light follows the painted face and hair, so a memory has eyes and a look, not only an outline */
- const k=m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),map:q?.map||null,alphaTest:cut,transparent:true,opacity:0,skinning:sk,side:q?.side??T.FrontSide,blending:T.AdditiveBlending,depthWrite:false});
- if(k.map){k.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','{vec4 c=texture2D(map,vUv);float g=sqrt(dot(c.rgb,vec3(.3,.55,.15)));diffuseColor.rgb*=.42+1.45*g;diffuseColor.a*=mix(1.,c.a,'+(cut?'1.':'0.')+');}')};k.customProgramCacheKey=()=>'nkMem'+(cut?1:0)}
+ const k=m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),map:q?.map||null,alphaTest:cut,transparent:true,opacity:0,skinning:sk,side:/Hair|Fur/.test(m.name)?T.DoubleSide:T.FrontSide,blending:T.AdditiveBlending,depthWrite:false});
+ if(k.map){k.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','{vec4 c=texture2D(map,vUv);float g=sqrt(dot(c.rgb,vec3(.3,.55,.15)));diffuseColor.rgb*=.14+4.6*g*g*g;diffuseColor.a*=mix(1.,c.a,'+(cut?'1.':'0.')+');}')};k.customProgramCacheKey=()=>'nkMem'+(cut?1:0)}
  l.push(k);pre.push([m,k,sk,cut])});
- /* only what is in front shines: otherwise teeth and eyes glow through the skin */
- for(const [m,k,sk,cut]of pre){const d=new T.MeshBasicMaterial({map:cut?k.map:null,alphaTest:cut,transparent:true,skinning:sk,side:k.side,colorWrite:false});Object.defineProperty(d,'visible',{get:()=>k.opacity>.02});const c=sk?new T.SkinnedMesh(m.geometry,d):new T.Mesh(m.geometry,d);if(sk)c.bind(m.skeleton,m.bindMatrix);c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);c.frustumCulled=m.frustumCulled;c.renderOrder=8;m.renderOrder=9;/* after everything else that can be seen through */m.parent.add(c)}
+ /* only what is in front shines: otherwise teeth and eyes glow through the skin. So the shape is first drawn unseen, and at the end
+    pushed far away again: the mist of the land looks at the depth and would leave a dull hole */
+ for(const [m,k,sk,cut]of pre)for(const back of[0,1]){const d=new T.MeshBasicMaterial({map:cut?k.map:null,alphaTest:cut,transparent:true,skinning:sk,side:k.side,colorWrite:false,depthFunc:back?T.AlwaysDepth:T.LessEqualDepth});
+  if(back){d.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 f=projectionMatrix*vec4(0.,0.,-30.,1.);gl_Position.z=f.z/f.w*gl_Position.w;}')};d.customProgramCacheKey=()=>'nkMemBack'}
+  Object.defineProperty(d,'visible',{get:()=>k.opacity>.02});const c=sk?new T.SkinnedMesh(m.geometry,d):new T.Mesh(m.geometry,d);if(sk)c.bind(m.skeleton,m.bindMatrix);c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);c.frustumCulled=m.frustumCulled;c.renderOrder=back?10:8;m.renderOrder=9;m.parent.add(c)}
  return l}
 const headOf=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});return h||o};
 async function setupLost(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
@@ -448,7 +451,7 @@ function posesLost(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,ix=k=>e.B.findIndex(q=
  e.pt(5.6,-1.5,W);hero(e,W.x,W.y,W.z,e.ry(Math.PI-.25),'idle');const seen=['still','last'].includes(id);e.G.me.o.visible=seen;const D=e.kid||e.dr;e.pt(5.4,.4,W);D.o.position.copy(W);D.o.rotation.y=e.ry(Math.PI+.1);D.o.visible=seen;
  if(e.kid){Object.assign(e.kid.S,{fold:1,low:.35,neck:.05,look:id==='still'?.28:.1,tilt:0,turn:0,jaw:.01,shut:Math.sin(t*.9)>.985?1:0,heat:.12,tail:.6});e.kid.o.updateMatrixWorld(true);e.kid.tick(dt,t,3)}else{D.fly=D.mv=false;D.mx.update(dt)}
  /* a memory made of blue light: they all ask, they all go, she stays */
- const s=past?(id==='mem'?seg(u,.2,1.6):1):id==='self'?1-seg(u,0,1.6):0;e.gm.forEach((l,j)=>{const o=(j?e.cr[j-1]:e.gi).o,q=j?s*(past?1-alone:0)*.2:s*.34;o.visible=q>.005;l.forEach(m=>{m.opacity=q})});
+ const s=past?(id==='mem'?seg(u,.2,1.6):1):id==='self'?1-seg(u,0,1.6):0;e.gm.forEach((l,j)=>{const o=(j?e.cr[j-1]:e.gi).o,q=j?s*(past?1-alone:0)*.42:s*.38;o.visible=q>.005;l.forEach(m=>{m.opacity=q})});
  if(s>.01){const gz=id==='want'||id==='girl'?0:id==='mem'?-.35+Math.sin(u*1.5)*.7:-.15;put(e.gi,.2,-.2,e.ry(gz));e.cr.forEach((q,j)=>{const w=id==='later'?u*.85:alone*4;const a0=1.55+j*.95,c0=.75+j*.62;put(q,a0+w*.7,c0+w*.75,id==='later'||alone?e.ry(.82):Math.atan2(...(()=>{const A=e.pt(a0,c0,V(0,0,0)),Z=e.gi.o.position;return [Z.x-A.x,Z.z-A.z]})()))});e.pt(.2,-.2,e.gg.position).y+=.85}
  e.gg.visible=s>.01;e.gg.material.opacity=s*.2;
  /* she stands where the girl stood, and looks at her own hands */
@@ -551,7 +554,7 @@ async function setupBay(e){const by=X.bay();if(!by||by.on())throw new Error('no 
  /* the same Искрица and the same dark cloaks as in the opening; the old ones only if a file is missing */
  try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12/SH);g.add(y.o);window.nkFall.dress(e,e.me);window.nkFall.dress(e,bo,null)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH)}
  const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};
- e.gm=[];[gi,a1,a2].forEach((q,i)=>{q.o.scale.multiplyScalar((i?.92:.72)/SH);g.add(q.o);const l=[];q.o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false,fog:false});l.push(m.material)});e.gm.push(l)});gi.o.position.set(-7.6,.03,12.4);a1.o.position.set(-9,.03,12.7);a2.o.position.set(-7.4,.03,14);
+ e.gm=[];[gi,a1,a2].forEach((q,i)=>{q.o.scale.multiplyScalar((i?.92:.72)/SH);g.add(q.o);const l=lightUp(q.o);l.forEach(m=>{m.fog=false});e.gm.push(l)});gi.o.position.set(-7.6,.03,12.4);a1.o.position.set(-9,.03,12.7);a2.o.position.set(-7.4,.03,14);
  const soft=(c,s)=>{const m=X.glow(c,s);m.material.fog=false;return m};e.gg=soft('#6aa8ff',5);/* the water must not cut it in half */e.gg.material.depthTest=false;e.gg.position.set(-7.6,.95,12.4);g.add(e.gg);
  e.st=carving();e.st.scale.setScalar(.44/SH);g.add(e.st);
  /* ten small lights where the ice meets the water */
