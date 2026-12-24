@@ -114,7 +114,7 @@ let AC=null;const snd=(k)=>{if(window.nkSound?.small(k))return;try{AC=AC||new (w
 /* ---------- loading three.js, the glTF loader and the models ---------- */
 let T=null,LP=null,NL=null,NHs=null,NS=null,LF=null;
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
-const V='?v=1799061200';
+const V='?v=1799061300';
 /* what nikol-life.js may use from the game */
 let SY=null,TL=null,SL=null,BY=null,WD=null,EP=null,BS=null,GI=null,PT=null,EX=null,TC=null,AR=null,RC=null,QZ=null,PZ=null,TR=null,SK=null,BD=null,NW=null,WN=null,NY=null,FT=null,PL=null,FA=null,TE=null,FP=null;let FN=null,FK=null,PY=null;const LX={nb:()=>nb(),missed:q=>(ST().g2.miss||{})[qk(q)]>0,busy:()=>!!G?.busy||!!G?.battleCam,view:()=>G,boy:()=>boy(),uipic:(t,id)=>UI.pic(t,id),dress:async id=>{const g=ST().g2;nyBody(id);g.hero=id;g.skin=id;g.picked=1;save();await swapHero(id)},has:f=>has(f),relook:()=>applyLook(G.me),any:()=>{const o=[];LANDS.filter(l=>l.sub&&!l.cave&&landLes(l).length).forEach(l=>o.push(...dngPool(l,0).slice(0,12)));return shuffle(o)},pic:id=>itImg(id),toy:id=>TOYS.find(t=>t.id===id)?.n||'',g2:()=>G2(),me:()=>G.me.o,q:()=>G?.q||0,today:()=>today2(),save:()=>save(),live:L=>!!G&&G.L===L,root:()=>G.root,esc,fr:t=>fr(t),plain:t=>{const d=document.createElement('div');d.innerHTML=fr(t).replace(/<\/i><i>/g,'/');return d.textContent},shuffle,label:(a,b,c)=>label(a,b,c),rig:n=>getRig(n),play:(g,k,o)=>play(g,k,o),snd:k=>snd(k),toast:(t,ms)=>toast(t,ms),talk:(...a)=>talk(...a),quiz:o=>kQuiz(o),mark:(q,r)=>markQ(q,r),
  gain:(x,c,pos)=>gain(x,c,new T.Vector3(pos.x,pos.y+2.4,pos.z)),float:(pos,t)=>floatAt(new T.Vector3(pos.x,pos.y,pos.z),t,'#ffe27a'),sparks:(p,c,n,sp)=>sparks(new T.Vector3(p.x,p.y,p.z),c,n,sp),running:()=>G.me.name==='run'||!!G.mountO,swing:()=>play(G.me,'slash',{once:true,ts:1.1}),cheer:()=>{play(G.me,'cheer',{once:true});LF.petJoy(G.pet)},hop:()=>play(G.me,'use',{once:true}),audio:()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.();return AC},
@@ -152,7 +152,7 @@ const SX={idle:'Idle_Combat',walk:'Walking_D_Skeletons',run:'Running_C',cast:'1H
 function rig(name,scale=1){const gl=GL['assets/chars/'+name+'.glb'];return gl.then?null:null}
 const RIGS={};
 /* ---------- creatures built from simple shapes: each kind has its own body, walk and trick ---------- */
-const CRE={cr_slime:{nm:'Слуз',tr:'split',c:'#6fd36a'},cr_bat:{nm:'Нощен прилеп',tr:'drain',c:'#5a4a7a'},cr_golem:{nm:'Каменен голем',tr:'shield',c:'#8a8f99'},cr_mush:{nm:'Гъбеносец',tr:'heal',c:'#e0453a'},cr_spider:{nm:'Пещерен паяк',tr:'drain',c:'#4a3a5a'},cr_wisp:{nm:'Блуждаещ дух',tr:'heal',c:'#8fe8ff'},cr_crab:{nm:'Бронирован рак',tr:'shield',c:'#ff7a4a'},cr_dragon:{nm:'Драконче',c:'#4fc3a1'},cr_treant:{nm:'Горски исполин',c:'#4a3a2c'}};
+const CRE={cr_slime:{nm:'Слуз',tr:'split',c:'#6fd36a'},cr_bat:{nm:'Нощен прилеп',tr:'drain',c:'#5a4a7a'},cr_golem:{nm:'Каменен голем',tr:'shield',c:'#8a8f99'},cr_mush:{nm:'Гъбеносец',tr:'heal',c:'#e0453a'},cr_spider:{nm:'Пещерен паяк',tr:'drain',c:'#4a3a5a'},cr_wisp:{nm:'Блуждаещ дух',tr:'heal',c:'#8fe8ff'},cr_crab:{nm:'Бронирован рак',tr:'shield',c:'#ff7a4a'},cr_dragon:{nm:'Драконче',c:'#4fc3a1'},cr_treant:{nm:'Горски исполин',c:'#4a3a2c'},cr_helm:{nm:'Потъналият кормчия',c:'#4a4238'}};
 const TRICK={shield:'🛡️ Щит: първият ти верен отговор само чупи щита',split:'💧 Делене: щом падне, става пак с половин живот',heal:'🍀 Лечител: при грешка си връща 1 живот',drain:'🌀 Крадец: при грешка ти взима 1 ✨ аура'};
 const creBase=t=>String(t||'').split(':')[0];
 const CBOOK=['cr_slime','cr_bat','cr_mush','cr_spider','cr_wisp','cr_crab','cr_golem','skeleton_minion','skeleton_rogue','skeleton_mage','skeleton_warrior'];
@@ -556,8 +556,8 @@ async function spawnMon(L,type,x,z,opt={}){const g=await getRig(type),s=(opt.s||
  if(!opt.boss&&!opt.plain){const f=foeStats();m.lv=f.lv;const lb=label('💀 Ниво '+f.lv,null,'#ffb3b3');lb.scale.multiplyScalar(.42/s);lb.position.y=2.6;g.o.add(lb);m.lbL=lb}
  L.mons.push(m);return m}
 /* the forest guardian comes back each time the land is entered, also after its crystal is home */
-const rematch=id=>id==='nature'||!!TL?.wants(id);
-async function spawnBoss(L){if(L.boss)return;const c=L.castle;const own=L.id==='nature';L.boss=await spawnMon(L,own?BS.KIND:'skeleton_warrior',c.x,c.z+2,{boss:1,s:own?2:2.3,nm:L.ld.foe});if(!own)play(L.boss.g,'cheer')}
+const rematch=id=>!!BS?.of(id)||!!TL?.wants(id);
+async function spawnBoss(L){if(L.boss)return;const c=L.castle;const own=BS?.of(L.id);L.boss=await spawnMon(L,own?own.kind:'skeleton_warrior',c.x,c.z+2,{boss:1,s:own?own.s:2.3,nm:L.ld.foe});if(!own)play(L.boss.g,'cheer')}
 
 /* ---------- UI ---------- */
 function css(){if(document.getElementById('nkGcss'))return;const s=document.createElement('style');s.id='nkGcss';s.textContent=`
@@ -1256,7 +1256,7 @@ function battleMon(m){if(m.st==='dead'||G.busy||G.battleCam)return;if(m.giant)re
 function bossBattle(m){if(m.cave)return caveBoss(m);const qs=qpool(subOf(G.L.ld),60),f=foeStats(true);m.st='battle';m.hp=m.max=f.hp;m.dmg=f.dmg;m.lv=f.lv;G.maxHp=maxHp();G.hp=G.maxHp;
  const go=()=>battle({foe:m,qs,title:m.nm,boss:true,c:G.L.ld.c,end:(score,n,won)=>{if(!won){m.st='guard';return null}const s=ST(),again=s.g2.saved[G.L.id],tok=again?60:120;s.g2.saved[G.L.id]=1;save();TL?.beat(G.L.id);gain(0,tok,m.g.o.position);G.L.boss=null;tint();goal(true);
   setTimeout(()=>{snd('win');play(G.me,'cheer',{once:true})},300);
-  if(again)return {big:'🏆',h:'Пак победи пазителя!',p:`Кристалът свети още по-силно. +${tok} 🪙${G.L.id==='nature'?' · Пазителят ще те чака, когато се върнеш тук.':''}`};
+  if(again)return {big:'🏆',h:'Пак победи пазителя!',p:`Кристалът свети още по-силно. +${tok} 🪙${BS?.of(G.L.id)?' · Пазителят ще те чака, когато се върнеш тук.':''}`};
   return {big:'💎',h:`${G.L.ld.n} е спасена!`,p:`Върна Кристала на знанието. Цветовете се връщат! +120 🪙 · Новото ти звание: ${rank()}.`}}});
  if(BS.is(m))BS.enter(m,go);else go()}
 function arena(){if(G.battleCam)return;const qs=qpool(null,5);const L=G.L,free=holdBusy();spawnMon(L,'skeleton_warrior',L.arena.x+2,L.arena.z+6,{plain:1}).then(m=>{if(!G||G.L!==L){free();return}m.st='battle';m.nm='Тренировъчен скелет';m.hp=m.max=5;m.lv=tier()+1;play(m.g,'spawn',{once:true});
@@ -1481,7 +1481,7 @@ function cast(m,sp,dmg,hit,q=0){const me=G.me.o,num=()=>{if(!FA.num())floatAt(m.
  },380+chg)}
 /* monsters cast their own spells: each kind has 3, picked in turn */
 const MATK=[{n:'🔥 Огнена топка',fx:[['embers'],['column']],c:'#ff6a2a'},{n:'❄️ Ледени шипове',fx:[['spikes']],c:'#8fe3ff'},{n:'☠️ Отровен облак',fx:[['ink']],c:'#7dff6a'},{n:'🪨 Каменен дъжд',fx:[['rocks']],c:'#c79a62'},{n:'⚡ Мълния',fx:[['zig',2]],c:'#fff27a'},{n:'🌪️ Вихрушка',fx:[['tornado']],c:'#c9b6ff'},{n:'🦇 Сенчест нокът',fx:[['blade','🦴']],c:'#b06bff'},{n:'💢 Страшен рев',fx:[['roar']],c:'#ff4d6d'},{n:'🌿 Бодливи лиани',fx:[['vines']],c:'#5bd16b'},{n:'🌑 Мрачен купол',fx:[['dome']],c:'#7a5cff'}];
-function monAtks(m){if(!m.atks){const h=[...String(m.type||m.nm||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;m.atks=[0,1,2].map(i=>MATK[(h+i*3+(i?h>>4:0))%MATK.length]);m.ai=h%3}return m.atks}
+function monAtks(m){if(!m.atks&&BS?.atks(m)){m.atks=BS.atks(m);m.ai=0}if(!m.atks){const h=[...String(m.type||m.nm||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;m.atks=[0,1,2].map(i=>MATK[(h+i*3+(i?h>>4:0))%MATK.length]);m.ai=h%3}return m.atks}
 function nextAtk(m){const a=monAtks(m);if(!m.nextA){m.nextA=a[m.ai%a.length];m.ai++}return m.nextA}
 function monSpell(m,tgt){const at=nextAtk(m);m.nextA=null;try{window.nkSound?.spell(at.fx.map(x=>x[0]),m.boss?3:1);const fake={g:{o:tgt},s:1};at.fx.forEach(([k,a])=>{const f=FX[k];if(f)f(m.g.o,fake,at.c,a)})}catch(e){}floatAt(m.g.o.position.clone().add(new T.Vector3(0,2.6*(m.s||1),0)),at.n+'!',at.c,'big');try{castCircle(m.g.o,at.c,1)}catch(e){}return at}
 function strike(m,soft,dmg=1,cine){play(m.g,'cast',{once:true});if(!soft)monSpell(m,G.me.o);FA.lunge(G.me.o.position,()=>{if(!G)return;snd('hurt');play(G.me,'hit',{once:true});if(!soft){G.hp=Math.max(0,G.hp-dmg);hud()}floatAt(G.me.o.position.clone().add(new T.Vector3(0,2,0)),soft?'💭':`-${dmg} ❤️`,'#ff7a8a');G.shake=.35},cine)}

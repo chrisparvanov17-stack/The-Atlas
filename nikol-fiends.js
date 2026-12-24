@@ -58,8 +58,8 @@ function maker(d,parts,src){return(b,color)=>{const m=skin(src,color,d.c),mf=d.f
  /* bodies are shared by all monsters of one kind and colour, so the one that burns gets skins of its own; the same program draws them */
  return n=>{const b=n._b;b.userData.burn=u=>{let q=b.userData.fire;if(!q){q=b.userData.fire={b:{value:0},c:{value:lin(d.c)}};const own=skin(src,color,d.c,0,q),of=d.fade&&skin(src,color,d.c,1,q);b.traverse(o=>{if(o.isMesh){if(o.material===m)o.material=own;else if(mf&&o.material===mf)o.material=of}});q.em=embers(b.parent,d.c,d.f==='bat'?2.4:1.9,.55)}
   q.b.value=Math.min(1.2,u/1.25);if(u>.4&&!q.sh){q.sh=1;b.traverse(o=>{o.castShadow=false})}for(const s of S)if(n['ge'+s])n['ge'+s].visible=u<.35;q.em(u)};return d.an(n)}}}
-/* bodies that are put together elsewhere: the forest boss in nikol-boss.js */
-const RAW={cr_treant:{f:'treant',raw:1}};
+/* bodies that are put together elsewhere: the guardians in nikol-boss.js */
+const RAW={cr_treant:{f:'treant',raw:1},cr_helm:{f:'helm',raw:1}};
 function load(kind){const d=KIND[kind]||RAW[kind];if(!d||!get)return Promise.resolve();return DONE[kind]=DONE[kind]||(async()=>{const buf=await get('assets/beasts/'+d.f+'.glb'),gl=await new Promise((ok,no)=>new T.GLTFLoader().parse(buf,'',ok,no)),parts={};let src=null;
  gl.scene.traverse(o=>{if(o.isMesh){parts[o.name]=o.geometry;src=o.material}});for(const k of['map','normalMap','roughnessMap'])if(src[k])src[k].anisotropy=4;src.map.encoding=T.sRGBEncoding;if(d.raw)d.got={parts,skin:(c,g)=>skin(src,c,g)};else window.nkBeasts.extend(kind,maker(d,parts,src))})().catch(e=>{console.warn('fiend',kind,e);DONE[kind]=null})}
 window.nkFiends={init(t,g){T=t;get=g;return this},load,has:k=>!!KIND[k],raw:k=>RAW[k]?.got,burnable,embers,lin};
