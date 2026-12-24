@@ -159,8 +159,8 @@ function trees(list,q=0){const G=new T.Group(),by={},r=rng(1234);list.forEach(t=
    if(!w)m.customDepthMaterial=leafDepth(K.lt);m.castShadow=true;m.receiveShadow=true;m.raycast=()=>{};G.add(m)}}return G}
 
 /* ---------- thick grass in squares that follow the hero ---------- */
-function grass(L,okAt,colAt,q,me){const TL=8,GN=[10,8,8,6][q]||6,PT=[92,74,46,34][q]||34,far=TL*GN/2-2,g=geom(),N=[0,1,0];for(let k=0;k<3;k++){const a=k*Math.PI/3+.2,x=Math.cos(a)*.75,z=Math.sin(a)*.75,o=(k-1)*.12;g.tri([[-x+o,0,-z],N,[0,0],1],[[x+o,0,z],N,[1,0],1],[[x+o,.72,z],N,[1,1],1],[[-x+o,0,-z],N,[0,0],1],[[x+o,.72,z],N,[1,1],1],[[-x+o,.72,-z],N,[0,1],1])}
- const mat=patch(new T.MeshLambertMaterial({map:tex('grass'),alphaTest:.3,alphaToCoverage:true,side:T.DoubleSide}),{wind:'grass',leaf:1,far}),im=new T.InstancedMesh(g.done(),mat,PT*GN*GN);im.frustumCulled=false;im.receiveShadow=true;im.raycast=()=>{};
+function grass(L,okAt,colAt,q,me,own){const TL=8,GN=[10,8,8,6][q]||6,PT=[92,74,46,34][q]||34,far=TL*GN/2-2,g=geom(),N=[0,1,0];for(let k=0;k<3;k++){const a=k*Math.PI/3+.2,x=Math.cos(a)*.75,z=Math.sin(a)*.75,o=(k-1)*.12;g.tri([[-x+o,0,-z],N,[0,0],1],[[x+o,0,z],N,[1,0],1],[[x+o,.72,z],N,[1,1],1],[[-x+o,0,-z],N,[0,0],1],[[x+o,.72,z],N,[1,1],1],[[-x+o,.72,-z],N,[0,1],1])}
+ const mat=patch(new T.MeshLambertMaterial({map:tex('grass'),alphaTest:.3,alphaToCoverage:true,side:T.DoubleSide}),{wind:'grass',leaf:1,far}),im=new T.InstancedMesh(own?own.geo:g.done(),own?own.mat(far):mat,PT*GN*GN);im.frustumCulled=false;im.receiveShadow=true;im.raycast=()=>{};
  const D=new T.Object3D(),c=new T.Color(),gy=new T.Color(),tl=new Map(),free=[...Array(GN*GN).keys()],todo=[];let lx=1e9,lz=1e9;
  im.instanceMatrix.setUsage(T.DynamicDrawUsage);D.scale.setScalar(0);D.updateMatrix();for(let i=0;i<PT*GN*GN;i++){im.setMatrixAt(i,D.matrix);im.setColorAt(i,c)}
  const fill=(sl,tx,tz)=>{const r=rng(((tx*73856093^tz*19349663)&0x7ffffff)+7),near=L.col.filter(k=>Math.abs(k.x-(tx+.5)*TL)<TL+k.r&&Math.abs(k.z-(tz+.5)*TL)<TL+k.r);r();for(let k=0;k<PT;k++){const x=(tx+r())*TL,z=(tz+r())*TL,ok=okAt(x,z,r())&&near.every(n=>Math.hypot(x-n.x,z-n.z)>n.r*.82),ed=ok&&L.pathD?Math.min(1,Math.max(0,(L.pathD(x,z)-2.6)/4)):1,s=ok?(.72+r()*.75)*(.42+.58*ed):0;D.position.set(x,ok?L.H(x,z)-.1:-99,z);D.rotation.set((r()-.5)*.2,r()*7,(r()-.5)*.2);D.scale.set(s,s*(.7+r()*.75),s);D.updateMatrix();im.setMatrixAt(sl*PT+k,D.matrix);if(ok){colAt(x,z,c);const lu=c.r*.35+c.g*.55+c.b*.1;c.lerp(gy.setRGB(lu,lu,lu),.18);c.multiplyScalar(.85+r()*.5);c.r*=1+r()*.3}im.setColorAt(sl*PT+k,c)}};
@@ -178,10 +178,10 @@ function flowers(L,okAt,n){const P=FLO[L.ld.env]||(L.ld.env==='desert'?null:FLO.
  im.count=i;im.frustumCulled=false;im.raycast=()=>{};return im}
 
 /* ---------- the ground: earth, trodden paths with pebbles, litter and moss, all worked out per pixel ---------- */
-function groundMat(path,grit,wetOk){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1}),pc=lin(path);snowOnly(m);const pv=m.onBeforeCompile;
- m.onBeforeCompile=s=>{pv.call(m,s);Object.assign(s.uniforms,{uGr:{value:grit},uPc:{value:pc},uWet:U.wet,uLo:U.lo});
+function groundMat(path,grit,wetOk,real){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1}),pc=lin(path);snowOnly(m);const pv=m.onBeforeCompile;
+ m.onBeforeCompile=s=>{pv.call(m,s);Object.assign(s.uniforms,{uGr:{value:grit},uPc:{value:pc},uWet:U.wet,uLo:U.lo},real?{uSo:{value:real.soil},uSn:{value:real.soilN},uRk:{value:real.wallN}}:{});
   s.vertexShader='attribute float pth;varying float vPth;varying vec3 vGW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPth=pth;vGW=position;');
-  s.fragmentShader='uniform sampler2D uGr;uniform vec3 uPc;uniform float uWet,uLo;varying float vPth;varying vec3 vGW;float gPa=0.;vec2 gNm=vec2(0.);float gPud=0.;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=(real?'uniform sampler2D uSo,uSn,uRk;':'')+'uniform sampler2D uGr;uniform vec3 uPc;uniform float uWet,uLo;varying float vPth;varying vec3 vGW;float gPa=0.;vec2 gNm=vec2(0.);float gPud=0.;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec2 p=vGW.xz;vec3 a=texture2D(uGr,p*.031).rgb,b=texture2D(uGr,p*.13+.31).rgb;vec2 fq=p*.41+a.rg*.05;vec3 c=texture2D(uGr,fq).rgb,k=vec3(.5);
  if(uLo<.5){/* a slow phone skips the finest grain and the pebbles */k=texture2D(uGr,p*1.37+a.gb*.03).rgb;float e=.012;gNm=vec2(texture2D(uGr,fq+vec2(e,0.)).r,texture2D(uGr,fq+vec2(0.,e)).r)*2.1-c.r*2.1;}
  float near=1.-smoothstep(14.,46.,-vVPz());
@@ -191,12 +191,16 @@ function groundMat(path,grit,wetOk){const m=new T.MeshStandardMaterial({vertexCo
  float sTo=0.;/* small stones pressed into the path */
  if(uLo<.5&&pa*near>.01){vec2 g=p*1.9,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.42;q.x*=1.+h2*.6;float R=.09+.14*fract(h1*13.7),st=step(.7,fract(h1*91.7))*smoothstep(R,R-.07,length(q))*pa*near;
  float rim=step(.7,fract(h1*91.7))*smoothstep(R+.12,R,length(q))*pa*near;way*=1.-rim*.35;way=mix(way,mix(uPc,vec3(.13,.125,.115),.7)*(.75+h2*.5)*mix(.8,1.2,c.g),st);gNm=mix(gNm,-q/R*.35,st);sTo=st;}
+ ${real?`/* real earth: two sizes of the same picture, so that it never repeats in a visible way; bare rock where it is steep */
+ {vec2 p1=p*.235,p2=mat2(.80,.60,-.60,.80)*p*.093+.37;vec3 s1=texture2D(uSo,p1).rgb,s2=texture2D(uSo,p2).rgb,n1=texture2D(uSn,p1).rgb,n2=texture2D(uSn,p2).rgb;float w=smoothstep(.35,.65,a.r*.6+b.g*.4+(n2.b-n1.b)*.5);s1=mix(s1,s2,w*.75);vec3 ns=mix(n1,n2,w*.75);
+  float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 ti=mix(vec3(1.),diffuseColor.rgb/(lm+.015),.55);earth=s1*ti*mix(.62,1.0,smoothstep(.03,.22,lm))*mix(.7,1.2,a.r);way=s1*mix(vec3(1.),uPc/(dot(uPc,vec3(.3,.6,.1))+.015),.25)*mix(.38,.62,b.r);
+  float st=1.-smoothstep(.74,.93,inverseTransformDirection(normalize(vNormal),viewMatrix).y+(b.r-.5)*.25);earth=mix(earth,vec3(.050,.047,.045)*(.45+1.4*ns.b)*mix(.7,1.3,c.r),st);gNm=-(ns.xy*2.-1.)*mix(1.4,2.2,st);sTo=0.;}`:''}
  diffuseColor.rgb=mix(earth,way,pa);diffuseColor.rgb*=1.-.22*smoothstep(.5,0.,abs(pa-.5))*(1.-sTo);
  gPud=${wetOk?'uWet*smoothstep(.42,.3,b.r*.6+a.r*.4)*pa':'0.'};diffuseColor.rgb*=1.-uWet*.32;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45,gPud);gNm*=1.-gPud*.95;}`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(normalize(inverseTransformDirection(normal,viewMatrix)+vec3(-gNm.x,0.,-gNm.y)*(1.-smoothstep(10.,60.,-vVPz()))),0.)).xyz);')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(1.,.72,uWet),.08,gPud);')
   .replace('void main() {','float vVPz(){return -vViewPosition.z;}\nvoid main() {')};
- m.customProgramCacheKey=()=>'nkground'+(wetOk?1:0);return m}
+ m.customProgramCacheKey=()=>'nkground'+(wetOk?1:0)+(real?'r':'');return m}
 
 /* people and beasts: a thin line of sky light around them, and reflections on metal */
 const HEROM=new Set();let ENVT=null;

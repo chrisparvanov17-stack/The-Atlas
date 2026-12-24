@@ -8,11 +8,14 @@ const ns=(x,z,s)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*
 const PI=Math.PI;
 
 /* ---------- ground: base(x,z) is the height away from roads and squares; pts is the road ---------- */
+const head=k=>{const a=PI/2-k*PI*1.32,R=138-10*Math.sin(9);return[Math.cos(a)*R,Math.sin(a)*R]};
 const W={
  /* geography: a bay with a road along the shore, beaches and open sea all around */
  coast:{sea:{r:214,lv:-1.25,soft:30,deep:-9},ease:14,
   base:(x,z,s)=>3.4*ns(x*.02,z*.02,s)+2.6*ns(x*.05,z*.05,s+3)-1.6,
   pts:(n,sd,k)=>Array.from({length:n+1},(_,i)=>{const t=i/n,a=PI/2-k*t*PI*1.32,R=160-22*sm(0,.12,t)-10*Math.sin(t*9);return{x:Math.cos(a)*R,z:Math.sin(a)*R}}),
+  /* a headland at the end of the road: the lighthouse stands on it, the sea comes close behind */
+  lift(x,z,k){const [a,b]=head(k);return 16*sm(80,27,Math.hypot(x-a,z-b))},
   village:k=>({x:k*24,z:6}),cave:k=>({x:k*30,z:-62}),lake:k=>({x:-k*122,z:6,r:52})},
  /* nature: a winding path between big mossy hills */
  forest:{ease:26,base:(x,z,s)=>15*sm(.42,.78,ns(x*.016,z*.016,s))+4*ns(x*.05,z*.05,s+5)-1.4,
@@ -36,21 +39,22 @@ const W={
   village:k=>({x:-k*18,z:56}),cave:k=>({x:k*28,z:-62}),lake:k=>({x:-k*150,z:-34,r:34})}
 };
 const shape=ld=>ld.cave||!ld.sub?null:W[ld.env]||null;
-const edge=(w,x,z)=>{const a=Math.atan2(z,x);return w.sea.r+7*Math.sin(a*3+1)+5*Math.sin(a*7+2.4)+(w.cliff?2.5*Math.sin(a*19):0)};
-const sink=(w,x,z,h)=>{const R=Math.hypot(x,z),e=edge(w,x,z);return R>e?mix(h,w.sea.deep,sm(e,e+w.sea.soft,R)):h};
+const dent=(w,a)=>{if(!w.lift)return 0;const [x,z]=head(w.k),d=Math.atan2(Math.sin(a-Math.atan2(z,x)),Math.cos(a-Math.atan2(z,x)));return Math.exp(-d*d/.075)};
+const edge=(w,x,z)=>{const a=Math.atan2(z,x);return w.sea.r-56*dent(w,a)+7*Math.sin(a*3+1)+5*Math.sin(a*7+2.4)+(w.cliff?2.5*Math.sin(a*19):0)};
+const sink=(w,x,z,h)=>{const R=Math.hypot(x,z),e=edge(w,x,z);return R>e?mix(h,w.sea.deep,sm(e,e+w.sea.soft*(1-.72*dent(w,Math.atan2(z,x))),R)):h};
 /* the farthest she can walk: up to the water */
-const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9):268;
+const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2(z,x))):268;
 
 /* ---------- light and air ---------- */
 const AIR={
- hub:{sun:[.62,.46,.5],sc:'#ffe0ae',si:2.5,hc:'#a9cdf5',hg:'#5f6240',hi:.8,sky:['#0b52b8','#8cc4f0'],fog:'#9cc6e0',fn:70,ff:390,ex:1.1,sat:1.1,cl:.7},
- geo:{sun:[.5,.72,.44],sc:'#fff0cf',si:1.85,hc:'#bfe4ff',hg:'#8a7d58',hi:.8,sky:['#1c6fc9','#b9e2ee'],fog:'#b4dcea',fn:90,ff:430,ex:1.02,sat:1.12},
- nature:{sun:[.6,.42,.5],sc:'#ffd79a',si:2.8,hc:'#a9cbd8',hg:'#4f5a34',hi:.95,sky:['#5c93ad','#d9d3a8'],fog:'#a9b794',fn:32,ff:250,ex:1.34,sat:1.04},
- bel:{sun:[.83,.24,.42],sc:'#ffb978',si:2.3,hc:'#cfc2dc',hg:'#7a5a3a',hi:1,sky:['#5b5f97','#ffbe85'],fog:'#e2a878',fn:55,ff:320,ex:1.14,sat:.98},
- math:{sun:[-.45,.62,.55],sc:'#dfe2ff',si:1.7,hc:'#a79be0',hg:'#4a3f66',hi:1.15,sky:['#120e33','#6a4cb4'],fog:'#4c3c86',fn:50,ff:300,ex:1.34,sat:1.15,stars:1,cl:.25},
- hist:{sun:[.34,.88,.3],sc:'#fff3dc',si:2,hc:'#cfe0f0',hg:'#a8713c',hi:.75,sky:['#2f82c6','#f4dfae'],fog:'#e6cfa8',fn:80,ff:380,ex:1.04,sat:1.1,cl:.3},
- eng:{sun:[.35,.8,-.45],sc:'#e9f0f2',si:1.45,hc:'#c9d8de',hg:'#54664a',hi:1.35,sky:['#7e95a4','#cdd8da'],fog:'#b9c7c8',fn:26,ff:215,ex:1.2,sat:1.02,cl:1.3}};
-const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||null;
+ hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
+ geo:{sun:[.275,.12,-.96],sc:'#ffa061',si:2.7,hc:'#7d8fb4',hg:'#2a2826',hi:.62,sky:['#101d40','#7c4c4c'],fog:'#4a4a58',fn:26,ff:340,ex:1.0,sat:.86,cl:.4},
+ nature:{sun:[-.5,.62,-.45],sc:'#a9c0ff',si:1.5,hc:'#7d9af0',hg:'#27363a',hi:.95,sky:['#071033','#3f5cb0'],fog:'#263a78',fn:12,ff:185,ex:1.3,sat:1.06,cl:.35},
+ bel:{sun:[.7,.42,.42],sc:'#ffbd9a',si:1.6,hc:'#8f8ae6',hg:'#4a3438',hi:.95,sky:['#150f3a','#a4566c'],fog:'#4b3766',fn:18,ff:220,ex:1.28,sat:1.06,cl:.4},
+ math:{sun:[-.45,.62,.55],sc:'#c3c2ff',si:1.5,hc:'#8f80ea',hg:'#352c5c',hi:1.05,sky:['#0b0930','#5b41b4'],fog:'#382c80',fn:26,ff:240,ex:1.34,sat:1.12,stars:1,cl:.25},
+ hist:{sun:[-.5,.55,.4],sc:'#c4ccff',si:1.7,hc:'#8c9cea',hg:'#58443c',hi:.95,sky:['#0a0f38','#8a5f92'],fog:'#46406f',fn:40,ff:330,ex:1.28,sat:1.06,cl:.25},
+ eng:{sun:[.35,.6,-.45],sc:'#b6d4ee',si:1.4,hc:'#7da4d8',hg:'#2c4440',hi:1.05,sky:['#08152f','#3f6d90'],fog:'#2a4a66',fn:16,ff:200,ex:1.3,sat:1.04,cl:.6}};
+const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);
 
 /* ---------- building parts ---------- */
 const mt=(c,k='plaster',o)=>NS.gmat(c,k,o),gold='#d8a83c';
@@ -70,9 +74,14 @@ const HOUSE={
   if(v===0){b.add(new T.BoxGeometry(5.6,3.6,5),wh,0,1.8,0);b.add(new T.BoxGeometry(6,.35,5.4),wh,0,3.75,0);b.add(cyl(1.7,1.7,.9),wh,-.6,4.3,-.4);b.add(dome(1.8),bl,-.6,4.7,-.4);b.add(new T.SphereGeometry(.18,8,6),mt(gold),-.6,6.6,-.4);door(b,2.5,'#2f6fb8');win(b,-1.9,2,2.52,0,.8,1,'#2f6fb8',1);win(b,1.9,2,2.52,0,.8,1,'#2f6fb8',1);win(b,2.82,2,0,PI/2,.8,1,'#2f6fb8',1);for(let i=0;i<5;i++)b.add(new T.BoxGeometry(1.1,.34*(i+1),.5),wh,3.3,.17*(i+1),1.8-i*.5)}
   else if(v===1){b.add(new T.BoxGeometry(5,5.6,4.6),mt('#f0dcb8'),0,2.8,0);const r=new T.ConeGeometry(4.3,1.7,4);r.rotateY(PI/4);b.add(r,te,0,6.5,0);door(b,2.3,'#7a4a2a');for(const x of[-1.6,1.6]){win(b,x,4.2,2.32,0,.8,1.2,'#3f7a6a');win(b,x*1.02,1.7,2.32,0,.7,.9,'#3f7a6a')}b.add(new T.BoxGeometry(3.6,.16,1),mt('#6a4a30','wood'),0,3.1,2.8);for(let i=0;i<8;i++)b.add(new T.BoxGeometry(.08,.8,.08),mt('#6a4a30','wood'),-1.7+i*.485,3.55,3.25);b.add(new T.BoxGeometry(3.6,.1,.12),mt('#6a4a30','wood'),0,3.95,3.25)}
   else{b.add(cyl(2.5,2.8,4.2,24),wh,0,2.1,0);b.add(dome(2.6),bl,0,4.1,0);door(b,2.62,'#2f6fb8');win(b,-1.9,2.4,1.9,-.78,.7,.9,'#2f6fb8',1);win(b,1.9,2.4,1.9,.78,.7,.9,'#2f6fb8',1)}},
- forest(b,v){const bk=NL.M.log(),cap=['#b8372e','#c9832e','#7a4a8a'][v],st=mt('#efe4c8','plain');
-  if(v<2){const tr=cyl(2.1,2.9,4.4,18,true),p=tr.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),f=1+.07*Math.sin(a*6)+.04*Math.sin(a*11);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}tr.computeVertexNormals();b.add(tr,v?bk:st,0,2.2,0);const c=dome(4.1,PI*.52);c.scale(1,.72,1);b.add(c,mt(cap,'plain'),0,4,0);const u=new T.CircleGeometry(4.08,26);u.rotateX(PI/2);b.add(u,mt('#e8d9b8','plain'),0,3.92,0);for(let i=0;i<11;i++){const a=i*2.4,q=.35+.55*(i/11),R=4.12*Math.sin(q*PI*.5),y=4+2.95*Math.cos(q*PI*.5);const s=new T.SphereGeometry(.32+.12*(i%3),10,8);s.scale(1,.45,1);b.add(s,mt('#f6eed8','plain'),Math.cos(a)*R,y,Math.sin(a)*R)}door(b,2.62,'#6a4426',1.3,2);win(b,-1.8,2.5,1.75,-.8,.7,.7,'#5a3a22');win(b,1.8,2.5,1.75,.8,.7,.7,'#5a3a22')}
-  else{/* a hut up in the branches */b.log(1.1,8,0,4,0);for(let i=0;i<4;i++){const a=i*PI/2+.4;b.log(.28,3.4,Math.cos(a)*1.6,3.9,Math.sin(a)*1.6,Math.sin(a)*.8,0,-Math.cos(a)*.8)}b.add(cyl(3.4,3.4,.3,10),NL.M.plank(),0,5,0);b.add(new T.BoxGeometry(3.8,2.6,3.6),NL.M.plank(),0,6.4,0);gable(b,3.8,3.6,7.7,1.7,mt('#4f7a34','plain'),{ov:.9});b.add(new T.BoxGeometry(1.1,1.9,.1),glowM(),0,6.1,1.82);for(let i=0;i<9;i++)b.log(.07,1.2,1.5,.5+i*.55,3.6-i*.02,0,0,PI/2);for(const s of[.9,2.1])b.log(.09,5.4,s,2.6,3.6)}},
+ forest(b,v){const bk=NL.M.log(),pl=NL.M.plank(),ms=mt('#2b3f2c','plain'),st=mt('#66645f','stone');
+  if(v<2){/* a low house of whole logs under a steep roof of moss */const W=v?6.6:5.6,L=v?7.4:6,H=2.5;b.add(new T.BoxGeometry(W+.7,.7,L+.7),st,0,.1,0);
+   for(let i=0;i<6;i++){const y=.62+i*.42;for(const s of[-1,1]){b.log(.23,L+.9,s*W/2,y,0,PI/2,0,0);b.log(.23,W+.9,0,y+.2,s*L/2,0,0,PI/2)}}
+   b.add(prism(W,3.7,L-.3),pl,0,H+.6,0);gable(b,W,L,H+.5,3.9,ms,{ov:1.15,t:.42,cap:bk});for(const s of[-1,1])for(const k of[-1,1]){const h=W/2+1.6,a=Math.atan2(3.9,W/2);b.log(.17,h/Math.cos(a)+1,s*(h/2-.45),H+.75+3.9-Math.tan(a)*(h/2-.45),k*(L/2+1.12),0,0,s*(PI/2-a))}
+   for(const x of[-1.5,1.5]){b.log(.2,3.1,x,1.6,L/2+1.6);b.add(new T.OctahedronGeometry(.2),glowM(),x,2.5,L/2+1.86)}b.add(new T.BoxGeometry(4,.24,2),pl,0,3.15,L/2+1.2,.16,0,0);
+   door(b,L/2+.26,'#4f3522',1.3,2);for(const x of[-W*.36,W*.36])win(b,x,1.9,L/2+.28,0,.7,.8,'#3a2718');for(const s of[-1,1])win(b,s*(W/2+.26),1.9,-.6,s*PI/2,.9,.8,'#3a2718');win(b,0,4.5,L/2-.08,0,.7,.7,'#3a2718');
+   if(v){b.add(new T.BoxGeometry(1.1,4.4,1.1),st,-W*.27,5.4,-1.4);b.add(new T.BoxGeometry(1.4,.3,1.4),st,-W*.27,7.6,-1.4)}}
+  else{/* a hut up in the branches */b.log(1.1,8,0,4,0);for(let i=0;i<4;i++){const a=i*PI/2+.4;b.log(.28,3.4,Math.cos(a)*1.6,3.9,Math.sin(a)*1.6,Math.sin(a)*.8,0,-Math.cos(a)*.8)}b.add(cyl(3.4,3.4,.3,10),NL.M.plank(),0,5,0);b.add(new T.BoxGeometry(3.8,2.6,3.6),NL.M.plank(),0,6.4,0);gable(b,3.8,3.6,7.7,1.7,mt('#2b3f2c','plain'),{ov:.9});b.add(new T.BoxGeometry(1.1,1.9,.1),glowM(),0,6.1,1.82);for(let i=0;i<9;i++)b.log(.07,1.2,1.5,.5+i*.55,3.6-i*.02,0,0,PI/2);for(const s of[.9,2.1])b.log(.09,5.4,s,2.6,3.6)}},
  autumn(b,v){const C=['#a3262e','#27508f','#2f7048'][v],pg=mt('#f2e6c6','plain'),cv=mt(C,'plain'),go=mt(gold);
   /* a house made of a big closed book, with an open book for a roof */
   b.add(new T.BoxGeometry(6.2,3.5,4.8),pg,.1,1.95,0);for(let i=1;i<9;i++)b.add(new T.BoxGeometry(6.24,.03,4.84),mt('#cbb98e','plain'),.1,.2+i*.39,0);b.add(new T.BoxGeometry(6.7,.24,5.3),cv,0,.14,0);b.add(new T.BoxGeometry(6.7,.24,5.3),cv,0,3.8,0);b.add(new T.BoxGeometry(.3,3.9,5.3),cv,-3.2,1.97,0);for(const y of[.9,3])b.add(new T.BoxGeometry(.36,.24,5.34),go,-3.22,y,0);
@@ -137,7 +146,7 @@ const WELCOME={
 
 /* ---------- things that only this land has ---------- */
 function extras(L,ld,add,solid,free,r,Q){const E=ld.env,spot=(d0,d1,cl)=>{for(let t=0;t<70;t++){const a=r()*PI*2,d=d0+r()*(d1-d0),x=Math.cos(a)*d,z=Math.sin(a)*d;if(free(x,z,cl))return{x,z}}return null},one=(k,f)=>{if(!PR[k]){const b=NL.builder();f(b);PR[k]=b.done()}return PR[k].clone(true)};
- if(L.W?.sea){const s=L.W.sea,w=NS.water(640,{shore:4e3,sky:air(ld).sky[1],id:ld.id+'sea',c:E==='coast'?'#2b8fa0':'#3a6470'});w.position.y=s.lv;w.name='sea';L.group.add(w);L.anim.push(dt=>{if(!L.lake)NS.E.t.value+=dt});
+ if(L.W?.sea&&!window.nkEpic?.on(ld)){const s=L.W.sea,w=NS.water(640,{shore:4e3,sky:air(ld).sky[1],id:ld.id+'sea',c:E==='coast'?'#2b8fa0':'#3a6470'});w.position.y=s.lv;w.name='sea';L.group.add(w);L.anim.push(dt=>{if(!L.lake)NS.E.t.value+=dt});
   /* far islands instead of mountains */for(let i=0;i<9;i++){const a=i/9*PI*2+r()*.5,R=330+r()*150,o=NS.boulder?NS.boulder('rock_single_'+'ABCDE'[i%5],26+r()*30,14+r()*20):null;if(o){o.position.set(Math.cos(a)*R,s.lv-3,Math.sin(a)*R);o.rotation.y=r()*6;L.group.add(o)}}
   /* ships on the sea */for(let i=0;i<(Q>1?3:7);i++){const a=r()*7,R=262+r()*70,o=one('ship',b=>{const h=new T.SphereGeometry(1,16,10,0,PI*2,PI/2,PI/2);h.scale(1.7,1.9,4.6);b.add(h,NL.M.plank(),0,1.4,0);b.add(new T.BoxGeometry(3,.16,8),NL.M.plank(),0,1.42,0);b.log(.14,8,0,5.2,.4);b.log(.08,5,0,8,.4,0,0,PI/2);const sl=new T.CylinderGeometry(2.4,2.4,4.6,12,1,true,-.9,1.8);sl.translate(0,0,-1.7);b.add(sl,mt('#f1e6cc','plain',{side:T.DoubleSide}),0,5.6,.6);b.add(new T.BoxGeometry(.05,.6,1.3),mt('#c93a34','plain'),0,9.4,-.2)});const y=s.lv-.5;add(o,Math.cos(a)*R,Math.sin(a)*R,-a,y);const v=(.004+r()*.006)*(i%2?1:-1);let q=a;L.anim.push((dt,t)=>{q+=dt*v;o.position.set(Math.cos(q)*R,y+Math.sin(t*1.2+i)*.18,Math.sin(q)*R);o.rotation.y=-q+(v>0?PI:0);o.rotation.z=Math.sin(t*.9+i)*.05})}}
  if(E==='coast'){/* a pier into the bay and a big compass on the square */

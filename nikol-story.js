@@ -161,12 +161,12 @@ function sailer(){const o=new T.Group(),b=window.nkLook.builder(),w1=own({color:
 function ray(){const g=new T.CylinderGeometry(.5,5.5,1,28,1,true);g.translate(0,-.5,0);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:1}},vertexShader:'varying float v;varying vec3 n,e;void main(){v=position.z;vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float k;varying float v;varying vec3 n,e;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.82,.5)*k*pow(f,1.6)*(1.-v)*.55,1.);}'}));m.frustumCulled=false;return m}
 async function setupShore(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
  /* from the lighthouse straight out to the sea, until the ground is under water */
- const c=L.castle,lv=L.W?.sea?.lv??-1.25,lx=c.x-(c.dx||0)*10,lz=c.z-(c.dz||0)*10;let O=V(lx,0,lz).normalize(),k=6;while(k<120&&X.H(lx+O.x*k,lz+O.z*k)>lv+.55)k+=.5;const E=V(lx+O.x*k,0,lz+O.z*k),Q=V(-O.z,0,O.x);
+ const c=L.castle,lv=L.W?.sea?.lv??-1.25,lx=c.x-(c.dx||0)*(c.bk||10),lz=c.z-(c.dz||0)*(c.bk||10);/* or from the beach next to it, when the lighthouse stands on a cliff */const co=L.cove||{x:lx,z:lz};let O=V(co.x,0,co.z).normalize(),k=L.cove?-30:6;while(k<120&&X.H(co.x+O.x*k,co.z+O.z*k)>lv+.55)k+=.5;const E=V(co.x+O.x*k,0,co.z+O.z*k),Q=V(-O.z,0,O.x);
  e.pt=(a,c2,o)=>{o=o||V(0,0,0);o.set(E.x+O.x*a+Q.x*c2,0,E.z+O.z*a+Q.z*c2);o.y=Math.max(lv,X.H(o.x,o.z));return o};const y0=e.pt(-2,0).y;e.y0=y0;e.lv=lv;
  e.sea=(a,b,c2)=>{const f=G.cam.aspect<.8?1.22:1;e.pt(a,c2,e.P);e.P.y=y0+b;if(f>1)e.back2=f};e.see=(a,b,c2)=>{e.pt(a,c2,e.K);e.K.y=y0+b;if(e.back2){e.P.sub(e.K).multiplyScalar(e.back2).add(e.K);e.back2=0}};
  e.ry=(a)=>Math.atan2(O.x,O.z)+a;e.O=O;clear(e);
  e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));for(const o of L.amb||[])o.visible=false;
- e.top=V(lx,X.H(lx,lz)+27.8,lz);/* the room with the lamp */
+ e.top=V(lx,L.lampY||X.H(lx,lz)+27.8,lz);/* the room with the lamp */
  e.ray=ray();e.ray.position.copy(e.top);const h=X.glow('#ffe2a0',13);h.position.copy(e.top);g.add(e.ray,h);
  e.sh=sailer();g.add(e.sh);e.sa=46;e.sc=-16;
  const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('j_flor')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);

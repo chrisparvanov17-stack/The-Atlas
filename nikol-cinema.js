@@ -40,7 +40,8 @@ function cam(dt,p,tgt,tall){const G=X.g();K.d=1;K.p=K.y=0;K.cut=false;const b=G.
 function lens(dt){const G=X.g(),c=G.cam;if(!c)return;const run=G.mvN===2&&!G.busy,car=Math.abs(G.carV||0),want=calm()?0:G.battleCam?-3:car>2?Math.min(9,car*.3):run?4.5:0;fov+=(want-fov)*Math.min(1,dt*3);
  const s=G.shake||0;if(s>shk+.12){punch=Math.min(1,s*1.6)}shk=s;punch=Math.max(0,punch-dt*4);const f=58+fov-(calm()?0:punch*3.2);if(Math.abs(c.fov-f)>.02){c.fov=f;c.updateProjectionMatrix()}
  if(!calm()&&!G.keys.shift&&!(G.mvN>0)&&!G.busy){held=Math.min(1,held+dt*.4)}else held=Math.max(0,held-dt*3);if(held>0){const t=G.t;c.rotation.z+=Math.sin(t*.43)*.0022*held;c.rotation.x+=Math.sin(t*.61)*.0018*held}
- if(G.post){G.post.flash=calm()?0:punch*.12;const d=G.battleCam?.8:0;G.post.dof+=(d-G.post.dof)*Math.min(1,dt*2.2);if(G.battleCam)G.post.focus=c.position.distanceTo(G.battleCam.m.g.o.position)+6}}
+ if(G.post){G.post.flash=calm()?0:punch*.12;const d=G.battleCam?.8:0;G.post.dof+=(d-G.post.dof)*Math.min(1,dt*2.2);if(G.battleCam)G.post.focus=c.position.distanceTo(G.battleCam.m.g.o.position)+6}
+ window.nkEpic?.lens(dt,c)}
 /* leaves, people and air take their light from the sun and sky of this moment */
 function light(dt){dt=cl(dt,0,.05);const G=X.g(),U=X.NL.U,L=G.L;if(!L)return null;lens(dt);U.lo.value=(G.q||0)>1?1:0;if(!atm)atm={dir:new T.Vector3(),sun:new T.Color(),mist:new T.Color(),k:0,g:0,y:0};
  const S=G.sun,cave=L.ld.cave,n=cave?0:window.nkSky?.night?.()||0,inf=cave?null:window.nkSky?.info?.(),W=inf?.W,w=inf?.w||0;atm.dir.copy(S.position).sub(S.target.position).normalize();U.sun.value.copy(atm.dir);U.sunC.value.copy(S.color).multiplyScalar(S.intensity*.42*(cave?.3:1));U.rim.value.copy(G.hemi.color).multiplyScalar(G.hemi.intensity*(1.1-n*.35));
