@@ -5,7 +5,8 @@ let T,X,NL,NS,W=null;
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const season=()=>{const f=window.__winter;if(f!=null)return !!f;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11&&n>=10||m===0&&n<=8};
 const on=ld=>!!ld&&ld.id==='hub'&&season();
-const AIR={sun:[.55,.3,.62],sc:'#ffc48a',si:1.9,hc:'#93aee8',hg:'#7a80a8',hi:.85,sky:['#24387c','#f2a582'],fog:'#c79fae',fn:70,ff:360,ex:1.04,sat:1.12,cl:.35};
+/* moonlight on snow, so the windows, lamps and fires are the warm part */
+const AIR={sun:[-.5,.5,-.45],sc:'#b4c8ff',si:1.05,hc:'#6d8be2',hg:'#3c4a7c',hi:.62,sky:['#071033','#3d5fb8'],fog:'#2e4688',fn:40,ff:330,ex:1.12,sat:1.08,cl:.3};
 const D=()=>{const g=X.g2();return g.xm||(g.xm={orn:[]})};
 const TREE={x:10,z:21,R:4.6,H:15};
 const ORN=[['star','Звезда','⭐','#ffd24a'],['heart','Сърце','❤️','#ff4a6a'],['bell','Камбанка','🔔','#f0b030'],['ball','Синя топка','🔵','#3a8af0'],['snow','Снежинка','❄️','#dff2ff'],['candy','Бонбон','🍬','#ff7ab8']];
