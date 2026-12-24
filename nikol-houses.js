@@ -3,6 +3,7 @@
    Show only. Loaded after nikol-look.js, used through nkLook.building. */
 (function(){
 let T=null,NL=null,MAT=null;const PI=Math.PI,NIGHT={get value(){return window.nkSky&&window.nkSky.night?window.nkSky.night():0}},PROTO={};
+const WORN={get value(){return window.nkWood?.on&&window.nkRock?.tex.wall?1:0}},GRIME={get value(){return window.nkRock?.tex.wall||null}};
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,LC={};
 const lin=c=>LC[c]||(LC[c]=(()=>{const k=new T.Color(c).convertSRGBToLinear();return[k.r,k.g,k.b]})());
 
@@ -25,8 +26,12 @@ function sheet(){const N=1024,S=N/4,c=document.createElement('canvas');c.width=c
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
 function mat(){if(MAT)return MAT;const t=sheet();MAT=NL.patch(new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.035,roughness:.86,vertexColors:true,userData:{lin:1}}));const pv=MAT.onBeforeCompile;
  /* lit windows and lamps: part of the same mesh, brighter at night */
- MAT.onBeforeCompile=s=>{pv.call(MAT,s);s.uniforms.uNt=NIGHT;s.vertexShader='attribute float gl;varying float vGl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGl=gl;');
-  s.fragmentShader='uniform float uNt;varying float vGl;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGl*mix(.42,1.35,uNt);')};
+ MAT.onBeforeCompile=s=>{pv.call(MAT,s);s.uniforms.uNt=NIGHT;s.uniforms.uWe=WORN;s.uniforms.uWl=GRIME;s.vertexShader='attribute float gl;varying float vGl;varying vec4 vHs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGl=gl;vHs=vec4(position,normal.y);');
+  /* old wood, damp walls and moss in the realistic lands */
+  s.fragmentShader='uniform float uNt,uWe;uniform sampler2D uWl;varying float vGl;varying vec4 vHs;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(uWe>0.&&vGl<.05){vec2 q=vec2(vHs.x+vHs.z,vHs.y);float a=texture2D(uWl,q*.11).g,b=texture2D(uWl,q*.47+.3).g,l=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+   vec3 c=mix(diffuseColor.rgb,vec3(l)*vec3(1.04,.98,.88),.42)*(.42+.62*smoothstep(.05,.5,a))*(.6+.55*smoothstep(.04,.5,b));c*=mix(.5,1.,smoothstep(0.,2.4,vHs.y+a*1.6));
+   float ms=smoothstep(.35,.8,vHs.w)*smoothstep(.16,.32,b)*.55;c=mix(c,vec3(.045,.06,.022),ms);diffuseColor.rgb=mix(diffuseColor.rgb,c,uWe);}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGl*mix(.42,1.35,uNt);')};
  MAT.customProgramCacheKey=()=>'nkhouse';return MAT}
 
 /* ---------- the builder ---------- */

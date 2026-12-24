@@ -45,7 +45,7 @@ function snowy(s,m,k=1){if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial)|
  sm=sm*instanceMatrix;
 #endif
  vSn=vec4((sm*vec4(transformed,1.)).xyz,normalize((sm*vec4(objectNormal,0.)).xyz).y);}`);
- s.fragmentShader='uniform float uSnow;varying vec4 vSn;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`if(uSnow>0.){float sq=sin(vSn.x*.9+sin(vSn.z*.7)*1.3)*sin(vSn.z*1.1+sin(vSn.x*.5)*1.7);float sk=smoothstep(.3,.72,vSn.w+sq*.12);${k<1?'sk*=smoothstep(.0,.55,sin(vSn.x*3.1+sin(vSn.y*4.)*1.6)*sin(vSn.z*3.3+vSn.y*2.7)+.12);':''}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.59,.73),sk*uSnow*(.9+.08*sq)*${k.toFixed(2)});}
+ s.fragmentShader='uniform float uSnow;varying vec4 vSn;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`if(uSnow>0.){float sq=sin(vSn.x*.9+sin(vSn.z*.7)*1.3)*sin(vSn.z*1.1+sin(vSn.x*.5)*1.7);float sk=smoothstep(.3,.72,vSn.w+sq*.12);${k<1?'sk*=smoothstep(-.5,1.1,sin(vSn.x*2.3+sin(vSn.z*1.7+vSn.y*.9)*2.1)+sin(vSn.z*3.1+sin(vSn.x*2.2-vSn.y*1.3)*1.9)+.6*sin((vSn.x+vSn.z)*5.3+sin(vSn.y*3.1)*2.));':''}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.59,.73),sk*uSnow*(.9+.08*sq)*${k.toFixed(2)});}
 #include <alphatest_fragment>`)}
 const snowOnly=m=>{const pv=m.onBeforeCompile;m.onBeforeCompile=s=>{pv.call(m,s);if(!/vSn/.test(s.vertexShader))snowy(s,m)};m.customProgramCacheKey=()=>'nksnow';return m};
 function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uSun=U.sun;s.uniforms.uSunC=U.sunC;if(!U.cam.value)U.cam.value=new T.Vector3();s.uniforms.uCam=U.cam;s.uniforms.uCut=U.cut;s.uniforms.uCutK=U.cutK;
