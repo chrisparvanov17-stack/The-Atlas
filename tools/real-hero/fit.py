@@ -20,8 +20,15 @@ def load(av,keep):
     idx=np.empty(len(o.data.polygons),int);o.data.polygons.foreach_get('material_index',idx);o.data.materials.clear()
     for n in('Cloth','Skin','Hair'):o.data.materials.append(bpy.data.materials.get(n+'_') or bpy.data.materials.new(n+'_'))
     o.data.polygons.foreach_set('material_index',idx);o.data.update();return o,a
+HIP=None
+def CHILD(a):return .923/(a.matrix_world@a.data.bones['Bip01 Pelvis'].head_local)[2]
 def person(sex,head):
-    bpy.ops.wm.read_factory_settings(use_empty=True);o,a=load(BASE[sex],0);h,a2=load(head,1)
+    child=head.startswith('Children')      # a child has a body of its own; it is made as tall in the hips as the women, so the same movements fit, and the game makes it small again
+    bpy.ops.wm.read_factory_settings(use_empty=True);o,a=load(head if child else BASE[sex],0);h,a2=load(head,1)
+    if child:
+        import mathutils;q=mathutils.Matrix.Scale(CHILD(a),4)
+        for x in(a,a2):x.animation_data_clear();x.matrix_world=q@x.matrix_world
+        bpy.context.view_layer.update()
     # each piece keeps its own material number
     for m in list(h.modifiers):h.modifiers.remove(m)
     mw=h.matrix_world.copy();h.parent=None;h.matrix_world=mw

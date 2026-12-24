@@ -167,7 +167,7 @@ function enterTick(dt){const e=E,S=e.S,K=e.K,a=e.m.g.o.position;if(X.land()!==e.
  once('h1',.3,()=>snd('heart'));once('h2',1.4,()=>snd('heart'));once('cr',2.1,()=>snd(K.snd.wait));if(K.storm)once('b1',.9,()=>bolt(1.2));if(K.storm)once('b2',CUT+1.25,()=>bolt(1));once('h3',2.4,()=>snd('heart'));
  S.wake=seg(t,2.75,3.5);S.eyes=t<2.9?0:cl((t-2.9)/.16)*(t>3.08&&t<3.18?.2:1);once('ey',2.9,()=>snd('eyes'));
  once('up',CUT+.05,()=>snd(K.snd.rise));S.rise=e.calm?1:seg(t,CUT+.05,CUT+1.35);if(t>CUT&&t<CUT+1.3)X.shake(.1);
- S.roar=e.calm?0:seg(t,CUT+1.2,CUT+1.5)*(1-seg(t,CUT+2.5,CUT+2.95));once('ro',CUT+1.4,()=>{snd(K.snd.roar);if(!e.calm){X.shake(.55);X.shock(a,K.ring[0],2.6);X.shock(a,'#ffffff',1.7)}try{navigator.vibrate?.([60,40,140])}catch(_){}});
+ S.roar=e.calm?0:seg(t,CUT+1.2,CUT+1.5)*(1-seg(t,CUT+2.5,CUT+2.95));once('ro',CUT+1.4,()=>{snd(K.snd.roar);if(!e.calm){X.shake(.55);X.shock(a,K.ring[0],2.6)}try{navigator.vibrate?.([60,40,140])}catch(_){}});
  once('nm',CUT+(e.calm?.1:1.45),()=>e.d.querySelector('.bsN').classList.add('on'));
  if(t>=LONG)endEnter(true)}
 /* the camera of the entrance; returns true while it holds the picture */
