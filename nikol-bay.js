@@ -222,7 +222,7 @@ function ship(){const g=new T.Group(),L=[[],[],[],[]];/* painted, shiny, lamps, 
  const p=new T.PointLight(lin('#ff9a48'),1.5,16,1.8);p.position.set(.2,deck(-6)+3.3,-8.2);p.layers.enable(1);g.add(p);g.userData={deck,free(){g.children.forEach(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose()})}};return g}
 
 /* ---------- sailing ---------- */
-const css=`#nkG.bay>*:not(canvas):not(.byH):not(.gOv){display:none!important}
+const css=`#nkG.bay>*:not(canvas):not(.byH):not(.gOv):not(.stB){display:none!important}
 .byH{position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;font-family:inherit;text-shadow:0 2px 10px #000a}.byH button{pointer-events:auto;font:700 17px/1.1 inherit;color:#fff;background:#0b1c36b8;border:2px solid #9fd2ffb0;border-radius:14px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .byH .bx{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
 .byH .bt{position:absolute;left:0;right:0;top:15%;text-align:center;transition:opacity 1.2s}.byH .bt b{display:block;font:700 clamp(30px,6vw,64px)/1.1 Philosopher,Georgia,serif;letter-spacing:.04em}.byH .bt span{font-size:18px;font-weight:600}
@@ -233,11 +233,12 @@ const css=`#nkG.bay>*:not(canvas):not(.byH):not(.gOv){display:none!important}
 const WAY=[[-22,20],[6,8],[27,-22],[29,-72],[6,-122],[-26,-150],[-120,-150],[-168,-86],[-172,20],[-140,62],[-60,60]];
 async function open(o={}){if(R)return;const G=X.G(),r=R={G,st:'load',t:0,h:null,inp:{l:0,r:0,u:0,d:0},auto:1,way:0,x:-66,z:58,a:Math.atan2(82,-84),v:0,st1:0,lx:0,ly:0,lt:0,lv:0,n:0,s:0,tch:touch()};
  if(!css0){css0=1;const s=document.createElement('style');s.textContent=css;document.head.append(s)}
- const h=r.h=document.createElement('div');h.className='byH';h.innerHTML='<div class="load">🧊 Плаваме към Ледения залив…</div>';G.root.append(h);G.root.classList.add('bay');G.busy={key:()=>{},esc:end};G.move=null;Object.keys(G.keys||{}).forEach(k=>G.keys[k]=0);
+ const h=r.h=document.createElement('div');h.className='byH';h.innerHTML='<div class="load">🧊 Плаваме към Ледения залив…</div>';G.root.append(h);G.root.classList.add('bay');/* a scene of the story brings its own words and buttons */r.story=o.story||null;if(!r.story)G.busy={key:()=>{},esc:end};G.move=null;Object.keys(G.keys||{}).forEach(k=>G.keys[k]=0);
  try{r.w=await make(G.R,clamp(o.q??Math.max(G.q||0,r.tch?1:0),0,3));if(R!==r){r.w.dispose();return}
   r.b=ship();r.b.scale.setScalar(1.35);r.w.S.add(r.b);r.cam=new T.PerspectiveCamera(50,1,.5,4200);
   const g=await X.hero?.(null);if(R!==r){r.w.dispose();return}if(g){g.o.position.set(-.1,r.b.userData.deck(-6.4),-6.35);g.bs=g.bs||g.o.scale.x;g.o.scale.setScalar(g.bs/1.35);g.o.traverse(m=>m.layers.enable(1));r.b.add(g.o);r.g=g;X.play(g,'idle',{fade:0})}}
- catch(e){console.error('bay',e);end();X.toast?.('Ледения залив не се зареди. Опитай пак.');return}
+ catch(e){console.error('bay',e);end();if(o.story)throw e;X.toast?.('Ледения залив не се зареди. Опитай пак.');return}
+ if(r.story){h.innerHTML='';r.hid=1;r.shot=c=>r.story.cam(c);r.st='run';return r}
  h.innerHTML=`<button type="button" class="bx">✕ В селото</button><div class="bt"><b>Леденият залив</b><span>${r.tch?'Стрелките завиват. Плъзни, за да се огледаш.':'← и → завиват, ↑ е по-бързо, ↓ спира. С мишката се оглеждаш.'}</span></div>${r.tch?'<button type="button" class="bs bl" data-k="l" aria-label="Наляво">◀</button><button type="button" class="bs br" data-k="r" aria-label="Надясно">▶</button>':''}`;
  bind(r);r.st='run';r.t0=0}
 const KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'},CODE={KeyA:'a',KeyD:'d',KeyW:'w',KeyS:'s'};
@@ -246,7 +247,7 @@ function bind(r){const el=r.G.R.domElement,on=[],L=(t,n,f,o)=>{t.addEventListene
  L(el,'pointerdown',e=>{p={id:e.pointerId,x:e.clientX,y:e.clientY}});L(window,'pointermove',e=>{if(!p||e.pointerId!==p.id)return;r.lx-=(e.clientX-p.x)*.005;r.ly=clamp(r.ly+(e.clientY-p.y)*.003,-.32,.6);p.x=e.clientX;p.y=e.clientY;r.lt=2.5});for(const n of['pointerup','pointercancel'])L(window,n,e=>{if(p?.id===e.pointerId)p=null});r.hold=()=>!!p;
  r.h.querySelector('.bx').onclick=e=>{e.stopPropagation();end()};r.h.querySelectorAll('[data-k]').forEach(b=>{const s=v=>e=>{e.preventDefault();e.stopPropagation();b.classList.toggle('on',!!v);set(b.dataset.k,v)};L(b,'pointerdown',s(1));for(const n of['pointerup','pointercancel','pointerleave'])L(b,n,s(0))});r.un=()=>on.forEach(f=>f())}
 function sail(r,dt){const i=r.inp;let st=i.l-i.r,to=i.d?0:i.u?13:7.5;
- if(r.auto){const w=WAY[r.way],dx=w[0]-r.x,dz=w[1]-r.z;if(Math.hypot(dx,dz)<13)r.way=(r.way+1)%WAY.length;let d=Math.atan2(dx,dz)-r.a;d=Math.atan2(Math.sin(d),Math.cos(d));st=clamp(d*1.6,-1,1);to=6}
+ if(r.auto){const w=WAY[r.way],dx=w[0]-r.x,dz=w[1]-r.z;if(Math.hypot(dx,dz)<13)r.way=(r.way+1)%WAY.length;let d=Math.atan2(dx,dz)-r.a;d=Math.atan2(Math.sin(d),Math.cos(d));st=clamp(d*1.6,-1,1);to=6}if(r.slow!=null)to=r.slow;
  /* at the edge of the bay the current brings the ship round */
  const e=Math.hypot(r.x,r.z);if(e>EDGE){let d=Math.atan2(-r.x,-r.z)-r.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1)st=Math.sign(d);if(e>EDGE+16){r.x*=(EDGE+16)/e;r.z*=(EDGE+16)/e}}
  r.st1+=(st-r.st1)*Math.min(1,dt*1.6);r.v+=(to-r.v)*Math.min(1,dt*.55);r.a+=r.st1*dt*.42*clamp(r.v/5,.25,1.2);const fx=Math.sin(r.a),fz=Math.cos(r.a);r.x+=fx*r.v*dt;r.z+=fz*r.v*dt;
@@ -263,7 +264,7 @@ function view(r,dt){const c=r.cam,el=r.G.R.domElement,as=el.clientWidth/Math.max
 const fit=r=>{const c=r.G.R.domElement,k=Math.min(1,Math.sqrt(2.6e6/Math.max(1,c.width*c.height)));r.w.set(Math.max(.5,k*[1,.88,.78,.68,.58][r.lv]),[0,1,1,2,3][r.lv],r.lv>1,r.lv>1)};
 function pace(r,dt){const c=r.G.R.domElement,px=c.width*c.height;if(px!==r.px){r.px=px;fit(r)}if(dt>.3||r.fix)return;r.n++;r.s+=dt;if(r.s<1.5)return;const ms=r.s/r.n*1000;r.ms=ms;r.n=r.s=0;if(r.t<3||r.stop)return;
  if(ms>24){if(!r.lv)r.ms0=ms;if(r.lv<4)r.lv++;else if(ms>r.ms0*.9){/* fewer pixels did not help, so something else sets the speed: give the sharp picture back */r.lv=1;r.stop=1}else return}else if(ms<17.6&&r.lv>0&&!r.up){r.lv--;r.up=1}else return;fit(r)}
-function frame(rdt){const r=R;if(!r)return;if(r.st!=='run'){r.G.R.setRenderTarget(null);r.G.R.clear();return}const dt=Math.min(.05,rdt);r.t+=dt;pace(r,rdt);sail(r,dt);view(r,dt);r.g?.mx?.update?.(dt);if(!r.hid&&(r.t>7||!r.auto&&r.t>3)){r.hid=1;r.h.querySelector('.bt').style.opacity=0}
+function frame(rdt){const r=R;if(!r)return;if(r.st!=='run'){r.G.R.setRenderTarget(null);r.G.R.clear();return}const dt=Math.min(.05,rdt);r.t+=dt;pace(r,rdt);sail(r,dt);if(r.story){r.story.tick(dt);if(R!==r)return}view(r,dt);r.g?.mx?.update?.(dt);if(!r.hid&&(r.t>7||!r.auto&&r.t>3)){r.hid=1;r.h.querySelector('.bt').style.opacity=0}
  const U=window.nkLook?.U;if(U){if(U.t)U.t.value=r.t;U.cam?.value?.copy?.(r.cam.position);if(U.cut)U.cut.value=0}r.w.draw(r.cam,r.t)}
 function end(){const r=R;if(!r)return;R=null;r.un?.();r.h?.remove();r.G.root.classList.remove('bay');r.G.busy=null;try{r.b?.userData.free();r.w?.dispose()}catch(e){console.error(e)}r.G.R.setRenderTarget(null);r.G.last=performance.now();X.hud?.()}
 window.nkBay={init(t,x){T=t;X=x;window.nkRFx?.init(t);return this},open,frame,end,on:()=>!!R,make,ship,_r:()=>R};
