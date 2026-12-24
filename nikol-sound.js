@@ -122,7 +122,7 @@ function around(key,night,mute){if(!ready())return;const a=AIR[key]||AIR.hub,w=b
 /* ---------- footsteps ---------- */
 let foot=0,told=-9e9;
 const GROUND={grass:[[900,.03,.09,.7]],snow:[[2600,.03,.11,.9],[700,.025,.08,.8]],stone:[[1700,.028,.035,1.6]],sand:[[1300,.026,.12,.5]],wood:[[420,.05,.05,2]]};
-const TREAD={grass:.17,snow:.3,stone:.26,sand:.3,wood:.3};
+const TREAD={grass:.085,snow:.2,stone:.17,sand:.26,wood:.28};
 /* one step, told by the hero's own feet: g the ground, run, armour 0 to 1. While a hero does this, the step timer of the game stays quiet */
 function tread(g,run,armour){if(!ready())return;told=performance.now();pace(g,run,armour)}
 function walk(g,run){if(!ready()||performance.now()-told<1500)return;pace(g,run,0)}
