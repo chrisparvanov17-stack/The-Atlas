@@ -234,7 +234,7 @@ function grove(L,open){if(L.grove){L.grove.set(open?1:0);return L.grove}if(!(L.c
  /* four pairs along the road; nobody plants on top of an old tree */
  KIDS.forEach((n,i)=>{const s=i%2?1:-1;let a=17+(i>>1)*7.5,b=s*(6.4+rnd(i,2)*1.4),p=at(a,b);for(let k=0;k<5&&L.col.some(c=>Math.hypot(p.x-c.x,p.z-c.z)<c.r+1.3);k++){a+=1.5;p=at(a,b)}const old=n==='Билка'?1:0;tr.push({k:old?'oak':i%3?'birch':'oak',x:p.x,z:p.z,y:X.H(p.x,p.z)-.1,s:old?.62:.34+rnd(i,5)*.12});L.col.push({x:p.x,z:p.z,r:.35});const q=at(a+.9,b-s*1.15);list.push({x:q.x,z:q.z,t:n,r:face(q,at(a+7,0))})});
  const me=X.name(),y=at(9.5,7.6),e=at(1.5,-6.6);if(me){tr.push({k:'birch',x:y.x,z:y.z,y:X.H(y.x,y.z)-.05,s:.17});const q=at(10.6,6.7);list.push({x:q.x,z:q.z,t:me,r:face(q,at(16,0)),s:1.05})}
- list.push({x:e.x,z:e.z,t:'',r:face(e,at(12,-1)),s:1.8});g.add(window.nkLook.trees(tr,X.q()),signs(list));
+ list.push({x:e.x,z:e.z,t:'',r:face(e,at(12,-1)),s:1.8});g.add(window.nkWood?.on?window.nkWood.small(tr):window.nkLook.trees(tr,X.q()),signs(list));
  /* two marks, as high as two children, on the side of the trunk that the road passes */
  const from=at(4,5.4),dir=mid.clone().sub(from).setY(0).normalize(),R=new T.Raycaster(),big=L.group.children.filter(o=>Math.hypot(o.position.x-mid.x,o.position.z-mid.z)<3),mk=new T.Group(),mt=own({color:lin('#e6c99c'),roughness:.9,emissive:lin('#c99a5a'),emissiveIntensity:.25}),gy=X.H(from.x,from.z);let hit=null;
  for(const h of[1.02,1.46]){const pts=[];/* a thin line that follows the bark */for(let j=-4;j<=4;j++){const w=j*.055;R.set(V(from.x-dir.z*w,gy+h+Math.abs(j)*.004,from.z+dir.x*w),dir);R.far=16;const q=R.intersectObjects(big,true)[0];if(q)pts.push(q.point.addScaledVector(dir,-.012))}

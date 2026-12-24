@@ -49,7 +49,8 @@ const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2
 const AIR={
  hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
  geo:{sun:[.275,.12,-.96],sc:'#ffa061',si:2.7,hc:'#7d8fb4',hg:'#2a2826',hi:.62,sky:['#101d40','#7c4c4c'],fog:'#4a4a58',fn:26,ff:340,ex:1.0,sat:.86,cl:.4},
- nature:{sun:[-.5,.62,-.45],sc:'#a9c0ff',si:1.5,hc:'#7d9af0',hg:'#27363a',hi:.95,sky:['#071033','#3f5cb0'],fog:'#263a78',fn:12,ff:185,ex:1.3,sat:1.06,cl:.35},
+ /* the old forest is day: a pale sun behind the oldest tree, green shade below */
+ nature:{sun:[.22,.62,-.75],sc:'#fff0cc',si:2.6,hc:'#a9c4b0',hg:'#2c3320',hi:.72,sky:['#8fb0a8','#dfe8d2'],fog:'#a3b79f',fn:8,ff:230,ex:1.05,sat:.92,cl:.5},
  bel:{sun:[.7,.42,.42],sc:'#ffbd9a',si:1.6,hc:'#8f8ae6',hg:'#4a3438',hi:.95,sky:['#150f3a','#a4566c'],fog:'#4b3766',fn:18,ff:220,ex:1.28,sat:1.06,cl:.4},
  math:{sun:[-.45,.62,.55],sc:'#c3c2ff',si:1.5,hc:'#8f80ea',hg:'#352c5c',hi:1.05,sky:['#0b0930','#5b41b4'],fog:'#382c80',fn:26,ff:240,ex:1.34,sat:1.12,stars:1,cl:.25},
  hist:{sun:[-.5,.55,.4],sc:'#c4ccff',si:1.7,hc:'#8c9cea',hg:'#58443c',hi:.95,sky:['#0a0f38','#8a5f92'],fog:'#46406f',fn:40,ff:330,ex:1.28,sat:1.06,cl:.25},
