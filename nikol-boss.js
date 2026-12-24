@@ -9,24 +9,31 @@ const kd=m=>m&&KINDS[String(m.type||'').split(':')[0]],is=m=>!!kd(m),snd=k=>{try
 /* the three parts of the fight: how much life is left decides, nothing else */
 const phase=m=>{const k=m.max?m.hp/m.max:1;return k>2/3?1:k>1/3?2:3};
 /* look: eyes, veins, moss and crystal in each part. air: what the wind carries (colour per part, size, how many, how fast it falls, how much it swirls, from which part on).
-   cam: how high the camera looks, in body sizes. lamp: the light of the land goes out before the fight and comes back in the last part. storm: lightning in part two */
+   cam: how high the camera looks, in body sizes. lamp: the light of the land goes out before the fight and comes back in the last part. storm: lightning in part two.
+   pose: how it moves. cold: the light on it stays cold until the last part. wash: how much colour the whole picture keeps in each part (0: on the way there) */
 const KINDS={
  cr_treant:{land:'nature',s:2,tune:'forest',body:tree,skin:['#5a6a34','#7a3fd0'],
   look:[null,{eye:'#bfe6ea',vein:'#4f9a98',v:.12,leaf:'#4a5430',cry:.22},{eye:'#ff6a2c',vein:'#ff5a1e',v:1.5,leaf:'#5e3a24',cry:.5},{eye:'#ffc46b',vein:'#ffb84a',v:2.2,leaf:'#7a8a3a',cry:1.7}],
   air:[{tex:'leaf',n:80,size:.26,c:['#5c5236','#a8482a','#a8a84a'],fall:.75,swirl:1}],thing:rootGeo,skn:{b:.07,f:1.3,lo:.42,hi:1.3,r:.95},cam:[1.2,1.35,1.75,1.55,1],
   veil:'',ring:['#8fd0c8','#ff6a2c','#ffe08a','#8dffb0'],bar:['#8fd0c8','#ff7a3a','#ffd25a'],snd:{wait:'creak',rise:['creak','rumble'],roar:'roar',wall:'rumble',run:'creak'},
   say:['🌑 Гората притихна…','🌑 Гората се затваря!','💎 Кристалът свети! Пазителят отслабва!']},
- cr_helm:{land:'geo',s:1.65,tune:'coast',body:wreck,skin:['#4a5a44','#4fb6c8'],lamp:1,storm:1,slam:1,big:1.45,
+ cr_helm:{land:'geo',s:1.65,tune:'coast',body:wreck,pose:swing,cold:1,skin:['#4a5a44','#4fb6c8'],lamp:1,storm:1,slam:1,big:1.45,
   /* its blows are made by the body itself: the anchor comes down and the wreck breaks out of the ground */
   atks:[{n:'⚓ Удар с котвата',fx:[],c:'#9fd6e0'},{n:'🌊 Ребрата на кораба',fx:[],c:'#b9d4ea'},{n:'📯 Зов от мъглата',fx:[['roar']],c:'#8fb4c4'}],
   look:[null,{eye:'#a9e4ea',vein:'#000000',v:0,leaf:'#4a5a44',cry:.3},{eye:'#eaf6ff',vein:'#000000',v:0,leaf:'#3f4c40',cry:.7},{eye:'#ffc46b',vein:'#000000',v:0,leaf:'#5c6a44',cry:2}],
   air:[{tex:'rain',n:420,size:.8,c:['#8fa6b0','#b9ccd6','#d8c8a0'],fall:17,swirl:.5,far:14},{tex:'scrap',n:26,size:.34,c:['#8a7d62','#a39474','#d2b878'],fall:.5,swirl:1.5}],thing:ribGeo,skn:{b:.05,f:1.1,lo:.4,hi:1.25,r:.95},cam:[1.25,1.55,1.92,1.8,1.06],
   veil:'sea',ring:['#9fd6e0','#cfe6ff','#ffd98a','#ffd98a'],bar:['#8fc4d4','#b9d4ea','#ffd25a'],snd:{wait:'creak',rise:['creak','rumble'],roar:['roar','horn'],wall:['rumble','thunder'],run:'creak'},
-  say:['🌊 Фарът угасна. Нещо се надига от пясъка…','⛈️ Бурята се върна!','💎 Фарът свети отново! Пазителят отслабва!']}};
+  say:['🌊 Фарът угасна. Нещо се надига от пясъка…','⛈️ Бурята се върна!','💎 Фарът свети отново! Пазителят отслабва!']},
+ cr_tome:{land:'bel',s:1.6,tune:'page',body:keeper,pose:glide,cold:1,slam:1,big:1.2,wash:[.5,.42,.12,1.12],skin:['#4a3a2c','#4fb6c8'],
+  atks:[{n:'📕 Удар с окованата книга',fx:[],c:'#d8c49a'},{n:'🖋️ Вълна от мастило',fx:[],c:'#aeb6c4'},{n:'📜 Вихър от страници',fx:[],c:'#e6d8b4'}],
+  look:[null,{eye:'#d6e6e2',vein:'#000000',v:0,leaf:'#4a3a2c',cry:.3},{eye:'#ffffff',vein:'#000000',v:0,leaf:'#2c2a2c',cry:.5},{eye:'#ffc46b',vein:'#000000',v:0,leaf:'#6a5236',cry:2}],
+  air:[{tex:'page',n:90,size:.42,c:['#a89878','#8c8a86','#e2c894'],fall:.45,swirl:1.7},{tex:'ink',n:70,size:.16,c:['#0b0c10','#07080b','#2a2118'],fall:-.35,swirl:.7,far:12}],thing:bookGeo,skn:{b:.05,f:1.2,lo:.45,hi:1.2,r:.9},cam:[.80,1.5,1.98,1.85,1.05],
+  veil:'ink',ring:['#d8c49a','#c9ced8','#ffd98a','#ffd98a'],bar:['#d8c49a','#c9ced8','#ffd25a'],snd:{wait:'pages',rise:['pages','rumble'],roar:['roar','toll'],wall:['rumble','pages'],run:'pages'},
+  say:['📖 Думите изчезват от страниците…','🖋️ Мастилото залива всичко!','💎 Думите се връщат! Пазителят отслабва!']}};
 const OF={};for(const k in KINDS){KINDS[k].id=k;OF[KINDS[k].land]=k}
 
 /* ---------- the body: an old tree that holds the crystal between its ribs ---------- */
-function body(b,K){const G=window.nkFiends?.raw?.(K.id);if(!G)drawn(b);return move(G&&K.body(b,G,K),G,K,G&&K.body===wreck?swing:sway)}
+function body(b,K){const G=window.nkFiends?.raw?.(K.id);if(!G)drawn(b);return move(G&&K.body(b,G,K),G,K,G&&K.pose||sway)}
 const part=(p,g,m,s)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;if(s<0)o.scale.x=-1;p.add(o);return o},node=(p,n,x=0,y=0,z=0)=>{const g=new T.Group();g.name=n;g.position.set(x,y,z);p.add(g);return g},own=(n,o)=>{const m=new T.MeshStandardMaterial(o);m.name=n;return m};
 /* a cluster of quartz */
 function quartz(cry,list){const cryM=own('cry',{color:lin('#2f6f78'),emissive:lin('#4fd6c8'),emissiveIntensity:.5,roughness:.22,metalness:.05,flatShading:true});for(const [x,y,z,r,h,a,c] of list){const g=new T.Group();g.position.set(x,y,z);g.rotation.set(a,0,c);const q=(ge,y)=>{const o=new T.Mesh(ge,cryM);o.position.y=y;g.add(o)};q(new T.CylinderGeometry(r,r*.86,h,6,1,true),0);q(new T.ConeGeometry(r,r*1.7,6,1,true),h/2+r*.85);cry.add(g)}}
@@ -39,9 +46,10 @@ function tree(b,G,K){const m=G.skin(...K.skin),me=(p,k,s)=>part(p,G.parts[k],m,s
  for(const s of[-1,1]){const a=node(up,'a'+s,s*.52,1.4,-.04);me(a,'arm',s);me(node(a,'f'+s,s*.34,-.6,.05),'hand',s)}
  return m}
 /* the wreck that stood up, tools/real-beasts/beasts.py helm(): a mast for a spine, ribs of a ship, its wheel behind the head, a torn sea chart on its back, an anchor in the fist */
-/* storm light: whatever the sun of the land does, the wreck stays cold and wet, with a pale edge, until the lamp burns again (cold 1..0) */
-function wet(G,K,wave){const c=G.skin(...K.skin),was=c.onBeforeCompile,key=c.customProgramCacheKey(),w=c.userData.w={uC:{value:1},uW:{value:0},uB:{value:.05}};c.onBeforeCompile=s=>{was(s);Object.assign(s.uniforms,w);
-  s.fragmentShader='uniform float uC;\n'+s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','{float l=dot(outgoingLight,vec3(.3,.59,.11)),e=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight=mix(outgoingLight,l*vec3(.60,.98,1.22),uC*.5)+vec3(.10,.19,.26)*e*uC*(.35+.65*max(0.,normal.y));}\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+/* storm light: whatever the sun of the land does, the wreck stays cold and wet, with a pale edge, until the lamp burns again (cold 1..0).
+   uF: a soft light from the side of the camera, for one that stands with its back to the sun */
+function wet(G,K,wave){const c=G.skin(...K.skin),was=c.onBeforeCompile,key=c.customProgramCacheKey(),w=c.userData.w={uC:{value:1},uW:{value:0},uB:{value:.05},uF:{value:0}};c.onBeforeCompile=s=>{was(s);Object.assign(s.uniforms,w);
+  s.fragmentShader='uniform float uC,uF;\n'+s.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','{float l=dot(outgoingLight,vec3(.3,.59,.11)),e=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight=mix(outgoingLight,l*vec3(.60,.98,1.22),uC*.5)+vec3(.10,.19,.26)*e*uC*(.35+.65*max(0.,normal.y));}\n{float k=clamp(.42+.58*dot(normal,vec3(-.46,.62,.64)),0.,1.);outgoingLight+=diffuseColor.rgb*mix(vec3(1.,.80,.52),vec3(.80,.95,1.12),uC)*k*k*uF;}\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
   if(wave)s.vertexShader='uniform float uW,uB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float q=clamp(-position.y*.55,0.,1.2);transformed.z-=q*q*(uB*2.2+uB*sin(uW*3.1+position.y*3.4+position.x*2.6));transformed.x+=q*uB*.5*sin(uW*2.3+position.y*2.7);}')};
  c.customProgramCacheKey=()=>key+(wave?'chart':'wet');return c}
 function wreck(b,G,K){const m=wet(G,K),me=(p,k,s,q)=>part(p,G.parts['h_'+k],q||m,s);
@@ -51,6 +59,13 @@ function wreck(b,G,K){const m=wet(G,K),me=(p,k,s,q)=>part(p,G.parts['h_'+k],q||m
  for(const s of[-1,1]){const a=node(up,'a'+s,s*.80,1.30,-.02);a.rotation.order='ZYX';me(a,'arm',s);const f=node(a,'f'+s,s*.33,-.60,.06);me(f,s>0?'hand':'fist',s);if(s<0){const n=node(f,'an',-.02,-.80,.13);me(n,'anchor');me(node(f,'ch',-.02,-.80,.13),'chain')}}
  /* the chart moves in the wind, more at its torn end */
  me(node(up,'sl',0,1.56,-.02),'sail',1,wet(G,K,1));return m}
+/* the keeper of a chained library, tools/real-beasts/beasts.py tome(): a shelf for a chest, a broken window behind the head, a coat of loose pages, and the book it could not let go */
+function keeper(b,G,K){const m=wet(G,K),me=(p,k,s,q)=>part(p,G.parts['t_'+k],q||m,s);
+ me(node(b,'rb',0,1.06,0),'robe',1,wet(G,K,1));const up=node(b,'up',0,1.06,0);me(up,'trunk');me(node(up,'ar',0,1.78,-.46),'arch');me(node(up,'ct',0,1.40,-.02),'coat',1,wet(G,K,1));
+ quartz(node(up,'cry',0,.74,.27),[[0,0,.0,.062,.34,.05,.06],[.07,-.08,0,.036,.20,.1,-.45],[-.075,-.05,.0,.040,.22,0,.5],[.03,-.13,.05,.026,.13,.5,-.2]]);
+ const hd=node(up,'hd',0,1.58,.10),jaw=node(hd,'jaw',0,-.055,.05);me(hd,'mask');me(jaw,'chin');eyes(hd,.083,.225,.158,.024,.12);
+ for(const s of[-1,1]){const a=node(up,'a'+s,s*.70,1.30,-.02);a.rotation.order='ZYX';me(a,'arm',s);const f=node(a,'f'+s,s*.33,-.60,.06);me(f,s>0?'hand':'fist',s);if(s<0){const c=node(f,'ch',-.02,-.80,.12);me(c,'chain');me(node(c,'bk',0,-.80,0),'book')}}
+ return m}
 function drawn(b){const {limb,blob,cone,flat,merge,mat,noise}=B,crack=(x,y,z)=>Math.abs(noise(x*5.5+9,y*1.5,z*5.5)-.5),bark=mat('bark',{b:.12,f:1.9,lo:.36,hi:1.35,r:.97});
  const paint=(()=>{const o=new T.Color(),a=lin('#6d5642'),k=lin('#1d1613'),g=lin('#4a5f2a');return(x,y,z,nx,ny)=>{o.copy(k).lerp(a,cl(.3+y*.14+(noise(x*4,y*2,z*4)-.5)*.8)*cl(crack(x,y,z)*5+.12));return ny>.62?o.lerp(g,cl((ny-.62)*2.2*noise(x*5,y*5,z*5))):o}})();
  /* old bark: long ridges with dark cracks between them */
@@ -100,11 +115,20 @@ function swing(n,t,{z,hurt,weak,wind,down,roar,wake,storm}){const br=Math.sin(t*
    const th=ux+ax+fx,ph=mix(mix(mix(1.5,-.12,z)-roar*.3,-.75,wind),1.78,down);n.an.rotation.set(ph-th,0,(.2-az)*(1-down)*(1-wind*.5));n.ch.rotation.set(-th+Math.sin(t*1.7)*.09+wind*.5-down*.4,0,-az);
    for(const s of[-1,1]){n['r'+s].position.y=(z-1)*.95;n['r'+s].rotation.x=Math.sin(t*.63+s)*.015*z}
    const w=n.sl.children[0].material.userData.w,q=n.up.children[0].material.userData.w;q.uC.value+=((weak?.12:1)-q.uC.value)*.03;w.uC.value=q.uC.value;{w.uW.value=t*(1+storm*.7);w.uB.value=.045+storm*.075+roar*.1+wind*.05}}
-function move(m,G,K,pose){const LOOK=K.look;return n=>{const own=m&&(K.body===wreck?wet(G,K):G.skin(...K.skin)),sk=own&&own.userData.u,S=n._b.userData.bs={rise:1,ph:1,look:Object.assign({},LOOK[1]),k:m?{vein:new T.MeshStandardMaterial({color:0,emissive:lin('#7a3fd0'),emissiveIntensity:0}),leaf:new T.MeshStandardMaterial({color:lin('#4a5a30')})}:{},n};if(m)n._b.traverse(o=>{if(o.material===m)o.material=own});/* the chart is lit like the rest but keeps its own wave */
+/* it has no steps: the gown drifts over the ground, and only the book is heavy */
+function glide(n,t,{z,hurt,weak,wind,down,roar,wake,storm,cast}){const br=Math.sin(t*.95)*(1+weak*.8),ux=mix(.62,.05+weak*.12,z)-wind*.26+down*.44-roar*.2-hurt*.2,y=mix(-.40,1.06,z)+br*.028*z-weak*.06-down*.10;
+   n.up.position.y=y;n.up.position.x=Math.sin(t*.47)*.05*z;n.up.rotation.set(ux,Math.sin(t*.39)*.07*z-wind*.42+down*.34,Math.sin(t*.58)*.04*z+hurt*.09);n.rb.position.set(n.up.position.x,y,0);n.rb.rotation.set(ux*.12,Math.sin(t*.39-.5)*.06*z-wind*.2+down*.2,0);
+   n.jaw.rotation.x=roar*.75+hurt*.25+Math.max(0,br)*.03;n.hd.rotation.set(mix(.5,.04-(1-z)*.55,wake)+br*.02-roar*.34+hurt*.22+weak*.1-down*.18,Math.sin(t*.33)*.14*z+wind*.2,Math.sin(t*.71)*.07*z);n.ar.rotation.set(-.08-roar*.05,0,(1-z)*.16+Math.sin(t*.5)*.008);
+   const L=n.a1,l=n.f1;L.rotation.set(mix(-.5,-.28,z)+Math.sin(t*.8)*.07*z-roar*.7-wind*.6+down*.4,0,mix(.1,.16,z)+roar*.75+wind*.35+br*.02);l.rotation.x=mix(-.4,-.55,z)-roar*.3-wind*.35+Math.sin(t*1.1)*.07*z;
+   const R=n['a-1'],f=n['f-1'],ax=mix(mix(mix(-.2,.10,z)+Math.sin(t*.8)*.05*z-roar*.3,-2.35,wind),-1.15,down),fx=mix(mix(mix(-.3,-1.0,z)-roar*.3,-.55,wind),-.12,down),az=-mix(.06,.2,z)-roar*.45-wind*.1+down*.18;R.rotation.set(ax,0,az);f.rotation.x=fx;
+   /* the book goes once round on its chain: back, over the head, down in front, and home */
+   const u=cast||0,o=u?mix(mix(mix(0,1.95,seg(u,0,.27)),5.72,seg(u,.25,.39)),Math.PI*2,seg(u,.62,.95)):0,sw=Math.sin(t*1.5)*.10*z-roar*.25;n.ch.rotation.set(o+sw-(ux+ax+fx),0,-az*(1-wind)*(1-down));n.bk.rotation.set(Math.sin(t*1.5-.7)*.08,.5+Math.sin(t*.6)*.3*(1-wind)*(1-down),0);
+   const v=n.up.children[0].material.userData.w;v.uF.value=.35+.75*(wake||0)+1.0*z;v.uC.value+=((weak?.12:1)-v.uC.value)*.03;for(const [q,k] of[[n.ct,.05],[n.rb,.018]]){const w=q.children[0].material.userData.w;w.uC.value=v.uC.value;w.uF.value=v.uF.value;w.uW.value=t*(1+storm*.6);w.uB.value=k*(1+storm*1.3+roar*1.6+wind)}}
+function move(m,G,K,pose){const LOOK=K.look;return n=>{const own=m&&(K.cold?wet(G,K):G.skin(...K.skin)),sk=own&&own.userData.u,S=n._b.userData.bs={rise:1,ph:1,look:Object.assign({},LOOK[1]),k:m?{vein:new T.MeshStandardMaterial({color:0,emissive:lin('#7a3fd0'),emissiveIntensity:0}),leaf:new T.MeshStandardMaterial({color:lin('#4a5a30')})}:{},n};if(m)n._b.traverse(o=>{if(o.material===m)o.material=own});/* the chart is lit like the rest but keeps its own wave */
   n._b.traverse(o=>{if(o.isMesh&&['eye','vein','cry','leaf'].includes(o.material.name))o.material=S.k[o.material.name]=S.k[o.material.name]||o.material.clone()});
   return(t,mv)=>{const r=S.r,u=r?r.at:0,a=r?r.act:'',z=S.rise,hurt=a==='hit'?Math.sin(cl(u/.4)*Math.PI):0,weak=S.ph===3?1:0,
     wind=a==='cast'?(u<.28?seg(u,0,.28):1-seg(u,.34,.6)):0,down=a==='cast'?seg(u,.26,.38)*(1-seg(u,.45,.62)):0,roar=S.roar||0;
-   pose(n,t,{z,hurt,weak,wind,down,roar,wake:Math.max(z,(S.wake||0)*.9),storm:S.ph===2?1:0});
+   pose(n,t,{z,hurt,weak,wind,down,roar,wake:Math.max(z,(S.wake||0)*.9),storm:S.ph===2?1:0,cast:a==='cast'?u:0});
    if(!sk){n.cry.rotation.y=t*.9;n.cry.position.y=.76+Math.sin(t*1.7)*.025}n.cry.visible=!S.gone;
    const L=S.look,K=LOOK[S.ph],q=.045;L.v+=(K.v*z-L.v)*q;L.cry+=(K.cry-L.cry)*q;if(!S.col)S.col={e:lin(K.eye),v:lin(K.vein),l:lin(K.leaf),p:0};if(S.col.p!==S.ph){S.col.p=S.ph;S.col.e=lin(K.eye);S.col.v=lin(K.vein);S.col.l=lin(K.leaf)}
    const on=(S.eyes??1)*(1-.92*(Math.sin(t*.8)>.985?1:0));S.k.eye.emissive.lerp(S.col.e,q);S.k.eye.emissiveIntensity=on*(2.4+roar*2);S.k.vein.emissive.lerp(S.col.v,q);S.k.vein.emissiveIntensity=L.v*(.75+.25*Math.sin(t*3));S.k.leaf.color.lerp(S.col.l,q);S.k.cry.emissiveIntensity=L.cry*(.8+.2*Math.sin(t*2.6));if(sk){sk.uG.value.copy(S.k.vein.emissive).multiplyScalar(S.k.vein.emissiveIntensity*1.5);sk.uT.value.copy(S.k.leaf.color).multiplyScalar(1.2)}}}}
@@ -114,6 +138,7 @@ function css(){if(document.getElementById('bsCss'))return;const s=document.creat
 #nkG .bsV{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(120% 95% at 50% 46%,rgba(6,14,14,0) 28%,rgba(6,14,14,.62) 72%,rgba(3,8,9,.9))}
 #nkG .bsV.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(60,20,6,0) 30%,rgba(52,18,8,.6) 76%,rgba(28,8,4,.9))}#nkG .bsV.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(90,70,10,0) 40%,rgba(70,64,12,.42) 82%,rgba(40,44,8,.7))}
 #nkG .bsV.sea.p1{background:radial-gradient(120% 95% at 50% 46%,rgba(6,12,18,0) 26%,rgba(8,16,24,.6) 72%,rgba(3,7,11,.9))}#nkG .bsV.sea.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(14,22,32,0) 26%,rgba(10,18,30,.66) 74%,rgba(3,6,12,.94))}#nkG .bsV.sea.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(96,66,20,0) 40%,rgba(74,50,18,.4) 82%,rgba(36,26,12,.7))}
+#nkG .bsV.ink.p1{background:radial-gradient(120% 95% at 50% 46%,rgba(14,11,8,0) 28%,rgba(16,12,9,.58) 74%,rgba(6,5,4,.9))}#nkG .bsV.ink.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(8,8,10,0) 28%,rgba(6,7,9,.66) 74%,rgba(2,2,3,.95))}#nkG .bsV.ink.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(110,74,20,0) 42%,rgba(88,58,18,.36) 84%,rgba(44,28,10,.66))}
 #nkG .bsB{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer}#nkG .bsB>u{position:absolute;left:0;right:0;height:9%;background:#07040c;transition:transform .5s cubic-bezier(.2,.8,.2,1)}#nkG .bsB>u:first-child{top:0;transform:translateY(-101%)}#nkG .bsB>u+u{bottom:0;transform:translateY(101%)}#nkG .bsB.on>u{transform:none}
 #nkG .bsB button{position:absolute;right:16px;bottom:calc(9% + 14px + env(safe-area-inset-bottom));min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid #ffffff66;background:#160c06b3;color:#fff2d6;font:700 16px/1.2 system-ui;cursor:pointer}#nkG .bsB button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
 #nkG .bsN{position:absolute;left:0;right:0;bottom:19%;padding:0 18px;text-align:center;color:#fff4de;pointer-events:none;opacity:0}#nkG .bsN.on{animation:bsN 2.7s both}
@@ -124,10 +149,14 @@ function css(){if(document.getElementById('bsCss'))return;const s=document.creat
 #nkG .bsW{position:absolute;left:50%;top:24%;z-index:14;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 22px;border-radius:16px;pointer-events:none;background:#160c06d9;border:1.5px solid var(--b);color:#fff4de;text-align:center;font:700 clamp(18px,2.6vw,28px)/1.25 Philosopher,Georgia,serif;animation:bsW 3s both}
 @keyframes bsN{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}@keyframes bsT{0%{transform:scale(1.35);filter:blur(7px)}16%,100%{transform:none;filter:none}}@keyframes bsW{0%{opacity:0;translate:0 -14px}10%,84%{opacity:1;translate:0 0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#nkG .bsN.on b,#nkG .bsW,#nkG .bsN.on{animation:none;opacity:1}#nkG .bsB>u{transition:none}}`;document.head.append(s)}
+/* the colour of the whole picture drains away, and comes back */
+let sa=1;function wash(v,dt){if(v===1&&sa===1)return;sa+=(v-sa)*Math.min(1,dt*1.5);if(v===1&&Math.abs(sa-1)<.01)sa=1;X.sat(sa)}
 let ex=1;function veil(k,ph,dt,dark=0,K){const r=X.root();if(!r)return;ex+=(1-dark-ex)*Math.min(1,dt*2.6);fl*=Math.exp(-dt*5);if(dark||ex<.998||fl>.02)X.expo(ex*(1+fl*1.5));else if(ex!==1)X.expo(ex=1);if(!OV||OV.parentNode!==r){if(k<=0)return;css();OV=document.createElement('div');OV.className='bsV';r.append(OV);dim=0}dim+=(k-dim)*Math.min(1,dt*2.2);if(k<=0&&dim<.01){OV.remove();OV=null;return}OV.style.opacity=dim.toFixed(3);const c='bsV '+(K?.veil||'')+' p'+ph;if(OV.className!==c)OV.className=c}
 const TX={};function tex(k){if(TX[k])return TX[k];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';
  if(k==='rain'){const g=x.createLinearGradient(0,0,0,32);g.addColorStop(0,'#fff0');g.addColorStop(.7,'#fffc');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(15,0,2.2,32)}
  else if(k==='scrap'){x.beginPath();x.moveTo(5,8);x.lineTo(15,4);x.lineTo(28,9);x.lineTo(25,17);x.lineTo(28,26);x.lineTo(14,24);x.lineTo(7,28);x.lineTo(9,17);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=1.5;x.setLineDash([3,2]);x.beginPath();x.moveTo(9,12);x.quadraticCurveTo(17,22,25,13);x.stroke()}
+ else if(k==='page'){x.beginPath();x.moveTo(5,5);x.quadraticCurveTo(16,8,26,4);x.lineTo(28,27);x.quadraticCurveTo(17,24,6,28);x.fill();x.strokeStyle='#3a2f24';x.lineWidth=1.3;for(let i=0;i<5;i++){x.setLineDash([5+i%3*2,2]);x.beginPath();x.moveTo(8,10+i*3.4);x.lineTo(i===4?17:25,9.4+i*3.4);x.stroke()}}
+ else if(k==='ink'){x.beginPath();x.arc(16,17,9,0,7);x.fill();x.beginPath();x.arc(25,8,3.4,0,7);x.fill()}
  else{x.beginPath();x.moveTo(4,28);x.quadraticCurveTo(4,6,28,4);x.quadraticCurveTo(26,28,4,28);x.fill()}return TX[k]=new T.CanvasTexture(c)}
 const calmAir=()=>{for(const q of AIR){q.o.parent?.remove(q.o);q.o.geometry.dispose();q.o.material.dispose()}AIR=[]};
 function air(K,at,ph,dt,gust){const sc=X.scene();if(!K||AIR.length&&(AIR[0].sc!==sc||AIR[0].K!==K))calmAir();if(!K)return;
@@ -140,6 +169,10 @@ const lamp=v=>window.nkEpic?.hold?.(v);
 let RG=null;function rootGeo(){return RG||(RG=B.merge([B.limb([[0,-.4,0],[.12,.5,.05],[-.08,1.2,.1],[.28,2,.3]],[.3,.24,.15,.02],{sides:8,n:.3,seed:2,paint:()=>lin('#4a382c')}),B.limb([[.05,.5,0],[.4,.95,-.1],[.42,1.35,-.02]],[.12,.07,.012],{sides:6,n:.3,paint:()=>lin('#4a382c')})]))}
 /* a wreck gives up its ribs instead: curved timbers with a cross piece */
 let BG=null;function ribGeo(){const p=()=>lin('#2c2a2a');return BG||(BG=B.merge([B.limb([[.0,-.5,0],[-.10,.5,0],[-.02,1.35,.0],[.34,2.05,.0],[.74,2.35,.02]],[.15,.14,.12,.09,.035],{sides:6,seg:18,n:.18,seed:4,paint:p}),B.limb([[-.30,.86,-.34],[-.12,.98,0],[-.02,1.06,.42]],[.05,.06,.045],{sides:5,n:.2,seed:7,paint:p}),B.limb([[.06,1.55,-.30],[.08,1.52,.02],[.05,1.40,.36]],[.045,.05,.03],{sides:5,n:.2,seed:8,paint:p})]))}
+/* a library gives up its books: leaning piles of them, with a post of the shelf */
+let PG=null;function bookGeo(){if(PG)return PG;const C=['#4a1f18','#33291c','#25302c','#4c361f','#322527'].map(lin),pg=lin('#857654'),l=[],bx=(w,h,d,x,y,z,ry,rz,c)=>{const g=new T.BoxGeometry(w,h,d).rotateY(ry).rotateZ(rz).translate(x,y,z),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));l.push(g)};
+ let x=0,y=-.35;for(let i=0;i<9;i++){const h=.17+(i*7%4)*.035,w=.92-i*.035+(i%3)*.06,d=.70-i*.02,ry=Math.sin(i*2.3)*.5,rz=-.02-i*.022,c=C[i*3%5];x+=.012+i*.011;bx(w-.05,h-.055,d-.04,x,y+h/2,0,ry,rz,pg);bx(w,.03,d,x,y+.015,0,ry,rz,c);bx(w,.03,d,x,y+h-.015,0,ry,rz,c);y+=h}
+ bx(.10,2.7,.10,-.52,.80,-.28,.2,-.10,lin('#33241a'));bx(.09,2.1,.09,-.42,.55,.36,.5,.07,lin('#33241a'));bx(.07,.30,.62,-.50,1.35,.03,0,-.05,lin('#3c2a1d'));bx(.62,.05,.46,.05,y+.20,.10,.6,.62,C[0]);return PG=B.merge(l)}
 function roots(K,list,life){const sc=X.scene(),m=new T.InstancedMesh(K.thing(),B.mat('bark',K.skn),list.length);m.castShadow=true;m.frustumCulled=false;sc.add(m);const o={m,list,t:0,life,sc,cp:null};/* the camera of this picture: see lens() */m.onBeforeRender=(r,s,c)=>{if(c.isPerspectiveCamera)(o.cp||(o.cp=new T.Vector3())).setFromMatrixPosition(c.matrixWorld)};draw(o,0);return o}
 /* a piece right in front of the lens sinks away, so it never hides the fight */
 const lens=(o,q)=>o.cp?cl((Math.hypot(q.x-o.cp.x,q.z-o.cp.z)-3.2*Math.max(1,q.s))/1.6):1;
@@ -187,11 +220,12 @@ function outro(m){const S=bs(m);if(!S||S.gone)return;S.ph=3;const at=S.n.cry.get
 function outTick(dt){const u=OUT,h=X.me().position;u.t+=dt;const k=io(cl(u.t/2.2)),y=mix(u.at.y,h.y+2.9,k)+Math.sin(k*Math.PI)*1.6;u.o.position.set(mix(u.at.x,h.x,k),y+Math.sin(u.t*2)*.06,mix(u.at.z,h.z,k));u.o.rotation.y+=dt*(5-3*k);if(u.t>4.6)u.o.scale.setScalar(Math.max(.001,1-(u.t-4.6)*2));if(u.t>5.1||u.sc!==X.scene()){u.o.parent?.remove(u.o);u.o.geometry.dispose();u.o.material.dispose();OUT=null}}
 
 /* ---------- every picture ---------- */
-function clear(){if(E){const e=E;E=null;e.d.remove();e.hid.forEach(o=>o.visible=true)}cur=null;gone(ROOT);ROOT=null;RUN.forEach(gone);RUN=[];calmAir();lamp(null);if(OUT){OUT.o.parent?.remove(OUT.o);OUT=null}OV?.remove();OV=null;if(ex!==1)X.expo(ex=1);near=0;told=null}
+function clear(){if(E){const e=E;E=null;e.d.remove();e.hid.forEach(o=>o.visible=true)}cur=null;gone(ROOT);ROOT=null;RUN.forEach(gone);RUN=[];calmAir();lamp(null);if(OUT){OUT.o.parent?.remove(OUT.o);OUT=null}OV?.remove();OV=null;if(ex!==1)X.expo(ex=1);if(sa!==1)X.sat(sa=1);near=0;told=null}
 let LL=null;
 function tick(dt){const L=X.view()?.L;if(!L)return;if(L!==LL){clear();LL=L}
  const bm=X.battle(),m=is(bm)?bm:E?E.m:is(L.boss)?L.boss:null;if(m)cur=m;const c=cur,S=bs(c),K=kd(c);
  if(OUT)outTick(dt);for(const r of[...RUN])if(!draw(r,dt)){gone(r);RUN.splice(RUN.indexOf(r),1)}if(ROOT&&!draw(ROOT,dt)){gone(ROOT);ROOT=null}
+ wash(c&&S&&K.wash&&c.st!=='dead'?bm===c&&!E?K.wash[phase(c)]:E?E.t<CUT?.3:K.wash[1]:1+(K.wash[0]-1)*near:1,dt);
  if(!c||!S){veil(0,1,dt,0,K);return}if(K.lamp)lamp(c.st==='dead'||S.ph===3&&!E&&bm===c?1.15:E||bm===c||near>.12?.03:null);
  if(E){enterTick(dt);const g=E?E.S.roar*1.4+(E.t>CUT?.4:0):0;veil(E&&E.t<CUT?1:.6,1,dt,!E?0:E.t<CUT?.52:.2,K);if(E)air(K,c.g.o.position,1,dt,g);return}
  if(c.st==='dead'){if(!S.gone)outro(c);veil(0,3,dt,0,K);S.t=(S.t||0)+dt;air(S.t<5?K:null,X.me().position,3,dt,.8);if(S.t>=5){cur=null;lamp(null)}return}
