@@ -149,10 +149,10 @@ function small(){const y=window.nkDrake.make();y.o.scale.setScalar(.36);y.bone.h
 /* dark cloaks over the bright clothes, for this night only */
 function dress(e,r,color){const B={};r.o.traverse(b=>{if(b.isBone)B[b.name]=b});const hd=B.Head,ch=B.spine_03;if(!hd||!ch)return;const bare=color===null,c=window.nkDrake.cloak(r,{color,len:1.24,r:.31}),o=r.o,p=o.position.clone(),q=o.rotation.clone(),k=o.scale.x;const par=o.parent;/* measured alone, wherever the hero stands */par?.remove(o);o.position.set(0,0,0);o.rotation.set(0,0,0);o.updateMatrixWorld(true);
  const h=hd.getWorldPosition(V()),s=ch.getWorldPosition(V());const f=(m,b,y,z,n)=>{const w=new T.Group();w.add(m);w.position.set(b.x,b.y+y*k,b.z+z*k);w.scale.setScalar(k*n);w.updateMatrixWorld(true);return w};const a=f(c.cape,s,.22,-.01,1),d=f(c.hood,h,.10,-.02,1);if(!bare){ch.attach(a);hd.attach(d)}o.position.copy(p);o.rotation.copy(q);
- /* crowns and hats stay at home, bright cloth goes dark */
+ /* crowns and hats stay at home, bright cloth goes dark. Hair keeps its colour: Боян is an old man */
  const off=[],col=[];if(!bare)for(const m of[...hd.children])if(m!==d&&!m.isBone){const b=new T.Box3().setFromObject(m),y=(b.min.y+b.max.y)/2-h.y;if(y>.13*k&&b.max.z-h.z<.4*k){off.push([m,m.visible]);m.visible=false}}
  par?.add(o);
- r.o.traverse(m=>{if(!m.isMesh||/Skin_Head|Eye|Lids|Brows/.test(m.name)||m===c.cape||m===c.hood)return;for(const q of[].concat(m.material))if(q.color&&!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);const g=q.color.r*.3+q.color.g*.5+q.color.b*.2;if(/Skin_Hands/.test(m.name))q.color.setRGB(.20,.17,.17);else q.color.setRGB(g*.075,g*.07,g*.08);q.emissive?.multiplyScalar(.1)}});
+ r.o.traverse(m=>{if(!m.isMesh||/^H_|Skin_Head|Eye|Lids|Brows/.test(m.name)||m===c.cape||m===c.hood)return;for(const q of[].concat(m.material))if(q.color&&!col.some(x=>x[0]===q)){col.push([q,q.color.clone(),q.emissive?.clone()]);const g=q.color.r*.3+q.color.g*.5+q.color.b*.2;if(/Skin_Hands/.test(m.name))q.color.setRGB(.20,.17,.17);else q.color.setRGB(g*.075,g*.07,g*.08);q.emissive?.multiplyScalar(.1)}});
  (e.dressed=e.dressed||[]).push({a,d,c,r,off,col})}
 /* what has to be put back; it runs at every way out */
 function undress(e){for(const x of e.dressed||[]){x.a.parent?.remove(x.a);x.d.parent?.remove(x.d);x.off.forEach(([m,v])=>m.visible=v);x.col.forEach(([q,c,g])=>{q.color.copy(c);if(g)q.emissive.copy(g)})}e.dressed=null}
