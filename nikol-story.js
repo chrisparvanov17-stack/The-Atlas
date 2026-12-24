@@ -87,7 +87,7 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-width:640px){#nkG .stA{flex-direction:column;align-items:stretch;padding:0 12px;box-sizing:border-box}}
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
-const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка'],o:['Майстор Боян','#ffd98a','Майстор Боян']};
+const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка'],s:['Стихо','#ffd98a','Поетът Стихо'],x:['Стихо и Захари','#ffd98a','Поетът Стихо'],h:['Хората','#9cc4ff','Хората'],o:['Майстор Боян','#ffd98a','Майстор Боян']};
 function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line((typeof b.t==='function'?b.t(e):b.t).replace('[име]',you()));e.tx={t,n:0,at:0,who:b.who};if(b.lose)e.tx.keep=t.indexOf(you());el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
  /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
  X.voice(t.replace(/,? ?\[име\]/,''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
@@ -372,6 +372,72 @@ function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.r
  if(e.o){e.o.parent?.remove(e.o);e.o.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();if(m.material?.userData?.lin&&m.material.type!=='MeshStandardMaterial')m.material.dispose()}})}
  if(e.back){G.me.o.position.copy(e.back.p);G.me.o.rotation.y=e.back.ry;G.yaw=e.back.yaw;G.cam.fov=e.back.fov;G.cam.updateProjectionMatrix();G.camP=null;X.play(G.me,'idle')}
  if(!lost){X.busy2(null);e.done?.()}else if(G.busy)X.busy2(null)}
+/* ---------- the lost word ----------
+   Nobody in the valley speaks: the letters hang still in the air and two friends stand back to back. When the Shadow is gone
+   the letters fall like leaves, and nine of them find each other. a: away from the tower, c: to the side */
+const WORD='ИЗВИНЯВАЙ',ABC='АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ';
+const LOST=[
+ {id:'still',len:6.8,on:e=>e.d.querySelector('.stP').classList.add('on'),cam:(e,u)=>{const k=io(cl(u/6.8));e.sea(mix(13,9.5,k),mix(3.4,1.9,k),mix(-3.5,-1,k));e.see(-4,mix(5,2.6,k),0);e.fov=52}},
+ {id:'back',len:4.6,cam:(e,u)=>{e.sea(6.4-u*.08,1.25,.2);e.see(0,1.45,0);e.fov=40}},
+ {id:'fall',len:8,on:()=>snd('name'),cam:(e,u)=>{const k=io(cl(u/7));e.sea(mix(6.2,8.2,k),mix(1.25,1.5,k),.1);e.see(0,mix(1.5,2.5,k),0);e.fov=mix(44,48,k)}},
+ {id:'sorry',who:'x',t:'Извинявай!',len:5,cam:(e,u)=>{e.sea(5.2-u*.07,1.5,-.25);e.see(0,1.72,0);e.fov=38}},
+ {id:'page',who:'s',t:'Намерих и последната страница: „И момичето, което помнеше всичко, каза името си...“ Нататък е празно.',len:9,cam:(e,u)=>{e.page.updateMatrixWorld(true);e.page.localToWorld(e.P.set(.05,.02-u*.006,(e.G.cam.aspect<.8?1.75:1.3)-u*.02));e.page.localToWorld(e.K.set(0,-.03-u*.006,0));e.fov=40}},
+ {id:'mem',who:'h',t:'Кога е рожденият ден на сина ми? Как беше песента? Колко ти дължа?',len:7.4,cam:(e,u)=>{e.sea(4.9-u*.05,1.35,-3.3+u*.1);e.see(1.1,1,.45);e.fov=48}},
+ {id:'girl',who:'g',t:'В петък. Ето така. Две монети. А някой иска ли да поиграем?',len:7.4,cam:(e,u)=>e.face('g',.62,1,2.5-u*.05,34,.18)},
+ {id:'later',who:'h',t:'После, после!',len:5.4,cam:(e,u)=>{e.sea(5.6+u*.16,1.15,-2.3);e.see(.2,.95,.2);e.fov=44}},
+ {id:'want',pick:['Аз искам.','Хайде, сега!'],cam:(e,u)=>e.face('g',.1,1,2.2-Math.min(u,8)*.05,32,.12)},
+ {id:'self',who:'z',t:'Това... аз ли съм?',len:7.6,cam:(e,u)=>e.face('z',.42,1,2.9-u*.08,34,.22)},
+ {id:'last',len:6.4,cam:(e,u)=>{const k=io(cl(u/6.4));e.sea(mix(7,13,k),mix(1.7,5.4,k),mix(1.5,3,k));e.see(-3,mix(1.6,3.4,k),0);e.fov=50}}];
+/* letters of light: one picture with the whole alphabet, one small sheet for each letter */
+function letters2(n){const N=6,c=document.createElement('canvas');c.width=c.height=N*96;const x=c.getContext('2d');x.font='700 74px Philosopher,Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';[...ABC].forEach((l,i)=>x.fillText(l,(i%N+.5)*96,((i/N|0)+.54)*96));
+ const t=new T.CanvasTexture(c);t.anisotropy=4;const g=new T.PlaneGeometry(1,1),I=new Float32Array(n),C=new Float32Array(n*4),L=[];
+ for(let i=0;i<n;i++){const w=i<WORD.length;I[i]=w?ABC.indexOf(WORD[i]):Math.floor(rnd(i,1)*ABC.length);const a=rnd(i,2)*17-4.5,b=(rnd(i,3)-.5)*22;L.push({w,a,b,h:1.1+rnd(i,4)*6.6,s:w?.5:.2+rnd(i,5)*.34,q:rnd(i,6)*TAU,v:.55+rnd(i,7)*.6,d:rnd(i,8)*2.6})}
+ g.setAttribute('ix',new T.InstancedBufferAttribute(I,1));const ca=new T.InstancedBufferAttribute(C,4);g.setAttribute('co',ca);
+ const m=new T.InstancedMesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{m:{value:t}},vertexShader:'attribute float ix;attribute vec4 co;varying vec2 v;varying vec4 c;void main(){float n=6.;v=vec2((mod(ix,n)+uv.x)/n,1.-(floor(ix/n)+1.-uv.y)/n);c=co;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D m;varying vec2 v;varying vec4 c;void main(){float a=texture2D(m,v).a*c.a;if(a<.02)discard;gl_FragColor=vec4(c.rgb,a);}'}),n);m.frustumCulled=false;return {m,L,C,ca,D:new T.Object3D()}}
+function lastPage(){const c=document.createElement('canvas');c.width=640;c.height=800;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,640,800);q.addColorStop(0,'#cbb58a');q.addColorStop(1,'#a98f63');x.fillStyle=q;x.fillRect(0,0,640,800);for(let i=0;i<500;i++){x.fillStyle=rnd(i,4)>.5?'rgba(80,52,22,.05)':'rgba(255,240,205,.06)';x.beginPath();x.arc(rnd(i,1)*640,rnd(i,2)*800,3+rnd(i,3)*26,0,7);x.fill()}
+ x.fillStyle='#2a190c';x.font='italic 50px Philosopher,Georgia,serif';['И момичето, което','помнеше всичко,','каза името си...'].forEach((l,i)=>x.fillText(l,84,150+i*76));/* after that only the lines where words should be */x.strokeStyle='rgba(60,36,14,.20)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(84,396+i*76);x.lineTo(556,396+i*76);x.stroke()}
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;const g=new T.PlaneGeometry(.64,.8,8,10),a=g.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*4.2)*.018+a.getY(i)*a.getY(i)*.07);g.computeVertexNormals();return new T.Mesh(g,own({map:t,roughness:.92,side:T.DoubleSide,emissive:lin('#8a6a3c'),emissiveMap:t,emissiveIntensity:.1}))}
+/* the long braid of a girl, on a grown cloak: that is how the player knows */
+function braid(){const {blob,merge}=B,g=[],hair=lin('#2c211b'),band=lin('#5b93ee');for(let i=0;i<11;i++){const y=-i*.105,s=i%2?1:-1,r=.075*(1-i*.035);g.push(blob([r,.085,r*.9],{d:6,n:0,at:[s*.026+Math.sin(i*.3)*.03,y,.02*Math.sin(i*.5)],paint:()=>hair}))}g.push(blob([.062,.03,.062],{d:6,n:0,at:[0,-1.18,0],paint:()=>band}),blob([.045,.12,.045],{d:6,n:0,at:[0,-1.3,0],paint:()=>hair}));const m=new T.Mesh(merge(g),own({vertexColors:true,roughness:.8,emissive:lin('#24304c'),emissiveIntensity:.3}));m.frustumCulled=false;return m}
+async function setupLost(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
+ const F=bed({castle:L.castle}),A=19;e.pt=(a,c,o)=>{const p=F.at(a+A,c);o=o||V(0,0,0);return o.set(p.x,X.H(p.x,p.z),p.z)};const y0=e.gy=e.pt(0,0).y;
+ e.sea=(a,b,c)=>{e.pt(a,c,e.P);e.P.y=Math.max(e.P.y+.5,y0+b);e.nr=G.cam.aspect<.8?1.35:0};e.see=(a,b,c)=>{e.pt(a,c,e.K);e.K.y=y0+b;if(e.nr){const y=e.P.y;e.P.sub(e.K).multiplyScalar(e.nr).add(e.K);e.P.y=y;e.nr=0}};e.ry=a=>Math.atan2(F.O.x,F.O.z)+a;
+ clear(e);e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));
+ const [st,za,gi,...cr]=await Promise.all(['j_poet','j_scribe','j_flor','j_shop','j_trad','j_gran'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{st,za,gi,cr});g.add(st.o,za.o);
+ e.gm=[];[gi,...cr].forEach((q,i)=>{q.o.scale.multiplyScalar(i?1:.7);g.add(q.o);const l=[];q.o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});l.push(m.material)});e.gm.push(l)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
+ await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
+ try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12);g.add(y.o);e.z=window.nkFall.shade();e.z.o.scale.setScalar(.66);e.eyes=[]}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;e.eyes=[-1,1].map(s=>{const o=X.glow('#cfe2ff',.13);o.position.set(s*.1,.02,.36);o.material.fog=false;e.z.hd.add(o);return o})}
+ e.z.o.visible=false;g.add(e.z.o);if(e.kid){e.bd=braid();e.bd.position.set(.24,2.2,.40);e.z.hd.add(e.bd)}
+ const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});return h||o},hv=V(0,0,0);e.hb={g:hd(gi.o),z:e.z.hd};/* a close picture of one face, seen from its own front */
+ e.face=(k,dx,dz,far,fov,drop)=>{const z=k==='z',q=e.hb[k],o=z?e.z.o:e.gi.o;o.updateMatrixWorld(true);q.getWorldPosition(hv);if(z&&e.kid)hv.y+=2.5*.66;const a=o.rotation.y+Math.atan2(dx,dz),f=far*(G.cam.aspect<.8?1.25:1);e.P.set(hv.x+Math.sin(a)*f,hv.y+.04,hv.z+Math.cos(a)*f);e.K.set(hv.x,hv.y-drop,hv.z);e.fov=fov};
+ e.le=letters2(X.q()>1?110:210);g.add(e.le.m);e.page=lastPage();g.add(e.page);
+ e.warm=new T.PointLight('#ffc070',0,22,1.4);g.add(e.warm);e.pt(2.4,0,e.warm.position).y+=3;e.near=new T.PointLight('#ffdca8',.5,12,1.6);g.add(e.near);e.pt(5,-1,e.near.position).y+=2.6;e.cold=new T.PointLight('#7fb0ff',0,14,1.4);g.add(e.cold);
+ window.nkSky?.hold?.(.715,'clear');G.scene.add(g);X.ride();posesLost(e,0)}
+function posesLost(e,dt){const b=e.B[e.i]||e.B[0],id=b.id,ix=k=>e.B.findIndex(q=>q.id===k),i=Math.max(0,e.i),u=e.u,t=e.t,W=e.pt(0,0),put=(r,a,c,ry)=>{e.pt(a,c,W);r.o.position.copy(W);r.o.rotation.y=ry;r.mx.update(dt)};
+ for(const o of e.walk)o.visible=false;for(const o of e.G.L.amb||[])o.visible=false;
+ const mc=e.G.me.cur;if(mc&&u>.4&&mc.getEffectiveWeight()<.01)mc.stopFading().setEffectiveWeight(1);
+ const past=i>=ix('mem')&&i<=ix('want'),fell=i>ix('fall'),alone=id==='later'?seg(u,.7,4.4):i>ix('later')?1:0;
+ if(e.was!==id){e.was=id;for(const r of[e.st,e.za,e.gi])X.play(r,'idle');for(const r of e.cr)X.play(r,id==='later'?'walk':'idle')}
+ /* two friends: back to back, then face to face, then side by side with one page */
+ const k=id==='fall'?seg(u,4.6,6.6):fell?1:0,c=mix(2.5,id==='sorry'?mix(1.5,.75,seg(u,.2,2.4)):fell?.75:1.5,k),R=Math.PI/2;put(e.st,0,-c,e.ry(turn(R,-R,k)));put(e.za,0,c,e.ry(turn(-R,R,k)));e.st.o.visible=e.za.o.visible=!past&&id!=='self';
+ /* the page: he holds it, you read over his arm */
+ e.page.visible=id==='page';if(e.page.visible){e.pt(1.15,-.5,W);e.page.position.set(W.x,e.gy+1.3,W.z);e.page.rotation.set(-.5+Math.sin(t*.8)*.012,e.ry(0),Math.sin(t*.6)*.015,'YXZ');e.st.o.visible=e.za.o.visible=false}
+ /* you and Искрица */
+ e.pt(5.6,-1.5,W);hero(e,W.x,W.y,W.z,e.ry(Math.PI-.25),'idle');const seen=['still','last'].includes(id);e.G.me.o.visible=seen;const D=e.kid||e.dr;e.pt(5.4,.4,W);D.o.position.copy(W);D.o.rotation.y=e.ry(Math.PI+.1);D.o.visible=seen;
+ if(e.kid){Object.assign(e.kid.S,{fold:1,low:.35,neck:.05,look:id==='still'?.28:.1,tilt:0,turn:0,jaw:.01,shut:Math.sin(t*.9)>.985?1:0,heat:.12,tail:.6});e.kid.o.updateMatrixWorld(true);e.kid.tick(dt,t,3)}else{D.fly=D.mv=false;D.mx.update(dt)}
+ /* a memory made of blue light: they all ask, they all go, she stays */
+ const s=past?(id==='mem'?seg(u,.2,1.6):1):id==='self'?1-seg(u,0,1.6):0;e.gm.forEach((l,j)=>{const o=(j?e.cr[j-1]:e.gi).o,q=j?s*(past?1-alone:0)*.2:s*.34;o.visible=q>.005;l.forEach(m=>{m.opacity=q})});
+ if(s>.01){const gz=id==='want'||id==='girl'?0:id==='mem'?-.35+Math.sin(u*1.5)*.7:-.15;put(e.gi,.2,-.2,e.ry(gz));e.cr.forEach((q,j)=>{const w=id==='later'?u*.85:alone*4;const a0=1.55+j*.95,c0=.75+j*.62;put(q,a0+w*.7,c0+w*.75,id==='later'||alone?e.ry(.82):Math.atan2(...(()=>{const A=e.pt(a0,c0,V(0,0,0)),Z=e.gi.o.position;return [Z.x-A.x,Z.z-A.z]})()))});e.pt(.2,-.2,e.gg.position).y+=.85}
+ e.gg.visible=s>.01;e.gg.material.opacity=s*.2;
+ /* she stands where the girl stood, and looks at her own hands */
+ const z=e.z,on=id==='self'||id==='last';z.o.visible=on;if(on){e.pt(.2,-.2,W);z.o.position.copy(W);z.o.position.y+=e.kid?.5:0;z.o.rotation.y=e.ry(0);z.go=0;z.lift=0;z.eye=1;const hands=id==='self'?seg(u,2,4)*.55:.55;z.reach=hands;z.both=hands;z.U.dis.value=id==='self'?1-seg(u,.5,2.6):seg(u,.3,2.8);z.tick(dt,t);if(e.bd){e.bd.visible=z.U.dis.value<.45;e.bd.rotation.z=Math.sin(t*.8)*.05;e.bd.rotation.x=Math.sin(t*.6)*.04}const bl=Math.sin(t*.9)>.985?.1:1;for(const q of e.eyes)q.material.opacity=(1-z.U.dis.value)*.7*bl}
+ /* the letters: still, then they fall like leaves; nine find each other above the two friends */
+ const {m,L,C,ca,D:O}=e.le,cam=e.G.cam,tf=id==='fall'?u:fell?20:0,wk=id==='fall'?seg(u,1.6,4.8):id==='sorry'?1:0,wo=id==='sorry'?1-seg(u,3.6,5):id==='fall'?1:0,small=e.G.cam.aspect<.8?.62:1;m.visible=id!=='page'&&id!=='girl'&&id!=='want'&&id!=='self';
+ if(m.visible){L.forEach((q,j)=>{const f=Math.max(0,tf-q.d-(q.w?0:.2)),lo=q.h-f*q.v,y=Math.max(.05,lo),down=lo<=.05,sw=down?0:Math.min(1,f),x=q.b+Math.sin(t*1.3+q.q)*.35*sw,a=q.a+Math.cos(t*1.1+q.q)*.25*sw;let sc=q.s,al=down?.75:.62,g=cl(tf>0?.25+f*.4:0);
+   e.pt(a,x,W);O.position.set(W.x,W.y+y,W.z);if(down)O.rotation.set(-Math.PI/2,0,q.q,'YXZ');else O.rotation.set(Math.sin(t*1.7*sw+q.q)*.5*sw,e.ry((rnd(j,9)-.5)*1.1),Math.sin(q.q)*.35+Math.sin(t*1.4+q.q)*.4*sw,'YXZ');
+   if(q.w){if(!fell||id==='sorry'){const p=e.pt(0,-(j-4)*.52*small,V(0,0,0));p.y=e.gy+2.75+Math.sin(t*1.2+j*.6)*.03;O.position.lerp(p,wk);O.rotation.set(O.rotation.x*(1-wk),turn(O.rotation.y,e.ry(0),wk),O.rotation.z*(1-wk),'YXZ');sc=mix(q.s,.68*small,wk);al=mix(.62,1,wk)*wo;g=Math.max(g,wk)}else al=0}
+   if(past)al*=.25;O.scale.setScalar(sc);O.updateMatrix();m.setMatrixAt(j,O.matrix);const w=q.w?wk*1.3:0;C[j*4]=mix(.42,1.25+w,g);C[j*4+1]=mix(.47,.78+w*.62,g);C[j*4+2]=mix(.60,.30+w*.25,g);C[j*4+3]=al});m.instanceMatrix.needsUpdate=true;ca.needsUpdate=true}
+ e.warm.intensity=(id==='fall'?seg(u,.5,4.5):fell&&!past&&id!=='self'?1:0)*1.35;e.near.intensity=past||id==='self'?.12:.5;e.cold.intensity=s*1.2+(on?(1-z.U.dis.value)*2.4:0);e.pt(on?2.6:1.9,on?1.5:.6,e.cold.position).y+=2.1}
 /* ---------- the truth: Боян, his little sister, and ten small lights on the shore ----------
    x, y, z are places on the ship: x to the left, z towards the bow. The ship is 1.35 times as big as its own numbers */
 const SH=1.35,HE=[-.3,4],DR=[1,3.75],BO=[-1.2,5.1];
@@ -463,6 +529,11 @@ const SCENES={
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.7):b.id==='mem'?1-seg(e.u,0,.5):b.id==='touch'?1-seg(e.u,0,.5):b.id==='far'?Math.max(1-seg(e.u,0,.4),seg(e.u,4.7,5.3)):0,
   light(e,b,P){const c=e.top,k=e.kr;P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},
   tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'},
+ word:{land:'bel',place:'Кулата от книги',beats:LOST,setup:setupLost,poses:posesLost,
+  black:(e,b)=>b.id==='still'?1-seg(e.u,.1,1.8):['page','mem','self'].includes(b.id)?1-seg(e.u,0,.5):b.id==='last'?Math.max(1-seg(e.u,0,.4),seg(e.u,5.4,6.3)):0,
+  light(e,b,P){const i=S.i,at=k=>LOST.findIndex(q=>q.id===k),f=b.id==='fall'?seg(e.u,.6,5):0,past=i>=at('mem')&&i<=at('self'),a=i<at('fall')?.72:b.id==='fall'?.72*(1-f):b.id==='self'?.2:past?.55:0;P.ex*=b.id==='self'?.95:past?.62:mix(.74,.9,i<at('fall')?0:1);P.grey=a<.01?null:Object.assign(P.grey||{},{x:0,z:0,y:e.gy,r:1500,a,kx:0,ky:-99,kz:0,kr:.01,sky:.7,all:.5})},
+  close(){if(S?.kid)window.nkDrake.free()},
+  tune:()=>{const i=S.i,at=k=>LOST.findIndex(q=>q.id===k);return i<at('fall')?'still':i<at('mem')?'lantern':i<at('self')?'lost':'grey'}},
  bay:{place:'Леденият залив',floor:.5,beats:BAY,setup:setupBay,poses:posesBay,
   black:(e,b)=>b.id==='far'?1-seg(e.u,.2,2):b.id==='knew'||b.id==='sixty'?(1-seg(e.u,0,.5))*.6:b.id==='arch'?Math.max(1-seg(e.u,0,.5),seg(e.u,7.3,8.3)):0,
   light(e,b,P){P.ex*=.72},close(e){e.paint?.forEach(([c,q])=>c.copy(q));window.nkFall?.undress?.(e);if(e.me)e.me.o.rotation.y=0;e.w?.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();m.material?.dispose?.()}});X.bay()?.end();if(e.kid)window.nkDrake.free()},
