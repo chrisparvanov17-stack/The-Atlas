@@ -4,7 +4,9 @@ The picture has four parts side by side, each 512 x 1024 with the stem at the bo
 twig with hanging lichen, and a fern leaf. Colour and own shade are in the picture, the empty places are see-through.
 
   python3 -m venv v && v/bin/pip install bpy pillow
-  v/bin/python tools/tree/leaves.py          about two minutes
+  v/bin/python tools/tree/leaves.py          about a minute (or name one picture: leaves, broad)
+
+broad.webp has the same four parts for broad-leaved trees, in pale colours that the game tints.
 """
 import os, sys, tempfile
 import numpy as np, bpy
@@ -73,6 +75,25 @@ def fern(seed):
                 b = w * 1.12; d = np.array([e[0] * np.cos(b) - e[1] * np.sin(b), e[0] * np.sin(b) + e[1] * np.cos(b), .0]); d = unit(d[None] + r.normal(0, .10, (n, 3))); l = (.030 * np.sin(np.pi * np.clip(.22 + q * .78, 0, 1)) ** .7 + .004) * (.45 + .55 * L / .225); C = c('#4a6a33') * r.uniform(.7, 1.3, (n, 1)) * (1 - .25 * (1 - q[:, None])); C[r.random(n) < .035] = c('#8a6a34'); p.blades(at, d, np.tile([0, 0, 1.], (n, 1)) + r.normal(0, .25, (n, 3)), l, np.full(n, .0046), C)
     return p
 
+def broad(seed, size=.044):
+    """a bough of a broad-leaved tree: pale leaves, so that the game can tint them green, gold or rust"""
+    p = Plant(seed); r = p.r; wood = c('#4a3a2e'); main = p.curve(np.array([0, .01, 0]), [r.normal(0, .05), 1, .02], .9, 24, .06); main[:, 0] *= .5; p.stem(main, .012, .002, wood)
+    def leaf(at, d, k):
+        n = len(at); q = unit(d + r.normal(0, .35, (n, 3)) * [1, 1, .7]); up = unit(r.normal(0, .55, (n, 3)) + [0, 0, 1.]); l = size * r.uniform(.6, 1.25, n) * k; s = unit(np.cross(q, up)); C = c('#d8d0b4') * r.uniform(.55, 1.15, (n, 1)); C *= 1 + r.normal(0, .09, (n, 3)); brown = r.random(n) < .08; C[brown] = c('#a08a68')
+        # each leaf is a pointed oval with a fold along its middle vein
+        T = np.array([[0, 0], [.30, .30], [.62, .27], [1, 0], [.62, -.27], [.30, -.30], [.45, 0]]); P = (at[:, None] + q[:, None] * (T[None, :, :1] * l[:, None, None]) + s[:, None] * (T[None, :, 1:] * l[:, None, None]) + up[:, None] * (np.abs(T[None, :, 1:]) * l[:, None, None] * .35)).reshape(-1, 3); k7 = np.arange(n)[:, None] * 7
+        p.put(P, np.concatenate([k7 + f for f in ([0, 5, 6], [0, 6, 1], [6, 2, 1], [6, 3, 2], [6, 4, 3], [6, 5, 4])]), np.repeat(C, 7, 0) * np.tile([.75, 1.02, 1.05, 1.1, .92, .9, .8], n)[:, None])
+    def twig(a, d, l, lev):
+        t = p.curve(a, d, l, 9, .10, .03); p.stem(t, .0048 * .6 ** lev, .0010, wood, 4); n = max(3, int(l * (150 if lev else 90))); q = r.uniform(.15, 1, n) * 8; at = np.stack([np.interp(q, np.arange(9), t[:, k]) for k in range(3)], 1); e = unit(t[-1] - t[0]); w = r.choice([-1, 1], n) * r.uniform(.3, 1.25, n); leaf(at, np.stack([e[0] * np.cos(w) - e[1] * np.sin(w), e[0] * np.sin(w) + e[1] * np.cos(w), r.uniform(-.4, .2, n)], 1), 1.)
+        if lev < 1:
+            for j in range(2, 8):
+                b = (1 if j % 2 else -1) * r.uniform(.5, 1.); e = unit(t[j] - t[j - 1]); twig(t[j], [e[0] * np.cos(b) - e[1] * np.sin(b), e[0] * np.sin(b) + e[1] * np.cos(b), r.uniform(-.2, .2)], l * r.uniform(.3, .55), lev + 1)
+    for i in range(3, 24):
+        f = i / 24; s = 1 if i % 2 else -1
+        if r.random() < .08: continue
+        a = r.uniform(.6, 1.05); twig(main[i], [s * np.sin(a), np.cos(a), r.uniform(-.15, .15)], .185 * np.sin(np.pi * min(1, .18 + f * .8)) ** .7 * r.uniform(.75, 1.15), 0)
+    return p
+
 def photograph(p, path):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     P, F, C = np.concatenate(p.P).astype(np.float32), np.concatenate(p.F).astype(np.int32), np.concatenate(p.C).astype(np.float32); P[:, 0] -= 0; m = bpy.data.meshes.new('p'); m.from_pydata(P, [], F.tolist()); m.color_attributes.new('c', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.concatenate([C, np.ones((len(C), 1), np.float32)], 1).ravel()); o = bpy.data.objects.new('p', m); sc = bpy.context.scene; sc.collection.objects.link(o)
@@ -81,15 +102,20 @@ def photograph(p, path):
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 1.; q = bpy.data.objects.new('c', cam); q.location = (0, .5, 2); sc.collection.objects.link(q); sc.camera = q
     bpy.ops.preferences.addon_enable(module='cycles'); sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
 
-if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); full = Image.new('RGBA', (W * 4, H))
+def atlas(name, plants):
+    full = Image.new('RGBA', (W * 4, H))
     with tempfile.TemporaryDirectory() as tmp:
-        for i, p in enumerate((bough(3), bough(8), twig(4), fern(6))):
+        for i, p in enumerate(plants):
             f = os.path.join(tmp, f'{i}.png'); photograph(p, f); im = np.array(Image.open(f).convert('RGBA')).astype(np.float32); a = im[..., 3:] / 255
             # the colour runs on under the empty places, so no dark or light rim shows from far away
             col = im[..., :3]; k = a.copy(); s = col * a
             for r in (1, 2, 4, 8, 16, 32, 64):
                 b = lambda z: sum(np.roll(z, (y * r, x * r), (0, 1)) for y in (-1, 0, 1) for x in (-1, 0, 1)) / 9
                 s2, k2 = b(s), b(k); m = k < .02; s = np.where(m, s2, s); k = np.where(m, k2, k)
-            col = np.where(a > .02, col, s / np.maximum(k, 1e-4)); full.paste(Image.fromarray(np.concatenate([col, im[..., 3:]], 2).clip(0, 255).astype(np.uint8), 'RGBA'), (i * W, 0)); print(i, p.n, flush=True)
-    full.save(os.path.join(OUT, 'leaves.webp'), quality=84, method=6, exact=True); full.resize((W * 2, H // 2), Image.LANCZOS).save(os.path.join(OUT, 'leaves-lo.webp'), quality=84, method=6, exact=True)
+            col = np.where(a > .02, col, s / np.maximum(k, 1e-4)); full.paste(Image.fromarray(np.concatenate([col, im[..., 3:]], 2).clip(0, 255).astype(np.uint8), 'RGBA'), (i * W, 0)); print(name, i, p.n, flush=True)
+    full.save(os.path.join(OUT, name + '.webp'), quality=84, method=6, exact=True); full.resize((W * 2, H // 2), Image.LANCZOS).save(os.path.join(OUT, name + '-lo.webp'), quality=84, method=6, exact=True)
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); want = sys.argv[1:] or ['leaves', 'broad']
+    if 'leaves' in want: atlas('leaves', (bough(3), bough(8), twig(4), fern(6)))
+    if 'broad' in want: atlas('broad', (broad(3), broad(11), twig(9), fern(12)))

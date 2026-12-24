@@ -10,7 +10,7 @@ const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),1
 const winter=()=>!!window.nkWinter?.season?.();
 function slotKind(ld,s){if(hash(ld.id+':'+s)<.55)return 'clear';if(ld.id==='hub'&&winter())return 'clear';const k=KIND[ld.id==='hub'?'hub':ld.env]||KIND.hub;return k[hash(ld.id+'k'+s)<.65?0:1]}
 /* what the weather is now: its kind, its strength 0..1, and whether a rainbow is out */
-function weather(ld){if(dbg.w)return {k:dbg.w,a:1,bow:dbg.w==='bow'?1:0};const s=Math.floor(now()/SLOT),t=now()%SLOT,k=slotKind(ld,s),pk=slotKind(ld,s-1);return {k,a:k==='clear'?0:sm(0,2e4,t)*(1-sm(SLOT-2e4,SLOT,t)),bow:pk==='rain'&&k!=='rain'?sm(0,8e3,t)*(1-sm(1.1e5,1.3e5,t)):0}}
+function weather(ld){if(!dbg.w&&ld.id==='eng'&&window.nkWood?.on)return {k:'rain',a:.58,bow:0};if(dbg.w)return {k:dbg.w,a:1,bow:dbg.w==='bow'?1:0};const s=Math.floor(now()/SLOT),t=now()%SLOT,k=slotKind(ld,s),pk=slotKind(ld,s-1);return {k,a:k==='clear'?0:sm(0,2e4,t)*(1-sm(SLOT-2e4,SLOT,t)),bow:pk==='rain'&&k!=='rain'?sm(0,8e3,t)*(1-sm(1.1e5,1.3e5,t)):0}}
 /* ---------- what falls from the sky ---------- */
 const BOX=[34,22,34];
 function fall(n,line,o){const p=[],e=[];for(let i=0;i<n;i++){const a=[Math.random(),Math.random(),Math.random(),Math.random()];p.push(...a.slice(0,3));e.push(a[3],0);if(line){p.push(...a.slice(0,3));e.push(a[3],1)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('e',new T.Float32BufferAttribute(e,2));
