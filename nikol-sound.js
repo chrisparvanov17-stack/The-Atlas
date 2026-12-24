@@ -26,6 +26,10 @@ const TUNES={
  forest1:{b:112,r:50,s:MIN,ch:[0,0,5,4],f:'AABA',A:'7... 9.87 4... 5.7.',B:'8..7 5... 4.54 2...',lead:'horn',bass:2,perc:'war',pad:1},
  forest2:{b:126,r:50,s:HIJ,ch:[0,1,0,4],f:'ABAC',A:'7.77 8.7. 5.4. 7...',B:'9.98 7.5. 8.75 4...',C:'7.8. 9.8. 7.5. 8.9.',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  forest3:{b:132,r:55,s:MAJ,ch:[0,4,5,3],f:'AABA',A:'4.5. 7... 8.75 4...',B:'9..8 7.8. 9... 7...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ coast0:{b:66,r:46,s:MIN,ch:[0,0,5,0],f:'A.A.',A:'1... .... 2..1 ....',lead:'horn',pad:1},
+ coast1:{b:104,r:48,s:DOR,ch:[0,0,6,3],f:'AABA',A:'1..5 4... 3..2 1...',B:'7..6 5... 4.32 1...',lead:'horn',bass:2,perc:'war',pad:1},
+ coast2:{b:132,r:48,s:MIN,ch:[0,6,5,4],f:'ABAC',A:'1.15 .4.3 2.24 1...',B:'8.75 .7.5 4.54 2...',C:'5.67 8... 9.87 5...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ coast3:{b:126,r:50,s:DOR,ch:[0,3,6,3],f:'AABA',A:'5..4 3.45 6... 5...',B:'8..7 6.56 7... 8...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  /* the story: lantern night, silence, the grey, and the lantern tune again when it is only a memory */
  lantern:{b:80,r:62,s:MAJ,ch:[0,5,3,4],f:'ABAC',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',C:'7..5 4... 3.21 0...',lead:'box',pad:1,arp:1},
  still:{b:50,r:50,s:MIN,ch:[0,0,0,0],f:'.',lead:'glass'},
@@ -195,6 +199,9 @@ const LIVE={hit(){C('hit',.3)},hurt(){C('hit',.22,{r:.8})},whoosh(){return C('wh
 /* a great wing or a fall through the air */
 S.swoop=t=>{hiss(fx,t,.7,.13,{f:260,to:1500,q:.8,a:.28});hiss(fx,t+.4,.8,.1,{f:1300,to:160,q:.8,a:.1})};LIVE.swoop=()=>C('swoop',.55,{echo:1});
 /* the music bows for a moment under the greatest blows */
+/* a ship far out in the fog calls once, and the thunder after a far flash */
+S.horn=t=>{for(const [f,v] of[[65,.17],[97.5,.10],[130.6,.05]])send(note(fx,t+.1,f,2.6,v,{w:'sawtooth',to:f*.93,lp:260,lt:620,a:.3,hold:.9}));hiss(fx,t+.1,2.4,.03,{f:420,to:200,q:.8,a:.4})};
+S.thunder=t=>{hiss(fx,t,2.6,.2,{k:'lowpass',f:420,to:60,a:.05});for(let i=0;i<5;i++)note(fx,t+i*.28+rnd()*.2,58+rnd()*20,.7,.09,{to:30,a:.04})};LIVE.thunder=()=>C('thunder',.42,{echo:1});
 const BOW={heavy:.45,final:.3,boom:.4,roar:.4,rumble:.6};
 function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(BOW[k]){dip.gain.cancelScheduledValues(t);dip.gain.setTargetAtTime(BOW[k],t,.02);dip.gain.setTargetAtTime(1,t+.3,.4)}if(LIVE[k]?.(t)!==true)S[k](t);return true}
 
@@ -202,7 +209,7 @@ function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening.
    o: key the land, tune a story piece, fight, boss, heat 0..1 how hard the fight is, near 0..1 a monster is close, quiet a window is open, night 0..1, snow, mute */
-const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
+const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0],coast0:['dread',0],coast1:['stand',.5],coast2:['chase',1],coast3:['light',.4]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
 const HOME={hub:1,geo:1,nature:1,bel:1,math:1,hist:1,eng:1,bay:1,cave:1,pagoda:1};let was={},late=0,calmT=0;
 function music(o){const k=o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),[key,heat]=AS[k]||[k,o.heat||0],t=performance.now();
  if(!SC)return !scBad;const r=SC.play(key,{heat,near:o.tune||o.fight?0:o.near||0,quiet:o.quiet,fade:o.fight?.7:o.tune?1.2:2.6,rise:o.fight?.5:o.tune?.9:3.5});

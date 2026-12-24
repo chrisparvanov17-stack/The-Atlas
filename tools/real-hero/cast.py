@@ -128,7 +128,7 @@ CAST=dict(
  j_bard=F('m','02',bard,tuck='hat',stubble=.5),
  j_bake=F('m','13',baker,stubble=.6),
  j_carp=F('m','08',carpenter,tuck='hat',stubble=.6,hairc='#a87a44'),
- nezab=F('f','15',lost,hairs='#33261d',hairc='#33261d',lips='#b0706e',tone=(.95,.90,.88)),
+ nezab=F('f','Children/Female_Child_01',lost,hairline=[(0,372),(80,384),(150,340),(182,284),(212,276),(246,284),(282,252),(330,212),(395,152),(450,110),(500,118),(540,165),(600,205),(648,272),(662,282),(690,277),(716,290),(760,342),(830,388),(900,372),(900,0),(0,0)],hairs='#4a3524',hairc='#4a3524',tone=(.97,.92,.90)),
  j_flor=F('f','04',florist,hairc='#a85a2c',lips='#b8646a'),
  j_guard=F('f','13',guard,hairc='#3a2a20',lips='#a05c58',pal=dict(main='#2a344c',cloak='#252f46')),
  j_walk1=F('f','14',walk1,hairc='#4c2a1a',lips='#a8605a'),
