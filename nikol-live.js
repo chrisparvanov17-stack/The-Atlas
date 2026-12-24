@@ -34,7 +34,7 @@ function ghost(T,W,peer){const a=peer.presence.atlas,L=LIB();const eq={...L.DEF,
 function drop(g,W){try{W.scene.remove(g.root);g.mt&&W.scene.remove(g.mt);g.pet&&W.scene.remove(g.pet);g.emS&&W.scene.remove(g.emS)}catch(_){}}
 function sync(){const W=WL()?._w?.();if(W!==curW){if(curW)G.forEach(g=>drop(g,curW));G.clear();curW=W;follow=null}
  if(!W)return;const T=W.T,here=new Set();
- others().forEach(p=>{const a=p.presence.atlas;if(a.reg!==W.reg)return;here.add(p.peer);let g=G.get(p.peer);const key=JSON.stringify([a.eq,a.n,a.lv]);if(g&&g.key!==key){drop(g,W);g=null}if(!g){g=ghost(T,W,p);G.set(p.peer,g);hello(a,'тук')}
+ others().forEach(p=>{const a=p.presence.atlas;if(a.reg!==W.reg||p.near===false)return;here.add(p.peer);let g=G.get(p.peer);const key=JSON.stringify([a.eq,a.n,a.lv]);if(g&&g.key!==key){drop(g,W);g=null}if(!g){g=ghost(T,W,p);G.set(p.peer,g);hello(a,'тук')}
   g.tx=num(a.x);g.tz=num(a.z);g.ty=num(a.y);g.tr=num(a.r);g.ride=!!a.ride;g.mv=!!a.mv;g.n=str(a.n,24);
   if(a.em&&typeof a.em.e==='string'&&EMO.includes(a.em.e)&&a.em.t!==g.em){g.em=a.em.t;if(Date.now()-Number(a.em.t)<8000||!g.seen)showEm(W,g,a.em.e)}g.seen=1});
  G.forEach((g,k)=>{if(!here.has(k)){drop(g,W);G.delete(k)}});
