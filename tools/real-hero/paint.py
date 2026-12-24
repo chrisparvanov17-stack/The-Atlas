@@ -206,6 +206,17 @@ def P_stars(k):
     for i in range(int(k.W*k.Hh*900)):
         x,y=rng.uniform(0,k.W),k.Hh*rng.random()**.6;r=rng.uniform(.0012,.0042);x0,x1=int(max(0,(x-.02)*k.p)),int((x+.02)*k.p)+1;y0,y1=int(max(0,(y-.02)*k.p)),int((y+.02)*k.p)+1;dx,dy=k.u[y0:y1,x0:x1]-x,k.v[y0:y1,x0:x1]-y;d=np.hypot(dx,dy);an=np.arctan2(dy,dx);m=np.clip(1-d/(r*(1+1.6*np.abs(np.cos(2*an))**6)),0,1)**.6;k.C[y0:y1,x0:x1]=mix(k.C[y0:y1,x0:x1],hx('#caa35a'),m);k.H[y0:y1,x0:x1]+=1.5*m
     bands(k,[(.012,.04)]);k.grime(.1)
+def P_hidep(k):k.leather('#46291a',.6);k.C*=(.7+.5*k.n(.09,4))[...,None];k.stitch(.012);k.grime(.3,.2)
+def P_basket(k):
+    p=.016;a=np.floor(k.u/p);b=np.floor(k.v/p);w=((a+b)%2==0);f=np.where(w,np.sin((k.v%p)/p*PI),np.sin((k.u%p)/p*PI));k.H+=5*f;k.C=(hx('#8f7044')*np.ones(3))*(.28+.85*f*(.6+.5*k.n(.012,3)))[...,None];k.R[:]=.8;k.grime(.35)
+def P_page(k):
+    k.C[:]=np.array(_h('#cdbd98'))*(.72+.4*k.n(.05,4))[...,None];e=1-st(k.ed,0,.012);k.C=mix(k.C,hx('#6e5430'),e*.6);y=(k.v%.0095)/.0095;ln=(np.abs(y-.5)<.13)&(k.ed>.02)&(noise(k.h,k.w,max(1.5,.006*k.p),2)>.36);k.C=mix(k.C,hx('#2a1e14'),ln*.75);k.R[:]=.85
+def P_straw(k):
+    a=np.sin((k.u*1.+k.v*2)*2*PI/.012)*np.sin((k.u-k.v*2)*2*PI/.012);r=np.sin(k.v*2*PI/.010);k.H+=1.6*a+1.6*r;k.C=(hx('#a98a52')*np.ones(3))*(.55+.35*k.n(.03,4)+.16*a+.12*r)[...,None];k.R[:]=.85;k.grime(.35)
+def P_stripes(k):
+    P_linen(k);b=G(((k.v%.05)<.022).astype(float),.8);k.C=mix(k.C,hx('#571c19')*(.7+.4*k.n(.02))[...,None],b*.85)
+def P_check(k):
+    P_linen(k);a=G(((k.v%.06)<.030).astype(float),.8);b=G(((k.u%.06)<.030).astype(float),.8);k.C=mix(k.C,hx('#571c19')*(.7+.4*k.n(.02))[...,None],(a+b)*.42)
 def atlas(parts,size=2048,pad=6):
     """shelf-pack the rectangles, paint them, return maps and one box per part"""
     J={}

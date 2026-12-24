@@ -5,7 +5,9 @@
 (()=>{'use strict';
 let T=null,get=null,P=null,SRC=null;
 /* s: body (all men share one skeleton and one set of movements, all women another), w: how the weapon is held, gown: a long skirt, so smaller steps */
-const D=(s,w='sword',gown=0)=>({s,w,gown}),FILES={knight:D('m'),shadowknight:D('m'),barbarian:D('m','axe'),rogue_hooded:D('m'),ninja:D('m'),princess:D('f','wand',1),icequeen:D('f','wand',1),rosequeen:D('f','wand',1),fairy:D('f','wand'),mage:D('f','staff',1),witch:D('f','staff',1),classic:D('f','sword',1),ballstar:D('f','wand',1),newyear:D('f','wand',1)},TALL=1.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=(k,dt)=>1-Math.exp(-k*dt);
+const D=(s,w='sword',gown=0)=>({s,w,gown}),FILES={knight:D('m'),shadowknight:D('m'),barbarian:D('m','axe'),rogue_hooded:D('m'),ninja:D('m'),princess:D('f','wand',1),icequeen:D('f','wand',1),rosequeen:D('f','wand',1),fairy:D('f','wand'),mage:D('f','staff',1),witch:D('f','staff',1),classic:D('f','sword',1),ballstar:D('f','wand',1),newyear:D('f','wand',1),
+ skeleton_minion:D('m','axe'),skeleton_warrior:D('m'),skeleton_mage:D('m','staff',1),skeleton_rogue:D('m'),
+ j_shop:D('f','none',1),j_smith:D('m','axe'),j_mech:D('f','axe'),j_fish:D('m','rod'),j_trav:D('m','staff'),j_gard:D('f','none',1),j_map:D('f','none',1),j_sail:D('m'),j_capt:D('m','spy',1),j_geo:D('f','axe'),j_herb:D('f','none',1),j_gran:D('f','staff',1),j_for:D('m','axe'),j_star:D('f','spy',1),j_tale:D('f','none',1),j_scribe:D('m','pen',1),j_poet:D('m','pen'),j_build:D('f','axe'),j_trad:D('m'),j_count:D('m','none',1),j_arch:D('f','pen'),j_keeper:D('m','none',1),j_tom:D('m'),j_post:D('m'),j_bard:D('m'),j_bake:D('m'),j_carp:D('m','axe'),j_flor:D('f','none',1),j_guard:D('f'),j_walk1:D('f','none',1),j_walk2:D('f','none',1),j_walk3:D('m','staff'),teacherf:D('f','staff',1),teacherm:D('m','staff',1),santa:D('m','staff',1),elder:D('m','staff')},TALL=1.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=(k,dt)=>1-Math.exp(-k*dt);
 const calm=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /* the other game files know the bones by these names */
 const NAME={Bip01_Pelvis:'pelvis',Bip01_Spine:'spine_01',Bip01_Spine1:'spine_02',Bip01_Spine2:'spine_03',Bip01_Neck:'neck_01',Bip01_Head:'Head',Bip01_REye:'eye_r',Bip01_LEye:'eye_l'};
@@ -65,6 +67,7 @@ function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const[g,clips]=await Prom
    for(const q of['map','normalMap','roughnessMap'])if(m[q])m[q].anisotropy=4;
    if(k==='Gear'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'gear')}
    else if(k==='Skin'){m.roughness=.52;m.metalness=0;light(m,'skin')}
+   else if(k==='Bones'){m.aoMap=m.roughnessMap;m.metalness=0;m.metalnessMap=null;o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'soft')}
    else{m.metalness=0;light(m,'soft')}
    if(k==='Hair'||k==='Fur'){m.transparent=false;m.alphaTest=k==='Fur'?.4:.32;m.depthWrite=true;m.side=T.DoubleSide;m.roughness=k==='Fur'?.95:.62}
   }else if(NAME[o.name])o.name=NAME[o.name]});
@@ -97,10 +100,10 @@ function cloak(root,B){const C=[0,1,2].map(c=>[0,1,2,3].map(r=>B['cl'+c+r]));if(
 
 /* ---------- the face ---------- */
 const MOOD={idle:{angry:.1,shut:.1,smile:.08},soft:{smile:.3,shut:.06},brave:{angry:.55},run:{angry:.35,open:.1},ready:{angry:.75},slash:{angry:1,grit:.7,open:.22},cast:{angry:.8,open:.15},hit:{worry:.4,grit:1,open:.25,shut:.6},die:{shut:1,open:.18},cheer:{smile:.75,open:.25},wave:{smile:.6},talk:{},yes:{smile:.35},tired:{open:.16,worry:.4}};
-const HOLD={staff:{def:-1.35,run:-1.1,ready:-.75,slash:-.2,cast:-.9,hit:-1,die:0},wand:{def:.55,run:.4,ready:-.35,slash:0,cast:-.4},axe:{def:.75,run:.6,ready:-.1}};
+const HOLD={staff:{def:-1.35,run:-1.1,ready:-.75,slash:-.2,cast:-.9,hit:-1,die:0},wand:{def:.55,run:.4,ready:-.35,slash:0,cast:-.4},axe:{def:.75,run:.6,ready:-.1},rod:{def:-.55},spy:{def:.6},pen:{def:.2},none:{def:0}};
 const TILT={'':.8,idle:.8,walk:.8,run:.6,talk:.8,look:.8,yes:.8,use:.8,sit:.8,cheer:.1};
-async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:FILES[name].s},body:root,bn:B,dress:'',hat:null};
- root.traverse(o=>{if(o.isBone)B[o.name]=o});const face=root.getObjectByName('real_Skin'),D=face.morphTargetDictionary||{},I=face.morphTargetInfluences||[];
+async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:FILES[name].s,job:window.nkPeople?._S().HERO[name]?.job},body:root,bn:B,dress:'',hat:null};
+ root.traverse(o=>{if(o.isBone)B[o.name]=o});const face=root.getObjectByName('real_Skin')/* the skeletons have none */,D=face?.morphTargetDictionary||{},I=face?.morphTargetInfluences||[];
  /* own copies of the metal and the skin, so two players with the same hero can wear different things */
  const own={};root.traverse(o=>{if(!o.isMesh||!/^(Gear|Skin)$/.test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,o.material.name==='Gear'?'gear':'skin')}o.material=own[k]});
  r.setLook=l=>{l=l||{};const d=JSON.stringify(l);if(d===r.dress)return;r.dress=d;if(own.Gear)setTier(own.Gear,ARMOUR[l.at|0]||ARMOUR[0]);if(own.Gears)setTier(own.Gears,BLADE[l.wt|0]||BLADE[0]);
@@ -108,6 +111,7 @@ async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A
   if(l.xh&&!r.hat){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
  root.scale.setScalar(TALL);r.o.add(root);const mx=r.mx=new T.AnimationMixer(root);for(const c of A.clips)r.acts[c.name]=mx.clipAction(c);r.acts.arms=r.acts.idle;
  r.M={yes:'yes',ready:'ready',idle:'idle',walk:'walk',run:'run',cast:'cast',jump:'jump',hit:'hit',die:'die',cheer:'cheer',use:'use',talk:'talk',slash:'slash',sit:'sit',arms:'idle'};
+ if(name.startsWith('skeleton'))Object.assign(r.M,{idle:'ready',spawn:'cheer'},name==='skeleton_mage'?{}:{cast:'slash'});
  window.nkAlive?.person?.(r,root,{B,flow:null},FILES[name].s);
  const sq=B.sword?.quaternion.clone(),AXZ=new T.Vector3(0,0,1),flow=cloak(root,B),run=mx.update.bind(mx),s={bl:1+Math.random()*3,t:Math.random()*9,v:{}},eq={l:B.eye_l?.quaternion.clone(),r:B.eye_r?.quaternion.clone()},E=new T.Euler(),Q=new T.Quaternion(),Q2=new T.Quaternion(),Q3=new T.Quaternion();
  const set=(n,v)=>{if(D[n]!=null)I[D[n]]=v},put=b=>{for(const n of['angry','smile','open','grit','worry'])set(n,s.v[n]||0);const c=clamp(b+(s.v.shut||0)*(1-b),0,1);set('blinkL',c);set('blinkR',c)};
@@ -119,6 +123,11 @@ async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A
   /* the sword points down while nothing happens and comes up for a fight */
   if(B.sword){const h=HOLD[FILES[name].w],v=h?(h[r.name]??(['idle','walk','talk','look','yes','use','sit',''].includes(r.name)?h.def:0)):TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
   flow?.(dt);return out};
+ /* what the left hand carries hangs straight, whatever the arm does; a spyglass points where its owner looks */
+ if(B.propl||FILES[name].w==='spy'){root.updateMatrixWorld(true);const inv=root.getWorldQuaternion(new T.Quaternion()).invert(),l0=B.propl&&inv.clone().multiply(B.propl.getWorldQuaternion(new T.Quaternion())),ahead=new T.Quaternion(),up=new T.Vector3(0,1,0),fw=new T.Vector3(.05,.10,1).normalize();
+  r.level=(work=0)=>{root.updateWorldMatrix(true,true);root.getWorldQuaternion(Q);if(l0){B.propl.parent.getWorldQuaternion(Q2).invert();B.propl.quaternion.copy(Q2.multiply(Q).multiply(l0))}
+   if(work&&B.sword&&FILES[name].w==='spy'){B.sword.parent.getWorldQuaternion(Q2);ahead.setFromUnitVectors(up,fw).premultiply(Q);B.sword.quaternion.slerp(Q2.invert().multiply(ahead),work)}};
+  const go=mx.update;mx.update=dt=>{const o=go(dt);r.level();return o}}
  r.setLook(L);return r}
 window.nkReal={init(t,g){T=t;get=g;return this},FILES,has:n=>!!FILES[n],rig,load};
 })();

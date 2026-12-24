@@ -46,13 +46,15 @@ if any(p.name=='gown' for p in PP):
     import bmesh;bm=bmesh.new();bm.from_mesh(o.data);lim=.50 if H.get('closed') else .70
     bad=[f for f in bm.faces if f.material_index==0 and all(lim<VD[v.index][2]<.93 and abs(VD[v.index][0])<.30 for v in f.verts)];KEEPV=np.ones(len(VD),bool);bmesh.ops.delete(bm,geom=bad,context='FACES_ONLY');bm.to_mesh(o.data);bm.free()
 # ---- weights
-KEEP=[b.name for b in a.data.bones if not any(q in b.name for q in('Eye','Lip','lip','Mouth','brow','Cheek','Canin','Mass','Tong','Nose','Jaw')) or b.name in('Bip01 REye','Bip01 LEye')];ix={n:i for i,n in enumerate(KEEP)};CL=[f'cl{c}{r}' for c in range(3) for r in range(4)] if hasattr(k,'has_cloak') else [];ALL=KEEP+CL+['sword'];n0=len(KEEP);gn=[g.name for g in o.vertex_groups]
+KEEP=[b.name for b in a.data.bones if not any(q in b.name for q in('Eye','Lip','lip','Mouth','brow','Cheek','Canin','Mass','Tong','Nose','Jaw')) or b.name in('Bip01 REye','Bip01 LEye')];ix={n:i for i,n in enumerate(KEEP)};CL=[f'cl{c}{r}' for c in range(3) for r in range(4)] if hasattr(k,'has_cloak') else [];ALL=KEEP+CL+(['propl'] if hasattr(k,'LP') else [])+['sword'];n0=len(KEEP);gn=[g.name for g in o.vertex_groups]
 W=np.zeros((len(o.data.vertices),len(ALL)))
 for v in o.data.vertices:
     for q in v.groups:W[v.index,ix.get(gn[q.group],ix['Bip01 Head'])]+=q.weight
 W/=W.sum(1,keepdims=True)+1e-9;cl=np.zeros(len(VB),bool)
 for p in o.data.polygons:
     if p.material_index==0:cl[list(p.vertices)]=True
+if H.get('soft') and not H.get('under'):
+    f=lambda n,d:next((q.paint[1].get('trim' if q.paint[0] in('linen','stripes','check') else 'main',d) for q in PP if q.name==n and isinstance(q.paint,tuple)),d);u=f('mail','#4a4034');H['under']=(u,f('leg','#2c2620'))
 skin.body(o,H['sex'],tone,OUT,H.get('under',('#4c4238','#3a322b')));tick('body')
 CW=W[cl][:,:n0];KD=cKDTree(VB[cl]);FI=('Finger','Hand')
 def near(P,ban,kk=16):
@@ -75,12 +77,15 @@ def weigh(w,D,Bd,S):
             for j in range(4):r[:,n0+c*4+j]+=wc*np.clip(1-np.abs(np.maximum(t-.5,0)-j),0,1)*(1-top)
         r[:,I('Spine2')]+=top;r/=r.sum(1,keepdims=True)
     elif w=='hand':r[:,-1]=1
+    elif w=='lhand':r[:,-2]=1
+    elif w=='thigh':t=np.clip((.93-z)/.10,0,1);r[:,I(S+' Thigh')]=t;r[:,I('Pelvis')]=1-t;c=np.clip((.54-z)/.10,0,1);r[:,I(S+' Thigh')]*=1-c;r[:,I(S+' Calf')]=c*t
     elif w=='pelvis':r[:,I('Pelvis')]=1
     elif isinstance(w,tuple):r[:,I(S+' Clavicle')]=w[1];r[:,I(S+' UpperArm')]=1-w[1]
     elif w=='chest':r[:,I('Spine2')]=1
     elif w=='fore':r[:,I(S+' Forearm')]=1
     elif w=='lfore':r[:,I('L Forearm')]=1
     elif w=='uparm':r[:,I(S+' UpperArm')]=1
+    elif w=='arm':A,B_=np.array([.21,.025,1.428]),np.array([.416,.019,1.23]);q=D*[1 if S=='L' else -1,1,1];d=(B_-A)/np.linalg.norm(B_-A);t=((q-B_)@d)/.11+.5;t=np.clip(t,0,1);t=t*t*(3-2*t);u=np.clip(.35-((q-A)@d)/.16,0,.6);r[:,I(S+' Forearm')]=t;r[:,I(S+' UpperArm')]=(1-t)*(1-u);r[:,I(S+' Clavicle')]=(1-t)*u
     elif w=='calf':r[:,I(S+' Calf')]=1
     elif w=='belt':r[:,I('Pelvis')]=.6;r[:,I('Spine')]=.4
     elif w in('head','headn'):
@@ -111,7 +116,7 @@ vs=[];fs=[];uv=[];ws=[];off=0
 for p in PP:
     x,y,w,h=B[p.kw.get('share',p.name)];m,n=p.P.shape[:2];p.flip=facing(p);p.w_=p.weights
     for sd in((1,-1) if p.mirror else (1,)):
-        D=p.P.reshape(-1,3)*[sd,1,1];Bd=D if p.w_=='hand' else fw(D);i=np.arange(m*n).reshape(m,n)+off;q=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],2).reshape(-1,4);u=p.uv.reshape(-1,2);uv.append(np.stack([(x+.5+u[:,0]*(w-1))/SZ,1-(y+.5+(1-u[:,1])*(h-1))/SZ],1))
+        D=p.P.reshape(-1,3)*[sd,1,1];Bd=D if p.w_ in('hand','lhand') else fw(D);i=np.arange(m*n).reshape(m,n)+off;q=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],2).reshape(-1,4);u=p.uv.reshape(-1,2);uv.append(np.stack([(x+.5+u[:,0]*(w-1))/SZ,1-(y+.5+(1-u[:,1])*(h-1))/SZ],1))
         if (sd<0)!=p.flip:q=q[:,::-1]
         vs.append(Bd);fs.append(q);ws.append(weigh(p.w_,D,Bd,'L' if sd>0 else 'R'));off+=m*n
 VV,FF,UU,GW=map(np.concatenate,(vs,fs,uv,ws))
@@ -133,7 +138,7 @@ if k.fur_:
 if k.glow:
     V=[];F=[];Q=[];CO=[];b=0
     for P,fa,col,w in k.glow:
-        V.append(P if w=='hand' else fw(P));Q.append(weigh(w,P,V[-1],'L'));F+=[[b+i for i in q] for q in fa];CO.append(np.repeat([list(paint._h(col)**2.2)+[1]],len(P),0));b+=len(P)
+        V.append(P if w in('hand','lhand') else fw(P));Q.append(weigh(w,P,V[-1],'L'));F+=[[b+i for i in q] for q in fa];CO.append(np.repeat([list(paint._h(col)**2.2)+[1]],len(P),0));b+=len(P)
     gl=mesh('Glow',np.concatenate(V),F,None,np.concatenate(Q));gl.data.polygons.foreach_set('use_smooth',np.zeros(len(F),bool));ca=gl.data.color_attributes.new('Color','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.concatenate(CO).ravel().astype('f4'));gl.data.color_attributes.active_color=ca;objs.append(gl)
 tick('meshes, gear tris %d fur %d'%(len(FF)*2,sum(len(p[0])-2 for p in k.fur_)))
 # ---- materials
@@ -160,7 +165,7 @@ def bake(x,res=1024):
     bpy.context.view_layer.objects.active=x;[y.select_set(y is x) for y in bpy.data.objects];bpy.ops.object.bake(type='AO',margin=6,use_clear=True)
     for m in x.data.materials:m.node_tree.nodes.remove(m.node_tree.nodes['BK'])
     p=np.array(ai.pixels[:]).reshape(res,res,4)[::-1,:,0];r=SZ//res if x is g else 2;return GF(p,1.4).repeat(r,0).repeat(r,1)
-px=bake(g);sv('g_col',C*(.30+.70*np.clip(px*1.25,0,1))[...,None]);sv('g_orm',np.stack([np.clip(px*1.15,0,1),R,M],2));px=bake(o);sv('b_col',skin.rd(OUT+'b_col.png')*(.3+.7*np.clip(px*1.2,0,1))[...,None]);[i.reload() for i in bpy.data.images if i.name.split('.')[0] in('g_col','g_orm','b_col')];tick('shadows')
+px=bake(g);sv('g_col',C*((.68 if H.get('soft') else .30)+(.32 if H.get('soft') else .70)*np.clip(px*1.25,0,1))[...,None]);sv('g_orm',np.stack([np.clip(px*1.15,0,1),R,M],2));px=bake(o);sv('b_col',skin.rd(OUT+'b_col.png')*(.3+.7*np.clip(px*1.2,0,1))[...,None]);[i.reload() for i in bpy.data.images if i.name.split('.')[0] in('g_col','g_orm','b_col')];tick('shadows')
 # ---- bones
 D=bpy.data.objects;bpy.context.view_layer.objects.active=a;[x.select_set(x is a) for x in D];bpy.ops.object.mode_set(mode='EDIT');E=a.data.edit_bones;I=a.matrix_world.inverted()
 for b in list(E):
@@ -170,7 +175,9 @@ if CL:
     for c in range(3):
         for r in range(4):b=E.new(f'cl{c}{r}');b.head=pt(c,r);b.tail=pt(c,r+1);b.parent=E[f'cl{c}{r-1}'] if r else E['Bip01 Spine2']
 if not hasattr(k,'SW'):k.grip()
-b=E.new('sword');c_,d_,n_=k.SW;b.head=I@Vector(c_);b.tail=I@Vector(c_+d_*.3);b.align_roll(I.to_3x3()@Vector(n_));b.parent=E['Bip01 R Hand'];bpy.ops.object.mode_set(mode='OBJECT')
+b=E.new('sword');c_,d_,n_=k.SW;b.head=I@Vector(c_);b.tail=I@Vector(c_+d_*.3);b.align_roll(I.to_3x3()@Vector(n_));b.parent=E['Bip01 R Hand']
+if hasattr(k,'LP'):b=E.new('propl');b.head=I@Vector(k.LP);b.tail=I@Vector(k.LP+np.array([0,0,.2]));b.parent=E['Bip01 L Hand']
+bpy.ops.object.mode_set(mode='OBJECT')
 def setw(x,w):
     x.vertex_groups.clear();i4=np.argsort(-w,1)[:,:4];gs=[x.vertex_groups.new(name=n) for n in ALL]
     for v in range(len(w)):
@@ -188,6 +195,16 @@ c=D['Cloth'];mw=c.matrix_world;mi=mw.inverted();zz=fw(np.array([[0,0,1.36]]))[0]
 for v in c.data.vertices:
     p=mw@v.co
     if p.z>zz and abs(p.x)<.2:p.z-=.05*min(1,(p.z-zz)/.05);p.y*=.88 if H['sex']=='m' else .94;v.co=mi@p
+if H.get('bones'):
+    # no body: the bones from bk/beasts.py, each piece held by its own joint
+    for n in('Cloth','Head','Hair'):
+        if n in D:D.remove(D[n])
+    old=set(D);bpy.ops.import_scene.gltf(filepath='/tmp/h/b_bones/b_bones.glb');new=[x for x in D if x not in old]
+    bs=[x for x in new if x.type=='MESH']
+    for x in bs:mw=x.matrix_world.copy();x.parent=None;x.matrix_world=mw;x.vertex_groups.clear();x.vertex_groups.new(name=x.name.split('.')[0]).add(range(len(x.data.vertices)),1.,'REPLACE')
+    bpy.ops.object.select_all(action='DESELECT');[x.select_set(True) for x in bs];bpy.context.view_layer.objects.active=bs[0];bpy.ops.object.join();b=bs[0];b.name='Bones';b.data.materials[0].name='Bones';q=b.modifiers.new('Armature','ARMATURE');q.object=a;mw=b.matrix_world.copy();b.parent=a;b.matrix_world=mw
+    for x in list(D):
+        if x in new and x.type=='EMPTY':D.remove(x)
 a.animation_data_clear();tick('rigged')
 if '--pic' in sys.argv or os.environ.get('PIC'):
     from lib import stage,shot;sc.world=None;cam=stage((520,820),10);sc.render.threads=2;z=k.hc[2] if H['sex']=='m' else fw(k.hc[None])[0][2]
