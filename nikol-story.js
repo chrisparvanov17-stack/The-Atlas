@@ -86,7 +86,7 @@ function css(){if(document.getElementById('stCss'))return;const s=document.creat
 @media (max-width:640px){#nkG .stA{flex-direction:column;align-items:stretch;padding:0 12px;box-sizing:border-box}}
 @media (max-height:480px){#nkG .stT,#nkG .stA{bottom:calc(9% + 8px)}#nkG .stA button{min-height:46px;padding:8px 20px}}
 @media (prefers-reduced-motion:reduce){#nkG .stN.on b,#nkG .stA button{animation:none}#nkG .stB>u{transition:none}}`;document.head.append(s)}
-const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка']};
+const WHO={d:['Искрица','#ffb27a','Искрица'],i:['Ива','#ffd98a','Търговката Ива'],m:['Митко','#ffd98a','Ковачът Митко'],z:['Забравата','#b9c2dc','Забравата'],v:['Вълчо','#9ad8ff','Капитан Вълчо'],l:['Лора','#ffd98a','Картографката Лора'],g:['Момичето','#9cc4ff','Незабравка'],b:['Билка','#b8e08a','Баба Билка'],o:['Майстор Боян','#ffd98a','Майстор Боян']};
 function say(b){const e=S,el=e.d.querySelector('.stT'),w=WHO[b.who],t=X.line(b.t.replace('[име]',you()));e.tx={t,n:0,at:0,who:b.who};if(b.lose)e.tx.keep=t.indexOf(you());el.className='stT on '+b.who;el.style.setProperty('--c',w[1]);el.innerHTML='<small></small><p></p>';el.firstChild.textContent=w[0];el.lastChild.setAttribute('role','status');letters(t.length>0&&X.calm()?t.length:0);
  /* spoken without the player's name, because recordings can't hold it; `who` picks the voice in nikol-voice.js */
  X.voice(b.t.replace(/,? ?\[име\]/,''),{who:w[2],...(b.who==='d'?{pitch:1.65,rate:1.02}:b.who==='i'?{pitch:1.25}:b.who==='z'?{pitch:.8,rate:.78}:{pitch:.85})})}
@@ -286,7 +286,7 @@ function open(done,o={}){if(S)return;const G=X.view(),L=G?.L;if(!L||L.id!==((SCE
  S={d,def,B:def.beats,done,L,G,t:0,i:-1,u:0,age:0,load:1,hid:[],off:[],P:V(0,0,0),K:V(0,0,0),fov:46,wind:1,gr:{on:0,r:0,a:0},lx:0,ly:0,tl:0,black:1,wave:0};X.busy2({key:k=>{if(!S)return;if(k===' '||k==='enter'||k==='e'){if(S.pick){const a=document.activeElement;if(k==='e')S.pick.querySelector('button').click();else if(!S.pick.contains(a))S.pick.querySelector('button').click()}else tap()}},esc:()=>end()});
  d.querySelector('.stS').addEventListener('click',e=>{e.stopPropagation();end()});d.querySelector('.stW').addEventListener('click',e=>{e.stopPropagation();if(S){S.wave=1.9;X.play(X.view().me,'cheer',{once:true});snd('chirp')}});
  let pd=null;d.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,a:S?.lx||0,b:S?.ly||0,m:0}});d.addEventListener('pointermove',e=>{if(!pd||!S)return;const x=e.clientX-pd.x,y=e.clientY-pd.y;if(Math.hypot(x,y)>8)pd.m=1;if(pd.m&&S.free){S.lx=cl(pd.a-x*.004,-.9,.9);S.ly=cl(pd.b+y*.003,-.3,.4)}});d.addEventListener('pointerup',()=>{const m=pd?.m;pd=null;if(!m)tap()});d.addEventListener('pointercancel',()=>{pd=null});S.held=()=>!!pd?.m;
- def.setup(S).then(()=>{if(!S||S.d!==d)return;S.load=0;requestAnimationFrame(()=>d.classList.add('on'));next()}).catch(e=>{console.error('story',e);if(S?.d===d)end()})}
+ def.setup(S).then(()=>{if(!S||S.d!==d)return;S.load=0;requestAnimationFrame(()=>d.classList.add('on'));next()}).catch(e=>{console.error('story',e);if(S?.d!==d)return;/* the big stage could not be loaded: the older scene in the village tells the same story */if(def.spare){end(true);open(done,{id:def.spare})}else end()})}
 /* a tap first finishes the words, then goes on */
 function tap(){const e=S;if(!e||e.load||e.pick||e.u<.45)return;const b=e.B[e.i];if(!b||b.pick)return;if(e.tx&&e.tx.n<e.tx.t.length){letters(e.tx.t.length);return}if(b.who||b.id==='name')next()}
 function next(){const e=S;e.i++;e.u=0;e.pick=null;e.d.querySelector('.stA')?.remove();mute();X.hush();const b=e.B[e.i];if(!b){end();return}e.free=!!b.free;e.d.querySelector('.stW').hidden=!b.wave;b.on?.(e);if(b.t)say(b);if(b.pick)picks(b.pick);if(b.hold)holds(b.hold);e.cut=1}
@@ -354,18 +354,19 @@ function poses(e,dt){const b=BEATS[e.i]||BEATS[0],id=b.id,i=Math.max(0,e.i),u=e.
  const gr=e.gr;if(gr.on){if(e.gx==null){e.gx=10;e.gz=-24}gr.a+=(1-gr.a)*Math.min(1,dt*2);const want=[['come',8,28],['iva',28,33],['mit',33,38],['hush',38,42],['brave',42,58],['turn',58,420]].find(q=>q[0]===id);gr.r=want?mix(want[1],want[2],cl(u/b.len)):i>I('turn')?1500:gr.r}}
 function tick(dt){const e=S;if(!e)return;if(e.G!==X.view()||e.G.L!==e.L){end(true);return}if(e.load)return;e.t+=dt;e.u+=dt;e.age+=dt;const b=e.B[e.i];/* the game shows people again when they are near */e.off.forEach(o=>{o.visible=false});e.def.poses(e,dt);
  if(e.tx){const x=e.tx;x.at+=dt;const n=Math.min(x.t.length,Math.floor(x.at*(x.who==='z'?22:32)));if(n>x.n){const s=Math.floor(n/3)>Math.floor(x.n/3)&&/\p{L}/u.test(x.t[n-1]);letters(n);if(s&&!window.nkVoice?.speaking?.())snd(x.who==='d'?'chirp':x.who==='z'?'whisper':x.who==='i'||x.who==='l'||x.who==='g'?'chirp':'hum')}}
- if(b.hold&&e.pick){e.hk+=dt*(e.hd?.62:e.u>7?.4:-.12);e.hk=cl(e.hk,0,1.05);e.bar.style.transform=`scaleX(${Math.min(1,e.hk)})`;if(e.hk>=1){snd('name');next();return}}
+ if(b.hold&&e.pick&&b.drain){/* the last one cannot be won: the harder you hold, the slower it goes, but it goes */const k=1-cl((e.u-.8)/(b.drain-.8));e.hk=k*(e.hd?1:.86);e.bar.style.transform=`scaleX(${e.hk})`;if(e.u>=b.drain){next();return}}
+ else if(b.hold&&e.pick){e.hk+=dt*(e.hd?b.rate||.62:e.u>(b.slow||7)?.4:-.12);e.hk=cl(e.hk,0,1.05);e.bar.style.transform=`scaleX(${Math.min(1,e.hk)})`;if(e.hk>=1){snd('name');next();return}}
  const bk=e.def.black(e,b);if(Math.abs(bk-e.black)>.001){e.black=bk;e.d.querySelector('.stK').style.opacity=bk.toFixed(3)}if(e.G.post)e.def.light(e,b,e.G.post);
  if(!e.held?.()){e.lx*=1-Math.min(1,dt*1.6);e.ly*=1-Math.min(1,dt*1.6)}
  /* the name leaves her words letter by letter */if(b.lose&&e.tx&&e.u>b.lose[0]){const x=e.tx,l=[...x.t.slice(x.keep,x.keep+you().length)],k=Math.ceil(l.length*(1-cl((e.u-b.lose[0])/(b.lose[1]-b.lose[0]))));if(k!==x.left){if(x.left!=null)snd('puff');x.left=k;x.n=x.t.length;const p=e.d.querySelector('.stT p');if(p)p.textContent=x.t.slice(0,x.keep)+l.slice(0,k).join('')+(k<l.length?'...':'')}}
  if(b.len&&!b.pick&&!b.hold){const L=e.tx?Math.max(b.len,e.tx.t.length/(e.tx.who==='z'?22:32)+1.9):b.len;if(e.u>=L&&!(window.nkVoice?.speaking?.()&&e.u<L+5&&b.who))next()}}
 /* the camera; returns true while it holds the picture */
-function cam(c){const e=S;if(!e||e.load||!e.o)return false;const b=e.B[e.i];if(!b)return false;const u=X.calm()?1.5:e.u;if(b.cam)b.cam(e,u);const P=e.P.clone(),K=e.K.clone();
+function cam(c){const e=S;if(!e||e.load||!e.o)return false;const b=e.B[e.i];if(!b)return false;const u=X.calm()?1.5:e.u;if(b.cam)b.cam(e,u);e.def.cam?.(e,b,u,c);const P=e.P.clone(),K=e.K.clone();
  if(!X.calm()){P.y+=Math.sin(e.t*.8)*.02;K.x+=Math.sin(e.t*.53)*.03;K.y+=Math.sin(e.t*.67)*.03}
  if(e.lx||e.ly){const v=K.sub(P),l=Math.hypot(v.x,v.z),a=Math.atan2(v.x,v.z)+e.lx;K.set(P.x+Math.sin(a)*l,P.y+v.y+e.ly*l,P.z+Math.cos(a)*l)}
- const gy=X.H(P.x,P.z)+.35;if(P.y<gy)P.y=gy;c.position.copy(P);const f=e.fov*(c.aspect<.8?1.3:c.aspect<1.2?1.12:1);if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix()}c.lookAt(K);if(e.lan){e.lan.eye=P;e.lan.pt.material.uniforms.h.value=X.root().clientHeight*(e.G.R.getPixelRatio?.()||1)}
+ if(!e.def.air){const gy=X.H(P.x,P.z)+.35;if(P.y<gy)P.y=gy}c.position.copy(P);const f=e.fov*(c.aspect<.8?1.3:c.aspect<1.2?1.12:1);if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix()}c.lookAt(K);if(e.lan){e.lan.eye=P;e.lan.pt.material.uniforms.h.value=X.root().clientHeight*(e.G.R.getPixelRatio?.()||1)}
  const z=e.G.post;if(z){z.dof=b.who&&b.id!=='count'&&b.id!=='why'?.55:0;z.focus=P.distanceTo(K)*(b.id==='who'?1.05:1.6)}return true}
-function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.remove();X.root()?.classList.remove('stIn');window.nkSky?.hold?.();if(!G)return;if(G.post){G.post.grey=null;G.post.dof=0}
+function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.remove();X.root()?.classList.remove('stIn');window.nkSky?.hold?.();try{e.def.close?.(e)}catch(q){console.error(q)}if(!G)return;if(G.post){G.post.grey=null;G.post.dof=0}
  e.hid.forEach(o=>{o.visible=true});(e.ppl||[]).forEach(q=>{q.n.g.o.position.copy(q.p);q.n.g.o.rotation.y=q.ry;if(q.n.g.mx.timeScale!=null)q.n.g.mx.timeScale=1;X.play(q.n.g,'idle')});
  if(e.o){e.o.parent?.remove(e.o);e.o.traverse(m=>{if(m.isMesh||m.isPoints){m.geometry?.dispose?.();if(m.material?.userData?.lin&&m.material.type!=='MeshStandardMaterial')m.material.dispose()}})}
  if(e.back){G.me.o.position.copy(e.back.p);G.me.o.rotation.y=e.back.ry;G.yaw=e.back.yaw;G.cam.fov=e.back.fov;G.cam.updateProjectionMatrix();G.camP=null;X.play(G.me,'idle')}
@@ -388,5 +389,7 @@ const SCENES={
   black:(e,b)=>b.id==='dark'?1-seg(e.u,.1,1.7):b.id==='mem'?1-seg(e.u,0,.5):b.id==='touch'?1-seg(e.u,0,.5):b.id==='far'?Math.max(1-seg(e.u,0,.4),seg(e.u,4.7,5.3)):0,
   light(e,b,P){const c=e.top,k=e.kr;P.grey=k>=200?null:Object.assign(P.grey||{},{x:c.x,z:c.z,y:e.gy,r:1500,a:.94*(1-cl((k-90)/70)),kx:c.x,ky:e.gy+3,kz:c.z,kr:k,sky:1-cl((k-20)/70),all:(1-cl((k-5)/60))*.86})},
   tune:()=>S.B[S.i]?.id==='touch'?'grey':S.i<1?'still':'lantern'}};
-window.nkStory={where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,grove,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
+/* what a scene in a file of its own needs from here */
+const HELP={lanterns,mine,stream,drake,turn,flower:()=>{const f=flowers([{x:0,y:0,z:0,s:1.15}]),g=new T.Group();f.set(1);g.add(f.m);return g},you:()=>you(),cur:()=>S,old:'elder',ver:''};
+window.nkStory={big(f,v){HELP.ver=v;const d=f.init(T,X,HELP);d.spare='roof';SCENES.roof=SCENES.grey;SCENES.grey=d},where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,grove,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
 })();
