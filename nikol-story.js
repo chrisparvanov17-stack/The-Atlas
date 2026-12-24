@@ -374,7 +374,7 @@ function end(lost){const e=S;if(!e)return;S=null;const G=X.view();X.hush();e.d.r
 const SCENES={
  grey:{place:'Звездното селце',beats:BEATS,setup,poses,
   black:(e,b)=>b.id==='wide'?1-seg(e.u,.2,1.9):b.id==='blank'?seg(e.u,5.3,6.2):b.id==='run'?1-seg(e.u,0,.35):b.id==='gone'?seg(e.u,2.6,3):b.id==='name'?1:0,
-  light(e,b,P){const g=e.gr,k=['gone','run','who','me','sorry','blank'].includes(b.id),me=e.G.me.o.position;P.ex*=k?.86:1.12;if(!g.on)return;const o=P.grey=P.grey||{},roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}},
+  light(e,b,P){const g=e.gr,k=['gone','run','who','me','sorry','blank'].includes(b.id),me=e.G.me.o.position;P.ex*=k?.86:1.12;if(!g.on){/* the evening begins in full colour, also when the village itself is still grey */P.grey=null;return}const o=P.grey=P.grey||{},roof=!k;Object.assign(o,{x:e.gx,z:e.gz,y:e.gy,r:g.r,a:g.a,kx:roof?e.R.x:me.x,ky:(roof?e.R.y:me.y)+1.2,kz:roof?e.R.z:me.z,kr:roof?4.2:1.65,sky:cl((g.r-30)/60),all:cl((g.r-10)/40)*.86});if(b.id==='brave'){const d=e.dr.o.position,w=seg(e.u,2.5,3.9);o.kx=d.x;o.ky=d.y+1;o.kz=d.z;o.kr=3.4*(1-w)+.01}},
   tune(){const b=BEATS[S.i];if(!b)return 'still';const i=S.i;return i<IX.out||i<idx('out')?'lantern':b.id==='out'||b.id==='last'||b.id==='run'?'still':i<=idx('gone')?'grey':'lost'}},
  light:{place:'Първата светлина',beats:LIGHT,setup:setupLight,poses:posesLight,
   black:(e,b)=>b.id==='glow'?1-seg(e.u,.1,1.3):b.id==='town'?seg(e.u,5.4,6.1):0,
