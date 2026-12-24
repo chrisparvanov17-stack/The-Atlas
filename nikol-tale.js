@@ -14,7 +14,7 @@ const PIN='<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label
 
 /* ---------- the next step ---------- */
 function goal(){if(act6())return goal6();if(act5())return goal5();if(act4())return goal4();if(actM())return goalM();if(act2())return goal2();if(act3())return goal3();if(!act())return null;const s=t(),hub=(txt,why,key)=>({txt,why,land:'hub',kind:'npc',key});
- if(!s.wave){if(!ready())return s.old?hub('Отговори на 5 въпроса с Майстор Боян','Сивото покри селото','boyan'):null;return hub('Върни се в селото при Искрица','Руната ти свети','boyan')}
+ if(!s.wave){if(!ready())return s.old?hub('Прогони сянката с Майстор Боян','Сивото покри селото','boyan'):null;return hub('Върни се в селото при Искрица','Руната ти свети','boyan')}
  const w=WHO.find(k=>!s.p[k]);if(w)return hub(`Поговори с ${NAME[w][0]} (${WHO.filter(k=>s.p[k]).length}/3)`,NAME[w][1],w);
  return hub('Покажи фибата на Майстор Боян','Отзад пише „От Боян“','boyan')}
 /* the reason above an ordinary lesson */
@@ -24,10 +24,10 @@ function why(o){if(!on()||!o||o.why)return o;if(o.kind==='shrine'&&!/^📅/.test
 const BOY='Майстор Боян';
 function boyan(){if(act6())return boyan6();if(actM())return boyanM();if(!act())return false;const s=t();
  if(!s.wave){if(ready())return false;if(!s.old){X.talk('🛡️',BOY,['Прочети първия свитък и победи пазителя му. Щом вземеш руната, ще видиш чудо.'],()=>X.goal());return true}
-  X.talk('🛡️',BOY,['Сивото покри селото, но ти вече знаеш много.','Пет верни отговора от твоите уроци, и ще видиш какво става с него.'],null,[['✨ Готово, питай!',review],['Не сега']]);return true}
+  X.talk('🛡️',BOY,['Сивото покри селото, но ти вече знаеш много.','Една сянка го пази сиво. Прогони я с онова, което знаеш.'],null,[['⚔️ Към сянката',review],['Не сега']]);return true}
  if(!WHO.every(k=>s.p[k])){X.talk('🛡️',BOY,['Хората си спомнят! Поговори с тях. Когато някой те попита, споменът се връща по-бързо.'],()=>X.goal());return true}
  X.talk(PIN,'Ти',['Бояне, Митко намери тази фиба. На нея пише „От Боян“.'],()=>{const n=X.npc('boyan');X.talk('🛡️',BOY,['Сигурно е друг Боян.','Хайде, чака ни път.'],()=>finish());if(n)n.g.o.rotation.y+=1.5/* he looks away */});return true}
-function review(){const pool=X.known();let i=0;X.quiz({ico:'✨',t:'Светлина за селото',p:'Пет верни отговора прогонват сивото',c:'#e0a437',need:5,win:'Върни цветовете',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=t();s.rv=1;X.gain(10,20);X.save();X.goal();cool=.6}})}
+function review(){X.shade({ico:'✨',t:'Светлина за селото',win:'Върни цветовете',c:'#e0a437',qs:X.known().slice(0,5),done:ok=>{if(!ok)return X.goal();const s=t();s.rv=1;X.gain(10,20);X.save();X.goal();cool=.6}})}
 function finish(){const s=t(),G=g();s.ch=1;s.pin=1;if((G.ch||0)<2){G.ch=2;G.chSeen=3}X.save();X.gain(30,70);X.snd('win');X.title('📜 Глава 1: Първата светлина','Завършена · +70 🪙');X.goal();
  say('Видя ли? Той погледна настрани.',4200);say('Имаме време за игра! А когато искаш да продължим, светлинките по пътя ни чакат.',9000)}
 /* returns true when the story has something new for this person */
@@ -53,7 +53,7 @@ function goal2(){const at=(txt,why,kind,key,nm)=>({txt,why,land:SEA,kind,key,nm}
  case 'v':return at('Поговори с Капитан Вълчо','Корабът се връща тук','npc','quest',VAL);
  case 'l':return at('Намери картографката Лора','За кого свети фарът?','npc','folk',LORA);
  case 'les':{if(X.due())return null;const l=X.left(SEA);return at(`Вземи руна ${l.no}: „${l.n}“`,'Парче от картата на Лора','shrine',l.k)}
- case 'rv':return at('Отговори на 5 въпроса с Лора','Картата е празна','npc','folk',LORA);
+ case 'rv':return at('Помогни на Лора: прогони сянката','Картата е празна','npc','folk',LORA);
  case 'cave':return at('Влез в Морската пещера','Под кората е кухо','cave',CAVE);
  case 'show':return at('Покажи буквата на Лора','Кой губи буква от име?','npc','folk',LORA);
  case 'boss':return at('Победи Сянката при фара','Тя спира светлината','boss');
@@ -61,11 +61,11 @@ function goal2(){const at=(txt,why,kind,key,nm)=>({txt,why,land:SEA,kind,key,nm}
 function person2(n){const s=c2(),k=step2();if(X.view().L.id!==SEA)return false;const cap=n.act==='quest',lo=n.nm===LORA,ok=()=>{X.gain(5,10);X.save();X.goal()};
  if(cap&&!s.v){X.talk(n.ico,n.nm,['Ахой! Цяла нощ плавам и все се връщам тук.','Имам дом, сигурен съм. Само не помня на кой бряг.'],()=>{s.v=1;s.d0=(g().dngAll||{})[CAVE]||0;for(const q in LINE)if(X.has(q))s.ln[q]=1;s.old=X.left(SEA)?0:1;ok();say('Ако не тръгнеш, няма да се изгубиш. Остани на пристана.',6200,GREY)});return true}
  if(!lo||!s.v)return false;
- if(!s.l){X.talk(n.ico,n.nm,['Всяка вечер паля лампата на фара. За кого? Не помня.','Но ръцете ми помнят, че трябва.',s.old?'Ти вече познаваш тази земя. Помогни ми да нарисувам картата!':'Картата ми е празна. Всяка руна тук връща по едно парче от нея.'],()=>{s.l=1;ok();if(s.old)review2()});return true}
- if(k==='rv'){X.talk(n.ico,n.nm,['Пет верни отговора, и картата ще се върне.'],null,[['🗺️ Готово, питай!',review2],['Не сега']]);return true}
+ if(!s.l){X.talk(n.ico,n.nm,['Всяка вечер паля лампата на фара. За кого? Не помня.','Но ръцете ми помнят, че трябва.',s.old?'Ти вече познаваш тази земя. Но сянка лежи върху картата ми. Прогони я!':'Картата ми е празна. Всяка руна тук връща по едно парче от нея.'],()=>{s.l=1;ok();if(s.old)review2()});return true}
+ if(k==='rv'){X.talk(n.ico,n.nm,['Сянка лежи върху картата ми. Прогони я и рисунката ще се върне.'],null,[['⚔️ Към сянката',review2],['Не сега']]);return true}
  if(k==='show'){X.talk(PIECE,'Ти',['Лора, намерих това в Морската пещера.'],()=>X.talk(n.ico,n.nm,['Това е окончание. Така завършват Лора, Ива, Нева...','Някой е изгубил името си.'],()=>{s.sh=1;ok();say('Име без човек или човек без име? И двете са тъжни.',5200)}));return true}
  return false}
-function review2(){const pool=X.known(SEA);let i=0;X.quiz({ico:'🗺️',t:'Картата на Лора',p:'Пет верни отговора връщат картата',c:'#3f8fd0',need:5,win:'Нарисувай картата',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=c2();s.rv=1;X.gain(10,20);X.save();X.goal();say(HOUSE,7200,LORA);say(LINE.g15[1],5200,NEVA)}})}
+function review2(){X.shade({ico:'🗺️',t:'Картата на Лора',win:'Нарисувай картата',c:'#3f8fd0',qs:X.known(SEA).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c2();s.rv=1;X.gain(10,20);X.save();X.goal();say(HOUSE,7200,LORA);say(LINE.g15[1],5200,NEVA)}})}
 /* after a new rune the people of this land say what it gave back to them; true when somebody spoke */
 function rune2(){if(!act2()||!c2().v)return false;const s=c2(),k=Object.keys(LINE).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();say(LINE[k][1],6400,LINE[k][0]);if(!X.left(SEA))say(HOUSE,7200,LORA);return true}
 function tick2(){const G=X.view(),s=c2(),L=G.L,k=step2(),won=(g().dngAll||{})[CAVE]||0;X.follow();
@@ -87,7 +87,7 @@ function step3(){const s=c3();if(!s.b)return 'b';if(X.left(WOOD))return 'les';if
 function goal3(){const at=(txt,why,kind,key,nm)=>({txt,why,land:WOOD,kind,key,nm});switch(step3()){
  case 'b':return at('Поговори с Баба Билка','Гората е тъмна и денем','npc','quest',HERB);
  case 'les':{if(X.due())return null;const l=X.left(WOOD);return at(`Вземи руна ${l.no}: „${l.n}“`,'Светлина за гората','shrine',l.k)}
- case 'rv':return at('Отговори на 5 въпроса с Баба Билка','Върни светлината','npc','quest',HERB);
+ case 'rv':return at('Помогни на Баба Билка: прогони сянката','Върни светлината','npc','quest',HERB);
  case 'tree':return at('Виж най-старото дърво','Чие е то?','boss');
  case 'cave':return at('Влез в Корените на гората','Нещо спи под дървото','cave',ROOT);
  case 'show':return at('Покажи буквата на Баба Билка','Чие е това име?','npc','quest',HERB);
@@ -95,10 +95,10 @@ function goal3(){const at=(txt,why,kind,key,nm)=>({txt,why,land:WOOD,kind,key,nm
  default:return at('Върни се при старото дърво','Нещо цъфти','boss')}}
 function person3(n){const s=c3(),k=step3();if(X.view().L.id!==WOOD||n.act!=='quest')return false;const ok=()=>{X.gain(5,10);X.save();X.goal()};
  if(!s.b){X.talk(n.ico,n.nm,['Влизай, дете, но внимавай. Тук и денят е тъмен.','За всяко дете садим дърво и му слагаме табелка. Само най-старото няма. Мъчно ми е за него, а не знам защо.'],()=>{s.b=1;s.d0=(g().dngAll||{})[ROOT]||0;for(const q in LINE3)if(X.has(q))s.ln[q]=1;s.old=X.left(WOOD)?0:1;ok();say('В тъмното е спокойно. Никой не те пита нищо.',5600,GREY);if(s.old)review3()});return true}
- if(k==='rv'){X.talk(n.ico,n.nm,['Пет верни отговора, и в гората ще светне.'],null,[['🌿 Готово, питай!',review3],['Не сега']]);return true}
+ if(k==='rv'){X.talk(n.ico,n.nm,['Сянката стои между дърветата. Прогони я и в гората ще светне.'],null,[['⚔️ Към сянката',review3],['Не сега']]);return true}
  if(k==='show'){X.talk(PIECE3,'Ти',['Бабо Билке, намерих това под корените.'],()=>X.talk(n.ico,n.nm,['Това е наставка. „Тревичка“, „ръчичка“... Така галим малките неща.'],()=>{s.sh=1;ok();say('Значи името е галено. Някой много я е обичал.',5200)}));return true}
  return false}
-function review3(){const pool=X.known(WOOD);let i=0;X.quiz({ico:'🌿',t:'Светлина за гората',p:'Пет верни отговора връщат светлината',c:'#4f9a4a',need:5,win:'Освети гората',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=c3();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE3.n17[1],...LINE3.n20.slice(1)])}})}
+function review3(){X.shade({ico:'🌿',t:'Светлина за гората',win:'Освети гората',c:'#4f9a4a',qs:X.known(WOOD).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c3();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE3.n17[1],...LINE3.n20.slice(1)])}})}
 function rune3(){if(!act3()||!c3().b)return false;const s=c3(),k=Object.keys(LINE3).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();tell(LINE3[k]);return true}
 /* how dark the forest still is: every lesson takes a part of the dark away */
 const dark3=()=>{if(!act3())return 0;const s=c3(),n=Object.keys(LINE3);if(!s.b)return .72;const has=s.old?s.rv?4:1:n.filter(k=>X.has(k)).length;return .22+.5*(1-has/n.length)};
@@ -132,17 +132,17 @@ function step4(){const s=c4();if(!s.v)return 'v';if(X.left(WORDS))return 'les';i
 function goal4(){const at=(txt,why,kind,key,nm)=>({txt,why,land:WORDS,kind,key,nm});switch(step4()){
  case 'v':return at('Поговори с поета Стихо','Двама приятели не си говорят','npc','quest',POET);
  case 'les':{if(X.due())return null;const l=X.left(WORDS);return at(`Вземи руна ${l.no}: „${l.n}“`,'Дума, която оправя всичко','shrine',l.k)}
- case 'rv':return at('Отговори на 5 въпроса със Стихо','Намери изгубената дума','npc','quest',POET);
+ case 'rv':return at('Помогни на Стихо: прогони сянката','Намери изгубената дума','npc','quest',POET);
  case 'cave':return at('Влез в замръзналата библиотека','Там пазят най-старите думи','cave',LIBR);
  case 'show':return at('Покажи парчето на поета Стихо','Чие е това име?','npc','quest',POET);
  case 'boss':return at('Победи Сянката на Изтритите думи','Тя държи думата, която липсва','boss');
  default:return at('Върни се при Сянката','Буквите падат като листа','boss')}}
 function person4(n){const s=c4(),k=step4();if(X.view().L.id!==WORDS||n.act!=='quest')return false;const ok=()=>{X.gain(5,10);X.save();X.goal()};
  if(!s.v){X.talk(n.ico,n.nm,['Със Захари не си говорим.','Имаше една дума, която оправя всичко. Търся я навсякъде.'],()=>{s.v=1;s.d0=(g().dngAll||{})[LIBR]||0;for(const q in LINE4)if(X.has(q))s.ln[q]=1;s.old=X.left(WORDS)?0:1;ok();say('Казах на Захари, че има златно сърце, и той отиде при ковача да го претеглят!',6400,MILA);say('Мълчи. Ако сбъркаш дума, ще ти се смеят.',5200,GREY);if(s.old)review4()});return true}
- if(k==='rv'){X.talk(n.ico,n.nm,['Пет верни отговора, и може да я намерим.'],null,[['📜 Готово, питай!',review4],['Не сега']]);return true}
+ if(k==='rv'){X.talk(n.ico,n.nm,['Една сянка крие думите ми. Прогони я и може да намерим изгубената.'],null,[['⚔️ Към сянката',review4],['Не сега']]);return true}
  if(k==='show'){X.talk(PIECE4,'Ти',['Стихо, намерих това в библиотеката.'],()=>X.talk('🪶',VERA,['Представка! Две букви, а обръщат цялата дума.','Понякога „не“ отнема. А понякога спасява.'],()=>{s.sh=1;ok();say('Три парчета. Остава само средата на името!',5200)}));return true}
  return false}
-function review4(){const pool=X.known(WORDS);let i=0;X.quiz({ico:'📜',t:'Изгубената дума',p:'Пет верни отговора и думите се връщат',c:'#c98a3a',need:5,win:'Думите се върнаха',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=c4();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE4.b9[1],...LINE4.b11])}})}
+function review4(){X.shade({ico:'📜',t:'Изгубената дума',win:'Думите се върнаха',c:'#c98a3a',qs:X.known(WORDS).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c4();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE4.b9[1],...LINE4.b11])}})}
 function rune4(){if(!act4()||!c4().v)return false;const s=c4(),k=Object.keys(LINE4).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();tell(LINE4[k]);return true}
 function tick4(){const G=X.view(),s=c4(),L=G.L,k=step4(),won=(g().dngAll||{})[LIBR]||0;X.follow();
  if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE4}<span>Трето парче от име!<br><small>От замръзналата библиотека</small></span></div>`,4200);say('Това не е една буква, а две!',4400);X.goal();return}
@@ -159,15 +159,15 @@ function step5(){const s=c5();if(!s.v)return 'v';if(X.left(SUMS))return 'les';if
 function goal5(){const at=(txt,why,kind,key,nm)=>({txt,why,land:SUMS,kind,key,nm});switch(step5()){
  case 'v':return at('Поговори със Сметчо','На масата му все остава едно парче','npc','quest',SMET);
  case 'les':{if(X.due())return null;const l=X.left(SUMS);return at(`Вземи руна ${l.no}: „${l.n}“`,'Сметката е вярна. Кой липсва?','shrine',l.k)}
- case 'rv':return at('Отговори на 5 въпроса със Сметчо','Провери сметката два пъти','npc','quest',SMET);
+ case 'rv':return at('Помогни на Сметчо: прогони сянката','Провери сметката два пъти','npc','quest',SMET);
  case 'cave':return at('Влез в мината на числата','Там е последното парче от името','cave',MINE);
  case 'boss':return at('Победи Сянката на Обърканите числа','Тя крие кой липсва','boss');
  default:return at('Върни се при Сянката','Масата е наредена за осем','boss')}}
 function person5(n){const s=c5(),k=step5();if(X.view().L.id!==SUMS||n.act!=='quest')return false;
  if(!s.v){X.talk(n.ico,n.nm,['Две пити, на всеки по една четвърт.','А все остава парче и все се караме чие е!'],()=>{s.v=1;s.d0=(g().dngAll||{})[MINE]||0;s.old=X.left(SUMS)?0:1;if(!s.old)s.ln.a=0;X.gain(5,10);X.save();X.goal();say('Остави сметката. И без това няма да излезе.',5200,GREY);if(s.old)review5()});return true}
- if(k==='rv'){X.talk(n.ico,n.nm,['Пет верни отговора, и ще знаем чие е парчето.'],null,[['🧮 Готово, питай!',review5],['Не сега']]);return true}
+ if(k==='rv'){X.talk(n.ico,n.nm,['Сянка обърква сметките ми. Прогони я и ще знаем чие е парчето.'],null,[['⚔️ Към сянката',review5],['Не сега']]);return true}
  return false}
-function review5(){const pool=X.known(SUMS);let i=0;X.quiz({ico:'🧮',t:'Осмото парче',p:'Пет верни отговора и сметката излиза',c:'#7b4cc9',need:5,win:'Сметката е вярна',next:()=>pool.length?pool[i++%pool.length]:null,done:ok=>{if(!ok)return X.goal();const s=c5();s.rv=s.ln.a=1;X.gain(10,20);X.save();X.goal();tell(LINE5)}})}
+function review5(){X.shade({ico:'🧮',t:'Осмото парче',win:'Сметката е вярна',c:'#7b4cc9',qs:X.known(SUMS).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c5();s.rv=s.ln.a=1;X.gain(10,20);X.save();X.goal();tell(LINE5)}})}
 function rune5(){if(!act5()||!c5().v||c5().ln.a||X.left(SUMS))return false;c5().ln.a=1;X.save();tell(LINE5);return true}
 function tick5(){const G=X.view(),s=c5(),L=G.L,k=step5(),won=(g().dngAll||{})[MINE]||0;X.follow();
  if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE5}<span>Последното парче от име!<br><small>От мината на числата</small></span></div>`,4200);say('„Забрав“... като „забравям“. Като... Забравата?!',5600);say('Не го казвай още. Кажи го, когато тя може да го чуе.',6000,'Майстор Боян');X.goal();return}
@@ -186,10 +186,9 @@ function hill(){const G=X.view();hush();X.film('hill',()=>{const s=t(),q=g();s.c
 const GIRL='Незабравка',NO=['Днес помня всичко. А ти какво научи?','Батко ми разказва по една история всяка вечер. Имаме да наваксаме шестдесет години!','Знам как идва забравата: тихо, ден след ден. Затова си струва да преговаряш по малко.'];
 let GL=null;
 async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('nezab');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
-/* once a day she has forgotten one thing the player knows. A wrong answer is never written down as the player's mistake */
-function help(){const s=t(),d=X.today(),n=+d.slice(-2),pool=s.ask===d?[]:X.known();
- if(!pool.length)return X.talk('💙',GIRL,[NO[n%NO.length]]);
- X.talk('💙',GIRL,['Това го забравих. Ще ми помогнеш ли?'],null,[['💙 Разбира се',()=>setTimeout(()=>X.quiz({ico:'💙',t:'Помогни на Незабравка',p:'Един въпрос. Помислете заедно!',c:'#5b93ee',need:1,oneShot:1,kind:1,next:()=>pool[0],done:ok=>{s.ask=d;if(ok)X.gain(10,20);X.save();X.talk('💙',GIRL,[ok?'Благодаря! Хубаво е и аз да мога да попитам някого.':'Значи и ти, и аз го научихме днес. Благодаря, че помисли с мен!'])}}),50)],['По-късно']]);}
+/* once a day something she knew comes back to her, and she shares it. She never asks: questions belong to the fights */
+function help(){const s=t(),d=X.today(),n=+d.slice(-2),b=s.ask===d?null:X.recall();if(!b)return X.talk('💙',GIRL,[NO[n%NO.length]]);
+ X.talk('💙',GIRL,['Днес си спомних още нещо! Слушай.',b],()=>{s.ask=d;X.gain(5,10);X.save()})}
 
 /* ---------- Искрица flies along ---------- */
 const flies=()=>on()&&!!t().wave;
@@ -213,9 +212,9 @@ const RUNE=['Още една светлина! Усещаш ли как сиво
 /* one sentence for a player who comes back on another day */
 function sofar(){const s=t();if(!s.wave)return ready()?'Забравата отнесе цветовете, но в ръцете ти вече свети руна.':'Забравата отнесе цветовете, а Искрица не те познава. Знанието ще върне светлината.';
  if(act2()&&s.c2?.v)return {v:'',l:'Капитан Вълчо не помни къде е домът му, а някой пали фара всяка вечер.',les:'Лора пали фара, но не помни за кого. Всяка руна връща парче от картата ѝ.',rv:'Лора пали фара, но не помни за кого. Картата ѝ е празна.',cave:'Картата на Лора се върна. А под брега Нева чу пещера.',show:'В Морската пещера имаше парче от име: „-а“. Лора ще знае какво е.',boss:'Сянката на Изгубените карти спира светлината на фара.',end:'Сянката падна и лампата на фара свети. Да видим за кого!'}[step2()];
- if(act3()&&s.c3?.b)return {les:'В Зелената гора и денят е тъмен. Всяка руна връща малко светлина.',rv:'В Зелената гора и денят е тъмен. Баба Билка чака твоите отговори.',tree:'Гората светлее. Само най-старото дърво стои без име.',cave:'Всяко дърво има табелка с име, а най-старото няма. Нещо спи под корените му.',show:'Под корените имаше още едно парче от име: „-к-“. Баба Билка ще знае какво е.',boss:'Старото дърво е станало Сянка от мъка. Върни му светлината!',end:'Сянката падна, а около старото дърво цъфти нещо синьо.'}[step3()];
- if(s.fin)return 'Незабравка си е у дома. А някой отвъд морето пише: „We remember you.“';if(s.ch>=5)return 'Боян казваше „утре“, а сестра му пусна спомените си да отлетят. Четирите парчета от името ѝ са у теб.';if(act5()&&s.c5?.v)return {les:'Две пити, осем парчета, седем души. Сметчо вика, че сметката е грешна.',rv:'Две пити, осем парчета, седем души. Сметчо чака твоите отговори.',cave:'Сметката е вярна: липсва някой. Последното парче от името е в мината.',boss:'Всички парчета са у теб. Сянката на Обърканите числа крие кой липсва.',end:'Сянката падна. Масата е наредена за осем.'}[step5()];
- if(s.ch>=4)return 'Стихо и Захари отново са приятели. Момичето от приказката е помнело всичко за всички, а никой не е играл с нея.';if(act4()&&s.c4?.v)return {les:'Стихо и Захари не си говорят, защото една дума се е изгубила. Всяка руна връща думи.',rv:'Стихо и Захари не си говорят. Стихо чака твоите отговори.',cave:'Думите се връщат. Най-старите спят в замръзналата библиотека.',show:'В библиотеката имаше трето парче от име: „не-“.',boss:'Сянката на Изтритите думи кара всички да мълчат. Върни думите!',end:'Сянката падна и буквите се сипят като листа.'}[step4()];
+ if(act3()&&s.c3?.b)return {les:'В Зелената гора и денят е тъмен. Всяка руна връща малко светлина.',rv:'В Зелената гора и денят е тъмен. Баба Билка те чака.',tree:'Гората светлее. Само най-старото дърво стои без име.',cave:'Всяко дърво има табелка с име, а най-старото няма. Нещо спи под корените му.',show:'Под корените имаше още едно парче от име: „-к-“. Баба Билка ще знае какво е.',boss:'Старото дърво е станало Сянка от мъка. Върни му светлината!',end:'Сянката падна, а около старото дърво цъфти нещо синьо.'}[step3()];
+ if(s.fin)return 'Незабравка си е у дома. А някой отвъд морето пише: „We remember you.“';if(s.ch>=5)return 'Боян казваше „утре“, а сестра му пусна спомените си да отлетят. Четирите парчета от името ѝ са у теб.';if(act5()&&s.c5?.v)return {les:'Две пити, осем парчета, седем души. Сметчо вика, че сметката е грешна.',rv:'Две пити, осем парчета, седем души. Сметчо те чака.',cave:'Сметката е вярна: липсва някой. Последното парче от името е в мината.',boss:'Всички парчета са у теб. Сянката на Обърканите числа крие кой липсва.',end:'Сянката падна. Масата е наредена за осем.'}[step5()];
+ if(s.ch>=4)return 'Стихо и Захари отново са приятели. Момичето от приказката е помнело всичко за всички, а никой не е играл с нея.';if(act4()&&s.c4?.v)return {les:'Стихо и Захари не си говорят, защото една дума се е изгубила. Всяка руна връща думи.',rv:'Стихо и Захари не си говорят. Стихо те чака.',cave:'Думите се връщат. Най-старите спят в замръзналата библиотека.',show:'В библиотеката имаше трето парче от име: „не-“.',boss:'Сянката на Изтритите думи кара всички да мълчат. Върни думите!',end:'Сянката падна и буквите се сипят като листа.'}[step4()];
  if(s.m?.f)return 'Забравата е малката сестра на Боян. Не можем да я победим, но можем да намерим името ѝ.';if(s.m?.s)return 'На стария камък две деца се държат за ръце. Боян знае кои са.';
  if(s.ch>=3)return 'Дървото цъфна. Две деца са го посадили: момиче и нейният батко Боян.';
  if(s.ch>=2)return 'Корабът се прибра. На старата карта пише „Боян и...“, а другото е изтрито.';

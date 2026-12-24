@@ -73,38 +73,31 @@ function lay(L){if(L.id==='hub'){L.flats.push({x:DOCK.x,z:DOCK.z,r:5});return}if
  if(!best)return;L.fnP={x:best.x,z:best.z,ry:Math.atan2(best.px-best.x,best.pz-best.z)};L.flats.push({x:best.x,z:best.z,r:13});L.paths.push([{x:best.px,z:best.pz},{x:best.x+(best.px-best.x)*.45,z:best.z+(best.pz-best.z)*.45}])}
 
 /* ---------- 1. surprises on the road ---------- */
-const BEAST={geo:['an_goat','','🐐','Мъдрата коза',['Мее! Обиколих цялото крайбрежие на четири крака.','Чакай малко! Хълмът може да почака, въпросът ми не.']],
- nature:['an_fox','','🦊','Лисицата Рижка',['Шшт! Подуших, че знаеш нещо интересно.','Гората ми прошепна един въпрос. Да ти го кажа ли?']],
- bel:['an_deer','#9c5a30','🦌','Еленът Златорог',['Между рогата ми се заплете една дума. Помогни ми!','Чета листата, които падат. На този пише въпрос.']],
- math:['an_cat','#b9a0e0','🐱','Котката Плюска',['Мяу! Преброих всички кристали. Два пъти.','Имам девет живота и един въпрос. Колко прави това?']],
- hist:['an_camel','','🐫','Камилата Хатшепсут',['Вървя през тези пясъци от хиляда години. Е, почти.','Прабаба ми е носила камъни за пирамида. Питай ме! Не, аз ще питам теб.']],
- eng:['an_sheep','','🐑','Woolly the Sheep',['Baa! Hello, my friend! I have got a question for you.','Good day! A clever person! Can you help me?']]};
+const BEAST={geo:['an_goat','','🐐','Мъдрата коза',['Мее! Обиколих цялото крайбрежие на четири крака.','Чакай малко! Намерих нещо в тревата и мисля, че е за теб.']],
+ nature:['an_fox','','🦊','Лисицата Рижка',['Шшт! Не казвай на никого, но скрих това за теб.','Гората ми прошепна, че минаваш. Чаках те!']],
+ bel:['an_deer','#9c5a30','🦌','Еленът Златорог',['Между рогата ми се заплете нещо лъскаво. Вземи го!','Чета листата, които падат. На този пише твоето име.']],
+ math:['an_cat','#b9a0e0','🐱','Котката Плюска',['Мяу! Преброих всички кристали. Два пъти.','Имам девет живота и твърде много монети. Вземи няколко.']],
+ hist:['an_camel','','🐫','Камилата Хатшепсут',['Вървя през тези пясъци от хиляда години. Е, почти.','Прабаба ми е носила камъни за пирамида. Аз нося само подаръци.']],
+ eng:['an_sheep','','🐑','Woolly the Sheep',['Baa! Hello, my friend! I have got a present for you.','Good day! This is for you. Goodbye!']]};
 function road(L,r){L.fn=[];if(!X.has('bag'))return;/* the very first walks stay simple */
  const R=L.paths[0],P=[...L.shrines,...L.portals,L.school,L.village,L.castle,L.fnP].filter(Boolean),got=D().got,B=BEAST[L.id];let run=0,last=-99,n=0;
  const clear=(x,z,q)=>L.col.every(c=>Math.hypot(x-c.x,z-c.z)>c.r+q)&&!(L.lake&&L.H(x,z)<-.6);
- const K=['gate','beast','chest'];let k0=(r()*3)|0;
+ const K=['beast','chest'];let k0=(r()*2)|0;
  for(let i=1;i<R.length&&n<9;i++){const a=R[i-1],b=R[i],d=Math.hypot(b.x-a.x,b.z-a.z)||1,ux=(b.x-a.x)/d,uz=(b.z-a.z)/d;
   for(let t=0;t<d&&n<9;t+=3){const x=a.x+ux*t,z=a.z+uz*t,s=run+t;if(s<26||s-last<44||P.some(p=>Math.hypot(p.x-x,p.z-z)<19))continue;
-   let k=K[(k0+n)%3],px=x,pz=z,ok=0;if(k==='gate'){ok=t>7&&d-t>7&&clear(x,z,1)&&[-1,1].every(q=>clear(x-uz*q*3.1,z+ux*q*3.1,1.4)&&Math.abs(L.H(x-uz*q*3.1,z+ux*q*3.1)-L.H(x,z))<1.2)}
-   else for(const q of n%2?[1,-1]:[-1,1]){px=x-uz*q*4.6;pz=z+ux*q*4.6;if(clear(px,pz,2)){ok=1;break}}
+   let k=K[(k0+n)%2],px=x,pz=z,ok=0;for(const q of n%2?[1,-1]:[-1,1]){px=x-uz*q*4.6;pz=z+ux*q*4.6;if(clear(px,pz,2)){ok=1;break}}
    if(!ok)continue;const id=L.id+n;n++;last=s;if(got[id])continue;const ry=Math.atan2(x-px,z-pz);
-   L.fn.push(k==='gate'?gate(L,id,x,z,Math.atan2(ux,uz)):k==='beast'?beast(L,id,px,pz,ry,B):chest(L,id,px,pz,ry))}run+=d}}
+   L.fn.push(k==='beast'?beast(L,id,px,pz,ry,B):chest(L,id,px,pz,ry))}run+=d}}
 function bang(g,ch,y,c='#ffd34d'){const s=emS(ch,1.25);s.position.y=y;g.add(s);const h=X.glow(c,X.view?.()?.L?.ld.dusk?2.3:3.4);h.position.y=y;g.add(h);return s}
-function chest(L,id,x,z,ry){const g=new T.Group(),c=X.kit('chest',3.6);if(c)g.add(c);const s=bang(g,'🔒',2.5);at(L,g,x,z,ry);const col={x,z,r:.9};L.col.push(col);return{k:'chest',id,x,z,g,c,s,y:2.5,col}}
+function chest(L,id,x,z,ry){const g=new T.Group(),c=X.kit('chest',3.6);if(c)g.add(c);const s=bang(g,'✨',2.5);at(L,g,x,z,ry);const col={x,z,r:.9};L.col.push(col);return{k:'chest',id,x,z,g,c,s,y:2.5,col}}
 function beast(L,id,x,z,ry,B){const g=new T.Group(),b=new T.Group();g.add(b);const an=NB.build(B[0],B[1],b);b.scale.setScalar(B[0]==='an_cat'?2:B[0]==='an_fox'?1.7:B[0]==='an_camel'?1.15:1.35);const y=B[0]==='an_camel'?4.6:B[0]==='an_deer'?4.4:2.8,s=bang(g,'💬',y,'#8fd8ff');at(L,g,x,z,ry);const col={x,z,r:.9};L.col.push(col);return{k:'beast',id,x,z,g,s,y,an,B,col,ph:x}}
-const arch=()=>proto('arch',b=>{const st=NS.gmat('#9a9484','stone');for(const s of[-1,1]){b.box(.7,3.9,.7,st,s*2.1,1.9,0);b.box(1,.35,1,st,s*2.1,.15,0)}b.box(5.3,.6,.9,st,0,4.1,0)});
-function gate(L,id,x,z,a){const g=new T.Group(),A=[];for(const s of[-1,1]){const o=arch(),v=new T.Mesh(PR.sheet||(PR.sheet=new T.PlaneGeometry(3.5,3.7)),new T.MeshBasicMaterial({color:L.ld.dusk?'#3f6fd0':'#8fd8ff',transparent:true,opacity:L.ld.dusk?.13:.3,side:T.DoubleSide,depthWrite:false,fog:false}));v.position.y=1.95;o.add(v);const wx=x+Math.cos(a)*s*3.1,wz=z-Math.sin(a)*s*3.1;o.position.set(wx,L.H(wx,wz)-.05,wz);o.rotation.y=a;g.add(o);A.push({o,v,x:wx,z:wz})}
- const s=emS('❓',1.7);s.position.set(x,L.H(x,z)+6,z);g.add(s);L.group.add(g);const cols=[];for(const q of[-5.2,-1,1,5.2])cols.push({x:x+Math.cos(a)*q,z:z-Math.sin(a)*q,r:.35});L.col.push(...cols);return{k:'gate',id,x,z,a,g,s,y:0,A,cols}}
-function drop(L,f,ms=0){f.gone=1;L.fn.splice(L.fn.indexOf(f),1);D().got[f.id]=1;X.save();for(const c of f.cols||[f.col]){const i=L.col.indexOf(c);if(i>=0)L.col.splice(i,1)}setTimeout(()=>L.group.remove(f.g),ms)}
+function drop(L,f,ms=0){f.gone=1;L.fn.splice(L.fn.indexOf(f),1);D().got[f.id]=1;X.save();for(const c of [f.col]){const i=L.col.indexOf(c);if(i>=0)L.col.splice(i,1)}setTimeout(()=>L.group.remove(f.g),ms)}
 const left=L=>L.fn.length?`Изненади по този път днес: още ${L.fn.length}`:'Намери всички изненади тук за днес! Утре има нови.';
-function openFind(L,f){if(f.used)return;const P=pool(L);if(!P.length)return;const p={x:f.x,y:L.H(f.x,f.z),z:f.z},c=L.ld.c;
- if(f.k==='chest')X.quiz({ico:'🔒',t:'Заключен сандък',p:'Верен отговор = повече монети',c,oneShot:1,need:1,next:()=>P[0],done:ok=>{f.used=1;f.s.visible=false;f.c?.userData.open?.();X.sparks({x:p.x,y:p.y+1.4,z:p.z},'#ffd65a',ok?26:10,7);X.cheer();X.gain(ok?8:3,ok?14:5,p);drop(L,f,1600);X.toast(say(ok?'🧰 Сандъкът се отвори!':'🧰 Ключалката поддаде, но вътре е по-малко.',left(L)),3200)}});
- else X.talk(f.B[2],f.B[3],[f.B[4][Math.random()*2|0]],()=>X.quiz({ico:f.B[2],t:f.B[3],p:'Един въпрос за из път',c,oneShot:1,need:1,next:()=>P[0],done:ok=>{f.used=1;f.s.visible=false;f.joy=ok?2.2:0;X.emo(ok?'❤️':'🙂',p);X.gain(ok?10:4,ok?12:4,p);drop(L,f,6000);L.fnA=f;X.toast(say(ok?'💛 '+f.B[3]+' се зарадва!':'🙂 Вече знаеш. Утре ще те пита нещо ново.',left(L)),3200)}}))}
-function gateTick(L,f,p,d){if(L.race?.run)return;if(!f.q&&d<17){const P=pool(L).filter(short);if(!P.length){drop(L,f);return}f.q=P[0];f.o=two(f.q);f.A.forEach((A,i)=>{A.lb=X.label(X.plain(f.q.a[f.o[i]]),null,'#fff');A.lb.position.y=5.3;A.lb.scale.multiplyScalar(1.12);A.o.add(A.lb)});f.s.visible=false}
- if(!f.q||f.done)return;if(d<17&&!f.bar){f.bar=1;bar(`<small>❓ Мини под верния отговор</small><p>${X.fr(f.q.q)}</p>`)}else if(d>21&&f.bar){f.bar=0;bar('')}
- for(let i=0;i<2;i++){const A=f.A[i];if(Math.hypot(p.x-A.x,p.z-A.z)>1.75)continue;const ok=f.o[i]===f.q.c;f.done=1;X.mark(f.q,ok);X.snd(ok?'win':'no');X.sparks({x:A.x,y:L.H(A.x,A.z)+2,z:A.z},ok?'#7dffb0':'#ff7a6a',18,7);f.A.forEach((B,j)=>B.v.material.color.set(f.o[j]===f.q.c?'#3dff8a':'#ff4a3a'));
-  X.gain(ok?8:3,ok?10:2,p);bar(`<small>${ok?'✅ Точно така!':'❌ Верният отговор е'}</small><p>${ok?'':X.fr(f.q.a[f.q.c])+'. '}${X.fr(f.q.e||'')}</p>`);const G=L;setTimeout(()=>{if(X.root()&&!ride)bar('')},ok?2600:4600);drop(G,f,1500);break}}
-function roadTick(L,dt){const p=X.me().position,far=X.q()>1?60:95;tm+=dt;for(const f of L.fn.slice()){const d=Math.hypot(p.x-f.x,p.z-f.z);f.g.visible=d<far;if(!f.g.visible)continue;f.s.position.y=(f.k==='gate'?L.H(f.x,f.z)+6:f.y)+Math.sin(tm*2.2+f.x)*.16;if(f.an)f.an((f.ph+=dt),0,false);if(f.k==='gate')gateTick(L,f,p,d)}
+/* a find on the road is a gift: nobody asks anything here, questions belong to the fights */
+function openFind(L,f){if(f.used)return;const p={x:f.x,y:L.H(f.x,f.z),z:f.z};
+ if(f.k==='chest'){f.used=1;f.s.visible=false;f.c?.userData.open?.();X.snd('win');X.sparks({x:p.x,y:p.y+1.4,z:p.z},'#ffd65a',26,7);X.cheer();X.gain(6,12,p);drop(L,f,1600);X.toast(say('🧰 Сандъкът се отвори!',left(L)),3200)}
+ else X.talk(f.B[2],f.B[3],[f.B[4][Math.random()*2|0]],()=>{if(f.used)return;f.used=1;f.s.visible=false;f.joy=2.2;X.emo('❤️',p);X.gain(8,10,p);drop(L,f,6000);L.fnA=f;X.toast(say(`💛 Подарък от ${f.B[2]} ${f.B[3]}`,left(L)),3200)})}
+function roadTick(L,dt){const p=X.me().position,far=X.q()>1?60:95;tm+=dt;for(const f of L.fn.slice()){const d=Math.hypot(p.x-f.x,p.z-f.z);f.g.visible=d<far;if(!f.g.visible)continue;f.s.position.y=f.y+Math.sin(tm*2.2+f.x)*.16;if(f.an)f.an((f.ph+=dt),0,false);}
  const a=L.fnA;if(a){a.ph+=dt;if(a.joy>0)a.joy-=dt;a.g.position.y=L.H(a.x,a.z)+(a.joy>0?Math.abs(Math.sin(a.joy*7))*.7:0);a.an(a.ph,0,false);if(!a.g.parent)L.fnA=null}}
 
 /* ---------- 2a. History: the dig site and its museum ---------- */
@@ -135,10 +128,11 @@ function dig(L){const P=L.fnP,g=new T.Group(),b=NL.builder(),st=NS.gmat('#cdb684
 function museum(L){const d=D();L.fnM.forEach((q,i)=>{const on=!!d.art[i];if(q.s&&q.on===on)return;if(q.s)L.fnG.remove(q.s);q.on=on;q.s=emS(on?ART[i][0]:'?',on?1.5:.75);q.s.material.opacity=on?1:.4;q.s.position.set(q.u,on?2.2:1.8,q.v);L.fnG.add(q.s)});
  if(L.fnL)L.group.remove(L.fnL);const P=L.fnP,p=world(P,0,-6),n=artN();L.fnL=X.label('🏺 Разкопките',n<12?`Музей: ${n} от 12 находки`:'Музеят е пълен!','#ffe27a');L.fnL.scale.multiplyScalar(1.3);L.fnL.position.set(p.x,L.H(p.x,p.z)+6.4,p.z);L.group.add(L.fnL)}
 function shovel(L,m){if(m.b)return;m.b=1;X.swing();setTimeout(()=>{m.b=0;if(!X.live(L))return;m.hp--;X.snd('hit');X.sparks({x:m.x,y:L.H(m.x,m.z)+.8,z:m.z},'#e0bb74',14,5);m.m.scale.multiplyScalar(.86);if(m.hp<=0)find(L,m)},420)}
-function find(L,m){const d=D(),miss=ART.map((_,i)=>i).filter(i=>!d.art[i]),i=miss.length?miss[(m.i*5+d.d.length+artN())%miss.length]:-1,A=ART[i],q=A?{k:'fnd',q:A[2],a:A[3],c:0,e:A[4]}:pool(L)[0];if(!q)return;
- X.quiz({ico:A?A[0]:'🏺',t:A?A[1]:'Още една находка',p:A?'Отговори вярно и находката отива в музея':'Музеят е пълен, но пясъкът пази още',c:L.ld.c,oneShot:1,need:1,next:()=>q,done:ok=>{const p={x:m.x,y:L.H(m.x,m.z),z:m.z};if(!ok){m.hp=1;X.toast(say('🖌️ Почти! Копни още веднъж','Вече знаеш отговора. Опитай пак!'),3000);return}
-  L.group.remove(m.m);L.group.remove(m.f);L.mound.splice(L.mound.indexOf(m),1);D().got['dig'+m.i]=1;if(A)D().art[i]=1;X.save();museum(L);X.cheer();X.snd('win');X.sparks({x:m.x,y:p.y+1.2,z:m.z},'#ffd65a',30,7);const all=A&&artN()===12;X.gain(all?40:12,all?150:15,p);
-  X.toast(say(all?'🏛️ Събра всички 12 находки! +150 🪙':A?`${A[0]} ${A[1]} е в музея!`:'🏺 Браво!',L.mound.length?`Остават ${L.mound.length} места за копаене днес`:'Утре вятърът ще открие нови места.'),3800)}})}
+/* what the sand gives back tells its own story */
+function find(L,m){const d=D(),miss=ART.map((_,i)=>i).filter(i=>!d.art[i]),i=miss.length?miss[(m.i*5+d.d.length+artN())%miss.length]:-1,A=ART[i],p={x:m.x,y:L.H(m.x,m.z),z:m.z};
+ L.group.remove(m.m);L.group.remove(m.f);L.mound.splice(L.mound.indexOf(m),1);D().got['dig'+m.i]=1;if(A)D().art[i]=1;X.save();museum(L);X.cheer();X.snd('win');X.sparks({x:m.x,y:p.y+1.2,z:m.z},'#ffd65a',30,7);const all=A&&artN()===12;X.gain(all?40:12,all?150:15,p);
+ const next=L.mound.length?`Остават ${L.mound.length} места за копаене днес.`:'Утре вятърът ще открие нови места.';
+ X.card({ico:A?A[0]:'🏺',t:A?A[1]:'Още една находка',c:L.ld.c,html:`<p class="lfQ">${A?X.esc(A[4]):'Музеят е пълен, но пясъкът пази още.'}</p><p class="lfS">${all?'🏛️ Събра всички 12 находки! +150 🪙':A?'Находката е в музея.':'+15 🪙'} ${next}</p><div class="lfB"><button class="gB" data-x>Добре ✓</button></div>`,on(b,close){b.querySelector('[data-x]').onclick=close}})}
 
 /* ---------- 2b. English: the word garden ---------- */
 const WORDS=[['🍎','apple','ябълка'],['🍐','pear','круша'],['🍌','banana','банан'],['🍞','bread','хляб'],['🧀','cheese','сирене'],['🥚','egg','яйце'],['🐟','fish','риба'],['🐱','cat','котка'],['🐶','dog','куче'],['🐴','horse','кон'],['🐮','cow','крава'],['🐷','pig','прасе'],['🦆','duck','патица'],['🐻','bear','мечка'],['🦁','lion','лъв'],['🐵','monkey','маймуна'],['🐸','frog','жаба'],['🏠','house','къща'],['📖','book','книга'],['✏️','pencil','молив'],['⚽','ball','топка'],['🚲','bicycle','велосипед'],['🚗','car','кола'],['🚂','train','влак'],['✈️','plane','самолет'],['🚢','ship','кораб'],['🌳','tree','дърво'],['🌸','flower','цвете'],['☀️','sun','слънце'],['🌙','moon','луна'],['⭐','star','звезда'],['☂️','umbrella','чадър'],['🔑','key','ключ'],['⏰','clock','часовник'],['🎩','hat','шапка'],['👟','shoe','обувка'],['👕','shirt','риза'],['🎸','guitar','китара'],['🎁','present','подарък'],['🪑','chair','стол']];
@@ -212,8 +206,8 @@ const guard=(n,f)=>{try{return f()}catch(e){console.error('finds',n,e)}};
 function spawn(L){if(!X||!L||L.ld?.cave||L.ld?.my)return;let s=[...(L.id+X.today())].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483647,7)||1;const r=()=>(s=s*16807%2147483647)/2147483647;bar('');
  if(L.id==='hub')return guard('dock',()=>dock(L));if(!L.ld?.sub)return;if(L.fnP)guard('place',()=>L.id==='hist'?dig(L):garden(L));guard('road',()=>road(L,r))}
 function tick(L,dt){if(!X)return;guard('tick',()=>{if(L.ship){tm+=dt;shipTick(L,dt)}if(L.fn)roadTick(L,dt);if(L.fnR)gTick(L,dt)})}
-function near(L,p,chk){if(L.race?.run||L.fnR)return;const a=(o,r,k)=>chk(Math.hypot(p.x-o.x,p.z-o.z)-r,{kind:'life',k:'fnd',f:k,o});if(L.ship)a(DOCK,6.5,'ship');(L.fn||[]).forEach(f=>{if(f.k!=='gate'&&!f.used)a(f,3.4,f.k)});(L.mound||[]).forEach(m=>a(m,2.5,'mound'));if(L.fnW)a(L.fnW,3.4,'bell')}
-const word=t=>({ship:'🎈 Качи се на кораба',chest:'🔒 Отключи сандъка',beast:`💬 Поговори с ${t.o.B?.[2]||''}`,mound:'⛏️ Копай',bell:'🔔 Удари камбаната'})[t.f]||'';
+function near(L,p,chk){if(L.race?.run||L.fnR)return;const a=(o,r,k)=>chk(Math.hypot(p.x-o.x,p.z-o.z)-r,{kind:'life',k:'fnd',f:k,o});if(L.ship)a(DOCK,6.5,'ship');(L.fn||[]).forEach(f=>{if(!f.used)a(f,3.4,f.k)});(L.mound||[]).forEach(m=>a(m,2.5,'mound'));if(L.fnW)a(L.fnW,3.4,'bell')}
+const word=t=>({ship:'🎈 Качи се на кораба',chest:'🧰 Отвори сандъка',beast:`💬 Поговори с ${t.o.B?.[2]||''}`,mound:'⛏️ Копай',bell:'🔔 Удари камбаната'})[t.f]||'';
 function act(L,t){if(t.f==='ship')board(L);else if(t.f==='mound')shovel(L,t.o);else if(t.f==='bell')gStart(L);else openFind(L,t.o)}
 function map(L,em){if(L.ship)em(DOCK,'🎈');if(L.fnP)em(L.fnP,L.id==='hist'?'🏺':'🔔')}
 const open=id=>(id==='hist'||id==='eng')&&!!X&&X.has('bag');
