@@ -56,10 +56,10 @@ def arms(k,paint,off=.012,t1=.97,puff=.010):
     from kit import S,E,H,UP,ang
     a=limb(k.TB,S,E,np.linspace(0,.90,9),ang,off,UP,cl=.095);b=limb(k.TB,E,H,np.linspace(.12,t1,9),ang,off,UP,cl=.075) if t1>0 else a[:0];P=np.concatenate([a,b]);c=P.mean(1,keepdims=True);n=len(P);q=np.linspace(0,1,n)[:,None,None];r=1+ (puff*8*np.sin(q*PI)**.7 if t1>0 else puff*12*q**2);r=r+.030*np.sin(q*34+np.sin(ang)[None,:,None]*1.5)*np.sin(q*PI)**.5
     if t1>0:r[-1]*=.93
-    P=c+(P-c)*r;d=np.array(E)-np.array(S);d/=np.linalg.norm(d);m=P[0].mean(0);P=np.concatenate([np.array([m+(P[0]-m)*u-d*v for v,u in((.066,.30),(.052,.66),(.028,.90))]),P]);k.add('mail',P,paint,'arm','limb',mirror=True,ds=True)
-def shirt(k,c,cuff=1):arms(k,L(c));k.cuirass(L(c),off=.010,bulge=0,high=1.455,cut=.10)
-def rolled(k,c):arms(k,L(c),t1=.42);k.cuirass(L(c),off=.010,bulge=0,high=1.455,cut=.10)
-def dress(k,c,p='plain',flare=.8,z1=.10,sl=None):k.gown((p,dict(main=c)),flare=flare,z1=z1,folds=11);k.cuirass((p,dict(main=c)),off=.013,bulge=0,high=1.42,cut=.10);arms(k,sl or (p,dict(main=c)))
+    P=c+(P-c)*r;d=np.array(E)-np.array(S);d/=np.linalg.norm(d);m=P[0].mean(0);P=np.concatenate([np.array([m+(P[0]-m)*u-d*v for v,u in((.100,.0),(.096,.40),(.080,.76),(.048,.97))]),P]);k.add('mail',P,paint,'arm','limb',mirror=True,ds=True)
+def shirt(k,c,cuff=1):arms(k,L(c));k.cuirass(L(c),off=.010,bulge=0,high=1.475,cut=.045)
+def rolled(k,c):arms(k,L(c),t1=.42);k.cuirass(L(c),off=.010,bulge=0,high=1.475,cut=.045)
+def dress(k,c,p='plain',flare=.8,z1=.10,sl=None):k.gown((p,dict(main=c)),flare=flare,z1=z1,folds=11);k.cuirass((p,dict(main=c)),off=.013,bulge=0,high=1.465,cut=.055);arms(k,sl or (p,dict(main=c)))
 def collarshirt(k,c):k.collar(L(c),h=.055,flare=.03)
 def satchel(k,c='#54351f'):
     k.baldric();A=1.35;b=np.linspace(-1,1,11);g=np.linspace(0,1,8);R=.225;f=lambda q,t:R+.075*(1-abs(q)**5)*math.sin(PI*min(1,.10+t*.9))**.45;k.add('bag',np.array([[[f(q,t)*math.sin(A+q*.44),-f(q,t)*math.cos(A+q*.44),.99-.24*t] for q in b] for t in g]),('pouch',dict(leather=c)),'pelvis')

@@ -62,7 +62,7 @@ class Kit:
     def sleeve(s,paint,t0=.0,t1=.9,off=.008,grow=.012,name='mail',cl=.095):
         P=limb(s.TB,S,E,np.linspace(t0,t1,9),ang,off+np.linspace(0,1,9)**2*grow,UP,cl=cl);a=np.array(E)-np.array(S);a/=np.linalg.norm(a);c=P[0].mean(0)
         # a rounded shoulder, so the sleeve never ends in an open tube
-        P=np.concatenate([np.array([c+(P[0]-c)*q-a*d for d,q in((.066,.30),(.052,.66),(.028,.90))]),P]);s.add(name,P,paint,'uparm','limb',mirror=True,ds=True)
+        P=np.concatenate([np.array([c+(P[0]-c)*q-a*d for d,q in((.108,.0),(.103,.42),(.085,.78),(.050,.98))]),P]);s.add(name,P,paint,'uparm','limb',mirror=True,ds=True)
     def forearm(s,paint,name='bracer',t0=.16,t1=.96,off=.007,w='fore'):s.add(name,limb(s.TB,E,H,np.linspace(t0,t1,9),ang,off+np.array([.007,.003,0,0,0,0,0,.003,.006]),UP,cl=.075),paint,w,'limb',mirror=True)
     def bell(s,paint,L=.24,t0=.05):
         """wide sleeve that hangs from the wrist"""
@@ -92,13 +92,13 @@ class Kit:
             f=rng.uniform(0,40);j=int(min(39,f));k=f-j;b=rng.uniform(-1.1,2.6);r_=A(r,j,k);o_,u_=A(out,j,k),A(upv,j,k);N=np.cos(b)*o_*1.35+np.sin(b)*u_*.8;p=A(c,j,k)+N*r_*.86-np.array([0,0,np.cos(b)*r_*.5]);N/=np.linalg.norm(N);d=N*.55+np.array([0,0,-.75])+o_*.35+rng.normal(0,.22,3);d/=np.linalg.norm(d);x=np.cross(d,N)+rng.normal(0,.25,3);x/=np.linalg.norm(x);l=rng.uniform(.05,.085)*L;w=rng.uniform(.02,.034);g=rng.integers(0,4)
             s.fur_.append((np.array([p-x*w,p+x*w,p-x*w*1.1+d*l+N*.008,p+x*w*1.1+d*l+N*.008]),np.array([[g/4,1],[(g+1)/4,1],[g/4,.67],[(g+1)/4,.67]]),'furw'))
     # ---- small things
-    def disc(s,name,c,nrm,r,paint,w,bulge=.35,mirror=False,n=9,wh=None):
+    def disc(s,name,c,nrm,r,paint,w,bulge=.35,mirror=False,n=9,wh=None,**kw):
         c=np.array(c,float);nrm=np.array(nrm,float);nrm/=np.linalg.norm(nrm);x=np.cross([0,0,1.],nrm);x/=np.linalg.norm(x);y=np.cross(nrm,x);g=np.linspace(-1,1,n);Q=[]
         for b in g[::-1]:
             row=[]
             for a in g:q=max(abs(a),abs(b));h=math.hypot(a,b) or 1;k=q/h;row.append(c+x*a*k*r+y*b*k*r+nrm*(bulge*r*(1-q**3)))
             Q.append(row)
-        s.add(name,Q,paint,w,tuple(nrm),wh=wh or(2*r,2*r),mirror=mirror)
+        s.add(name,Q,paint,w,tuple(nrm),wh=wh or(2*r,2*r),mirror=mirror,**kw)
     def clasps(s,paint='rosette',chain='chain'):
         s.disc('clasp',(.088,-.128,1.44),(.35,-1,.25),.03,paint,'chest',mirror=True)
         if chain:q=np.linspace(-1,1,17);c=np.stack([q*.075,-.152-.012*(1-q*q),1.437-.035*(1-q*q)],1);tt=np.linspace(-PI,PI,6);s.add('chain',np.array([[c[j]+.0055*np.array([0,math.cos(a),math.sin(a)]) for j in range(17)] for a in tt]),chain,'chest','own0',wh=(.17,.03))
@@ -194,6 +194,17 @@ class Kit:
     # ---- loose strands: beard, tufts, wings
     def beard(s,L=.12,n=360,braid=False,seed=5):
         import skin;s.fur_+=skin.beard(s,L,n,seed)
+    def feathers(s,paint='feather',cover='feather2',size=1.):
+        """half open bird's wings: an arm, long flight feathers and three rows of short ones over them"""
+        J=np.array([(.050,.150,1.30),(.24,.27,1.56),(.52,.36,1.74),(.70,.36,1.70),(.82,.34,1.58)])*[1,1,1];J=J[0]+(J-J[0])*size
+        def arm(t):t=np.clip(t,0,1)*4;i=min(3,int(t));u=t-i;return J[i]*(1-u)+J[i+1]*u
+        def feather(n,p,d,L,W,lift,paint,share):
+            d=np.array(d,float);d/=np.linalg.norm(d);x=np.cross(d,(0,1,0));x/=np.linalg.norm(x);y=np.cross(x,d);y*=math.copysign(1,y[1]);t=np.linspace(0,1,8);v=np.linspace(-1,1,5);w=W*np.interp(t,[0,.12,.6,.86,1],[.25,.85,1,.80,.10]);P=np.array([[p+d*L*a+x*w[i]*b+y*(lift*(1-a)+.10*L*a*a-.16*w[i]*b*b) for b in v] for i,a in enumerate(t)]);s.add(n,P,paint,'chest','limb',mirror=True,ds=True,share=share,wh=(.05,.26))
+        for i in range(17):
+            t=i/16;a=-2.05+1.75*t**1.25;q=arm(.18+.82*t);L=(.44+.50*math.sin(min(1,t*1.15)*1.45)**2)*size;feather('fea%d'%i,q+[0,.004*i,0],(math.cos(a),.10,math.sin(a)),L,.048*size,.0,paint,'fea')
+        for r,(n,Lr,W,lf) in enumerate([(15,.34,.045,-.016),(14,.21,.040,-.030),(12,.12,.034,-.042)]):
+            for i in range(n):t=(i+.5*(r%2))/n;a=-2.0+1.55*t**1.2;feather('cov%d_%d'%(r,i),arm(.08+.90*t)+[0,0,.012*r],(math.cos(a),.05,math.sin(a)),Lr*size*(1+.25*t),W*size,lf,cover,'cov')
+        a=np.linspace(-PI,PI,9);tt=np.linspace(0,1,13);s.add('wingarm',np.array([[arm(t)+(.034*(1-.55*t))*np.array([0,math.cos(b),math.sin(b)]) for b in a] for t in tt]),cover,'chest','limb',mirror=True,wh=(.10,.30))
     def wings(s):
         for sd in(1,-1):
             for a,L,w,y in((.95,.62,.20,0),(.15,.46,.15,1)):

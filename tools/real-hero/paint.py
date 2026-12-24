@@ -146,7 +146,7 @@ def P_gown(k):
 def P_silk(k):
     k.wool('#d9cdb0',.0014);k.R[:]=.7;bands(k,[(.008,.026)]);k.C*=(.8+.3*k.n(.1,4))[...,None];k.grime(.16,.08)
 def P_linen(k):
-    k.wool('#d9cdb0',.0026);k.C*=(.56+.36*k.n(.05,4))[...,None];k.grime(.35)
+    k.wool('#d9cdb0',.0026);k.C*=(.62+.24*k.n(.05,4))[...,None];k.grime(.22)
 def P_plain(k):k.wool('#571c19',.0024);k.C*=(.75+.4*k.n(.08,4))[...,None];k.stitch(.012);k.grime(.35,.2)
 def P_bodice(k):
     k.wool('#571c19',.0014);k.R[:]=.6;weave(k,.062,'#b98f48',.5);x=k.u-k.W/2

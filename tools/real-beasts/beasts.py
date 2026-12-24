@@ -231,6 +231,97 @@ def crab():
     g=Part('g',res=.009,tris=700);g.add(tube([(0,0,0),(.2,.18,0),(.44,.27,0)],[.09,.1,.07]),k=0);g.add(tube([(.42,.27,0),(.62,.12,0),(.76,-.12,0)],[.08,.085,.05]),k=.015);g.add(tube([(.75,-.1,0),(.86,-.36,0),(.9,-.68,0)],[.062,.05,.004]),k=.012)
     for t in[(.2,.27),(.38,.34),(.6,.22)]:g.add(tube([(t[0],t[1]-.03,0),(t[0]+.02,t[1]+.08,0)],[.035,.003]),k=.02)
     g.rough(shr);g.paint=lambda c:(pc(c,7),c.to('#1c1412',st(-c.P[:,1],.35,.6)*.85,.3));return [b,a,p,g]
+# ---------- the forest boss: an ancient tree that holds the crystal between its ribs ----------
+def strands(n,line,rad,out,seed,r=(.07,.05,.06,.04),tw=1.1,span=(0,1),k=7):
+    """roots wound round a limb"""
+    g=np.random.default_rng(seed);C=spline(line,24);T=np.gradient(C,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];o=[]
+    for i in range(n):
+        a0=i/n*2*PI+g.uniform(-.2,.2);w=tw*g.uniform(.5,1.2)*(1 if i%3 else -1);p=[];q0,q1=span[0]+g.uniform(0,.12),span[1]-g.uniform(0,.14)
+        for t in np.linspace(q0,q1,k):
+            j=min(23,int(t*23.99));u=T[j];x=np.cross(u,(0,.1,1));x/=np.linalg.norm(x);y=np.cross(u,x);R=np.interp(t,np.linspace(0,1,len(rad)),rad)*out*g.uniform(.94,1.05);a=a0+w*t*2;p.append(C[j]+R*(math.cos(a)*x+math.sin(a)*y))
+        q=g.uniform(.75,1.25);o.append(tube(p,[v*q for v in r]))
+    return o
+def drape(g,at,n,spread,L,r=.016):
+    """moss that hangs"""
+    o=[]
+    for i in range(n):
+        x,y,z=at[0]+g.uniform(-1,1)*spread[0],at[1]+g.uniform(-.3,.3)*spread[1],at[2]+g.uniform(-1,1)*spread[2];l=L*g.uniform(.45,1.1);w=g.uniform(-.03,.03);o.append(tube([(x,y+.03,z),(x+w,y-l*.35,z+w*.5),(x-w,y-l*.7,z),(x+w*.6,y-l,z+w)],[r*1.5,r*1.2,r*.8,r*.15]))
+    return o
+def far(fs,P):
+    d=np.full(len(P),9.,np.float32)
+    for f in fs:
+        lo,hi=np.asarray(f.b[0])-.05,np.asarray(f.b[1])+.05;m=((P>lo)&(P<hi)).all(1)
+        if m.any():d[m]=np.minimum(d[m],f(P[m]))
+    return d
+def oldwood(moss=(),heart=None,reach=.8,seed=0,holes=(),cut=.62):
+    def paint(c):
+        P=c.P;c.base('#241b14','#4a392b',4,4,seed);c.to('#6b5a4a',st(noise(P*np.array([1,.25,1],np.float32),7,3,seed+2),.55,.8)*.45);c.wear('#8d7a64','#0b0705',.7,.95);c.R[:]=.86
+        c.moss(('#2b3519','#4c5626'),cut,5,seed+3,.85)
+        c.to('#8b9070',st(noise(P,16,3,seed+9),.66,.74)*st(noise(P,2.2,2,seed+4),.45,.65)*.7,.95)                      # pale lichen
+        for h in holes:c.to('#050303',st(-(h(P)),-.05,.03),1.)
+        if len(moss):c.to(mix(hx('#39431f'),hx('#6a7238'),noise(P,30,2)),st(-far(moss,P),-.016,-.002),.98,1.)
+        if heart is not None:
+            d=np.linalg.norm((P-A(*heart))*A(1,.8,1),axis=1);e=edge(warp(P*A(1,.45,1),5,.05,seed),2.1,seed);c.glow(st(.055-e,0,.045)*st(reach-d,0,reach*.6)*st(noise(P,3,2,seed+5),.35,.55))
+    return paint
+def treant():
+    g=np.random.default_rng(12)
+    # ---- a leg: one thick root that opens into five
+    l=Part('leg',res=.013,tris=1900);l.add(tube([(-.06,.86,-.02),(.02,.60,.0),(.06,.34,.02),(.08,.12,.03)],[.25,.24,.20,.16]),k=0)
+    for i in range(6):
+        a=-.35+i*.66;R=.92+g.uniform(-.15,.4);l.add(tube([(math.sin(a)*.05,.74,math.cos(a)*.05),(math.sin(a)*R*.36,.44,math.cos(a)*R*.36),(math.sin(a+.1)*R*.72,.14,math.cos(a+.1)*R*.72),(math.sin(a+.28)*R*1.05,.02,math.cos(a+.28)*R*1.05),(math.sin(a+.4)*R*1.4,-.08,math.cos(a+.4)*R*1.4)],[.17,.145,.10,.06,.015]),k=.07)
+        b=a+.35;l.add(tube([(math.sin(a+.1)*R*.7,.15,math.cos(a+.1)*R*.7),(math.sin(b)*R*1.0,.05,math.cos(b)*R*1.0),(math.sin(b+.25)*R*1.2,-.05,math.cos(b+.25)*R*1.2)],[.06,.035,.008]),k=.03)
+    for f in strands(6,[(-.05,.84,0),(.03,.55,0),(.07,.2,.02)],[.25,.23,.18],1.,3,(.05,.055,.045,.02),.8):l.add(f,k=.03)
+    l.rough(lambda P:bark(P,.045));l.paint=oldwood(seed=1,cut=.5)
+    # ---- the trunk
+    u=Part('trunk',res=.0125,tris=5200);L=[(0,-.16,-.05),(.05,.30,-.12),(-.04,.78,-.15),(.02,1.28,-.09),(0,1.70,0)];Rd=[.40,.33,.40,.46,.20];u.add(tube(L,Rd),k=0)
+    for f in strands(15,L,Rd,1.0,5,(.085,.06,.075,.06,.07,.035),.75,k=9):u.add(f,k=.035)
+    u.add(tube([(-.56,1.36,-.08),(-.26,1.50,-.06),(0,1.53,-.03),(.26,1.50,-.06),(.56,1.36,-.08)],[.19,.23,.25,.23,.19]),k=.08)
+    hole=ell((0,.78,.27),(.25,.44,.30));u.cut(hole,.05)
+    for s in(-1,1):                                                          # ribs of root round the hollow
+        for i in range(5):
+            y=.42+i*.185;u.add(tube([(s*.38,y+.06,-.02),(s*(.43-.01*i),y+.09,.19),(s*.30,y+.05,.38),(s*(.10+.03*(i%2)),y-.02+.03*(i%3),.43)],[.075,.062,.045,.010]),k=.025)
+        u.add(tube([(s*.30,1.30,.24),(s*.20,1.12,.40),(s*.24,.86,.44),(s*.17,.60,.43),(s*.22,.30,.30)],[.05,.035,.028,.03,.05]),k=.02)
+    for x,y,z,X,Y,Z,r in[(-.44,1.44,-.14,-.62,1.98,-.34,.075),(-.18,1.55,-.16,-.22,2.05,-.42,.06),(.24,1.54,-.16,.34,1.88,-.44,.085),(.47,1.42,-.12,.70,1.86,-.26,.065),(.05,1.05,-.42,.12,1.25,-.80,.06),(-.2,.6,-.42,-.38,.78,-.70,.05)]:     # snapped branches on the back
+        m=((x+X)/2+.03,(y+Y)/2,(z+Z)/2+.02);u.add(tube([(x,y,z),m,(X,Y,Z)],[r*1.35,r,r*.55]),k=.05);u.add(tube([m,(m[0]+(X-x)*.6+.08,m[1]+.18,m[2]-.05)],[r*.55,r*.12]),k=.02)
+    for a,y,r in[(2.3,.55,.20),(2.55,.78,.15),(-2.2,1.0,.18),(-2.45,.72,.12)]:u.add(ell((math.sin(a)*.44,y,math.cos(a)*.44-.12),(r,.035,r)),k=.015)
+    ms=drape(g,(-.50,1.34,-.05),9,(.17,.05,.17),.55)+drape(g,(.50,1.34,-.05),9,(.17,.05,.17),.55)+drape(g,(0,1.36,.20),6,(.28,.05,.05),.26,.012)
+    u.add(*ms,k=.012);u.rough(lambda P:bark(P,.045)*st(far(ms,P),-.01,.02));u.paint=oldwood(ms,(0,.78,.1),.95,2,(hole,))
+    # ---- the head: a cracked mask of bark
+    h=Part('mask',res=.0085,tris=4600);h.add(ell((0,.26,-.02),(.27,.46,.23)),k=0);h.add(tube([(0,-.1,-.08),(0,.1,-.05)],[.17,.2]),k=.06)
+    g2=np.random.default_rng(7)
+    for i in range(13):                                                      # long plates that run up over the brow into the crown
+        a=-1.5+i*.25;x=math.sin(a);z=math.cos(a);t=.62+.3*abs(math.sin(i*2.1));h.add(tube([(x*.20,-.04+.05*abs(x),z*.19),(x*.285,.2,z*.235),(x*.27,.46,z*.20),(x*.23,t+.05,z*.10-.03),(x*.27,t+.24*g2.uniform(.5,1.2),-.08)],[.030,.048,.052,.036,.006]),k=.020)
+    for s in(-1,1):
+        h.add(tube([(s*.30,.50,.08),(s*.19,.415,.235),(s*.05,.30,.27)],[.05,.075,.035]),k=.025)                                       # brows
+        h.add(tube([(s*.27,.16,.10),(s*.19,.08,.215),(s*.10,-.02,.225)],[.045,.062,.03]),k=.03)                                         # cheekbones
+        h.add(tube([(s*.23,.05,.10),(s*.25,-.16,.12),(s*.19,-.42,.10)],[.05,.035,.006]),k=.03)
+    h.add(tube([(0,.36,.23),(.012,.19,.305),(0,.05,.255)],[.04,.055,.035]),k=.03)
+    eh=[ell((s*.135,.235,.255),(.085,.052,.12),rot(0,s*.25,s*.38)) for s in(-1,1)]
+    for e in eh:h.cut(e,.018)
+    mo=ell((0,-.075,.20),(.13,.055,.17));h.cut(mo,.018)
+    for i,x in enumerate([-.10,-.055,-.01,.04,.085]):h.add(tube([(x,-.005,.20),(x*.95,-.085-(i%2)*.025,.215)],[.022,.003]),k=.008)
+    for s in(-1,1):                                                          # a broken crown of dead branches, not the same on both sides
+        q=1. if s>0 else .82;h.add(tube([(s*.13,.55,-.05),(s*.30,.82*q+.05,-.14),(s*.38,1.10*q,-.16),(s*.62,1.38*q,-.20)],[.085,.062,.045,.008]),k=.05)
+        for p,r in[([(s*.33,.86*q,-.15),(s*.56,.98*q,-.08),(s*.80,1.22*q,-.12)],.036),([(s*.38,1.08*q,-.16),(s*.28,1.30*q,-.24),(s*.33,1.56*q,-.26)],.032),([(s*.52,.97*q,-.09),(s*.66,.95*q,.02),(s*.84,1.02*q,.05)],.022),([(s*.48,1.22*q,-.18),(s*.60,1.24*q,-.32),(s*.70,1.40*q,-.40)],.02),([(s*.24,.72,-.12),(s*.28,.90,-.34),(s*.42,1.10,-.46)],.035)]:h.add(tube(p,[r*1.3,r*.8,r*.12]),k=.02)
+    h.add(tube([(0,.62,-.10),(.04,.95,-.22),(-.05,1.25,-.24),(.02,1.48,-.32)],[.075,.05,.03,.006]),k=.05)
+    hm=drape(g2,(.40,1.02,-.15),5,(.16,.05,.03),.34,.011)+drape(g2,(-.36,.84,-.15),5,(.14,.05,.03),.30,.011);h.add(*hm,k=.01)
+    h.rough(lambda P:bark(P,.028)*st(far(hm,P),-.01,.02));h.paint=oldwood(hm,(0,.24,.2),.36,4,(*eh,mo),.7)
+    # ---- the jaw with a beard of roots
+    j=Part('chin',res=.0085,tris=1500);j.add(ell((0,-.10,.07),(.145,.085,.14)),k=0);j.cut(ell((0,-.02,.10),(.105,.05,.12)),.015)
+    for i,x in enumerate([-.08,-.03,.02,.07]):j.add(tube([(x,-.05,.185),(x*.95,.02+(i%2)*.02,.18)],[.018,.003]),k=.008)
+    for i in range(12):x=-.13+i*.024;l_=.34+.30*g2.uniform(.3,1)*(1-abs(x)*3);j.add(tube([(x,-.12,.15-abs(x)*.5),(x*1.15,-.12-l_*.4,.17-abs(x)*.4),(x*1.0+g2.uniform(-.03,.03),-.12-l_*.75,.12),(x*1.2,-.12-l_,.10)],[.034,.028,.018,.003]),k=.018)
+    j.rough(lambda P:bark(P,.02));j.paint=oldwood(seed=5,cut=.8)
+    # ---- arms
+    a=Part('arm',res=.011,tris=1700);AL=[(-.05,.03,0),(.13,-.02,.02),(.26,-.22,.04),(.34,-.62,.05)];a.add(tube(AL,[.17,.17,.125,.10]),k=0)
+    for f in strands(8,AL,[.17,.165,.12,.10],1.,8,(.045,.05,.04,.03),1.2):a.add(f,k=.025)
+    a.add(tube([(.08,.10,-.03),(.16,.34,-.10),(.13,.52,-.16)],[.07,.045,.02]),tube([(.20,.02,.0),(.38,.22,-.05),(.46,.42,-.02)],[.055,.03,.005]),k=.04)
+    am=drape(g,(.16,-.06,.04),11,(.18,.07,.10),.50);a.add(*am,k=.012);a.rough(lambda P:bark(P,.035)*st(far(am,P),-.01,.02));a.paint=oldwood(am,(-.3,-.4,.1),.75,6)
+    f=Part('hand',res=.010,tris=2300);FL=[(0,.04,0),(.05,-.30,.06),(.02,-.68,.13)];f.add(tube(FL,[.095,.115,.125]),k=0)
+    for q in strands(9,FL,[.095,.11,.12],1.,9,(.035,.05,.045,.035),1.4):f.add(q,k=.022)
+    for i in range(4):x=(i-1.5)*.075;e=(i-1.5)*.05;f.add(tube([(.02+x,-.66,.14),(.02+x*1.5,-.86,.22),(.02+x*1.8+e,-1.05,.21),(.02+x*1.7+e,-1.25,.12)],[.056,.046,.036,.005]),ell((.02+x*1.5,-.86,.22),(.05,.045,.05)),k=.022)
+    f.add(tube([(-.06,-.60,.18),(-.16,-.78,.30),(-.14,-.98,.32)],[.05,.04,.005]),k=.03)
+    f.rough(lambda P:bark(P,.026));f.paint=oldwood((),(0,0,0),.7,7)
+    return[l,u,h,j,a,f]
 # ---------- real bones, one piece per joint of the men's skeleton; make.py dresses them like any hero ----------
 def bones():
     import json;J=json.load(open('/tmp/h/bones_m.json'));o=[];B=lambda n:(lambda p:np.array([p[0],p[2],-p[1]]))(J['Bip01 '+n][0])
@@ -293,4 +384,4 @@ def bones():
         c.to('#050302',k*.96);t=(np.abs(y-1.612)<.024)&(z>.078);c.to('#a48f5e',t*st(c.c,.0,.6)*.7,.45);c.to('#080403',t*st(-c.w,.2,1.)*.9)
     p.paint=ph;return o
 if __name__=='__main__':
-    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1024)
+    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n=='treant' else 1024)

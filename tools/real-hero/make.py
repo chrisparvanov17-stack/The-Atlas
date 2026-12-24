@@ -4,12 +4,20 @@ import numpy as np,bpy;t0=time.time()
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter as GF
 from mathutils import Vector
-import geo,fit,paint,skin,cast;from kit import Kit;from PIL import Image
-name=sys.argv[1];H=dict(cast.CAST[name]);OUT=f'/tmp/h/{name}/';os.makedirs(OUT,exist_ok=True);SZ=H.get('size',2048);tick=lambda s:print(f'{time.time()-t0:5.1f}',s,flush=True)
+import geo,fit,paint,skin,cast,ward;from kit import Kit;from PIL import Image
+name=sys.argv[1];H=dict({**cast.CAST,**ward.WARD}[name]);OUT=f'/tmp/h/{name}/';os.makedirs(OUT,exist_ok=True);SZ=H.get('size',2048);tick=lambda s:print(f'{time.time()-t0:5.1f}',s,flush=True)
 o,a=fit.person(H['sex'],H['head'])
 if H['sex']=='m':geo.reshape(o)
 VB=fit.verts(o);fw,inv=fit.warp(H['sex'],a);VD=inv(VB);paint.PAL.update({k:v for k,v in H.get('pal',{}).items()});paint.PAL.setdefault('hair',H.get('hairs'))
+def dome():
+    """the head these women come from has a small bun moulded into it: press it back to a plain skull"""
+    global VB,VD
+    hv=np.array(sorted({v for p in o.data.polygons if p.material_index==1 for v in p.vertices}));c=Kit(o,VD,a,inv,H['sex']).hc;d=VD[hv]-c;m=np.clip((d[:,1]-.005)/.03,0,1)*np.clip((d[:,2]+.045)/.03,0,1);r=np.sqrt((d[:,0]/.082)**2+(d[:,1]/.104)**2+(np.maximum(d[:,2],0)/.112)**2);f=1-(1-1/np.maximum(r,1))*m;D=np.zeros_like(VB);D[hv]=fw(c+d*f[:,None])-fw(VD[hv]);tick('dome moved %d, most %.3f'%((f<1).sum(),np.abs(D).max()));D=D@np.linalg.inv(np.array(o.matrix_world))[:3,:3].T
+    for kb in o.data.shape_keys.key_blocks:b=np.empty(len(D)*3);kb.data.foreach_get('co',b);kb.data.foreach_set('co',(b.reshape(-1,3)+D).ravel())
+    b=np.empty(len(D)*3);o.data.vertices.foreach_get('co',b);o.data.vertices.foreach_set('co',(b.reshape(-1,3)+D).ravel());o.data.update();VB=fit.verts(o);VD=inv(VB)
+if H.get('dome'):dome()
 k=Kit(o,VD,a,inv,H['sex']);H['wear'](k)
+if H.get('soft') and not any(p.name in('cowl','hood','collar') for p in geo.PARTS):k.cowl(next(p.paint for p in geo.PARTS if p.name=='mail'),thick=.4,z1=1.472)
 if H.get('locks'):k.fur_+=skin.locks(k,*H['locks'])
 PP=geo.PARTS;tick('parts %d'%len(PP))
 # hair that would come through a hat, a hood or a helmet is tucked in
@@ -30,16 +38,40 @@ def tuck():
                 if not front:bad.append(f)   # eyelashes stay
         bmesh.ops.delete(bm,geom=bad,context='FACES');bm.to_mesh(o.data);bm.free()
 if H.get('tuck'):tuck();VB=fit.verts(o)
+# some heads come with bare shoulders: under a shirt only the neck itself stays
+def neck():
+    import bmesh;bm=bmesh.new();bm.from_mesh(o.data);bad=[]
+    for f in bm.faces:
+        if f.material_index==1:
+            z=np.mean([VD[v.index] for v in f.verts],0)
+            r=math.hypot(z[0]/.070,(z[1]-.010)/.078)
+            if (z[2]<1.452 and r>1) or (z[2]<1.505 and r>1.22):bad.append(f)
+    print('neck faces off',len(bad),'head centre',k.hc);bmesh.ops.delete(bm,geom=bad,context='FACES_ONLY');bm.to_mesh(o.data);bm.free()
+if H.get('soft') and not any(p.name=='collar' for p in geo.PARTS):neck()
+def tuck():
+    """what is left of the shoulders is drawn in under the collar"""
+    v=np.zeros(len(VD),bool)
+    for f in o.data.polygons:
+        if f.material_index==1:v[list(f.vertices)]=1
+    q=VD-[0,.010,0];r=np.hypot(q[:,0]/.066,q[:,1]/.074);m=v&(VD[:,2]<1.53)&(r>1);D=np.zeros_like(VD);w=np.clip((1.53-VD[:,2])/.035,0,1);D[m]=(-(1-1/r)*w)[m,None]*(q*[1,1,0])[m];D=D@np.linalg.inv(np.array(o.matrix_world))[:3,:3].T
+    for kb in o.data.shape_keys.key_blocks:b=np.empty(len(D)*3);kb.data.foreach_get('co',b);kb.data.foreach_set('co',(b.reshape(-1,3)+D).ravel())
+    b=np.empty(len(D)*3);o.data.vertices.foreach_get('co',b);o.data.vertices.foreach_set('co',(b.reshape(-1,3)+D).ravel());o.data.update()
+if H.get('soft') and H['sex']=='f' and not any(p.name=='collar' for p in geo.PARTS):tuck()
 def slim():
     # what is fully covered moves inwards a little, so it never shows through the outfit
-    c=np.zeros(len(VD));z=VD[:,2];x=np.abs(VD[:,0]);m=(z>.93)&(z<1.405)&(x<.19);c[m]=.012;c[(z>=1.405)&(z<1.43)&(x<.15)]=.004;d=-VD*[1,1,0];d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;D=(d*c[:,None])@np.linalg.inv(np.array(o.matrix_world))[:3,:3].T
+    c=np.zeros(len(VD));z=VD[:,2];x=np.abs(VD[:,0]);m=(z>.93)&(z<1.405)&(x<.19);c[m]=.012;c[(z>=1.405)&(z<1.43)&(x<.15)]=.004;
+    if H['wear'].__name__=='base':c[(z>.14)&(z<=.93)]=.0
+    d=-VD*[1,1,0];d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;D0=d*c[:,None]
+    if H['wear'].__name__=='base':lg=(z>.10)&(z<=.95)&(x<.30);ax=np.stack([np.sign(VD[:,0])*np.interp(z,[.1,.5,.93],[.117,.110,.100]),np.interp(z,[.1,.5,.93],[.02,.0,.0]),z],1);e=(ax-VD)*[1,1,0];D0[lg]=(e*np.clip(.24*np.minimum((z-.10)/.08,1),0,.24)[:,None])[lg]
+    D=D0@np.linalg.inv(np.array(o.matrix_world))[:3,:3].T
     for kb in o.data.shape_keys.key_blocks:b=np.empty(len(D)*3);kb.data.foreach_get('co',b);kb.data.foreach_set('co',(b.reshape(-1,3)+D).ravel())
     b=np.empty(len(D)*3);o.data.vertices.foreach_get('co',b);o.data.vertices.foreach_set('co',(b.reshape(-1,3)+D).ravel());o.data.update()
 # ---- pictures
 paint.rng=np.random.default_rng(7);B,C,R,M,N=paint.atlas(PP,SZ);tick('paint')
 sv=lambda n,x:skin.sv(OUT+n,x)
 sv('g_col',C);sv('g_nor',N*.5+.5);sv('g_orm',np.stack([np.ones_like(R),R,M],2))
-tone=skin.head(H,OUT);tick('head')
+ONE=H.get('piece')   # one piece of clothing by itself: no head, no body
+if not ONE:tone=skin.head(H,OUT);tick('head')
 slim()
 if any(p.name=='gown' for p in PP):
     # thighs that nobody can see under a long skirt are left out
@@ -53,9 +85,9 @@ for v in o.data.vertices:
 W/=W.sum(1,keepdims=True)+1e-9;cl=np.zeros(len(VB),bool)
 for p in o.data.polygons:
     if p.material_index==0:cl[list(p.vertices)]=True
-if H.get('soft') and not H.get('under'):
-    f=lambda n,d:next((q.paint[1].get('trim' if q.paint[0] in('linen','stripes','check') else 'main',d) for q in PP if q.name==n and isinstance(q.paint,tuple)),d);u=f('mail','#4a4034');H['under']=(u,f('leg','#2c2620'))
-skin.body(o,H['sex'],tone,OUT,H.get('under',('#4c4238','#3a322b')));tick('body')
+if H.get('soft') and not H.get('under') and not H.get('piece'):
+    f=lambda n,d:next((q.paint[1].get('trim' if q.paint[0] in('linen','stripes','check') else 'main',d) for q in PP if q.name==n and isinstance(q.paint,tuple)),d);u=f('mail','#4a4034');d=lambda c,q:'#%02x%02x%02x'%tuple(int(v*255*q) for v in paint._h(c));H['under']=(d(u,.62),d(f('leg','#2c2620'),.8))
+if not ONE:skin.body(o,H['sex'],tone,OUT,H.get('under',('#4c4238','#3a322b')));tick('body')
 CW=W[cl][:,:n0];KD=cKDTree(VB[cl]);FI=('Finger','Hand')
 def near(P,ban,kk=16):
     w=CW.copy()
@@ -87,6 +119,7 @@ def weigh(w,D,Bd,S):
     elif w=='uparm':r[:,I(S+' UpperArm')]=1
     elif w=='arm':A,B_=np.array([.21,.025,1.428]),np.array([.416,.019,1.23]);q=D*[1 if S=='L' else -1,1,1];d=(B_-A)/np.linalg.norm(B_-A);t=((q-B_)@d)/.11+.5;t=np.clip(t,0,1);t=t*t*(3-2*t);u=np.clip(.35-((q-A)@d)/.16,0,.6);r[:,I(S+' Forearm')]=t;r[:,I(S+' UpperArm')]=(1-t)*(1-u);r[:,I(S+' Clavicle')]=(1-t)*u
     elif w=='calf':r[:,I(S+' Calf')]=1
+    elif w=='rcalf':r[:,I('R Calf')]=1
     elif w=='belt':r[:,I('Pelvis')]=.6;r[:,I('Spine')]=.4
     elif w in('head','headn'):
         q=np.clip((k.hc[2]-.10-z)/.14,0,1)*(1 if w=='headn' else 0);r[:,I('Head')]=1-q;r[:,I('Neck')]=q*.5;r[:,I('Spine2')]=q*.5
@@ -152,7 +185,10 @@ def mat(n,col,nor=None,rough=.6,alpha=0,orm=None):
     if nor:q=t.nodes.new('ShaderNodeTexImage');q.image=img(OUT+nor+'.png',1);x=t.nodes.new('ShaderNodeNormalMap');t.links.new(q.outputs[0],x.inputs[1]);t.links.new(x.outputs[0],b.inputs['Normal'])
     if orm:q=t.nodes.new('ShaderNodeTexImage');q.image=img(OUT+orm+'.png',1);x=t.nodes.new('ShaderNodeSeparateColor');t.links.new(q.outputs[0],x.inputs[0]);t.links.new(x.outputs[1],b.inputs['Roughness']);t.links.new(x.outputs[2],b.inputs['Metallic'])
     return m
-o.data.materials[0]=mat('Cloth','b_col','b_nor',.9);o.data.materials[1]=mat('Skin','h_col','h_nor',.48);o.data.materials[2]=mat('Hair','hair',None,.8,1);g.data.materials.append(mat('Gear','g_col','g_nor',.6,0,'g_orm'))
+if ONE:
+    for i in range(3):o.data.materials[i]=bpy.data.materials.new(('Cloth','Skin','Hair')[i]);o.data.materials[i].use_nodes=True
+else:o.data.materials[0]=mat('Cloth','b_col','b_nor',.9);o.data.materials[1]=mat('Skin','h_col','h_nor',.48);o.data.materials[2]=mat('Hair','hair',None,.8,1);
+g.data.materials.append(mat('Gear','g_col','g_nor',.6,0,'g_orm'))
 for x in objs[1:]:
     if x.name=='Fur':x.data.materials.append(mat('Fur','fur',None,.9,1))
     else:
@@ -165,7 +201,9 @@ def bake(x,res=1024):
     bpy.context.view_layer.objects.active=x;[y.select_set(y is x) for y in bpy.data.objects];bpy.ops.object.bake(type='AO',margin=6,use_clear=True)
     for m in x.data.materials:m.node_tree.nodes.remove(m.node_tree.nodes['BK'])
     p=np.array(ai.pixels[:]).reshape(res,res,4)[::-1,:,0];r=SZ//res if x is g else 2;return GF(p,1.4).repeat(r,0).repeat(r,1)
-px=bake(g);sv('g_col',C*((.68 if H.get('soft') else .30)+(.32 if H.get('soft') else .70)*np.clip(px*1.25,0,1))[...,None]);sv('g_orm',np.stack([np.clip(px*1.15,0,1),R,M],2));px=bake(o);sv('b_col',skin.rd(OUT+'b_col.png')*(.3+.7*np.clip(px*1.2,0,1))[...,None]);[i.reload() for i in bpy.data.images if i.name.split('.')[0] in('g_col','g_orm','b_col')];tick('shadows')
+px=bake(g);sv('g_col',C*((.68 if H.get('soft') else .30)+(.32 if H.get('soft') else .70)*np.clip(px*1.25,0,1))[...,None]);sv('g_orm',np.stack([np.clip(px*1.15,0,1),R,M],2));
+if not ONE:px=bake(o);sv('b_col',skin.rd(OUT+'b_col.png')*(.3+.7*np.clip(px*1.2,0,1))[...,None]);
+[i.reload() for i in bpy.data.images if i.name.split('.')[0] in('g_col','g_orm','b_col')];tick('shadows')
 # ---- bones
 D=bpy.data.objects;bpy.context.view_layer.objects.active=a;[x.select_set(x is a) for x in D];bpy.ops.object.mode_set(mode='EDIT');E=a.data.edit_bones;I=a.matrix_world.inverted()
 for b in list(E):
@@ -212,6 +250,9 @@ if '--pic' in sys.argv or os.environ.get('PIC'):
     w=Image.new('RGB',(1560,820));[w.paste(Image.open(OUT+'%d.jpg'%q),(q*520,0)) for q in range(3)];w.save(f'/tmp/h/{name}.jpg');tick('pictures')
     for x in list(D):
         if x.type in('LIGHT','CAMERA'):D.remove(x)
+if ONE:
+    for x in list(D):
+        if x.type=='MESH' and x not in objs:D.remove(x)
 # ---- smaller pictures for the web
 q=H.get('web',(2048,1024,1024));fin={}
 def pic(n,s,jpg=88):
@@ -219,7 +260,8 @@ def pic(n,s,jpg=88):
     if jpg:i.convert('RGB').save(p,quality=jpg,subsampling=0 if 'nor' in n else 2)
     else:i.save(p)
     fin[n]=p
-pic('g_col',q[0],86);pic('g_nor',q[0],84);pic('g_orm',q[1],86);pic('b_col',q[1]);pic('b_nor',q[1]//2);pic('h_col',q[2],91);pic('h_nor',q[2],88);pic('hair',q[2],0)
+pic('g_col',q[0],86);pic('g_nor',q[0],84);pic('g_orm',q[1],86);
+if not ONE:pic('b_col',q[1]);pic('b_nor',q[1]//2);pic('h_col',q[2],91);pic('h_nor',q[2],88);pic('hair',q[2],0)
 if k.fur_:pic('fur',min(1024,q[2]),0)
 for i in bpy.data.images:
     n=i.name.split('.')[0]

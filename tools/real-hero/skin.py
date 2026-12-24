@@ -15,6 +15,23 @@ def strands(m,n,len_,seed,spread=.35):
     r=np.random.default_rng(seed);im=np.zeros((N,N),'f4');ry=r.uniform(.33,.60,n)*N;rx=r.uniform(.24,.76,n)*N;k=r.random(n)<m[ry.astype(int),rx.astype(int)];ry,rx=ry[k],rx[k];a=r.normal(0,spread,len(rx))+(rx/N-.5)*2.2;l=r.uniform(*len_,len(rx))
     for t in np.linspace(0,1,16):X=(rx+np.sin(a)*l*t).astype(int)%N;Y=(ry+np.cos(a)*l*t).astype(int)%N;im[Y,X]=np.maximum(im[Y,X],1-.5*t)
     return GF(im,.55)*1.35
+def wrinkles(k,seed=4):
+    """lines of an old face as a height picture, 0 to 1: forehead, crow's feet, bags under the eyes, folds beside nose and mouth"""
+    r=np.random.default_rng(seed);im=Image.new('F',(N,N),0);D=ImageDraw.Draw(im)
+    def ln(pts,w,a):D.line([(x*N,y*N) for x,y in pts],fill=float(a),width=max(1,int(w*N/2048)),joint='curve')
+    t=np.linspace(0,1,30)
+    for i in range(5):
+        y=.196+i*.0125+r.normal(0,.001);x0,x1=.425+r.uniform(-.012,.012),.575+r.uniform(-.012,.012);ph=r.uniform(0,6);ln([(x0+(x1-x0)*q,y-.006*np.sin(q*PI)*(1-i*.3)+.0016*np.sin(q*11+ph)) for q in t],5,.75)
+    for s in(-1,1):
+        X=lambda d:.5+s*d
+        for i in range(5):a=-.55+i*.28+r.normal(0,.04);L=r.uniform(.026,.040);ln([(X(.094+L*q*np.cos(a)),.284+L*q*np.sin(a)+.004*q*q) for q in t],4,.8*(1-abs(i-2)*.12))
+        for i in range(3):ln([(X(.034+.054*q),.300+i*.0055+.0085*np.sin(q*PI)) for q in t],4,.6-.12*i)
+        ln([(X(.026+.034*q**1.3),.348+.058*q) for q in t],9,1.)
+        ln([(X(.052+.006*np.sin(q*2)),.414+.030*q) for q in t],6,.7)
+        ln([(X(.009+.002*q),.236+.024*q) for q in t],5,.8)
+        for i in range(3):ln([(X(.082+.012*i+.006*np.sin(q*3)),.345+.045*q+.006*i) for q in t],4,.4)
+    for i in range(7):x=.476+i*.008;ln([(x+r.normal(0,.0006),.382+.009*q) for q in t],3,.45)
+    a=np.asarray(im);return np.clip(GF(a,2.2)*1.7+GF(a,9)*1.1,0,1)*k
 def head(H,out):
     """H: the hero's sheet"""
     h=rd(fit.tex(H['head'],'head_color'));g=np.array(H.get('tone',(.93,.88,.85) if H['sex']=='f' else (.86,.79,.74)));src=h.copy();face=P(.5,.33,.2,.2);skin_t=np.median(h[int(.40*N):int(.44*N),int(.40*N):int(.44*N)].reshape(-1,3),0)
@@ -37,7 +54,12 @@ def head(H,out):
         r2=np.random.default_rng(5);hm=np.zeros((N,N),'f4');n=5200;a=r2.uniform(-1,1,n);x0=(.5+a*.15)*N;y0=(.112+.085*np.abs(a)**2.2+r2.normal(0,.010,n))*N
         for t in np.linspace(0,1,70):X=(x0+a*95*t+np.sin(t*3+a*9)*4).astype(int)%N;Y=(y0-100*t+18*t*t).astype(int);q=Y>0;hm[Y[q],X[q]]=np.maximum(hm[Y[q],X[q]],1-abs(t-.45)*1.1)
         hm=np.clip(GF(hm,.7)*1.5,0,1)[...,None];sh=np.clip(GF(hm[...,0],7)*1.1,0,.85)[...,None];h=h*(1-sh)+paint.hx('#1e130c')*sh;h=h*(1-hm*.85)+paint.hx('#3b281a')*(.5+.8*r2.random((N,N,1)))*hm*.85
-    sv(out+'h_col',h);sv(out+'h_nor',rd(fit.tex(H['head'],'head_normal')));f=fit.tex(H['head'],'opacity_color')
+    nor=rd(fit.tex(H['head'],'head_normal'))
+    if H.get('age'):
+        w=wrinkles(H['age']);sp=np.clip((paint.noise(512,512,34,3).repeat(4,0).repeat(4,1)-.60)*5,0,1)*face*.16*H['age'];gy=(h.mean(2,keepdims=True))
+        h=h*(1-face[...,None]*.18*H['age'])+gy*[1.06,.99,.93]*face[...,None]*.18*H['age'];h=h*(1-w[...,None]*[.36,.46,.48])*(1-sp[...,None]*[.6,.9,1.])
+        dy,dx=np.gradient(-w*7.);v=nor*2-1;v[...,0]-=dx;v[...,1]+=dy;v/=np.linalg.norm(v,axis=2,keepdims=True)+1e-6;nor=v*.5+.5
+    sv(out+'h_col',h);sv(out+'h_nor',nor);f=fit.tex(H['head'],'opacity_color')
     q=rd(f,N,'RGBA') if f else np.zeros((N,N,4),'f4')
     if f and H.get('hairc'):l=q[...,:3].mean(2);k=(q[...,3]>.5)&(l>.03);med=np.median(l[k]);t=(np.clip(paint._h(H['hairc'])*(.25+.75*np.clip(l/med,0,2.2))[...,None],0,1));lash=(yy>.60)&(xx>H.get('lashx',2));t[lash]=q[...,:3][lash];q[...,:3]=t
     q[...,:3]*=.86;sv(out+'hair',q);return skin_t*g
