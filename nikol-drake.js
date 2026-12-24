@@ -48,5 +48,5 @@ function cloak(r,o={}){const n=36,h=20,P=[],I=[],K=[],len=o.len||1.02,R=o.r||.30
  const HP=[],HI=[],HK=[],hr=o.hood||.215;for(let j=0;j<=16;j++){const v=j/16;for(let i=0;i<=26;i++){const a=(i/26-.5)*Math.PI*2*.80+Math.PI,y=Math.cos(v*Math.PI*.80),s=Math.sin(v*Math.PI*.80),rim=Math.pow(Math.abs(i/26-.5)*2,6);HP.push(Math.sin(a)*s*hr*(1.05-rim*.10),y*hr*1.18+(v<.3?.02:0)-Math.max(0,v-.75)*hr*.6,Math.cos(a)*s*hr*1.12+rim*hr*.16-(1-v)*hr*.12);HK.push(0)}}
  for(let j=0;j<16;j++)for(let i=0;i<26;i++){const q=j*27+i;HI.push(q,q+27,q+1,q+1,q+27,q+28)}const hood=new T.Mesh(geo(HP,HI,HK),mat);hood.castShadow=hood.receiveShadow=true;hood.frustumCulled=false;
  return {cape:g,hood,U,mat}}
-window.nkDrake={init(t){T=t},load,make,cloak};
+window.nkDrake={init(t){T=t},free(){D?.c.dispose();D?.n.dispose()},load,make,cloak};
 })();
