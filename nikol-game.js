@@ -33,6 +33,7 @@ const HEROES=[
  {id:'shadowknight',base:'knight',n:'Тъмен рицар',i:'⚔️',p:200,keep:['1H_Sword','Round_Shield'],hide:['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Spike_Shield','2H_Sword']},
  {id:'rosequeen',base:'mage',n:'Розова кралица',i:'🌹',p:250,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat','Mage_Cape']},
  {id:'ballstar',base:'mage',n:'Звезда на бала',i:'🎀',p:250,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat','Mage_Cape']},
+ {id:'satin',base:'mage',n:'Сатенена мечта',i:'🌸',p:250,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat','Mage_Cape']},
  {id:'newyear',base:'mage',n:'Звездна полунощ',i:'🎆',p:190,leg:1,keep:['1H_Wand'],hide:['Spellbook','Spellbook_open','2H_Staff','Mage_Hat']},
  {id:'rashkov',base:'knight',n:'Рашков, Босът',i:'👑',p:190,leg:1,keep:['1H_Sword'],hide:['1H_Sword_Offhand','Badge_Shield','Rectangle_Shield','Spike_Shield','2H_Sword','Round_Shield']}
 ];
@@ -197,6 +198,7 @@ const STYLE={
  shadowknight:{dark:1,tint:'#4a4466'},
  rosequeen:{hue:350,gown:1,long:1,skirt:['#e8505b','#f07a82','#ffd6d9'],tulle:'#ffc2c7',bows:'#c0303c',crown:'#ffd24a',pearls:1},
  ballstar:{hue:330,gown:1,skirt:['#f8a6cd','#fbc0db','#ffd3e6'],short:1,pearls:1,hair:'#c9974f'},
+ satin:{hue:335,gown:1,skirt:['#eeb2c9','#f3c3d5','#ffe3ee'],short:1,hair:'#2a1b15'},
  barbarian:{viking:1}
 };
 const TEXC={};
@@ -2309,7 +2311,7 @@ function loop(now){if(!G)return;G.raf=requestAnimationFrame(loop);if(document.hi
   const R=Math.hypot(nx,nz);const mR=NW.lim(L,nx,nz);if(R>mR){nx*=mR/R;nz*=mR/R}if(L.lake&&L.H(nx,nz)<-1.6){nx=p.x;nz=p.z}
   p.x=nx;p.z=nz;if(car&&Math.hypot(nx-ox,nz-oz)<sp*.6)G.carV*=.75;const ty=car?me.rotation.y:Math.atan2(mx,mz);let dd=ty-me.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(PL.on()){if(car)G.yaw=me.rotation.y+Math.PI;else if(G.fpW||glide)me.rotation.y=G.yaw+Math.PI;else{/* the view turns softly toward where you walk; walking straight back does not spin it */const ad=Math.abs(dd),want=pd&&pd.drag?0:G.move?clamp(dd*3,-2.4,2.4):ad<.05||ad>2.5?0:clamp(dd*1.15,-1.7,1.7);if(!(performance.now()-G.fpAt<250))G.fpV=0;G.fpAt=performance.now();G.fpV+=(want-G.fpV)*Math.min(1,dt*5);G.yaw+=G.fpV*dt;me.rotation.y=G.yaw+Math.PI}}else me.rotation.y+=dd*Math.min(1,dt*12);if(!PL.on()&&!ST().g2.camFree&&!(pd&&pd.drag)){let dy=(me.rotation.y+Math.PI)-G.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));G.yaw+=dy*Math.min(1,dt*(car?4:2.6))}if(!G.jy)play(G.me,G.mountO?'idle':run?'run':'walk');
   G.stepT=(G.stepT||0)+dt;if(G.stepT>(run?.28:.42)){G.stepT=0;if(!G.mountO)window.nkSound?.walk(ground(L.ld),run)}
-  if(!G.me.onStep)G.me.onStep=r=>{if(G.mountO||G.jy||!G.L)return;window.nkSound?.step?.(ground(G.L.ld),r,/knight|barbarian|rashkov|ballstar/.test(ST().g2.hero)?1:(look().at|0)*.25)}}
+  if(!G.me.onStep)G.me.onStep=r=>{if(G.mountO||G.jy||!G.L)return;window.nkSound?.step?.(ground(G.L.ld),r,/knight|barbarian|rashkov|ballstar|satin/.test(ST().g2.hero)?1:(look().at|0)*.25)}}
  else if(!G.jy&&!G.busy&&(G.me.name==='walk'||G.me.name==='run'))play(G.me,'idle');
  G.vy=(G.vy||0)-24*dt;G.jy=Math.max(0,(G.jy||0)+G.vy*dt);if(!G.jy)G.vy=0;let gh=L.H(p.x,p.z);if(L.ld.my){const g0=G.gh??gh;gh=BD.ground(L,p,g0+G.jy);if(gh<g0-.4)G.jy+=g0-gh;else if(gh>g0&&G.jy)G.jy=Math.max(0,G.jy-(gh-g0));G.gh=gh}p.y=gh+G.jy+(G.mountO&&!G.battleCam&&!G.mountO.userData.car?.55:0);
  /* portals take you when you walk in */
