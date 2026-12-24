@@ -16,7 +16,7 @@ const DAYCAP=150,WORD='ВИДЕЛИНА';
 const PLACES=[
  {n:'Пътеката',i:'🏮',w:'Лампите по пътеката светнаха',to:'пътеката',t:'светне пътеката',c:20,l:3,at:[52,22,20],cam:[[6,17,68],[50,2,4],46]},
  {n:'Мостът',i:'🌉',w:'Мостът светна',to:'моста',t:'светне мостът',c:25,l:7,at:[16,-36,12],cam:[[26,6,4],[14,4,-38],44]},
- {n:'Къщите',i:'🏘️',w:'В къщите отново светят прозорци',to:'къщите',t:'светнат къщите',c:30,l:1,at:[-58,-46,20],cam:[[-34,12,-13],[-60,8,-49],50]},
+ {n:'Къщите',i:'🏘️',w:'В къщите отново светят прозорци',to:'къщите',t:'светнат къщите',c:30,l:1,at:[-58,-46,20],cam:[[-33,14,-8],[-60,11.5,-49],50]},
  {n:'Мелницата',i:'🌾',w:'Мелницата се завъртя',to:'мелницата',t:'се завърти мелницата',c:35,l:6,at:[76,-32,13],cam:[[46,16,2],[76,24,-34],46]},
  {n:'Езерото',i:'🛶',w:'По езерото плават фенери',to:'езерото',t:'светне езерото',c:40,l:4,at:[4,12,24],cam:[[34,8,42],[-8,1,0],50]},
  {n:'Старото дърво',i:'🌳',w:'Старото дърво се събуди',to:'старото дърво',t:'се събуди старото дърво',c:50,l:2,at:[-20,2,9],cam:[[6,7,34],[-20,15,2],50]},
@@ -115,9 +115,9 @@ async function make(ren,q){const o=Q[q],S=new T.Scene(),own=[],keep=x=>(own.push
   const m=keep(new T.MeshStandardMaterial({color:lin('#8b9484'),map:G0.soil||null,roughness:.95,userData:{lin:1}}));m.onBeforeCompile=h=>{h.uniforms.uLm=U.uLm;h.uniforms.uUD=U.uD;h.uniforms.uWl={value:bare?RK.tex.cave:null};h.vertexShader='attribute vec3 k;varying vec3 vK,vW,vN2;\n'+h.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvK=k;vW=position;vN2=normal;');
    h.fragmentShader='varying vec3 vK,vW,vN2;uniform sampler2D uLm,uWl;uniform float uUD;\n'+h.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    {float st=smoothstep(.88,.68,normalize(vN2).y);${bare?'vec3 w=mix(texture2D(uWl,vW.xy*.055).rgb,texture2D(uWl,vW.zy*.055).rgb,step(abs(vN2.z),abs(vN2.x)));':'vec3 w=vec3(.2);'}
-    vec3 gr=diffuseColor.rgb*mix(vec3(.50,.74,.46),vec3(.42,.78,.34),uUD);diffuseColor.rgb=mix(gr,w*.7,st);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.9,1.62,1.45)+vec3(.02,.016,.012),vK.x*.8);diffuseColor.rgb*=1.-.55*vK.y;}`)
+    vec3 gr=mix(diffuseColor.rgb*vec3(.50,.74,.46),dot(diffuseColor.rgb,vec3(.34))*vec3(.34,.92,.16),uUD*.85);diffuseColor.rgb=mix(gr,w*.7,st);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.9,1.62,1.45)+vec3(.02,.016,.012),vK.x*.8);diffuseColor.rgb*=1.-.55*vK.y;}`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   {vec2 q=(vW.xz-vec2(${CX}.,${CZ}.))/${AREA}.+.5;float l=texture2D(uLm,q).r;totalEmissiveRadiance+=(diffuseColor.rgb*3.2+vec3(.012))*vec3(1.,.50,.17)*l*1.5*(1.-.7*uUD);}`)};m.customProgramCacheKey=()=>'vale'+bare;const a=lay(new T.Mesh(g,m));S.add(a)}
+   {vec2 q=(vW.xz-vec2(${CX}.,${CZ}.))/${AREA}.+.5;float l=texture2D(uLm,q).r;totalEmissiveRadiance+=(diffuseColor.rgb*3.2+vec3(.012))*vec3(1.,.50,.17)*l*1.5*(1.-.7*uUD);}`).replace('#include <aomap_fragment>','/* earth and grass do not shine against a low sun */reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.3;\n#include <aomap_fragment>')};m.customProgramCacheKey=()=>'vale'+bare;const a=lay(new T.Mesh(g,m));S.add(a)}
 
  const D=new T.Object3D(),many=(ge,ma,l,mir=1,dm)=>{if(!ge||!l.length)return null;const m=new T.InstancedMesh(ge,ma,l.length),c=new T.Color();l.forEach((p,i)=>{D.position.set(p.x,p.y,p.z);D.rotation.set(p.a||0,p.r||0,p.b||0,'YXZ');D.scale.set(p.s*(p.w||1),p.s*(p.h||1),p.s*(p.w||1));D.updateMatrix();m.setMatrixAt(i,D.matrix);const k=p.k??1;m.setColorAt(i,p.c||c.setRGB(k,k,k))});m.frustumCulled=false;if(mir)m.layers.enable(1);S.add(m);return m};
  /* the forest on the slopes; it keeps the view, the path and the places free */
