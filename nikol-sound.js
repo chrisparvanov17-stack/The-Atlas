@@ -3,7 +3,9 @@
    second layer, and play alone when the recordings can't be loaded.
    Everything runs through one quiet mix, so nothing gets louder than the voice that reads the questions. */
 (()=>{
-const SC=window.nkScore||null,C=(n,v,o)=>!!SC?.clip(n,v,o);
+/* the player of the recordings comes with this file, in the same version */
+let SC=window.nkScore||null,scBad=false;if(!SC){const src=document.currentScript?.src||'',q=document.createElement('script');q.src=src.replace(/nikol-sound\.js.*$/,'')+'nikol-score.js'+(src.match(/\?.*$/)?.[0]||'');q.onload=()=>{SC=window.nkScore||null;if(A)SC?.desk(A,{mus,air,fx,echo})};q.onerror=()=>{scBad=true};document.head.append(q)}
+const C=(n,v,o)=>!!SC?.clip(n,v,o);
 let X=null,A=null,dip=null,mix=null,mus=null,fx=null,air=null,rev=null,echo=null,door=null,sfx=true,noise=null,cur=null,tm=0,seed=7;
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647,mf=m=>440*Math.pow(2,(m-69)/12);
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],LYD=[0,2,4,6,7,9,11],HIJ=[0,1,4,5,7,8,10];
@@ -203,7 +205,7 @@ function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.re
 const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
 const HOME={hub:1,geo:1,nature:1,bel:1,math:1,hist:1,eng:1,bay:1,cave:1,pagoda:1};let was={},late=0,calmT=0;
 function music(o){const k=o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),[key,heat]=AS[k]||[k,o.heat||0],t=performance.now();
- if(!SC)return false;const r=SC.play(key,{heat,near:o.tune||o.fight?0:o.near||0,quiet:o.quiet,fade:o.fight?.7:o.tune?1.2:2.6,rise:o.fight?.5:o.tune?.9:3.5});
+ if(!SC)return !scBad;const r=SC.play(key,{heat,near:o.tune||o.fight?0:o.near||0,quiet:o.quiet,fade:o.fight?.7:o.tune?1.2:2.6,rise:o.fight?.5:o.tune?.9:3.5});
  if(r===true){late=0;(NEXT[key]||[]).forEach(SC.warm);
   if(!o.tune&&!o.fight){if(!calmT)calmT=t+4000;else if(t>calmT&&(calmT=Infinity))['m_fight','m_boss','m_win','m_great','m_down','m_land','tense','fight'].forEach(SC.warm)}else calmT=0;return true}
  if(r===false)return false;if(!late)late=t;return t-late<9000}
