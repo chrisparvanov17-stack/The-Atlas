@@ -1064,7 +1064,7 @@ function onClick(e){const b=e.target.closest('[data-g]');if(!b||!G)return;const 
 function nearest(){const L=G.L,p=G.me.o.position;let best=null,bd=1e9;const chk=(d,t)=>{if(d<bd){bd=d;best=t}};
  L.shrines.forEach(s=>chk(Math.hypot(p.x-s.x,p.z-s.z)-3.4,{kind:'shrine',s}));L.npcs.forEach(n=>chk(Math.hypot(p.x-n.x,p.z-n.z)-2.6,{kind:'npc',n}));
  if(L.boss&&L.boss.st!=='dead')chk(Math.hypot(p.x-L.boss.x,p.z-L.boss.z)-4.5,{kind:'mon',m:L.boss});
- GI.near(L,p,chk);KN.near(L,p,chk);if(L.rev&&L.rev.st!=='dead')chk(Math.hypot(p.x-L.rev.x,p.z-L.rev.z)-4.5,{kind:'mon',m:L.rev});
+ GI.near(L,p,chk);KN.near(L,p,chk);if(L.rev&&L.rev.st!=='dead')chk(Math.hypot(p.x-L.rev.x,p.z-L.rev.z)-7.6/* the flying ship lands on the same spot; the review comes first */,{kind:'mon',m:L.rev});
  if(L.castle&&!L.boss)chk(Math.hypot(p.x-L.castle.x,p.z-L.castle.z)-5,{kind:'castle'});
  (L.gates||[]).forEach(g=>{if(!g.open)chk(Math.hypot(p.x-g.x,p.z-g.z)-6,{kind:'gate',g})});if(L.dchest&&!L.dchest.done)chk(Math.hypot(p.x-L.dchest.x,p.z-L.dchest.z)-4,{kind:'dchest'});if(L.camp)chk(Math.hypot(p.x-L.camp.x,p.z-L.camp.z)-3.4,{kind:'camp'});if(L.home)chk(Math.hypot(p.x-L.home.x,p.z-L.home.z)-7,{kind:'home'});if(L.well)chk(Math.hypot(p.x-L.well.x,p.z-L.well.z)-3.6,{kind:'well'});if(nearWater())chk(-.01,{kind:'fish'});if(L.school)chk(Math.hypot(p.x-L.school.x,p.z-L.school.z)-6.5,{kind:'school'});LF.near(L,p,chk);PZ.near(L,p,chk);SK.near(L,p,chk);BD.near(L,p,chk);WN.near(L,p,chk);NY.near(L,p,chk);
  if(L.qz){const n=L.npcs.find(n=>n.act==='quiz');if(n)chk(Math.hypot(p.x-L.qz.x,p.z-L.qz.z)-6.5,{kind:'npc',n})}
