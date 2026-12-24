@@ -55,7 +55,7 @@ const age=d=>(Date.parse(X.today())-Date.parse(d))/864e5;
 function pick(L){if(!L?.ld?.sub||L.ld.cave)return null;const f=F(),here=S.filter(s=>L.npcs.some(n=>n.nm===s.w)),day=X.today();if(here.some(s=>f[s.id]===day))return null;
  const ok=here.filter(s=>X.known(s.k)&&(!f[s.id]||age(f[s.id])>=14)),wk=new Set(X.weak());return ok.find(s=>wk.has(s.k+'|'+s.i))||ok.find(s=>!f[s.id])||ok.sort((a,b)=>f[a.id]<f[b.id]?-1:1)[0]||null}
 function look(L){const s=pick(L),n=s&&L.npcs.find(n=>n.nm===s.w);if(W.s===s&&W.n===n)return;if(W.b)W.b.visible=false;W.s=s;W.n=n||null;
- if(n){if(!W.b)W.b=X.label('🙋 Помощ!',null,'#8dffb0');W.b.visible=true;W.b.position.set(0,4.55,0);n.g.o.add(W.b);if(!W.told){W.told=1;X.toast(`🙋 ${X.esc(n.nm)} има нужда от теб. Виж на картата!`,3600)}}}
+ if(n){if(!W.b)W.b=X.label('🙋 Помощ!',null,'#8dffb0');W.b.visible=!X.quiet();W.b.position.set(0,4.55,0);n.g.o.add(W.b);/* the story comes first: until it ends they ask only when you talk to them */if(!X.quiet()&&!W.told){W.told=1;X.toast(`🙋 ${X.esc(n.nm)} има нужда от теб. Виж на картата!`,3600)}}}
 const asks=n=>!!W&&W.n===n&&!!W.s;
 /* ---------- the trouble: choose, the person tries it, and you see what comes of it ---------- */
 function help(n){const s=W.s,G=X.view(),ov=document.createElement('div');ov.className='gOv';let miss=0,over=false;
