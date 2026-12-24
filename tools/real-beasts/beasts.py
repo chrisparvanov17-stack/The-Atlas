@@ -390,6 +390,151 @@ def tangle():
     k.add(cord([(.05,-.09,.05),(.10,-.20,.08),(.07,-.32,.06)],[.024,.02,.004]),cord([(-.06,-.08,.05),(-.08,-.19,.09),(-.12,-.26,.07)],[.022,.018,.004]),k=.008);k.rough(lambda P:.005*(noise(P,34,2)-.5))
     def pk(c):fibre(c,9);r=np.linalg.norm(c.P,axis=1);q=st(.108-r,0,.03);c.to('#ff9a3c',q);c.glow(q*(.6+.4*noise(c.P,14,2)))
     k.paint=pk;return[b,h,a,f,k]
+# ---------- the boss of the lighthouse land: what the sea made of a lost ship ----------
+def hull(c,r,h,ya,yb,gap,seed,th=.02,lap=.028,back=9.):
+    """planks nailed over each other round a body, broken off at the front; gap = how far open each row is"""
+    c,r=A(*c),A(*r);n=int((yb-ya)/h)+3;g=np.random.default_rng(seed);G=np.interp(np.arange(n),np.linspace(0,n-1,len(gap)),gap)[:,None]+g.uniform(-.16,.2,(n,2));out=g.uniform(-.012,.02,n).astype(np.float32);G=G.astype(np.float32)
+    def f(P):
+        q=P-c;k=np.linalg.norm(q/r,axis=1);e=k*(k-1)/(np.linalg.norm(q/(r*r),axis=1)+1e-9);a=np.arctan2(q[:,0],q[:,2]);v=(q[:,1]-ya+.10*np.cos(a)*r[2])/h;i=np.clip(np.floor(v).astype(int),0,n-1);u=v-np.floor(v)
+        d=np.abs(e-out[i]+lap*(u-.5))-th;d=np.maximum(d,(np.abs(u-.5)-.465)*h);w=G[i,(a>0).astype(int)];d=np.maximum(d,(w-np.abs(a))*np.hypot(q[:,0],q[:,2])*.8);d=np.maximum(d,(np.abs(a)-back)*.4)
+        return np.maximum(d*.8,np.maximum(ya-q[:,1],q[:,1]-yb))
+    f.b=(c-r*1.1-.05,c+r*1.1+.05);return f
+def beam(a,b,w,t,rl=0.):
+    """a squared timber from a to b"""
+    a,b=A(*a),A(*b);v=b-a;L=np.linalg.norm(v);v/=L;x=np.cross(v,A(.01,.02,1.));x/=np.linalg.norm(x);z=np.cross(x,v);x,z=x*math.cos(rl)+z*math.sin(rl),z*math.cos(rl)-x*math.sin(rl);return box((a+b)/2,(w,L/2,t),min(w,t)*.3,np.stack([x,v,z],1).astype(np.float32))
+def loop(c,rx,rz,r,tl=(0,0),n=14,turn=1.,rise=0.):
+    p=[];m=int(n*turn)+1
+    for i in range(m):t=i/n*2*PI;x,z=math.cos(t)*rx,math.sin(t)*rz;p.append((c[0]+x,c[1]+x*tl[0]+z*tl[1]+rise*i/n,c[2]+z))
+    return tube(p,[r,r],n=m*2)
+def shells(at,seed,r=(.018,.04)):
+    """a colony of barnacles: at = places with outward directions"""
+    g=np.random.default_rng(seed);o=[];h=[]
+    for p,d in at:
+        p,d=np.array(p,float),np.array(d,float);d/=np.linalg.norm(d);q=g.uniform(*r);o.append(tube([p-d*.01,p+d*q*1.1],[q,q*.55]));h.append(tube([p+d*q*.5,p+d*q*1.8],[q*.28,q*.34]))
+    return o,h
+grain=lambda P,a=.018,ax=1:a*(np.abs(noise(warp(P*np.array([1,.10,1] if ax==1 else [.10,1,1],np.float32),9,.03),7,2)-.5)*-2.+.4)+.005*(noise(P,46,2)-.5)
+def driftwood(iron=(),rope=(),weed=(),shell=(),hollow=None,seed=0,wet=.4,slime=.62):
+    def paint(c):
+        P=c.P;c.base('#1d1814','#4a3f35',3.2,4,seed);g=noise(P*A(1,.12,1),12,3,seed+2);c.to('#7d6f5d',st(g,.52,.78)*.55);c.to('#120d0a',st(-g,-.44,-.26)*.7);c.wear('#9c8d76','#060403',.7,.95);c.R[:]=.62+.3*st(noise(P,4,3,seed),.35,.65)
+        c.to('#0f0d0b',st(-noise(P,2.1,3,seed+4),-.45,-.3)*wet,.38);c.to('#c9c4b4',st(noise(P*A(1,.3,1),6,4,seed+7),.62,.78)*st(noise(P,1.6,2,seed+8),.45,.62)*.55,.95)      # wet and dark, or white with salt
+        c.moss(('#1a231d','#394334'),slime,4.5,seed+3,.85)
+        if len(iron):
+            k=st(-far(iron,P),-.012,.002);r=noise(P,9,4,seed+5);c.to(mix(hx('#171617'),hx('#4d2a19'),st(r,.40,.66)),k,None,0);c.R[:]=c.R*(1-k)+k*(.42+.45*st(r,.4,.6));c.to('#80472a',k*st(r,.64,.76)*.7);c.to('#6f6b68',k*st(c.c,.5,1.2)*.7,.35)
+        if len(rope):
+            k=st(-far(rope,P),-.012,.002);t=np.sin((P[:,0]+P[:,2])*95+P[:,1]*150);c.to(mix(hx('#231c14'),hx('#6b5b43'),st(t,-.6,.7)),k,.95,0);c.to('#17110b',k*st(-c.w,.2,1.)*.8)
+        if len(weed):c.to(mix(hx('#10170f'),hx('#39422a'),noise(P,22,2)),st(-far(weed,P),-.014,-.001),.35,1.)
+        if len(shell):k=st(-far(shell[0],P),-.008,.002);c.to(mix(hx('#8f8878'),hx('#d8d2c0'),noise(P,40,2)),k,.9,0);c.to('#0d0b0a',st(-far(shell[1],P),-.012,.0)*k)
+        if hollow is not None:c.to('#040404',st(-np.linalg.norm((P-A(*hollow[0]))/A(*hollow[1]),axis=1),-1.05,-.6)*.75)
+    return paint
+def helm():
+    g=np.random.default_rng(21)
+    # ---- a leg: ship timbers lashed together, a block of keel for a foot
+    l=Part('h_leg',res=.0125,tris=2300);B=[((-.12,1.14,.05),(-.05,.10,.10),.080,.085,.25),((.12,1.18,.03),(.10,.08,.03),.090,.070,-.2),((0,1.12,-.12),(.02,.12,-.12),.085,.08,.12),((.03,.98,.15),(.06,.46,.19),.075,.045,.05),((-.10,.62,.17),(-.02,.06,.20),.045,.05,.3),((.21,.86,-.04),(.20,.34,-.10),.035,.06,.1)]
+    for a,b,w,t,r in B:l.add(beam(a,b,w,t,r),k=.012)
+    l.add(box((.03,.06,.03),(.15,.07,.22),.03,rot(.05,.15,.04)),k=.012);l.add(beam((-.09,.08,.10),(-.17,.05,.52),.055,.045,.2),beam((.02,.09,.12),(.02,.05,.60),.060,.045,-.1),beam((.13,.08,.08),(.24,.05,.47),.055,.045,.3),beam((.02,.08,-.10),(.04,.05,-.36),.07,.045),k=.012)
+    rp=[loop((.03,.30+i*.044,.03),.165,.215,.026,(.20,-.10)) for i in range(3)]+[loop((.01,.84+i*.045,.01),.225,.215,.027,(-.16,.12)) for i in range(4)]+[tube([(.17,.34,.12),(.23,.2,.16),(.21,.06,.2)],[.025,.02,.008])]
+    ir=[loop((.03,.58,.03),.215,.225,.026,(.08,.10))];l.add(*rp,k=.006);l.add(*ir,k=.004);sh=shells([((g.uniform(-.12,.16),.13,g.uniform(-.12,.22)),(g.uniform(-.3,.3),1,g.uniform(-.2,.3))) for _ in range(12)],3);l.add(*sh[0],k=.006)
+    for q in sh[1]:l.cut(q,.004)
+    l.rough(lambda P:grain(P)*st(far(rp+ir,P),-.004,.01));l.paint=driftwood(ir,rp,(),sh,None,1,.6)
+    # ---- the trunk: a mast for a spine, bent ribs, and what is left of the planks
+    u=Part('h_trunk',res=.0128,tris=6800);u.add(tube([(0,-.12,-.16),(0,.5,-.24),(0,1.1,-.24),(0,1.62,-.10)],[.17,.15,.16,.17]),k=0);u.add(ell((0,-.02,0),(.44,.17,.30)),k=.06);u.add(ell((0,1.38,-.14),(.46,.20,.24)),k=.08)
+    H1=hull((0,.78,-.06),(.60,.98,.46),.135,-.80,.72,[.95,1.05,1.15,1.0,.62],4);u.add(H1,k=.006)
+    for i in range(6):
+        y=.14+i*.225;w=.60*math.sqrt(max(.05,1-((y-.78)/.98)**2))
+        for s in(-1,1):
+            e=.13+.05*((i*7+s)%3) if i<5 else .30;u.add(tube([(s*.06,y+.10,-.36),(s*w*.72,y+.10,-.30),(s*w*.98,y+.05,-.02),(s*w*.80,y,.28),(s*(e+.06),y-.03,.42),(s*e,y-.06,.44)],[.06,.058,.054,.05,.042,.018],n=26),k=.012)
+    yoke=beam((-1.02,1.40,-.20),(1.00,1.52,-.16),.085,.095);u.add(yoke,k=.015);u.add(beam((-.70,1.60,-.12),(.66,1.38,-.02),.05,.06,.3),k=.01)
+    H2=hull((.76,1.40,-.08),(.36,.34,.40),.105,-.06,.34,[.0,.0],7,.02,.03);H3=hull((-.76,1.40,-.08),(.40,.40,.42),.115,-.10,.40,[.0,.0],8,.022,.03);u.add(H2,H3,k=.006)
+    for a,b,w,t in[((.72,1.60,-.06),(1.16,2.02,-.20),.055,.03),((.60,1.66,-.14),(.84,2.20,-.32),.06,.03),((-.76,1.70,-.10),(-1.22,1.96,-.06),.06,.03),((-.66,1.72,-.18),(-.98,2.30,-.36),.065,.032),((-.90,1.62,.06),(-1.20,1.70,.22),.05,.03),((.24,.30,-.40),(.40,.06,-.78),.05,.03),((-.28,.80,-.42),(-.50,.98,-.80),.055,.03)]:u.add(beam(a,b,w,t,.4),k=.01)      # planks that stick out where it broke
+    mast=[tube([(.16,.9,-.32),(.30,1.6,-.44),(.46,2.32,-.60)],[.085,.08,.07]),beam((.05,2.02,-.60),(.86,2.18,-.50),.035,.035)];u.add(*mast,k=.02);u.cut(ell((.50,2.42,-.62),(.10,.10,.10)),.01)
+    rp=[loop((0,.02+i*.055,-.03),.46-.004*i*i,.36,.032,(.10,.03)) for i in range(4)]+[loop((s*.60,1.47+s*.02,-.18),.05,.16,.027,(9*0+.1*i,0)) for s in(-1,1) for i in(0,)]+[tube([(-.62,1.62,.08),(-.30,1.22,.40),(.10,.72,.50),(.42,.22,.36)],[.03,.03,.03,.03],n=22),tube([(-.70,1.56,.10),(-.38,1.14,.41),(.02,.64,.50),(.36,.14,.38)],[.028]*2,n=22)]
+    ir=[loop((0,1.16,-.05),.60,.40,.03,(0,.02)),loop((.36,1.62,-.44),.12,.12,.03),loop((.42,2.02,-.53),.11,.11,.026)]+[beam((-.17,.52,.30),(-.17,1.08,.32),.018,.018),beam((.17,.52,.30),(.17,1.08,.32),.018,.018),loop((0,1.10,.22),.20,.16,.026),loop((0,.50,.21),.20,.16,.026),tube([(0,1.12,.22),(0,1.30,.12)],[.03,.03])]
+    u.add(*rp,k=.006);u.add(*ir,k=.004)
+    wd=drape(g,(-.80,1.40,.12),8,(.20,.04,.18),.62,.017)+drape(g,(.78,1.36,.10),7,(.18,.04,.16),.50,.016)+drape(g,(0,1.30,.30),5,(.32,.05,.05),.30,.012)+drape(g,(0,-.02,.24),9,(.36,.03,.08),.50,.018)+drape(g,(.45,2.14,-.55),5,(.30,.02,.02),.55,.012);u.add(*wd,k=.010)
+    at=[]
+    for _ in range(34):
+        a=g.uniform(-2.8,2.8);y=g.uniform(-.55,.55);s=1 if a>0 else -1;q=math.sqrt(1-(y/.98)**2)
+        if abs(a)>1.25:at.append(((math.sin(a)*.615*q,.78+y,-.06+math.cos(a)*.47*q),(math.sin(a),y*.4,math.cos(a))))
+    for _ in range(22):s=-1 if g.random()<.6 else 1;a=g.uniform(0,2*PI);e=g.uniform(.25,1.2);R=.39 if s<0 else .355;at.append(((s*.76+math.cos(a)*math.cos(e)*R,1.40+math.sin(e)*R*.97,-.08+math.sin(a)*math.cos(e)*R),(math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e))))
+    sh=shells(at,5,(.017,.042));u.add(*sh[0],k=.006)
+    for q in sh[1]:u.cut(q,.004)
+    u.rough(lambda P:grain(P,.016,0)*st(far(rp+ir+wd,P),-.004,.012));u.paint=driftwood(ir,rp,wd,sh,((0,.80,.02),(.44,.52,.40)),2,.45)
+    # ---- the wheel that stands behind the head
+    w=Part('h_wheel',res=.0092,tris=2300);R=.80;arc=[tube([(math.sin(t)*R,math.cos(t)*R,0) for t in np.linspace(a,b,18)],[.052,.052],n=36) for a,b in[(-2.35,1.10),(1.42,3.30)]];w.add(*arc,k=0);w.add(ell((0,0,0),(.17,.17,.09)),k=.02)
+    for i in range(8):
+        t=i*PI/4+.06;L=[1.12,1.10,.62,1.13,1.10,1.12,.40,1.11][i];d=np.array([math.sin(t),math.cos(t),0]);w.add(tube([d*.10,d*.30,d*.46,d*.64,d*min(L,.80)],[.034,.030,.046,.030,.036],n=16),k=.008)
+        if L>1:w.add(tube([d*.84,d*.92,d*1.02,d*L],[.024,.040,.046,.026],n=12),k=.006)
+    ir=[tube([(math.sin(t)*R,math.cos(t)*R,.045) for t in np.linspace(a,b,18)],[.020,.020],n=36) for a,b in[(-2.30,1.05),(1.46,3.25)]]+[loop((0,0,0),.001,.001,.001)][:0]+[ell((0,0,.07),(.10,.10,.05))];w.add(*ir,k=.004)
+    wd=drape(g,(-.46,-.62,.0),6,(.22,.05,.03),.40,.013)+drape(g,(.30,.70,.0),5,(.24,.04,.03),.26,.011);w.add(*wd,k=.008);at=[((math.sin(t)*R*g.uniform(.95,1.06),math.cos(t)*R*g.uniform(.95,1.06),.045),(0,0,1)) for t in g.uniform(-2.2,.2,15)];sh=shells(at,9,(.013,.028));w.add(*sh[0],k=.005)
+    for q in sh[1]:w.cut(q,.003)
+    w.rough(lambda P:grain(P,.010));w.paint=driftwood(ir,(),wd,sh,None,3,.35)
+    # ---- the head: a carved figurehead, split by the sea, under a hood of old sail
+    h=Part('h_mask',res=.0078,tris=5000);h.add(ell((0,.22,-.02),(.225,.36,.22)),k=0);h.add(tube([(0,-.14,-.10),(0,.06,-.06)],[.15,.17]),k=.05);h.add(ell((0,.40,.06),(.20,.15,.17)),k=.05)
+    for s in(-1,1):
+        h.add(tube([(s*.215,.345,.09),(s*.13,.335,.195),(s*.03,.275,.225)],[.030,.050,.034]),k=.022);h.add(ell((s*.125,.13,.125),(.075,.055,.075),rot(0,s*.4,-s*.35)),k=.03);h.add(tube([(s*.05,.10,.215),(s*.10,.02,.19),(s*.105,-.06,.15)],[.018,.022,.014]),k=.018)
+        h.add(tube([(s*.02,.02,.215),(s*.09,.0,.205),(s*.16,-.07,.15),(s*.18,-.24,.12)],[.030,.042,.034,.008]),k=.014)           # moustache of carved locks
+    h.add(tube([(0,.31,.205),(.004,.20,.275),(0,.105,.275)],[.032,.036,.042]),k=.02);h.add(ell((.030,.10,.25),(.026,.02,.024)),ell((-.030,.10,.25),(.026,.02,.024)),k=.012)
+    eh=[ell((s*.092,.225,.225),(.056,.032,.085),rot(0,s*.22,s*.20)) for s in(-1,1)]
+    for e in eh:h.cut(e,.012)
+    mo=ell((0,-.045,.19),(.092,.040,.13));h.cut(mo,.012);ck=[tube([(.05,.62,.12),(.075,.45,.21),(.05,.36,.235),(.10,.20,.20),(.09,.08,.21)],[.012,.010,.008,.010,.004],n=20),tube([(-.18,.30,.12),(-.13,.12,.19),(-.16,.0,.16)],[.007,.008,.003],n=12)]
+    for e in ck:h.cut(e,.006)
+    def hood(P):
+        q=P-A(0,.25,-.06);a=np.arctan2(q[:,0],q[:,2]);b=np.clip(-q[:,1],0,1);r=np.array([.285,.44,.30],np.float32)*1.;k=np.linalg.norm(q/r,axis=1);e=k*(k-1)/(np.linalg.norm(q/(r*r),axis=1)+1e-9);e=np.where(q[:,1]<0,np.hypot(q[:,0]/1.,q[:,2]/1.05)-.285-b*.42,e);f=.020*np.sin(a*9+q[:,1]*6)*st(b,-.05,.25)+.030*(noise(P,4,2,3)-.5)
+        d=np.abs(e+f)-.011;op=(np.abs(q[:,0])/(.225+.03*np.sin(q[:,1]*14)))**2+((q[:,1]+.12)/.47)**2;d=np.maximum(d,np.where(q[:,2]>-.02,(1-np.sqrt(op))*.2,-1));lo=-.42+.12*np.sin(a*4+1)+.16*(noise(np.c_[np.sin(a)*3,np.cos(a)*3,a*0].astype(np.float32),3,2)-.5);return np.maximum(d*.7,(lo-q[:,1])*.6)
+    hood.b=(A(-.55,-.35,-.55),A(.55,.75,.50));h.add(hood,k=.004);rp=[loop((0,-.20,-.05),.39,.38,.022,(.05,-.30))];h.add(*rp,k=.005);sh=shells([((-.13+g.uniform(-.045,.04),.12+g.uniform(-.045,.05),.185+g.uniform(-.01,.01)),(-.5,.1,.8)) for _ in range(8)],12,(.009,.020));h.add(*sh[0],k=.005)
+    for q in sh[1]:h.cut(q,.003)
+    h.rough(lambda P:grain(P,.010)*st(np.abs(hood(P)),.004,.016)+.004*(noise(P,60,1)-.5));dw=driftwood((),rp,(),sh,None,4,.35,.9)
+    def ph(c):
+        dw(c);k=st(-hood(c.P),-.010,.002);c.to(mix(hx('#3d3a33'),hx('#746b58'),noise(c.P,5,4)),k,.95,0);c.to('#121110',k*st(-c.w,.1,1.1)*.85);c.to('#2a3326',k*st(noise(c.P,3,3,4),.52,.7)*.7)
+        P2=c.P;x,y=c.P[:,0],c.P[:,1]-.465;an=np.arctan2(x,y);r=np.hypot(x,y);sr=.030+.055*np.abs(np.cos(an*2))**6+.022*np.abs(np.cos(an*2+PI/2))**10;m=(c.P[:,2]>.08)*(1-k);c.to('#5a4526',m*st(sr-r,-.004,.004)*.8*st(noise(P2,26,3),.36,.5),.45);c.to('#0a0705',m*st(-np.abs(r-sr),-.005,0)*.8)      # a gilded compass rose on the brow
+        for e in(*eh,mo):c.to('#030303',st(-e(c.P),-.03,.012))
+        for e in ck:c.to('#050403',st(-e(c.P),-.010,.002))
+    h.paint=ph
+    # ---- the jaw, with a beard of rope and weed
+    j=Part('h_chin',res=.0078,tris=1900);j.add(ell((0,-.085,.045),(.120,.070,.115)),k=0);j.cut(ell((0,-.0,.10),(.09,.055,.11)),.012);bd=[]
+    for i in range(13):x=-.13+i*.0217;L=.30+.42*g.uniform(.4,1)*(1-abs(x)*2.6);y=g.uniform(-.02,.02);bd.append(tube([(x*.95,-.035,.135-abs(x)*.7),(x*1.05,-.12,.175-abs(x)*.6),(x*1.3+y,-.10-L*.35,.19-abs(x)*.5),(x*1.1-y,-.10-L*.7,.15),(x*1.35+y,-.10-L,.13)],[.022,.030,.027,.021,.010],n=16))
+    j.add(*bd,k=.007);wd=drape(g,(0,-.14,.12),7,(.12,.02,.05),.60,.011);j.add(*wd,k=.006);j.rough(lambda P:.004*np.sin(P[:,1]*170+P[:,0]*90)*st(-P[:,1],.10,.14)+.004*(noise(P,40,2)-.5));j.paint=driftwood((),bd,wd,(),None,5,.4,.9)
+    # ---- the arms
+    a=Part('h_arm',res=.0115,tris=1700);a.add(beam((.02,.06,-.05),(.32,-.60,.02),.075,.07,.2),beam((.12,.08,.07),(.40,-.56,.10),.065,.06,-.3),beam((.0,-.05,.06),(.26,-.62,.12),.05,.055,.1),k=.012);a.add(ell((.08,.0,.0),(.16,.15,.15)),k=.03)
+    rp=[loop((.17+i*.02,-.20-i*.05,.03),.155,.135,.026,(-.45,0)) for i in range(4)];ir=[loop((.31,-.50,.06),.145,.125,.034,(-.45,0))];a.add(*rp,k=.006);a.add(*ir,k=.004);wd=drape(g,(.16,-.08,.06),8,(.13,.05,.10),.42,.014);a.add(*wd,k=.009);a.rough(lambda P:grain(P)*st(far(rp+ir+wd,P),-.004,.01));a.paint=driftwood(ir,rp,wd,(),None,6)
+    f=Part('h_hand',res=.0105,tris=2500);f.add(beam((-.05,.05,-.03),(-.02,-.62,.06),.07,.075,.2),beam((.08,.04,.05),(.09,-.60,.14),.065,.06,-.2),beam((.01,.02,.09),(.02,-.44,.18),.05,.045),k=.012);f.add(ell((.02,-.70,.13),(.145,.125,.085)),k=.03)
+    for i in range(4):x=(i-1.5)*.072;f.add(beam((.02+x,-.74,.15),(.02+x*1.5,-.93,.23),.031,.031,.2),beam((.02+x*1.5,-.92,.23),(.02+x*1.6,-1.10,.19),.026,.027,.1),tube([(.02+x*1.6,-1.09,.19),(.02+x*1.5,-1.22,.10)],[.026,.004]),ell((.02+x*1.5,-.925,.23),(.036,.034,.036)),k=.008)
+    f.add(beam((-.09,-.66,.18),(-.19,-.82,.29),.031,.03),tube([(-.19,-.82,.29),(-.16,-1.0,.30)],[.03,.004]),k=.01);rp=[loop((.02,-.10-i*.05,.05),.155,.135,.026,(.1,.12)) for i in range(5)]+[loop((.02,-.54-i*.045,.11),.135,.125,.023,(-.1,.1)) for i in range(2)];f.add(*rp,k=.006);sh=shells([((.09+g.uniform(-.05,.06),g.uniform(-.5,-.35),.19),(.2,.1,1)) for _ in range(6)],14,(.013,.026));f.add(*sh[0],k=.005)
+    for q in sh[1]:f.cut(q,.003)
+    f.rough(lambda P:grain(P,.014)*st(far(rp,P),-.004,.01));f.paint=driftwood((),rp,(),sh,None,7)
+    # ---- the other hand grew round the shaft of an anchor
+    q=Part('h_fist',res=.0105,tris=2500);q.F=list(f.F[:3]);q.add(ell((.02,-.68,.10),(.15,.14,.11)),k=.03)
+    for i in range(4):
+        x=(i-1.5)*.074;q.add(tube([(.02+x,-.70,.02),(.02+x,-.86,.02),(.02+x*.95,-.93,.12),(.02+x*.95,-.86,.24),(.02+x*.9,-.72,.25)],[.046,.044,.044,.040,.022],n=16),k=.008)
+    q.add(tube([(-.10,-.60,.14),(-.16,-.68,.24),(-.08,-.74,.30),(.03,-.75,.29)],[.05,.046,.040,.022]),k=.01);q.add(*rp,k=.006);wq=drape(g,(.02,-.50,.10),7,(.13,.05,.08),.40,.013);q.add(*wq,k=.008);q.rough(lambda P:grain(P,.014)*st(far(rp+wq,P),-.004,.01));q.paint=driftwood((),rp,wq,(),None,9)
+    ch=[tube([(math.cos(t)*(.012 if i%2 else .052),-.80-i*.135+math.sin(t)*.092,math.cos(t)*(.052 if i%2 else .012)) for t in np.linspace(0,2*PI,13)],[.023,.023],n=26) for i in range(5)]
+    n=Part('h_anchor',res=.0125,tris=3000);ch2=tube([(math.cos(t)*.10,-.64+math.sin(t)*.10,0) for t in np.linspace(0,2*PI,13)],[.032,.032],n=26);sf=[ch2,beam((0,-.56,0),(0,1.30,0),.062,.05),beam((0,-.36,-.44),(0,-.36,.44),.046,.046),ell((0,-.36,-.46),(.072,.072,.072)),ell((0,-.36,.46),(.072,.072,.072))]
+    for s in(-1,1):sf+=[tube([(0,1.36,0),(s*.27,1.31,0),(s*.52,1.10,0),(s*.68,.78,0)],[.105,.090,.068,.032],n=16),box((s*.59,.93,.0),(.032,.18,.15),.02,rot(0,0,s*.42)),tube([(s*.65,.86,0),(s*.76,.58,0)],[.058,.006])]
+    n.add(*sf,k=.018);n.add(tube([(0,1.30,0),(0,1.52,0)],[.10,.02]),k=.03);wd=drape(g,(0,1.26,0),9,(.42,.05,.05),.55,.015)+drape(g,(.55,.98,0),4,(.08,.04,.05),.40,.013)+drape(g,(-.55,.98,0),4,(.08,.04,.05),.5,.013);n.add(*wd,k=.008);sh=shells([((g.uniform(-.30,.30),1.30+g.uniform(-.04,.05),.085),(0,.2,1)) for _ in range(11)]+[((g.uniform(-.03,.03),g.uniform(.3,1.1),.05),(0,0,1)) for _ in range(10)],15,(.016,.036));n.add(*sh[0],k=.006)
+    for e in sh[1]:n.cut(e,.004)
+    n.rough(lambda P:.010*(noise(P,14,3)-.5)-.010*st(noise(P,7,3,4),.60,.72));n.paint=driftwood(sf+[tube([(0,1.30,0),(0,1.52,0)],[.10,.02])],(),wd,sh,None,8)
+    y=Part('h_chain',res=.010,tris=700);y.add(*ch,k=.002);y.rough(lambda P:.006*(noise(P,18,3)-.5));y.paint=driftwood(ch,(),(),(),None,10)
+    # ---- the sail on its back: an old sea chart nobody can read any more
+    c=Part('h_sail',res=.0125,tris=2600);c.cage=.5
+    def top(a):return np.interp(np.abs(a),[1.2,1.7,2.3,PI],[-.02,.0,-.03,-.10])
+    def sail(P):
+        x,y,z=P[:,0],P[:,1],P[:,2]+.10;a=np.arctan2(x,z);r=np.hypot(x,z*1.25);t=np.clip(-y/2.1,0,1);R=np.interp(t,[0,.12,.5,1],[.74,.70,.80,.98])+(.02+.085*t)*np.sin(a*11+2.2*noise(np.c_[np.sin(a),y*.5,np.cos(a)].astype(np.float32),1.5,2)+y*1.1)+.05*(noise(P,1.8,2,3)-.5)
+        d=np.abs(r-R)-.0115;A3=np.c_[np.sin(a)*3,np.cos(a)*3,a*0].astype(np.float32);lo=-1.92+.55*np.abs(np.sin(a*3.2+.6))**1.4+.5*(noise(A3,2.6,2)-.5);d=np.maximum(d*.72,(lo-y)*.6);d=np.maximum(d,(y-top(a))*.7);return np.maximum(d,((1.32+.18*np.sin(y*5+np.sign(a)))-np.abs(a))*r*.7)
+    sail.b=(A(-1.2,-2.2,-1.1),A(1.2,.06,.6));c.add(sail,k=0)
+    def apron(P):
+        x,y,z=P[:,0],P[:,1]+1.50,P[:,2];zf=.40+.07*np.sin(x*17+y*2.5+1)*np.clip(-y*2,0,1)-.55*x*x-.10*y+.05*(noise(P,3,2)-.5);d=np.abs(z-zf)*.75-.010;lo=-.66+.30*np.abs(np.sin(x*9+.5))+.34*(noise(np.c_[x*4,x*0,x*0].astype(np.float32),2.4,2)-.5);d=np.maximum(d,(lo-y)*.6);d=np.maximum(d,y-.02);return np.maximum(d,(np.abs(x+.04*np.sin(y*8))-.33)*.7)
+    apron.b=(A(-.42,-2.4,.12),A(.42,-1.44,.62));c.add(apron,k=0)
+    def torn(P):return (.655-noise(warp(P*A(1.,.5,1.),2,.08),3.1,3,8))*.32
+    torn.b=(A(-1.3,-2.4,-1.2),A(1.3,-.35,.8));c.cut(torn,.004)
+    c.rough(lambda P:.008*(noise(P*A(1,.4,1),10,2)-.5))
+    def pc(c):
+        P=c.P;a=np.arctan2(P[:,0],P[:,2]+.10);Q=np.c_[a*.8,P[:,1],a*0].astype(np.float32);c.base('#6e624b','#40372a',2.2,5,4);c.R[:]=.96;c.M[:]=0
+        q=noise(warp(Q,2,.10),1.15,5,6);co=np.abs(q-.52);ink='#1f1811';c.to(ink,st(-co,-.011,-.004)*.85);c.to(ink,st(-np.abs(np.abs(q-.52)-.026),-.004,0)*(q<.52)*.5);c.to('#74623f',st(q,.525,.54)*.5);w=np.abs(((P[:,1]*3.2)%1)-.5)*2;v=np.abs(((a*3.4)%1)-.5)*2;c.to(ink,np.maximum(st(w,.985,1.),st(v,.985,1.))*.45)      # coasts and the lines of a chart
+        rt=P[:,1]+.95+.26*np.sin(a*3.1+.6);c.to('#7a1f16',st(-np.abs(rt),-.017,-.007)*(np.sin(a*46)>-.15)*.95)      # a red route that leads nowhere
+        x,y=(np.abs(a)-2.62)*.62,P[:,1]+.42;an=np.arctan2(x,y);r=np.hypot(x,y);sr=.07+.15*np.abs(np.cos(an*2))**7+.05*np.abs(np.sin(an*2))**12;m=(a>0);c.to(ink,m*st(sr-r,-.005,.004)*.8);c.to(ink,m*st(-np.abs(r-.17),-.008,-.002)*.7)
+        c.to('#3a3226',st(noise(P,1.7,4,9),.50,.72)*.75);c.wear('#a89878','#0d0a07',.35,.8);c.to('#1b2218',st(-P[:,1],1.05,1.9)*.8,.6);c.to('#221c14',st(noise(P,24,2),.62,.8)*.35)
+    c.paint=pc
+    return[l,u,w,h,j,a,f,q,n,y,c]
 # ---------- real bones, one piece per joint of the men's skeleton; make.py dresses them like any hero ----------
 def bones():
     import json;J=json.load(open('/tmp/h/bones_m.json'));o=[];B=lambda n:(lambda p:np.array([p[0],p[2],-p[1]]))(J['Bip01 '+n][0])
@@ -452,4 +597,4 @@ def bones():
         c.to('#050302',k*.96);t=(np.abs(y-1.612)<.024)&(z>.078);c.to('#a48f5e',t*st(c.c,.0,.6)*.7,.45);c.to('#080403',t*st(-c.w,.2,1.)*.9)
     p.paint=ph;return o
 if __name__=='__main__':
-    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n=='treant' else 1024)
+    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n in('treant','helm') else 1024)

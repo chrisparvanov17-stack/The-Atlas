@@ -151,7 +151,7 @@ function gulls(E,q){const n=q>1?5:9,g=new T.BufferGeometry();g.setAttribute('pos
 
 function tick(E,dt,t){const G=X.g(),me=G?.me?.o?.position;if(!me||G.L!==E.L)return;E.t+=dt;E.saved=!!X.saved(E.L.ld.id);
  /* the lamp: weak and tired, or strong */
- const w=E.saved?1:.34+.20*Math.sin(t*1.7)*Math.sin(t*.61+1)+(Math.sin(t*.37)>.93?-.22:0),a=t*(E.saved?.32:.13);E.k=(E.k??w)+(w-(E.k??w))*Math.min(1,dt*4);E.rays.forEach((o,i)=>{o.rotation.set(.035,a+i*PI,0,'YXZ');o.visible=E.saved||!i;o.material.uniforms.k.value=E.k*(E.saved?1:.62)});E.glow.material.opacity=.25+E.k*.6;E.glow.scale.setScalar(12+E.k*16);E.core.material.color.setRGB(3.2*E.k+.3,1.8*E.k+.12,.62*E.k+.03);
+ const w=E.hold!=null?E.hold:E.saved?1:.34+.20*Math.sin(t*1.7)*Math.sin(t*.61+1)+(Math.sin(t*.37)>.93?-.22:0),a=t*(E.saved?.32:.13);E.k=(E.k??w)+(w-(E.k??w))*Math.min(1,dt*4);E.rays.forEach((o,i)=>{o.rotation.set(.035,a+i*PI,0,'YXZ');o.visible=E.saved||!i;o.material.uniforms.k.value=E.k*(E.saved?1:.62)});E.glow.material.opacity=.25+E.k*.6;E.glow.scale.setScalar(12+E.k*16);E.core.material.color.setRGB(3.2*E.k+.3,1.8*E.k+.12,.62*E.k+.03);
  /* the ship */
  const q=E.sa+.42*Math.sin(t*.021+.6)+.12,R=345+14*Math.sin(t*.05);E.ship.visible=!E.saved;/* it came home */E.ship.position.set(Math.cos(q)*R,E.L.W.sea.lv-.4+Math.sin(t*.8)*.35,Math.sin(q)*R);E.ship.rotation.set(Math.sin(t*.7)*.03,-q+(Math.cos(t*.021+.6)>0?PI:0),Math.sin(t*.55)*.06);E.sl.material.opacity=.55+.35*Math.sin(t*1.3)*Math.sin(t*.47);
  /* lightning far away, seldom and soft */
@@ -204,5 +204,5 @@ function lens(dt,c){css();quiet(dt);const G=X.g(),s=shot;if(G?.L&&G.me){veil(dt,
  const u=cl(s.t/LEN),e=u*u*(3-2*u)*.55+u*.45;s.a.lerpVectors(s.p0,s.p1,e);s.a.y+=Math.sin(s.t*.8)*.12;s.c.lerpVectors(s.l0,s.l1,e);c.position.copy(s.a);c.lookAt(s.c);const f=c.aspect<.8?62:42;if(Math.abs(c.fov-f)>.02){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld()}
 /* before a land is built: fetch its stones. If that fails, the land keeps its simple ones */
 async function ready(ld,q){const R=window.nkRock;if(!R)return;R.on=soft(ld)?await R.load(q):false;await window.nkWood?.ready(ld,q)}
-window.nkEpic={ready,soft,init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,sky,tower,build,arrive,lens,stop,_c:()=>cur,_s:()=>shot};
+window.nkEpic={ready,soft,init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,sky,tower,build,arrive,lens,stop,/* the guardian of this land puts the lamp out and gives it back; null: the lamp does as it likes */hold:v=>{if(cur)cur.hold=v},_c:()=>cur,_s:()=>shot};
 })();

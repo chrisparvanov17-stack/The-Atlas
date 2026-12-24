@@ -41,7 +41,7 @@ const CSS=`#nkG .wySign{position:absolute;left:0;top:0;z-index:2;width:48px;marg
 #nkG .wySign i{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 4px #000b)}#nkG .wySign svg{width:100%;height:100%;overflow:visible}
 #nkG .wySign path{fill:#2a1a0ce0;stroke:#ffd98a;stroke-width:2.4;stroke-linejoin:round}#nkG .wySign circle{fill:#ffd98a}#nkG .wySign .a{fill:#ffd98a;stroke:none;opacity:0}#nkG .wySign.out .a{opacity:1}
 #nkG .wySign b{margin-top:-3px;font:700 14px/1.2 system-ui,sans-serif;color:#ffe9b8;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
-#nkG:is(.inBat,.stIn,.bdOn,.lfHush,.fnFly) .wySign,#nkG:has(.gOv,.gTalk,.mp) .wySign{display:none}`;
+#nkG:is(.inBat,.bsIn,.stIn,.bdOn,.lfHush,.fnFly) .wySign,#nkG:has(.gOv,.gTalk,.mp) .wySign{display:none}`;
 function hide(){if(el){el.remove();el=null}if(pts)pts.visible=false;shown=0}
 let v3=null;
 function sign(G,g){const L=G.L,p=G.me.o.position,left=Math.round(P?P.len:0);if(!el||!el.isConnected){el=document.createElement('div');el.className='wySign';el.setAttribute('aria-hidden','true');el.innerHTML=SIGN;G.root.append(el)}
@@ -55,7 +55,7 @@ function trail(G,dt){const m=lights(),L=G.L,near=P.len<7||!P.ok;if(m.parent!==G.
  if(!M4){M4=new T.Matrix4();S3=new T.Vector3();V=new T.Vector3();Q0=new T.Quaternion();C=new T.Color()}
  const calm=X.calm(),run=calm?0:(G.t*1.5)%GAP;for(let i=0;i<LIGHTS;i++){const u=i>>1,s=2.4+u*GAP+run,q=s<P.len-2?along(P.r,s):null,f=q?shown*Math.min(1,(s-2.4)/2.5+.05)*Math.max(0,1-Math.pow(s/(2.4+LIGHTS/2*GAP),2)):0;if(q){/* two rows, so the hero walks between them and never hides them */const e=along(P.r,s+.6)||P.g,d=hyp(e.x-q.x,e.z-q.z)||1,w=i%2?SIDE:-SIDE,x=q.x-(e.z-q.z)/d*w,z=q.z+(e.x-q.x)/d*w;V.set(x,L.H(x,z)+.34,z)}const k=q?(.6+.9*f)*(f>.02?1:0)*(calm?1:1+.18*Math.sin(G.t*4-u*.7)):0;S3.set(k,k,k);m.setMatrixAt(i,M4.compose(V,Q0,S3));C.setScalar(1.1+.7*f);m.setColorAt(i,C)}
  m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
-function tick(dt){const G=X.view(),g=G?.goalP;if(!G?.L||!g||G.battleCam||G.room||X.away()||/\b(epS|stIn|racing|quizzing|inHome|inBook|cnIn)\b/.test(G.root.className)){hide();P=null;return}
+function tick(dt){const G=X.view(),g=G?.goalP;if(!G?.L||!g||G.battleCam||G.room||X.away()||/\b(epS|bsIn|stIn|racing|quizzing|inHome|inBook|cnIn)\b/.test(G.root.className)){hide();P=null;return}
  wait-=dt;const p=G.me.o.position,L=G.L;if(!F||F.L!==L||F.b.k!==L.col.length||hyp(F.x-g.x,F.z-g.z)>4)start(L,g);if(!F.done){const t=performance.now(),m=Math.min(25,Math.max(4,(t-F.t)*.15||0));F.t=t;do spread(600);while(!F.done&&performance.now()-t<m)}
  if(!P||P.L!==L||hyp(P.g.x-g.x,P.g.z-g.z)>.5||wait<0){wait=.3;const r=F.done?route(L,p,g):[{x:p.x,z:p.z},{x:g.x,z:g.z}];P={L,g:{x:g.x,z:g.z},r,ok:F.done,len:long(r)}}else{/* between two looks the first point stays with the hero */P.r[0].x=p.x;P.r[0].z=p.z}
  sign(G,g);trail(G,dt)}
