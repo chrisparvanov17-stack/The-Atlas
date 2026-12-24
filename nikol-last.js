@@ -180,5 +180,10 @@ const scene={own:1,air:1,place:'Хълмът на фенерите',get beats(){
  black:(e,b)=>{const u=e.u;return b.id==='climb'?1-seg(u,.1,1.8):b.id==='fits'?seg(u,4,4.7):b.id==='next'||b.id==='end'?1:b.id==='feast'?1-seg(u,.1,1.5):b.id==='not'?seg(u,5,5.9):0},
  light(e,b,P){P.grey=null},
  tune(){const i=I(BEATS[H.cur()?.i]?.id);return i<I('loom')?'still':i<I('trial')?'dread':i<I('mine')?'stand':i<I('take')?'dread':i<I('call')?'grey':i<I('wind')?'stand':i<I('called')?'lost':'lantern'}};
-window.nkLast={init(t,x,h){T=t;X=x;H=h;return scene},_i:I};
+/* Незабравка at home in the village after the story: the same girl by daylight, with her pin. Her materials are her own */
+function atHome(r){const o=r.o,hd=H.headOf(o);o.scale.multiplyScalar(.7);o.updateMatrixWorld(true);const hp=hd.getWorldPosition(V()),bd=H.braid(),pn=pin(),add=(m,x,y,z)=>{m.position.set(hp.x+x,hp.y+y,hp.z+z);m.updateMatrixWorld(true);hd.attach(m)};
+ for(const m of hd.children)if(!m.isBone){const q=new T.Box3().setFromObject(m);if((q.min.y+q.max.y)/2-hp.y>.1*.7&&q.max.y-q.min.y<.2)m.visible=false}
+ o.traverse(m=>{if(!m.isMesh)return;if(m.parent?.name==='hand_l')m.visible=false;const f=q=>{if(!q.color)return q;const c=q.clone();c.onBeforeCompile=q.onBeforeCompile;c.customProgramCacheKey=q.customProgramCacheKey;if(/^H_|Brows/.test(m.name))c.color.setRGB(.030,.017,.011);else if(!/Skin|Eye|Lids/.test(m.name)){const v=c.color.r*.3+c.color.g*.5+c.color.b*.2;c.color.setRGB(v*.16,v*.34,v*.62)}return c};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material)});
+ bd.scale.setScalar(.42);add(bd,-.10,.02,-.10);add(pn,.13,.17,.09)}
+window.nkLast={atHome,init(t,x,h){T=t;X=x;H=h;return scene},_i:I};
 })();

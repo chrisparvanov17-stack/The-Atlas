@@ -1786,7 +1786,7 @@ function kQuiz(o){const ov=document.createElement('div');ov.className='gOv';ov.i
   ft.innerHTML=`<button class="gB" type="button">${right?'Следващ въпрос ›':'Опитай с друг въпрос ›'}</button><button class="gB s" type="button" data-x="1">Излез</button>`;ft.querySelector('button').onclick=ask;ft.querySelector('[data-x]').onclick=()=>close(false);if(!right&&lq)TC?.wrong(lq,ft)};
  const ask=()=>{drawP();ft.innerHTML='';const q=lq=o.next();if(!q){close(true);return}const t0=performance.now();
   if(o.time){tm.style.display='';tmr=setInterval(()=>{const f=1-(performance.now()-t0)/(o.time*1000);tm.firstChild.style.width=Math.max(0,f*100)+'%';if(f<=0)res(false,true)},100)}else tm.style.display='none';
-  h=qCard(q,qb,right=>{markQ(q,right);res(right)},o.c)};
+  h=qCard(q,qb,right=>{/* somebody else's question: a wrong answer is not the player's mistake */if(right||!o.kind)markQ(q,right);res(right)},o.c)};
  ov.addEventListener('click',e=>{if(e.target===ov&&!o.oneShot)close(false)});
  G.busy={key:k=>{if(h){h.key(k);return}if(k==='enter'||k===' ')ft.querySelector('button')?.click()},esc:()=>{if(!o.oneShot)close(false)}};prompt(null);ask()}
 /* ---------- pagoda challenges: each pagoda tests its lesson in its own way ---------- */

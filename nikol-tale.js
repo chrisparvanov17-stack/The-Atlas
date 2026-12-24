@@ -31,7 +31,7 @@ function review(){const pool=X.known();let i=0;X.quiz({ico:'✨',t:'Светли
 function finish(){const s=t(),G=g();s.ch=1;s.pin=1;if((G.ch||0)<2){G.ch=2;G.chSeen=3}X.save();X.gain(30,70);X.snd('win');X.title('📜 Глава 1: Първата светлина','Завършена · +70 🪙');X.goal();
  say('Видя ли? Той погледна настрани.',4200);say('Имаме време за игра! А когато искаш да продължим, златният лъч ни чака.',9000)}
 /* returns true when the story has something new for this person */
-function person(n){if(act5())return person5(n);if(act4())return person4(n);if(act2())return person2(n);if(act3())return person3(n);if(!act()||!t().wave)return false;if(B&&WHO.includes(n.act)){B.el.remove();B=null}/* the hint did its work */const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
+function person(n){if(n.act==='nezab'){help();return true}if(act5())return person5(n);if(act4())return person4(n);if(act2())return person2(n);if(act3())return person3(n);if(!act()||!t().wave)return false;if(B&&WHO.includes(n.act)){B.el.remove();B=null}/* the hint did its work */const s=t(),k=n.act;if(!WHO.includes(k)||s.p[k])return false;if(k==='forge'&&!(s.p.shop&&s.p.arena))return false;
  const L={shop:['Сетих се! Продавам отвари!','Цяла сутрин гледах тези шишенца и се чудех за какво са. Благодаря ти!'],arena:['Ръцете ми пак знаят какво да правят!','Грешката не е рана. Грешката е тренировка.'],forge:['Огънят пак гори, и чукът пак е мой!','В чекмеджето на дядо ми намерих поръчка: сребърна фиба със синьо цвете. Платена е, но никой не я е взел.','Отзад пише: „От Боян“.']}[k];
  X.talk(n.ico,n.nm,L,()=>{s.p[k]=1;if(k==='forge'){s.pin=1;X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIN}<span>Взе сребърната фиба</span></div>`,3600)}X.gain(5,10);X.save();X.goal()});return true}
 const sky=()=>{const s=on()&&t();if(!s||s.sky||!s.wave)return null;s.sky=1;X.save();return 'Сивото искаше да закрие и небето. Не му дадох! Аз държа небето, а ти върни земята.'};
@@ -180,7 +180,16 @@ function tick5(){const G=X.view(),s=c5(),L=G.L,k=step5(),won=(g().dngAll||{})[MI
 const act6=()=>on()&&t().ch===5;
 const goal6=()=>({txt:'Тръгни с Майстор Боян към хълма',why:'Тя трябва да чуе името си',land:'hub',kind:'npc',key:'boyan'});
 function boyan6(){X.talk('🛡️',BOY,['Всички са тук. И Лора, и баба Билка, и Сметчо.','Аз казвах „утре“ цял живот. Тази вечер няма да го кажа.'],null,[['🏮 Тръгваме!',()=>setTimeout(hill,50)],['Не сега']]);return true}
-function hill(){const G=X.view();hush();X.film('hill',()=>{const s=t(),q=g();s.ch=6;s.fin=Date.now();if(!q.final){q.final=Date.now();q.hubCh=(q.hubCh||0)+1}q.wown=q.wown||{};q.wown['head:halo']=q.wown['head:crown']=1;X.save();if(X.view()!==G)return;X.gain(100,300);X.snd('win');X.title('📖 Край на първата книга','+300 🪙 · Златна корона и Светещ ореол');X.goal();cool=1;say('[име]! Просто проверявам дали още го помня.'.replace('[име]',X.name()||'Приятелю'),5600)})}
+function hill(){const G=X.view();hush();X.film('hill',()=>{const s=t(),q=g();s.ch=6;s.fin=Date.now();if(!q.final){q.final=Date.now();q.hubCh=(q.hubCh||0)+1}q.wown=q.wown||{};q.wown['head:halo']=q.wown['head:crown']=1;X.save();if(X.view()!==G)return;X.gain(100,300);X.snd('win');X.title('📖 Край на първата книга','+300 🪙 · Златна корона и Светещ ореол');X.goal();home(G.L);cool=1;say('[име]! Просто проверявам дали още го помня.'.replace('[име]',X.name()||'Приятелю'),5600)})}
+
+/* ---------- Незабравка is home: she lives beside her brother, and some days she is the one who needs help ---------- */
+const GIRL='Незабравка',NO=['Днес помня всичко. А ти какво научи?','Батко ми разказва по една история всяка вечер. Имаме да наваксаме шестдесет години!','Знам как идва забравата: тихо, ден след ден. Затова си струва да преговаряш по малко.'];
+let GL=null;
+async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('j_flor');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
+/* once a day she has forgotten one thing the player knows. A wrong answer is never written down as the player's mistake */
+function help(){const s=t(),d=X.today(),n=+d.slice(-2),pool=s.ask===d?[]:X.known();
+ if(!pool.length)return X.talk('💙',GIRL,[NO[n%NO.length]]);
+ X.talk('💙',GIRL,['Това го забравих. Ще ми помогнеш ли?'],null,[['💙 Разбира се',()=>setTimeout(()=>X.quiz({ico:'💙',t:'Помогни на Незабравка',p:'Един въпрос. Помислете заедно!',c:'#5b93ee',need:1,oneShot:1,kind:1,next:()=>pool[0],done:ok=>{s.ask=d;if(ok)X.gain(10,20);X.save();X.talk('💙',GIRL,[ok?'Благодаря! Хубаво е и аз да мога да попитам някого.':'Значи и ти, и аз го научихме днес. Благодаря, че помисли с мен!'])}}),50)],['По-късно']]);}
 
 /* ---------- Искрица flies along ---------- */
 const flies=()=>on()&&!!t().wave;
@@ -220,7 +229,7 @@ function gift(L){const G=g(),d=X.today();if(L.id!=='hub'||!flies())return;G.drg=
 function grey(){const G=X.view(),P=G.post;if(!P)return;const want=act()&&!t().wave&&G.L.id==='hub'&&!away();if(want){const p=G.me.o.position;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:.8,kx:p.x,ky:p.y+1.2,kz:p.z,kr:4.5,sky:.75,all:.6})}else if(G.L.id===WOOD&&act3()&&!away()){const a=dark3(),p=G.me.o.position;shade+=(a-shade)*.03;P.grey=Object.assign(P.grey||{},{tale:1,x:0,z:0,y:G.L.H(0,0),r:1500,a:shade,kx:p.x,ky:p.y+1.2,kz:p.z,kr:6,sky:.8,all:.6});P.ex*=1-a*.42}else if(P.grey?.tale){P.grey=null;shade=.72}}
 function tick(dt){const G=X.view();if(!G?.L||!on()||X.scene())return;fly(dt);bubble(dt);grey();
  if(G.busy||away()){cool=Math.max(cool,.8);return}cool-=dt;if(cool>0)return;cool=.5;
- if(day!==G.L){day=G.L;first();gift(G.L);nest(G.L);if(G.L.id===WOOD)X.grove(t().ch>=3);cool=1;return}
+ if(day!==G.L){day=G.L;first();gift(G.L);nest(G.L);home(G.L);if(G.L.id===WOOD)X.grove(t().ch>=3);cool=1;return}
  if(!t().wave&&ready()&&G.L.id==='hub'&&!G.root.querySelector('.gToast')){scene();return}
  const m=X.mastered();if(seen==null)seen=m;else if(m>seen){seen=m;if(!rune2()&&!rune3()&&!rune4()&&!rune5()&&flies())say(RUNE[m%RUNE.length])}
  if(act2())tick2();else if(act3())tick3();else if(actM())tickM();else if(act4())tick4();else if(act5())tick5()}
