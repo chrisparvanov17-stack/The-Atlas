@@ -48,7 +48,7 @@ const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2
 /* ---------- light and air ---------- */
 const AIR={
  hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
- geo:{sun:[.275,.12,-.96],sc:'#ff8f4a',si:2.1,hc:'#6f86cc',hg:'#2c2a3c',hi:.85,sky:['#101d40','#7c4c4c'],fog:'#46405e',fn:26,ff:340,ex:1.02,sat:1.06,cl:.4},
+ geo:{sun:[.275,.12,-.96],sc:'#ffa061',si:2.7,hc:'#7d8fb4',hg:'#2a2826',hi:.62,sky:['#101d40','#7c4c4c'],fog:'#4a4a58',fn:26,ff:340,ex:1.0,sat:.86,cl:.4},
  nature:{sun:[-.5,.62,-.45],sc:'#a9c0ff',si:1.5,hc:'#7d9af0',hg:'#27363a',hi:.95,sky:['#071033','#3f5cb0'],fog:'#263a78',fn:12,ff:185,ex:1.3,sat:1.06,cl:.35},
  bel:{sun:[.7,.42,.42],sc:'#ffbd9a',si:1.6,hc:'#8f8ae6',hg:'#4a3438',hi:.95,sky:['#150f3a','#a4566c'],fog:'#4b3766',fn:18,ff:220,ex:1.28,sat:1.06,cl:.4},
  math:{sun:[-.45,.62,.55],sc:'#c3c2ff',si:1.5,hc:'#8f80ea',hg:'#352c5c',hi:1.05,sky:['#0b0930','#5b41b4'],fog:'#382c80',fn:26,ff:240,ex:1.34,sat:1.12,stars:1,cl:.25},

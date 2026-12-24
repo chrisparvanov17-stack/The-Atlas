@@ -178,10 +178,10 @@ function flowers(L,okAt,n){const P=FLO[L.ld.env]||(L.ld.env==='desert'?null:FLO.
  im.count=i;im.frustumCulled=false;im.raycast=()=>{};return im}
 
 /* ---------- the ground: earth, trodden paths with pebbles, litter and moss, all worked out per pixel ---------- */
-function groundMat(path,grit,wetOk){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1}),pc=lin(path);snowOnly(m);const pv=m.onBeforeCompile;
- m.onBeforeCompile=s=>{pv.call(m,s);Object.assign(s.uniforms,{uGr:{value:grit},uPc:{value:pc},uWet:U.wet,uLo:U.lo});
+function groundMat(path,grit,wetOk,real){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1}),pc=lin(path);snowOnly(m);const pv=m.onBeforeCompile;
+ m.onBeforeCompile=s=>{pv.call(m,s);Object.assign(s.uniforms,{uGr:{value:grit},uPc:{value:pc},uWet:U.wet,uLo:U.lo},real?{uSo:{value:real.soil},uSn:{value:real.soilN},uRk:{value:real.wallN}}:{});
   s.vertexShader='attribute float pth;varying float vPth;varying vec3 vGW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPth=pth;vGW=position;');
-  s.fragmentShader='uniform sampler2D uGr;uniform vec3 uPc;uniform float uWet,uLo;varying float vPth;varying vec3 vGW;float gPa=0.;vec2 gNm=vec2(0.);float gPud=0.;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=(real?'uniform sampler2D uSo,uSn,uRk;':'')+'uniform sampler2D uGr;uniform vec3 uPc;uniform float uWet,uLo;varying float vPth;varying vec3 vGW;float gPa=0.;vec2 gNm=vec2(0.);float gPud=0.;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec2 p=vGW.xz;vec3 a=texture2D(uGr,p*.031).rgb,b=texture2D(uGr,p*.13+.31).rgb;vec2 fq=p*.41+a.rg*.05;vec3 c=texture2D(uGr,fq).rgb,k=vec3(.5);
  if(uLo<.5){/* a slow phone skips the finest grain and the pebbles */k=texture2D(uGr,p*1.37+a.gb*.03).rgb;float e=.012;gNm=vec2(texture2D(uGr,fq+vec2(e,0.)).r,texture2D(uGr,fq+vec2(0.,e)).r)*2.1-c.r*2.1;}
  float near=1.-smoothstep(14.,46.,-vVPz());
@@ -191,12 +191,16 @@ function groundMat(path,grit,wetOk){const m=new T.MeshStandardMaterial({vertexCo
  float sTo=0.;/* small stones pressed into the path */
  if(uLo<.5&&pa*near>.01){vec2 g=p*1.9,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.42;q.x*=1.+h2*.6;float R=.09+.14*fract(h1*13.7),st=step(.7,fract(h1*91.7))*smoothstep(R,R-.07,length(q))*pa*near;
  float rim=step(.7,fract(h1*91.7))*smoothstep(R+.12,R,length(q))*pa*near;way*=1.-rim*.35;way=mix(way,mix(uPc,vec3(.13,.125,.115),.7)*(.75+h2*.5)*mix(.8,1.2,c.g),st);gNm=mix(gNm,-q/R*.35,st);sTo=st;}
+ ${real?`/* real earth: two sizes of the same picture, so that it never repeats in a visible way; bare rock where it is steep */
+ {vec2 p1=p*.235,p2=mat2(.80,.60,-.60,.80)*p*.093+.37;vec3 s1=texture2D(uSo,p1).rgb,s2=texture2D(uSo,p2).rgb,n1=texture2D(uSn,p1).rgb,n2=texture2D(uSn,p2).rgb;float w=smoothstep(.35,.65,a.r*.6+b.g*.4+(n2.b-n1.b)*.5);s1=mix(s1,s2,w*.75);vec3 ns=mix(n1,n2,w*.75);
+  float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 ti=mix(vec3(1.),diffuseColor.rgb/(lm+.015),.55);earth=s1*ti*mix(.62,1.0,smoothstep(.03,.22,lm))*mix(.7,1.2,a.r);way=s1*mix(vec3(1.),uPc/(dot(uPc,vec3(.3,.6,.1))+.015),.25)*mix(.38,.62,b.r);
+  float st=1.-smoothstep(.74,.93,inverseTransformDirection(normalize(vNormal),viewMatrix).y+(b.r-.5)*.25);earth=mix(earth,vec3(.050,.047,.045)*(.45+1.4*ns.b)*mix(.7,1.3,c.r),st);gNm=-(ns.xy*2.-1.)*mix(1.4,2.2,st);sTo=0.;}`:''}
  diffuseColor.rgb=mix(earth,way,pa);diffuseColor.rgb*=1.-.22*smoothstep(.5,0.,abs(pa-.5))*(1.-sTo);
  gPud=${wetOk?'uWet*smoothstep(.42,.3,b.r*.6+a.r*.4)*pa':'0.'};diffuseColor.rgb*=1.-uWet*.32;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45,gPud);gNm*=1.-gPud*.95;}`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(normalize(inverseTransformDirection(normal,viewMatrix)+vec3(-gNm.x,0.,-gNm.y)*(1.-smoothstep(10.,60.,-vVPz()))),0.)).xyz);')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(1.,.72,uWet),.08,gPud);')
   .replace('void main() {','float vVPz(){return -vViewPosition.z;}\nvoid main() {')};
- m.customProgramCacheKey=()=>'nkground'+(wetOk?1:0);return m}
+ m.customProgramCacheKey=()=>'nkground'+(wetOk?1:0)+(real?'r':'');return m}
 
 /* people and beasts: a thin line of sky light around them, and reflections on metal */
 const HEROM=new Set();let ENVT=null;
