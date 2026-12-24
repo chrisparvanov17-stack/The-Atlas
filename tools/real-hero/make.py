@@ -7,6 +7,7 @@ from mathutils import Vector
 import geo,fit,paint,skin,cast,ward;from kit import Kit;from PIL import Image
 name=sys.argv[1];H=dict({**cast.CAST,**ward.WARD}[name]);OUT=f'/tmp/h/{name}/';os.makedirs(OUT,exist_ok=True);SZ=H.get('size',2048);tick=lambda s:print(f'{time.time()-t0:5.1f}',s,flush=True)
 o,a=fit.person(H['sex'],H['head'])
+if H['head'].startswith('Children'):fit.BASE['f']=H['head']
 if H['sex']=='m':geo.reshape(o)
 VB=fit.verts(o);fw,inv=fit.warp(H['sex'],a);VD=inv(VB);paint.PAL.update({k:v for k,v in H.get('pal',{}).items()});paint.PAL.setdefault('hair',H.get('hairs'))
 def dome():
