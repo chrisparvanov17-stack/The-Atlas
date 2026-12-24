@@ -105,7 +105,7 @@ const TILT={'':.8,idle:.8,walk:.8,run:.6,talk:.8,look:.8,yes:.8,use:.8,sit:.8,ch
 /* the player's own hero wears single pieces: tools/real-hero/ward.py. w = what wearSt in nikol-game.js says, l = the look */
 const HS=['short','long','pony','buns','braids','curly','spiky','mohawk'],OWNHAIR=/^(base_[fm]|princess|icequeen|rosequeen|fairy|mage|ballstar|newyear)$/;
 function outfit(w,l,body){const o=[];if(body){w=w||{};o.push('top_'+(w.top||'def'),'bot_'+(w.bot||'def'));if(w.shoe)o.push('shoe_'+w.shoe);const h=w.crown?(w.ice?'icecrown':'crown'):w.flowers?'flowers':w.extra;if(h&&!l.xh)o.push('head_'+h);if(w.showCape)o.push('cape_on');if(w.wings)o.push('wings_on');if(w.pearls)o.push('pearls_on')}
- const hr=HS.includes(l.hs)?l.hs:body?(l.b==='m'?'short':'pony'):'';if(hr)o.push('hs_'+hr);return o}
+ const hr=HS.includes(l.hs)?l.hs:body?(l.b==='m'?'short':'pony'):'';if(hr)o.push('hs_'+(l.xh&&/curly|spiky|mohawk|buns/.test(hr)?'short':hr));return o}
 async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'f')==='m'?'base_m':'base_f';const gown=own1&&(name==='base_f'&&!wst?.bot||wst?.bot==='skirt'),A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:FILES[name].s,job:window.nkPeople?._S().HERO[name]?.job},body:root,bn:B,dress:'',hat:null};
  root.traverse(o=>{if(o.isBone)B[o.name]=o});const face=root.getObjectByName('real_Skin')/* the skeletons have none */,D=face?.morphTargetDictionary||{},I=face?.morphTargetInfluences||[];
  /* own copies of the metal and the skin, so two players with the same hero can wear different things */
@@ -122,7 +122,7 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
  const tint=l=>{for(const p in on)for(const m of on[p]){const t=m.material;if(t.name==='Gear'){setTier(t,ARMOUR[l.at|0]||ARMOUR[0]);const c=wst?.tc&&/^(top_|cape_|bot_skirt)/.test(p)?new T.Color(wst.tc).convertSRGBToLinear():null;(t.userData.dye||(t.userData.dye={value:new T.Vector4()})).value.set(c?c.r:0,c?c.g:0,c?c.b:0,c?.85:0)}else if(t.name==='Fur'&&p.startsWith('hs_'))t.color.set(l.hc||'#4a2a1a').convertSRGBToLinear().multiplyScalar(1.7)}};
  r.setLook=l=>{l=l||{};const d=JSON.stringify(l);if(d===r.dress)return;r.dress=d;r.wear(l);if(own.Gear)setTier(own.Gear,ARMOUR[l.at|0]||ARMOUR[0]);if(own.Gears)setTier(own.Gears,BLADE[l.wt|0]||BLADE[0]);
   if(own.Skin)own.Skin.color.set(window.nkPeople?.SKINS?.[l.sk|0]||'#ffffff').convertSRGBToLinear();
-  if(l.xh&&!r.hat){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
+  if(l.xh&&!r.hat&&!want.includes('head_santa')){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
  root.scale.setScalar(TALL);r.o.add(root);const mx=r.mx=new T.AnimationMixer(root);for(const c of gown?small(A.all):A.clips)r.acts[c.name]=mx.clipAction(c);r.acts.arms=r.acts.idle;
  r.M={yes:'yes',ready:'ready',idle:'idle',walk:'walk',run:'run',cast:'cast',jump:'jump',hit:'hit',die:'die',cheer:'cheer',use:'use',talk:'talk',slash:'slash',sit:'sit',arms:'idle'};
  if(name.startsWith('skeleton'))Object.assign(r.M,{idle:'ready',spawn:'cheer'},name==='skeleton_mage'?{}:{cast:'slash'});
