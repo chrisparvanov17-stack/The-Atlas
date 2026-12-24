@@ -119,7 +119,7 @@ const BEATS=[
  {id:'iva',who:'i',t:'Аз... какво продавах?',len:3.4,cam:(e,u)=>{const p=e.iva;e.at(p.x-2.1,2,p.z+3.2);e.to(p.x-.35,1.85,p.z-.3);e.fov=36}},
  {id:'mit',who:'m',t:'Чий е този чук?',len:3.2,cam:(e,u)=>{const p=e.mit;e.at(p.x-3,1.9,p.z+2.2);e.to(p.x-.2,1.8,p.z-.3);e.fov=36}},
  {id:'hush',who:'z',t:'Шшт. Няма страшно. Остави го за утре.',len:5.8,cam:(e,u)=>{const z=e.zp;e.at(z.x+2.7-u*.06,1.75,z.z+4.3);e.to(z.x+.45,2.15,z.z);e.fov=42}},
- {id:'brave',who:'d',t:'Няма да те забравя, [име]!',lose:[2.5,4.7],len:6.6,cam:(e,u)=>{const n=e.G.cam.aspect<.8;e.at(-1+u*.05,1.15,n?18.4:14.6);e.to(-1.35,n?2.1:1.8,9.6);e.fov=52}},
+ {id:'brave',who:'d',t:'Няма да те забравя, [име]!',lose:[2.5,4.7],len:6.6,cam:(e,u)=>{const n=e.G.cam.aspect<.8;e.at(n?-2.5:-1+u*.05,1.15,n?16.4:14.6);e.to(n?-2.3:-1.35,n?2:1.8,9.6);e.fov=52}},
  {id:'turn',len:3.6,cam:(e,u)=>{e.at(6.6,3.1,4.2);e.to(-9,4.6,13);e.fov=44-u}},
  {id:'you',who:'z',t:'Ти още питаш „защо“. Затова не мога да те хвана.',len:6,cam:(e,u)=>{const z=e.zp;e.at(z.x-3.3+u*.14,2.35,z.z+1.5-u*.05);e.to(z.x,2.62,z.z);e.fov=36}},
  {id:'gone',len:3,on:e=>{snd('wash')},cam:(e,u)=>{e.at(-6.2,2.6,14.4);e.to(1.5,1.9,8.5);e.fov=44}},
