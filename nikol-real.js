@@ -16,7 +16,9 @@ const HEAD=`#include <lights_fragment_end>
 #if NUM_HEMI_LIGHTS>0
 rS=hemisphereLights[0].skyColor;rG=hemisphereLights[0].groundColor;
 #endif
-float rF=pow(1.-saturate(dot(rN,rV)),4.);vec3 rUp=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);`;
+float rF=pow(1.-saturate(dot(rN,rV)),4.);vec3 rUp=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+/* the hero stays readable in the shade: light from where the viewer stands, and a cool edge */
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*(rS*.5+rG*.4)*(.35+.65*saturate(dot(rN,rV)));reflectedLight.directDiffuse+=rS*(diffuseColor.rgb*.8+.03)*pow(1.-saturate(dot(rN,rV)),3.)*saturate(dot(rN,rUp)*.6+.5)*.6;`;
 const LIT={
  gear:`float rU=dot(reflect(-rV,rN),rUp),rA=1.;
 #ifdef USE_AOMAP
