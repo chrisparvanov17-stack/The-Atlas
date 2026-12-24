@@ -378,24 +378,24 @@ const SH=1.35,HE=[-.3,4],DR=[1,3.75],BO=[-1.2,5.1];
 const BAY=[
  {id:'far',len:7,on:e=>e.d.querySelector('.stP').classList.add('on'),cam:(e,u)=>{const k=io(cl(u/7));e.loc(mix(15,8.5,k),mix(4.4,3.2,k),mix(-19,-11,k),e.P);e.loc(-3,mix(7,5.6,k),18,e.K);e.fov=52}},
  {id:'count',free:1,who:'d',t:'Осем светлинки по брега, девет, десет. И Луната: единайсет!',len:6.4,cam:(e,u)=>{e.loc(.1,e.dk+1.62,1.95+u*.03,e.P);e.loc(1.4,e.dk+3.1,12,e.K);e.fov=58}},
- {id:'joke',free:1,pick:['Луната не е фенер!','Единайсет!'],cam:(e,u)=>{e.loc(.15,e.dk+1.15,6.9,e.P);e.loc(.35,e.dk+.85,3.6,e.K);e.fov=46}},
- {id:'almost',who:'d',t:'Фенер е! Само че никой не може да го... Чакай. На кого съм го казвала?',len:6.4,cam:(e,u)=>{e.loc(.15+u*.02,e.dk+1.1,6.6-u*.07,e.P);e.loc(.65,e.dk+.85,3.6,e.K);e.fov=38}},
- {id:'guess',who:'d',t:'Фенерче ли се казваш?',len:4.4,cam:(e,u)=>{e.loc(-.95,e.dk+1.25,2.75,e.P);e.loc(1.05,e.dk+.82,4.6,e.K);e.fov=42}},
- {id:'quiet',len:5,cam:(e,u)=>{e.loc(-3.7,e.dk+.75,7.5-u*.08,e.P);e.loc(-.9,e.dk+.95,4.7,e.K);e.fov=40}},
- {id:'stone',hold:'🪨 Задръж: покажи камъка',cam:(e,u)=>{e.loc(-.95,e.dk+1.34,5.75,e.P);e.loc(-.42,e.dk+1.02,4.62,e.K);e.fov=mix(44,36,cl(e.hk||0))}},
- {id:'ask',pick:['Бояне... това до нея ти ли си?'],cam:(e,u)=>{e.loc(.55,e.dk+1.3,3.1,e.P);e.loc(-1.05,e.dk+1.08,5.05,e.K);e.fov=36}},
- {id:'sis',who:'o',t:'Това е малката ми сестра.',len:5.6,cam:(e,u)=>{e.loc(.1,e.dk+1.2,5.9-u*.05,e.P);e.loc(-1.2,e.dk+1.12,5.1,e.K);e.fov=32}},
+ {id:'joke',free:1,pick:['Луната не е фенер!','Единайсет!'],cam:(e,u)=>{e.loc(.5,e.dk+1.75,7.4,e.P);e.loc(.35,e.dk+1.12,3.8,e.K);e.fov=42}},
+ {id:'almost',who:'d',t:'Фенер е! Само че никой не може да го... Чакай. На кого съм го казвала?',len:6.4,cam:(e,u)=>e.face('d',-0.05,1,2.7-u*0.03,36,0.1)},
+ {id:'guess',who:'d',t:'Фенерче ли се казваш?',len:4.4,cam:(e,u)=>e.face('d',-0.35,1,2.1-u*0.03,34,0.1)},
+ {id:'quiet',len:5,cam:(e,u)=>{e.loc(.15,e.dk+1.8,8.1-u*.06,e.P);e.loc(-.25,e.dk+1.2,4.4,e.K);e.fov=46}},
+ {id:'stone',hold:'🪨 Задръж: покажи камъка',cam:(e,u)=>{e.loc(-.1,e.dk+1.62,6.1,e.P);e.loc(-.3,e.dk+mix(.98,.86,io(cl(e.hk||0))),4.5,e.K);e.fov=mix(44,32,io(cl(e.hk||0)))}},
+ {id:'ask',pick:['Бояне... това до нея ти ли си?'],cam:(e,u)=>e.face('b',0.9,0.42,1.9-u*0.03,34,0.1)},
+ {id:'sis',who:'o',t:'Това е малката ми сестра.',len:5.6,cam:(e,u)=>e.face('b',0.9,0.42,1.7-u*0.03,31,0.1)},
  {id:'knew',who:'o',t:'Помнеше всяка песен, всяка приказка и рождения ден на всички.',len:6.6,cam:(e,u)=>e.pond(u,0)},
  {id:'asked',who:'o',t:'Хората питаха нея и спряха да учат сами. И аз спрях.',len:6.4,cam:(e,u)=>e.pond(u,1)},
  {id:'lost',who:'o',t:'После тя изчезна, а с нея и името ѝ.',len:5.8,cam:(e,u)=>e.pond(u,2)},
- {id:'sixty',who:'o',t:'Само аз го помнех. Казвах го всяка вечер, шестдесет години.',len:6.4,cam:(e,u)=>{e.loc(-.1,e.dk+1.18,6.1-u*.05,e.P);e.loc(-1.2,e.dk+1.1,5.1,e.K);e.fov=30}},
+ {id:'sixty',who:'o',t:'Само аз го помнех. Казвах го всяка вечер, шестдесет години.',len:6.4,cam:(e,u)=>e.face('b',0.75,0.66,1.6-u*0.03,30,0.1)},
  {id:'tired',who:'o',t:'Една вечер бях уморен и не го казах.',len:7.4,cam:(e,u)=>{e.loc(.75,e.dk+1.45,3.2,e.P);e.loc(-1.9,e.dk+1.6,9,e.K);e.fov=54}},
- {id:'came',who:'o',t:'На сутринта го нямаше. А вечерта дойде тя.',len:7,cam:(e,u)=>{e.loc(-.2,e.dk+1.35,mix(5.4,6.4,io(cl(u/6))),e.P);const k=e.zp;e.K.set(k.x,1.9,k.z);e.fov=mix(44,30,io(cl(u/6)))}},
- {id:'who',who:'d',t:'Чакай. Забравата е... сестра ти?',len:4.8,cam:(e,u)=>{e.loc(-.35,e.dk+1.12,6.3,e.P);e.loc(.95,e.dk+.85,3.7,e.K);e.fov=37}},
- {id:'why',pick:['Защо не ми каза?'],cam:(e,u)=>{e.loc(-1.75,e.dk+1.35,6.1,e.P);e.loc(-.25,e.dk+1.02,4,e.K);e.fov=36}},
- {id:'fear',who:'o',t:'Страх ме беше, че ще спреш да ми вярваш.',len:5.4,cam:(e,u)=>{e.loc(.45,e.dk+1.3,3.3,e.P);e.loc(-1.15,e.dk+1.12,5.1,e.K);e.fov=31}},
- {id:'feel',pick:['Ядосвам ти се.','Ще я върнем заедно.'],cam:(e,u)=>{e.loc(-1.75,e.dk+1.35,6.1,e.P);e.loc(-.25,e.dk+1.02,4,e.K);e.fov=34}},
- {id:'ans',on:e=>{e.mad=e.took===0},who:'o',t:e=>e.mad?'Имаш право. И пак ще вървя до теб.':'Заедно. Отдавна никой не ми е казвал тази дума.',len:5.6,cam:(e,u)=>{e.loc(.45,e.dk+1.3,3.3+u*.02,e.P);e.loc(-1.15,e.dk+1.12,5.1,e.K);e.fov=31}},
+ {id:'came',who:'o',t:'На сутринта го нямаше. А вечерта дойде тя.',len:7,cam:(e,u)=>{const k=io(cl(u/6)),q=e.zp;e.loc(mix(-.4,-.9,k),e.dk+2.25,mix(6.2,7.4,k),e.P);e.K.set(q.x,1.9,q.z);e.fov=mix(44,26,k)}},
+ {id:'who',who:'d',t:'Чакай. Забравата е... сестра ти?',len:4.8,cam:(e,u)=>e.face('d',-0.15,1,2.3-u*0.03,35,0.1)},
+ {id:'why',pick:['Защо не ми каза?'],cam:(e,u)=>e.face('me',0.1,1,1.75-u*0.03,33,0.1)},
+ {id:'fear',who:'o',t:'Страх ме беше, че ще спреш да ми вярваш.',len:5.4,cam:(e,u)=>e.face('b',0.9,0.42,1.6-u*0.03,30,0.1)},
+ {id:'feel',pick:['Ядосвам ти се.','Ще я върнем заедно.'],cam:(e,u)=>e.face('me',0.1,1,1.6-u*0.03,31,0.1)},
+ {id:'ans',on:e=>{e.mad=e.took===0},who:'o',t:e=>e.mad?'Имаш право. И пак ще вървя до теб.':'Заедно. Отдавна никой не ми е казвал тази дума.',len:5.6,cam:(e,u)=>e.face('b',0.75,0.66,1.6-u*-.02,30,0.1)},
  {id:'plan',who:'o',t:'Не можем да я победим. Можем да намерим името ѝ.',len:7,cam:(e,u)=>{e.loc(.1,e.dk+1.62,1.95,e.P);e.loc(mix(-1,1,io(cl(u/6))),e.dk+2.4,12,e.K);e.fov=58}},
  {id:'arch',len:8.5,on:e=>{const r=e.by;r.x=27;r.z=-6;r.a=Math.PI;r.v=5.5;r.slow=6.5;snd('name')},cam:(e,u)=>{const k=io(cl(u/8.5));e.P.set(mix(37,33,k),mix(3.4,7,k),mix(15,8,k));e.K.set(26.5,mix(8,13,k),-46);e.fov=56}}];
 /* two children cut into a stone, hand in hand */
@@ -408,11 +408,13 @@ function carving(){const c=document.createElement('canvas');c.width=512;c.height
  return new T.Mesh(g,own({map:t,roughness:.95,emissive:lin('#6b5a44'),emissiveMap:t,emissiveIntensity:.5}))}
 async function setupBay(e){const by=X.bay();if(!by||by.on())throw new Error('no bay');const r=await by.open({story:{tick,cam}});if(S!==e||!r)return;e.by=r;r.auto=0;r.slow=.3;r.v=.3;r.x=8;r.z=14;r.a=r.ca=Math.atan2(19,-36);r.b.position.set(r.x,0,r.z);r.b.rotation.set(0,r.a,0);r.b.updateMatrixWorld(true);
  const g=e.o=new T.Group(),w=e.w=new T.Group(),both=o=>o.traverse(m=>m.layers.enable(1));r.b.add(g);r.w.S.add(w);const dk=r.b.userData.deck;e.dk=dk(4);e.loc=(x,y,z,o)=>{o.set(x,y,z);return r.b.localToWorld(o)};e.me=r.g;if(!e.me)throw new Error('no hero');
+ /* a close picture of one face: from which side, how far away */
+ const hv=V(0,0,0);e.face=(k,dx,dz,far,fov,drop)=>{const q=k==='d'?e.db.hd:e.hb[k],l=Math.hypot(dx,dz);r.b.worldToLocal(q.getWorldPosition(hv));const y=hv.y+(k==='d'?0:.07);e.loc(hv.x+dx/l*far,y+.06,hv.z+dz/l*far,e.P);e.loc(hv.x,y-drop,hv.z,e.K);e.fov=fov};
  /* she stands on the water next to the bow, where the evening is brightest */
  e.pond=(u,n)=>{e.loc(-4.3+n*.3,.95+n*.1,8.4-u*.05,e.P);e.loc(-7.6,1.05,12.4,e.K);e.fov=44-n*2};
- const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH);
+ const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH);const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};
  e.gm=[];[gi,a1,a2].forEach((q,i)=>{q.o.scale.multiplyScalar((i?.92:.72)/SH);g.add(q.o);const l=[];q.o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false,fog:false});l.push(m.material)});e.gm.push(l)});gi.o.position.set(-7.6,.03,12.4);a1.o.position.set(-9,.03,12.7);a2.o.position.set(-7.4,.03,14);
- const soft=(c,s)=>{const m=X.glow(c,s);m.material.fog=false;return m};e.gg=soft('#6aa8ff',5);e.gg.position.set(-7.6,.95,12.4);g.add(e.gg);
+ const soft=(c,s)=>{const m=X.glow(c,s);m.material.fog=false;return m};e.gg=soft('#6aa8ff',5);/* the water must not cut it in half */e.gg.material.depthTest=false;e.gg.position.set(-7.6,.95,12.4);g.add(e.gg);
  e.st=carving();e.st.scale.setScalar(.44/SH);g.add(e.st);
  /* ten small lights where the ice meets the water */
  e.li=[];const wall=r.w.wall,F=r.a;for(let i=0;i<10;i++){const a=F+(i-4.5)*.17+(rnd(i,2)-.5)*.07,sx=Math.sin(a),sz=Math.cos(a);let d=14;while(d<46+rnd(i,3)*16&&wall(r.x+sx*(d+3),r.z+sz*(d+3))<.14)d+=1;const o=new T.Group(),b=new T.Mesh(new T.CylinderGeometry(.2,.26,.55,10),new T.MeshBasicMaterial({color:'#fff',fog:false})),h=soft('#ffb45a',4.4);b.position.y=.4;h.position.y=.5;o.add(b,h);o.position.set(r.x+sx*d,0,r.z+sz*d);w.add(o);e.li.push({o,b,h,k:1,q:rnd(i,5)*9})}
@@ -425,7 +427,7 @@ function posesBay(e,dt){const b=e.B[Math.max(0,e.i)],id=b.id,I=k=>e.B.findIndex(
  /* you: first the Moon, then Искрица, then Боян */
  const hw=id==='count'||id==='far'?.2:i<I('quiet')?to(HE,DR)*.55:past||id==='came'||id==='tired'?-.75:i>=I('plan')?0:to(HE,BO);e.hy=e.hy==null?hw:turn(e.hy,hw,Math.min(1,dt*3));put(e.me.o,HE,e.hy);
  /* Боян looks at the water. He turns only when somebody asks */
- const bw=i<=I('stone')||id==='sixty'||id==='tired'?-1.35:past||id==='came'?-.6:i>=I('plan')?.1:id==='sis'?mix(-1.35,.9,seg(u,1.2,2.6)*0+.35):to(BO,HE);e.by1=e.by1==null?bw:turn(e.by1,bw,Math.min(1,dt*1.7));put(e.bo.o,BO,e.by1);e.bo.mx.update(dt);
+ const bw=i<=I('stone')||id==='sixty'||id==='tired'?-1.35:past||id==='came'?-.6:i>=I('plan')?.1:id==='sis'?seg(u,.6,1.8)>.5?1.75:-1.35:to(BO,HE)-.75;e.by1=e.by1==null?bw:turn(e.by1,bw,Math.min(1,dt*1.7));put(e.bo.o,BO,e.by1);e.bo.mx.update(dt);
  const m=e.dm,n=e.db,talk=e.tx?.who==='d'&&e.tx.n<e.tx.t.length,dw=id==='count'||id==='far'||i>=I('plan')?.15:i<I('quiet')?to(DR,HE)*.35:past||id==='came'?-.8:to(DR,BO)*.8;e.dry=e.dry==null?dw:turn(e.dry,dw,Math.min(1,dt*3));e.dr.fly=e.dr.mv=false;e.dr.mx.update(dt);put(e.dr.o,DR,e.dry);
  m.jaw+=((talk?.1+.24*Math.abs(Math.sin(t*13)):.02)-m.jaw)*Math.min(1,dt*18);m.tilt+=((id==='almost'&&u>3.4||id==='guess'||id==='who'?1:0)-m.tilt)*Math.min(1,dt*3);m.nod=id==='count'?Math.max(0,Math.sin(u*7.5))*.13*(u<3.4?1:0):0;n.jw.rotation.x=m.jaw;n.hd.rotation.y*=.3;n.hd.rotation.x+=m.nod;n.hd.rotation.z=m.tilt*.42;
  /* the stone lies in your hands, then he holds it */
