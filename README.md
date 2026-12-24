@@ -12,5 +12,6 @@ Static site: no build step. Hosted on Vercel, logins, saving and live play on Su
 
 ## Files
 - `claude-shim.js` gives the app the small `window.claude.use('db'|'user'|'room')` API it was written for, backed by Supabase.
+- `live-room.js` is the live play behind `room`: small circles of players, one channel per race, quiz or duel, so a class fits the free plan. `node tools/live/class.mjs 30 lesson` counts the messages.
 - `web.js` locks each game profile to the email that owns it (table `members`).
 - `nikol-*.js` are the game; `vendor/` holds three.js r128 and supabase-js.

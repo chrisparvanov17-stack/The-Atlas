@@ -117,11 +117,11 @@ function bot(r,c,dt){if(r.st!=='run'&&r.st!=='done')return;const g=r.w.gates[c.g
  if(g){if(c.lane===undefined)c.lane=Math.random()*3|0;/* next to you they leave your lane free */{const m=r.me;if(g.z-c.z<95&&Math.abs(m.z-c.z)<14&&clamp(Math.round(m.lat/K.LANE),-1,1)+1===c.lane)c.lane=(c.lane+1)%3}if(g.z-c.z<95)to=(c.lane-1)*K.LANE+Math.sin(c.ph)*1.5;if(c.z>=g.z){if(c.ans[c.gi]){c.push=PUSH;c.ok++}else c.sink=1.1;c.gi++;c.lane=undefined}}
  /* they wait a little for you and hurry a little when you are far ahead */
  slide(r,c,steer(c,to),dt,[1,.985,.97][c.bot-1]*(1+clamp((lead-c.z)/900,-.07,.06)))}
-function far(r,c,dt){if(!c.got)return;const age=clamp((performance.now()-c.nt)/1000+.05,0,.5),z=c.nz+c.nv*age,l=c.nl+c.nvl*age*.6,k=Math.min(1,dt*8);c.v=c.nv;c.st+=(clamp((l-c.lat)*.5,-1,1)-c.st)*Math.min(1,dt*6);if(Math.abs(z-c.z)>30)c.z=z;else c.z+=c.v*dt+(z-c.z-c.v*dt)*k;c.lat+=(l-c.lat)*k;c.vl=c.nvl;lift(r,c,dt)}
+function far(r,c,dt){if(!c.got)return;const age=clamp((performance.now()-c.nt)/1000+.05,0,2.4),z=c.nz+c.nv*age,l=c.nl+c.nvl*Math.min(.5,age)*.6,k=Math.min(1,dt*8);c.v=c.nv;c.st+=(clamp((l-c.lat)*.5,-1,1)-c.st)*Math.min(1,dt*6);if(Math.abs(z-c.z)>30)c.z=z;else c.z+=c.v*dt+(z-c.z-c.v*dt)*k;c.lat+=(l-c.lat)*k;c.vl=c.nvl;lift(r,c,dt)}
 const own=(r,c)=>c.me||c.bot&&(r.lead||r.hostGone);
 /* sleds nudge each other to the side, never backwards; in front of a question gate they don't touch, so nobody is shoved into a wrong answer */
 function bump(r){const L=r.sl.filter(c=>!c.gone);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],d=b.lat-a.lat,p=1.5-Math.abs(d);if(p<=0||Math.abs(a.z-b.z)>2.9||Math.abs(a.y-b.y)>1.4||a.z<6||K.GATES.some(g=>a.z>g-85&&a.z<g+4))continue;const s=Math.sign(d)||1,oa=own(r,a),ob=own(r,b),k=(oa&&ob?.5:1)*.12,hit=(a.vl-b.vl)*s;if(oa)a.lat-=s*p*k;if(ob)b.lat+=s*p*k;if(hit>0){const m=(a.vl+b.vl)/2;if(oa)a.vl=m-s;if(ob)b.vl=m+s;if(hit>2&&(a.me||b.me)&&r.t-(r.hitT||-1)>.5){r.hitT=r.t;r.shake=Math.max(r.shake,.2);blip(150,.14,60)}}}}
-function tell(r){const n=performance.now();if(!r.net||n-(r.sent||0)<125)return;r.sent=n;const d={t:'p',id:r.id,p:pack(r.me)};if(r.lead)d.b=r.bots.map(pack);send(d)}
+function tell(r){const n=performance.now();if(!r.net||n-(r.sent||0)<X.pace(r.sl.filter(c=>!c.bot&&!c.gone).length,125))return;r.sent=n;const d={t:'p',id:r.id,p:pack(r.me)};if(r.lead)d.b=r.bots.map(pack);send(d)}
 
 /* ---------- the questions on the way ---------- */
 function ask(r){const c=r.me,i=r.gi,k=r.qs[i];if(k&&!r.shown&&r.t>(r.fbT||0)){r.shown=1;r.pick=null;c.aim=null;r.q.className='slQ';r.q.innerHTML=`<p>${X.fr(k.q.q)}</p><div class="o">${k.o.map((o,j)=>`<button type="button" data-o="${j}" style="--p:${K.COL[j]}">${o.h}</button>`).join('')}</div>`;X.say(k.q.q)}
