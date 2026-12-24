@@ -4,7 +4,8 @@
    Body, face and recorded movements: Microsoft Rocketbox, MIT licence (assets/real/LICENSE.txt). The outfit is our own. */
 (()=>{'use strict';
 let T=null,get=null,P=null,SRC=null;
-const FILES={knight:'assets/real/knight.glb'},TALL=1.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=(k,dt)=>1-Math.exp(-k*dt);
+/* s: body (all men share one skeleton and one set of movements, all women another), w: how the weapon is held, gown: a long skirt, so smaller steps */
+const D=(s,w='sword',gown=0)=>({s,w,gown}),FILES={knight:D('m'),shadowknight:D('m'),barbarian:D('m','axe'),rogue_hooded:D('m'),ninja:D('m'),princess:D('f','wand',1),icequeen:D('f','wand',1),rosequeen:D('f','wand',1),fairy:D('f','wand'),mage:D('f','staff',1),witch:D('f','staff',1),classic:D('f','sword',1),ballstar:D('f','wand',1),newyear:D('f','wand',1)},TALL=1.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=(k,dt)=>1-Math.exp(-k*dt);
 const calm=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /* the other game files know the bones by these names */
 const NAME={Bip01_Pelvis:'pelvis',Bip01_Spine:'spine_01',Bip01_Spine1:'spine_02',Bip01_Spine2:'spine_03',Bip01_Neck:'neck_01',Bip01_Head:'Head',Bip01_REye:'eye_r',Bip01_LEye:'eye_l'};
@@ -18,31 +19,56 @@ rS=hemisphereLights[0].skyColor;rG=hemisphereLights[0].groundColor;
 #endif
 float rF=pow(1.-saturate(dot(rN,rV)),4.);vec3 rUp=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
 /* the hero stays readable in the shade: light from where the viewer stands, and a cool edge */
-reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*(rS*.5+rG*.4)*(.35+.65*saturate(dot(rN,rV)));reflectedLight.directDiffuse+=rS*(diffuseColor.rgb*.8+.03)*pow(1.-saturate(dot(rN,rV)),3.)*saturate(dot(rN,rUp)*.6+.5)*.6;`;
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*(rS*.5+rG*.4)*(.35+.65*saturate(dot(rN,rV)));reflectedLight.directDiffuse+=rS*(diffuseColor.rgb*.8+.03)*pow(1.-saturate(dot(rN,rV)),3.)*saturate(dot(rN,rUp)*.6+.5)*.95;`;
 const LIT={
  gear:`float rU=dot(reflect(-rV,rN),rUp),rA=1.;
 #ifdef USE_AOMAP
 rA=texture2D(aoMap,vUv).r;
 #endif
-vec3 rE=mix(rG*.35,rS*1.05,smoothstep(-.15,.7,rU))+rS*.8*exp(-(rU-.1)*(rU-.1)*34.);reflectedLight.indirectSpecular+=rE*mix(diffuseColor.rgb*1.15,vec3(1.),rF*.5)*metalnessFactor*(1.1-roughnessFactor*.8)*rA;reflectedLight.directDiffuse+=(diffuseColor.rgb+.02)*rS*rF*(1.-metalnessFactor)*.7;}`,
+vec3 rE=mix(rG*.35,rS*1.05,smoothstep(-.15,.7,rU))+rS*.8*exp(-(rU-.1)*(rU-.1)*34.)+(rS*.42+rG*.35)*(.3+.7*saturate(dot(rN,rV)));reflectedLight.indirectSpecular+=rE*mix(diffuseColor.rgb*1.15,vec3(1.),rF*.5)*metalnessFactor*(1.1-roughnessFactor*.8)*rA;reflectedLight.directDiffuse+=(diffuseColor.rgb+.02)*rS*rF*(1.-metalnessFactor)*.7;}`,
  skin:`reflectedLight.directDiffuse+=diffuseColor.rgb*rS*rF*.45;
 #if NUM_DIR_LIGHTS>0
 float rD=dot(rN,directionalLights[0].direction),rW=(rD-.02)/.24;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.75,.2,.1)*directionalLights[0].color*.13*exp(-rW*rW);
 #endif
 }`,
  soft:`reflectedLight.directDiffuse+=(diffuseColor.rgb+.015)*rS*rF*.8;}`};
-function light(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',HEAD+LIT[k])};m.customProgramCacheKey=()=>'real'+k;return m}
+function light(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',HEAD+LIT[k]);
+  if(k==='gear'){const t=m.userData.tier||(m.userData.tier=plainTier());s.uniforms.uTierC=t.c;s.uniforms.uTierG=t.g;
+   s.fragmentShader='uniform vec4 uTierC;uniform vec3 uTierG;\n'+s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+float tM=smoothstep(.3,.75,metalnessFactor),tL=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uTierC.rgb*(.3+tL*1.15),tM*uTierC.a);`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+totalEmissiveRadiance+=uTierG*tM*(.25+1.6*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.));`)}};m.customProgramCacheKey=()=>'real'+k;return m}
+/* better armour and weapons show in the metal: its colour, and a glow for the best ones. [metal, how much of it, glow] */
+const plainTier=()=>({c:{value:new T.Vector4(1,1,1,0)},g:{value:new T.Color(0,0,0)}}),
+ ARMOUR=[['#ffffff',0,'#000000'],['#6e5238',.55,'#000000'],['#cfd4d6',.5,'#000000'],['#5f7f92',.6,'#06202e'],['#5a2a22',.75,'#3c0e03']],
+ BLADE=[['#ffffff',0,'#000000'],['#dfe6ea',.4,'#000000'],['#86a9ba',.7,'#0e3e58'],['#6e4a3c',.7,'#7a2202'],['#c9a765',.75,'#4e3206']];
+function setTier(m,q){const t=m.userData.tier||(m.userData.tier=plainTier()),c=new T.Color(q[0]).convertSRGBToLinear();t.c.value.set(c.r,c.g,c.b,q[1]);t.g.value.set(q[2]).convertSRGBToLinear()}
+/* the hat of the winter holidays, sewn to fit any head */
+function santa(head){const g=new T.Group(),red=light(new T.MeshStandardMaterial({color:new T.Color('#7e1418').convertSRGBToLinear(),roughness:.95,skinning:false}),'soft'),fur=light(new T.MeshStandardMaterial({color:new T.Color('#d8d2c6').convertSRGBToLinear(),roughness:1}),'soft');
+ const n=20,rows=11,geo=new T.CylinderGeometry(1,1,1,n,rows-1,true),p=geo.attributes.position;for(let i=0;i<p.count;i++){const r=1-Math.floor(i/(n+1))/(rows-1),a=i%(n+1)/n*Math.PI*2,w=.124*Math.pow(1-r,.8)+.008,k=1+.07*Math.sin(a*3+r*9)*r*(1-r)*4,b=r*r;p.setXYZ(i,Math.sin(a)*w*k+b*.13,r*.24-b*b*.13,Math.cos(a)*w*1.14*k-b*.07)}geo.computeVertexNormals();red.side=T.DoubleSide;
+ const band=new T.TorusGeometry(.12,.024,12,40),q=band.attributes.position;for(let i=0;i<q.count;i++){const j=1+.05*Math.sin(i*12.9898)*Math.cos(i*4.1);q.setXYZ(i,q.getX(i)*j,q.getZ(i)*1.25*j,q.getY(i)*1.14*j)}band.computeVertexNormals();
+ g.add(new T.Mesh(geo,red),new T.Mesh(band,fur));const pom=new T.Mesh(new T.IcosahedronGeometry(.03,2),fur);pom.position.set(.14,.108,-.075);g.add(pom);g.children.forEach(m=>{m.castShadow=true});
+ /* the group stands upright on the crown, however the head bone itself is turned */
+ g.userData.sit=(root,B)=>{root.updateMatrixWorld(true);const rq=root.getWorldQuaternion(new T.Quaternion()),hq=B.Head.getWorldQuaternion(new T.Quaternion()),up=new T.Vector3(0,1,0).applyQuaternion(rq),fw=new T.Vector3(0,0,1).applyQuaternion(rq),sc=root.getWorldScale(new T.Vector3()).y,e=B.eye_l&&B.eye_r?B.eye_l.getWorldPosition(new T.Vector3()).lerp(B.eye_r.getWorldPosition(new T.Vector3()),.5):B.Head.getWorldPosition(new T.Vector3());
+  e.addScaledVector(up,.058*sc).addScaledVector(fw,-.085*sc);g.position.copy(head.worldToLocal(e));g.quaternion.copy(hq.invert().multiply(rq)).multiply(new T.Quaternion().setFromEuler(new T.Euler(-.12,0,-.06)));const hs=head.getWorldScale(new T.Vector3()).y;g.scale.setScalar(sc/hs)};
+ return g}
 
-function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const b=await get(FILES[n]),g=await new Promise((ok,no)=>new T.GLTFLoader().parse(b,'',ok,no));
+const glb=async u=>{const b=await get('assets/real/'+u+'.glb');return new Promise((ok,no)=>new T.GLTFLoader().parse(b,'',ok,no))};
+/* in a long skirt the legs swing less, or the knees would come through the cloth. [thigh, calf, how low the body goes] */
+const STEP={run:[.45,.62,.4],walk:[.15,.35,0],slash:[.55,.6,.62],ready:[.4,.4,.4],hit:[.4,.4,.4],cast:[.4,.4,.4],jump:[.45,.6,.3],use:[.3,.3,.3],cheer:[.3,.3,.3]};
+function small(clips){const T0=clips.find(c=>c.name==='idle').tracks,rest=n=>T0.find(t=>t.name===n)?.values,u=new T.Quaternion(),v0=new T.Quaternion();
+ return clips.map(c=>{const m=STEP[c.name];if(!m)return c;const q=c.clone();for(const t of q.tracks){const r=rest(t.name);if(!r)continue;const k=/^thigh_[lr]\.q/.test(t.name)?m[0]:/^calf_[lr]\.q/.test(t.name)?m[1]:/^foot_[lr]\.q/.test(t.name)?m[0]*.6:/^pelvis\.p/.test(t.name)?m[2]:0;if(!k)continue;const v=t.values=t.values.slice();
+   if(/quat/.test(t.name)){v0.fromArray(r);for(let i=0;i<v.length;i+=4)u.fromArray(v,i).slerp(v0,k).toArray(v,i)}else for(let i=0;i<v.length;i++)v[i]+=(r[i%3]-v[i])*k}return q})}
+const MV={},moves=s=>MV[s]||(MV[s]=glb('moves_'+s).then(g=>{for(const c of g.animations)for(const t of c.tracks){const i=t.name.lastIndexOf('.'),a=t.name.slice(0,i);if(NAME[a])t.name=NAME[a]+t.name.slice(i)}return g.animations}).catch(e=>{delete MV[s];throw e}));
+function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const[g,clips]=await Promise.all([glb(n),moves(FILES[n].s)]);
  const root=g.scene;root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;o.name='real_'+k+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;o.frustumCulled=false;
+   if(k==='Glow'){o.material=new T.MeshBasicMaterial({vertexColors:true,skinning:true,name:'Glow'});o.castShadow=false;return}
    for(const q of['map','normalMap','roughnessMap'])if(m[q])m[q].anisotropy=4;
    if(k==='Gear'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'gear')}
    else if(k==='Skin'){m.roughness=.52;m.metalness=0;light(m,'skin')}
    else{m.metalness=0;light(m,'soft')}
    if(k==='Hair'||k==='Fur'){m.transparent=false;m.alphaTest=k==='Fur'?.4:.32;m.depthWrite=true;m.side=T.DoubleSide;m.roughness=k==='Fur'?.95:.62}
   }else if(NAME[o.name])o.name=NAME[o.name]});
- for(const c of g.animations)for(const t of c.tracks){const i=t.name.lastIndexOf('.'),a=t.name.slice(0,i);if(NAME[a])t.name=NAME[a]+t.name.slice(i)}
- return{root,clips:g.animations}})())}
+ return{root,clips:FILES[n].gown?small(clips):clips}})().catch(e=>{delete P[n];throw e}))}
 
 /* ---------- the cloak: twelve bones in three rows, pulled by weight, wind and the steps, kept off the legs ---------- */
 function cloak(root,B){const C=[0,1,2].map(c=>[0,1,2,3].map(r=>B['cl'+c+r]));if(!C[0][0])return null;const q0=C.map(c=>c.map(b=>b.quaternion.clone())),V=()=>new T.Vector3(),UP=new T.Vector3(0,1,0);
@@ -70,23 +96,29 @@ function cloak(root,B){const C=[0,1,2].map(c=>[0,1,2,3].map(r=>B['cl'+c+r]));if(
  function tmM(o){return new T.Matrix4().extractRotation(o.matrixWorld)}}
 
 /* ---------- the face ---------- */
-const MOOD={idle:{angry:.18,shut:.12},brave:{angry:.55},run:{angry:.35,open:.1},ready:{angry:.75},slash:{angry:1,grit:.7,open:.22},cast:{angry:.8,open:.15},hit:{worry:.4,grit:1,open:.25,shut:.6},die:{shut:1,open:.18},cheer:{smile:.75,open:.25},wave:{smile:.6},talk:{},yes:{smile:.35},tired:{open:.16,worry:.4}};
+const MOOD={idle:{angry:.1,shut:.1,smile:.08},soft:{smile:.3,shut:.06},brave:{angry:.55},run:{angry:.35,open:.1},ready:{angry:.75},slash:{angry:1,grit:.7,open:.22},cast:{angry:.8,open:.15},hit:{worry:.4,grit:1,open:.25,shut:.6},die:{shut:1,open:.18},cheer:{smile:.75,open:.25},wave:{smile:.6},talk:{},yes:{smile:.35},tired:{open:.16,worry:.4}};
+const HOLD={staff:{def:-1.35,run:-1.1,ready:-.75,slash:-.2,cast:-.9,hit:-1,die:0},wand:{def:.55,run:.4,ready:-.35,slash:0,cast:-.4},axe:{def:.75,run:.6,ready:-.1}};
 const TILT={'':.8,idle:.8,walk:.8,run:.6,talk:.8,look:.8,yes:.8,use:.8,sit:.8,cheer:.1};
-async function rig(name){const A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:'m'},body:root,bn:B,dress:'',setLook(){}};
+async function rig(name,L){const A=await load(name),root=T.SkeletonUtils.clone(A.root),B={},r={o:new T.Group(),acts:{},cur:null,name:'',lock:0,people:1,real:1,def:{b:FILES[name].s},body:root,bn:B,dress:'',hat:null};
  root.traverse(o=>{if(o.isBone)B[o.name]=o});const face=root.getObjectByName('real_Skin'),D=face.morphTargetDictionary||{},I=face.morphTargetInfluences||[];
+ /* own copies of the metal and the skin, so two players with the same hero can wear different things */
+ const own={};root.traverse(o=>{if(!o.isMesh||!/^(Gear|Skin)$/.test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,o.material.name==='Gear'?'gear':'skin')}o.material=own[k]});
+ r.setLook=l=>{l=l||{};const d=JSON.stringify(l);if(d===r.dress)return;r.dress=d;if(own.Gear)setTier(own.Gear,ARMOUR[l.at|0]||ARMOUR[0]);if(own.Gears)setTier(own.Gears,BLADE[l.wt|0]||BLADE[0]);
+  if(own.Skin)own.Skin.color.set(window.nkPeople?.SKINS?.[l.sk|0]||'#ffffff').convertSRGBToLinear();
+  if(l.xh&&!r.hat){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
  root.scale.setScalar(TALL);r.o.add(root);const mx=r.mx=new T.AnimationMixer(root);for(const c of A.clips)r.acts[c.name]=mx.clipAction(c);r.acts.arms=r.acts.idle;
  r.M={yes:'yes',ready:'ready',idle:'idle',walk:'walk',run:'run',cast:'cast',jump:'jump',hit:'hit',die:'die',cheer:'cheer',use:'use',talk:'talk',slash:'slash',sit:'sit',arms:'idle'};
- window.nkAlive?.person?.(r,root,{B,flow:null},'m');
+ window.nkAlive?.person?.(r,root,{B,flow:null},FILES[name].s);
  const sq=B.sword?.quaternion.clone(),AXZ=new T.Vector3(0,0,1),flow=cloak(root,B),run=mx.update.bind(mx),s={bl:1+Math.random()*3,t:Math.random()*9,v:{}},eq={l:B.eye_l?.quaternion.clone(),r:B.eye_r?.quaternion.clone()},E=new T.Euler(),Q=new T.Quaternion(),Q2=new T.Quaternion(),Q3=new T.Quaternion();
  const set=(n,v)=>{if(D[n]!=null)I[D[n]]=v},put=b=>{for(const n of['angry','smile','open','grit','worry'])set(n,s.v[n]||0);const c=clamp(b+(s.v.shut||0)*(1-b),0,1);set('blinkL',c);set('blinkR',c)};
  r.face={pose(n){s.v=Object.assign({},MOOD[n]||{});put(0)}};
- mx.update=dt=>{const out=run(dt);if(!(dt>0))return out;s.t+=dt;s.bl-=dt;if(s.bl<-.16)s.bl=Math.random()<.18?.12:2+Math.random()*3.8;const b=s.bl<0?Math.sin(clamp(-s.bl/.16,0,1)*Math.PI):0,al=r.alive,k=MOOD[r.name]&&r.name!=='idle'?r.name:r.mood||(al?.eff>.75?'tired':'idle'),m=MOOD[k]||MOOD.idle,e=ez(k==='idle'?4:13,dt);
+ mx.update=dt=>{const out=run(dt);if(!(dt>0))return out;s.t+=dt;s.bl-=dt;if(s.bl<-.16)s.bl=Math.random()<.18?.12:2+Math.random()*3.8;const b=s.bl<0?Math.sin(clamp(-s.bl/.16,0,1)*Math.PI):0,al=r.alive,k=MOOD[r.name]&&r.name!=='idle'?r.name:r.mood||(al?.eff>.75?'tired':FILES[name].s==='f'?'soft':'idle'),m=MOOD[k]||MOOD.idle,e=ez(k==='idle'||k==='soft'?4:13,dt);
   for(const n of['angry','smile','open','grit','worry','shut']){let v=m[n]||0;if(n==='open'&&k==='talk')v=.05+.4*Math.abs(Math.sin(s.t*8.7)*Math.sin(s.t*3.6));s.v[n]=(s.v[n]||0)+(v-(s.v[n]||0))*e}put(b);
   /* the eyes move before the head does */
   if(al&&eq.l)for(const n of['l','r']){const o=B['eye_'+n];o.quaternion.copy(eq[n]);o.updateWorldMatrix(true,false);root.getWorldQuaternion(Q);o.getWorldQuaternion(Q2);Q3.setFromEuler(E.set(-al.ep*.8,al.ey*.8,0,'YXZ'));Q3.premultiply(Q).multiply(Q.invert());Q2.premultiply(Q3);o.parent.getWorldQuaternion(Q);o.quaternion.copy(Q.invert().multiply(Q2))}
   /* the sword points down while nothing happens and comes up for a fight */
-  if(B.sword){const v=TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
+  if(B.sword){const h=HOLD[FILES[name].w],v=h?(h[r.name]??(['idle','walk','talk','look','yes','use','sit',''].includes(r.name)?h.def:0)):TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
   flow?.(dt);return out};
- return r}
+ r.setLook(L);return r}
 window.nkReal={init(t,g){T=t;get=g;return this},FILES,has:n=>!!FILES[n],rig,load};
 })();

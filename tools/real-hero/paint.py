@@ -1,8 +1,16 @@
 import numpy as np,math
 from scipy.ndimage import gaussian_filter as G,zoom,distance_transform_edt as edt,map_coordinates
 rng=np.random.default_rng(7);PI=math.pi
+_h=lambda s:np.array([int(s[i:i+2],16)/255 for i in(1,3,5)])
+# colours by meaning: a hero's palette swaps a whole family, lighter and darker shades keep their distance
+FAM=dict(steel='#8f9496 #7d8386 #74777a #858b8e #80868a #a9b0b4',gold='#a58248 #caa35a #b08a4a #c29a52 #d9b670 #e0bd78 #b98f48 #a8803c #9c7c46 #b08a48 #a5824e #9a7638 #c9a35c',leather='#46291a #2e1f16 #5a3420 #4a2b1a #3b2417 #3d2618 #5f3a22 #38241a #6b4a30 #54351f #3a2015',main='#571c19',trim='#d9cdb0 #1d1513',dark='#3a3532',cloak='#4e1816 #6a2c22 #2a1512',lace='#6b2a1c',fur='#3a2d23 #6d5a49 #4a3b30 #8b7763 #2e241d #a39078 #1f1814 #4b3c30',hair='#3b281a #2c1d13 #1e130c #4d3521 #5c4129',wood='#4a3424 #2a1c12 #6d5038',gem='#7a1f1a',rust='#4a2a1a',dirt='#2b231b')
+WHO={h:(k,v.split()[0]) for k,v in FAM.items() for h in v.split()}
+PAL={}
 def hx(s):
-    c=np.array([int(s[i:i+2],16)/255 for i in(1,3,5)]);return c
+    c=_h(s);w=WHO.get(s)
+    if w and PAL.get(w[0]):
+        t=_h(PAL[w[0]]);a,b=c.mean(),_h(w[1]).mean();return np.clip(t*(a/b)**.8,0,1)
+    return c
 def noise(h,w,cell,o=3):
     out=np.zeros((h,w));a=1;t=0
     for k in range(o):
@@ -124,6 +132,80 @@ def P_grip(k):
     k.leather('#3a2015');f=((k.v+k.u*.12)%.014)/.014;k.H+=2.4*np.sin(f*PI);k.C*=(.35+.65*np.sin(f*PI))[...,None]
 def P_fur(k):
     k.H=2*k.n(.008,3);k.C=mix(hx('#1f1814'),hx('#4b3c30'),k.n(.012,4));k.R[:]=.95
+def weave(k,cell,c,amt=.55,sheen=.5):
+    """damask: the six-petal sign and small leaves woven into the cloth"""
+    u=k.u/cell;v=k.v/cell;r=np.floor(v);fu=(u+(r%2)*.5)%1-.5;fv=v%1-.5;d=np.hypot(fu,fv);a=np.arctan2(fv,fu);pet=(d<.10+.24*np.abs(np.cos(3*a))**.8)&(d>.05);rg=np.abs(d-.42)<.018;q=(((u+.5*(r%2)+.5)%1-.5)**2+((v+.5)%1-.5)**2)<.006
+    m=G((pet|rg|q).astype(float),max(.6,.0006*k.p));th=.7+.3*np.sin((k.u-k.v)*2*PI/.0022);k.C=mix(k.C,hx(c)*th[...,None],m*amt);k.H+=.7*m*th;k.R=k.R*(1-m*sheen)+.42*m*sheen
+def bands(k,rows,c1='#b98f48'):
+    a=k.Hh-k.v
+    for y,w in rows:
+        b=st(a,y,y+.002)*(1-st(a,y+w-.002,y+w));k.C=mix(k.C,hx('#1d1513')*(.8+.4*k.n(.004)[...,None]),b*.85);x=(k.u%(w*1.1))/(w*1.1)-.5;yy=(a-y)/w-.5;d=np.hypot(x*1.1,yy);an=np.arctan2(yy,x);p=(d<.13+.27*np.abs(np.cos(2*an)))&(d>.07);p=G(p.astype(float),.7)*b;th=.6+.4*np.sin((k.u+k.v)*2*PI/.0018);k.C=mix(k.C,hx(c1)*th[...,None],p*.95);k.H+=1.4*p*th
+        for e in(y,y+w):g=np.exp(-((a-e)/.0022)**2);k.C=mix(k.C,hx(c1),g*.9);k.H+=1.6*g
+def P_gown(k):
+    k.wool('#571c19',.0016);k.R[:]=.66;weave(k,.095,'#b98f48',.34);bands(k,[(.012,.05),(.074,.014)]);k.C*=(.8+.35*k.n(.12,4))[...,None];k.grime(.16,.10)
+def P_silk(k):
+    k.wool('#d9cdb0',.0014);k.R[:]=.7;bands(k,[(.008,.026)]);k.C*=(.8+.3*k.n(.1,4))[...,None];k.grime(.16,.08)
+def P_linen(k):
+    k.wool('#d9cdb0',.0026);k.C*=(.56+.36*k.n(.05,4))[...,None];k.grime(.35)
+def P_plain(k):k.wool('#571c19',.0024);k.C*=(.75+.4*k.n(.08,4))[...,None];k.stitch(.012);k.grime(.35,.2)
+def P_bodice(k):
+    k.wool('#571c19',.0014);k.R[:]=.6;weave(k,.062,'#b98f48',.5);x=k.u-k.W/2
+    for s in(.05,.115,.2,.3):
+        for q in(-1,1):e=x-q*(s+.03*np.cos((k.v/k.Hh)*PI)*(1 if s<.15 else .4));k.H-=1.6*np.exp(-(e/.003)**2);k.H+=1.2*np.exp(-((np.abs(e)-.006)/.003)**2);k.C*=(1-.45*np.exp(-(e/.003)**2))[...,None]
+    # laced front
+    f=np.abs(x)<.03;k.C=mix(k.C,hx('#d9cdb0')*(.55+.35*k.n(.01)[...,None]),f*.9);z=(k.v%.032)/.032;l=np.minimum(np.abs(np.abs(x)/.03-z),np.abs(np.abs(x)/.03-(1-z)))<.07;l=G((l&f).astype(float),.8);k.C=mix(k.C,hx('#caa35a'),l*.9);k.H+=2.4*l;k.rivets([(k.W/2+q*.034,y) for q in(-1,1) for y in np.arange(.032,k.Hh-.01,.032)],.0036)
+    k.rim(.010,'#a58248',1.6);k.grime(.2)
+def P_scale(k):
+    k.leather('#2e1f16');q=K((k.W,k.Hh),k.p);q.steel('#7d8386',rust=.7);p=.034;best=np.zeros_like(k.H);rowv=np.zeros_like(k.H)
+    n=int(k.Hh/(p*.52))+3
+    for r in range(n,-2,-1):
+        y=(k.v-(r-.4)*p*.52)/p;x=((k.u/p+(r%2)*.5)%1)-.5;ins=.49-np.sqrt(np.clip(np.abs(x),0,1)**2.4+np.where(y>.42,(y-.42)**2,0));ins=np.where((y>-.35)&(y<.92),np.minimum(ins,.92-y),-1);m=ins>0
+        h=1.2+2.2*np.clip(ins/.12,0,1)+2.4*y+1.6*np.exp(-(x/.05)**2);k.H=np.where(m,h,k.H);best=np.where(m,ins,best);rowv=np.where(m,y,rowv);id_=(np.floor(k.u/p+(r%2)*.5)*7+r*13)%40;var=rng.random(40)[id_.astype(int)];q.C=np.where(m[...,None],q.C*(1-(.18*var)[...,None]),q.C)
+    m=st(best,.0,.03);c=q.C*(.42+.75*np.clip(rowv,0,1))[...,None];c=mix(c,hx('#b98f48'),(1-st(best,.03,.075))*m*.8);k.C=mix(k.C*.4,c,m);k.M=q.M*m;k.R=.8*(1-m)+q.R*m;e=k.ed;b=1-st(e,.013,.015);q=K((k.W,k.Hh),k.p);q.leather('#5a3420');k.C=mix(k.C,q.C,b);k.M*=1-b;k.R=k.R*(1-b)+q.R*b;k.H=k.H*(1-b)+b*(4+q.H);k.grime(.3)
+def P_hide(k):
+    """boiled leather with a pressed pattern"""
+    k.leather('#4a2b1a');x=np.abs(k.u-k.W/2);y=k.v
+    for s,a in((.0,.06),(.075,.045),(.15,.03)):e=np.abs(x-(s+a*np.sin(y/k.Hh*PI)+.012));k.H-=2.2*np.exp(-(e/.0028)**2);k.C*=(1-.6*np.exp(-(e/.003)**2))[...,None];k.H+=1.2*np.exp(-((e-.006)/.003)**2)
+    for q in(-1,1):rosette(k,k.W/2+q*.115,k.Hh*.36,.045,2.4,'#6b4a30');rosette(k,k.W/2+q*.40,k.Hh*.45,.05,2.2,'#6b4a30')
+    b=1-st(np.abs(k.v-k.Hh*.74),.018,.02);k.H+=3*b;k.C=mix(k.C,hx('#38241a')*(.7+.6*k.n(.01)[...,None]),b);k.rivets([(u,k.Hh*.74) for u in np.arange(.02,k.W,.04)],.0045);k.ed=np.minimum(k.v,k.Hh-k.v);k.stitch(.010);k.rim(.007,'#5a3420',2);k.M*=(k.M>.5)*1.;k.grime(.35)
+def P_harness(k):
+    """smooth dark plate with engraved lines"""
+    k.steel('#74777a',rust=.35,dent=.7);x=k.u-k.W/2;ax=np.abs(x);y=k.v/k.Hh
+    k.H+=5*np.exp(-(x/.006)**2)*(ax<.05)
+    for i,s in enumerate((.05,.10,.16)):e=ax-s*(1+.5*np.sin(y*PI));g=np.exp(-(e/.0022)**2);k.H-=1.8*g;k.C=mix(k.C,hx('#b98f48'),g*.8)
+    for s in(.45,.62,.80):e=np.abs(y-s-.05*np.cos(k.u/k.W*4*PI));b=np.exp(-(e*k.Hh/.003)**2);k.H-=3.2*b;k.C*=(1-.7*b)[...,None];k.H+=2.4*np.exp(-((e*k.Hh-.008)/.004)**2)
+    rosette(k,k.W/2,k.Hh*.24,.038,2.4,'#caa35a');k.rim(.010,'#a58248',2.6);k.rivets([(u,k.Hh*.93) for u in np.arange(.03,k.W,.05)],.004);k.grime(.3)
+def P_leaf(k):
+    """overlapping leaves"""
+    k.C[:]=hx('#571c19')*.4;p=.05;n=int(k.Hh/(p*.5))+3
+    for r in range(n,-2,-1):
+        y=(k.v-(r-.5)*p*.5)/p;x=((k.u/(p*.72)+(r%2)*.5)%1)-.5;w=.5*np.clip(np.sin(np.clip((y+.45)/1.5,0,1)**.8*PI),0,1)**.8;ins=w-np.abs(x);m=(ins>0)&(y>-.45)&(y<1.05);vein=np.exp(-(x/.035)**2)+.6*np.exp(-((((np.abs(x)*1.1-y*.9)%.22)-.11)/.02)**2);id_=(np.floor(k.u/(p*.72)+(r%2)*.5)*7+r*13)%40;var=rng.random(40)[id_.astype(int)]
+        c=mix(hx('#571c19')*np.ones(3),hx('#d9cdb0'),np.clip(.15+.45*var+.25*y,0,1))*(.45+.7*np.clip(y,0,1))[...,None];c*=(1-.3*np.clip(vein,0,1))[...,None];c=mix(c,hx('#b98f48'),(1-st(ins,0,.07))*.55);k.C=np.where(m[...,None],c,k.C);k.H=np.where(m,1+2*np.clip(ins/.15,0,1)+2.5*y-1.1*vein,k.H)
+    k.R[:]=.55;k.grime(.2)
+def P_felt(k):
+    k.wool('#571c19',.0035);k.C*=(.65+.5*k.n(.06,4))[...,None];k.H+=2*k.n(.03,3);k.stitch(.01);k.grime(.35)
+def P_wood(k):
+    g=noise(k.h,k.w,max(1.5,.012*k.p),4);s=np.sin((k.u*1.0+.03*g)*2*PI/.006+g*9);k.H+=1.4*s*.5+3*k.n(.03,3);k.C=mix(hx('#2a1c12')*np.ones(3),hx('#6d5038')*np.ones(3),np.clip(.5+.35*s+.5*(g-.5),0,1));k.R[:]=.7;k.grime(.35)
+def P_wrap(k):
+    k.leather('#3b2417');f=((k.v+k.u*.25)%.022)/.022;k.H+=3*np.sin(f*PI);k.C*=(.35+.65*np.sin(f*PI)**.7)[...,None]
+def P_shield(k):
+    """planks, a painted sign, iron rim and boss. u,v = flat disc"""
+    x,y=k.u-k.W/2,k.v-k.Hh/2;r=np.hypot(x,y)/(k.W/2);g=noise(k.h,k.w,max(1.5,.02*k.p),4);pl=np.floor(k.u/.075);fu=(k.u%.075)/.075;gr=np.sin((k.u+.01*g)*2*PI/.007+g*8);k.C=mix(hx('#2a1c12')*np.ones(3),hx('#6d5038')*np.ones(3),np.clip(.45+.3*gr+.4*(g-.5),0,1));k.H+=.8*gr;s=np.exp(-((fu-.0)/.03)**2)+np.exp(-((fu-1)/.03)**2);k.H-=4*s;k.C*=(1-.7*np.clip(s,0,1))[...,None]
+    a=np.arctan2(y,x);f=((np.floor((a+PI)/(PI/3))%2)==0);worn=st(k.n(.03,4),.2,.5);k.C=mix(k.C,hx('#571c19')*(.7+.5*k.n(.02)[...,None]),(f&(r<.9))*.85*worn);k.C=mix(k.C,hx('#d9cdb0')*(.6+.3*k.n(.02)[...,None]),((~f)&(r<.9))*.5*worn);rosette(k,k.W/2,k.Hh/2,k.W*.30,1.2,'#caa35a')
+    q=K((k.W,k.Hh),k.p);q.steel('#74777a',rust=1);m=st(r,.885,.895)+(1-st(r,.23,.24));m=np.clip(m,0,1);k.C=mix(k.C,q.C,m);k.M=m*q.M;k.R=.7*(1-m)+q.R*m;k.H=k.H+m*(6+q.H);k.rivets([(k.W/2+k.W/2*.94*np.cos(t),k.Hh/2+k.W/2*.94*np.sin(t)) for t in np.arange(0,2*PI,PI/9)],.006);k.grime(.35)
+def P_steel(k):k.steel('#74777a',rust=.5);k.grime(.25)
+def P_gold(k):k.steel('#a58248',rust=.25,dent=.4);k.rivets([(x,k.Hh*.5) for x in np.arange(.02,k.W,.045)],.005,'#7a1f1a');k.H+=1.4*np.exp(-((k.ed-.004)/.002)**2);k.grime(.15)
+def P_helm(k):
+    k.steel('#74777a',rust=.45,dent=.8);k.rim(.008,'#a58248',2.6);k.rivets([(x,k.Hh-.02) for x in np.linspace(.02,k.W-.02,11)],.004);k.grime(.3)
+def P_axe(k):
+    k.steel('#a9b0b4',rust=.35,dent=.6);e=k.u/k.W;b=1-st(e,.10,.13);k.C=mix(k.C,hx('#e8ecec'),b*.45);k.R=k.R*(1-.3*b);rosette(k,k.W*.62,k.Hh/2,.028,2,'#c9a35c')
+    for s in(-1,1):g=np.exp(-((np.abs(k.v-k.Hh/2)-(.02+.05*(1-e)))/.0025)**2)*(e>.16);k.H-=1.6*g;k.C=mix(k.C,hx('#c9a35c'),g*.6)
+    k.grime(.25)
+def P_stars(k):
+    k.wool('#571c19',.0014);k.R[:]=.5
+    for i in range(int(k.W*k.Hh*900)):
+        x,y=rng.uniform(0,k.W),k.Hh*rng.random()**.6;r=rng.uniform(.0012,.0042);x0,x1=int(max(0,(x-.02)*k.p)),int((x+.02)*k.p)+1;y0,y1=int(max(0,(y-.02)*k.p)),int((y+.02)*k.p)+1;dx,dy=k.u[y0:y1,x0:x1]-x,k.v[y0:y1,x0:x1]-y;d=np.hypot(dx,dy);an=np.arctan2(dy,dx);m=np.clip(1-d/(r*(1+1.6*np.abs(np.cos(2*an))**6)),0,1)**.6;k.C[y0:y1,x0:x1]=mix(k.C[y0:y1,x0:x1],hx('#caa35a'),m);k.H[y0:y1,x0:x1]+=1.5*m
+    bands(k,[(.012,.04)]);k.grime(.1)
 def atlas(parts,size=2048,pad=6):
     """shelf-pack the rectangles, paint them, return maps and one box per part"""
     J={}
@@ -145,7 +227,7 @@ def atlas(parts,size=2048,pad=6):
         else:hi=mid
     B=lay(lo);print('px per metre',round(lo));H=np.zeros((size,size));C=np.zeros((size,size,3));C[:]=.1;R=np.ones((size,size))*.9;M=np.zeros((size,size));N=np.zeros((size,size,3));N[:]=(0,0,1)
     for n,p in items:
-        x,y,w,h=B[n];k=K((p.wh[0],p.wh[1]),lo*p.dens);globals()['P_'+p.paint](k);w2,h2=k.w,k.h
+        x,y,w,h=B[n];k=K((p.wh[0],p.wh[1]),lo*p.dens);pn,pl=(p.paint,{}) if isinstance(p.paint,str) else p.paint;old=dict(PAL);PAL.update(pl);globals()['P_'+pn](k);PAL.clear();PAL.update(old);w2,h2=k.w,k.h
         hh=G(k.H,.6)/1000*k.p;gy,gx=np.gradient(hh);cav=np.clip((G(k.H,3)-G(k.H,.8))*.35,0,.6);edge=np.clip((G(k.H,.8)-G(k.H,3))*.28,0,.5)
         c=np.clip(k.C*(1-cav[...,None])*(1+edge[...,None]*(1+k.M[...,None])),0,1);nn=np.stack([-gx,gy,np.ones_like(gx)],2);nn/=np.linalg.norm(nn,axis=2,keepdims=True)
         def put(A,a):
