@@ -66,6 +66,9 @@ def postman(k):longcoat(k,C('plain','#7a221c'),z1=.62,open_=.2,flare=.45);trouse
 def bard(k):shirt(k,'#bdaa7c');k.tunic(C('gown','#23504a'),z1=.58);vest(k,C('bodice','#7c2c22'));k.belts();k.cloak(C('felt','#23504a'),L=.90);k.clasps();beret(k,C('felt','#23504a'),side=.05);k.pouch();lute(k)
 def baker(k):rolled(k,'#c9c0ae');trousers(k,C('plain','#4a5058'));apron(k,L('#d0c8b8'),L=.60);k.belts(main='linen',second=None,buckle=None);headband(k,L('#d0c8b8'));basket(k,'bread')
 def carpenter(k):rolled(k,'#8f9a78');trousers(k,C('plain','#43372a'));apron(k,HD('#6a4a28'),L=.45);k.belts();k.pouch(1.2,name='pouch2');hat(k,C('felt','#5a6442'),h=.055,brim=0,front=.05,top=1.10);saw(k)
+def lost(k):
+
+    dress(k,'#7d8ea6',flare=1.02,sl=L('#a9b0b8'));k.belts(second=None);k.yoke(C('silk','#8fa0b8','#c8ccd0'),z1=1.36)
 def florist(k):dress(k,'#8c4a62',sl=L('#cdb9ae'));k.belts(second=None);apron(k,C('felt','#5e7046'));k.yoke(C('silk','#a86a80','#d0b4a0'),z1=1.36);flowers(k,['#c86a84','#d8c0a8','#c8883a']);basket(k,'flower')
 def guard(k):k.tunic('plain',z1=.60);trousers(k,C('plain','#2a3040'));k.cuirass('lamellar');k.cowl(W);k.belts();k.sleeve('mail');k.forearm('leather_lace');k.splints();k.shoulders(n=2);k.boots('leather_wrap','plate');k.cloak(C('felt','#252f46'),L=1.1);k.mantle(420,.05,1.);k.clasps();lantern(k)
 def walk1(k):dress(k,'#6e3a26',sl=L('#b8a47c'));k.belts(second=None);k.yoke(C('felt','#2c5048'),z1=1.32);headband(k,C('felt','#2c5048'));apron(k,L('#a8987a'),bib=0);basket(k,'apple')
@@ -125,6 +128,7 @@ CAST=dict(
  j_bard=F('m','02',bard,tuck='hat',stubble=.5),
  j_bake=F('m','13',baker,stubble=.6),
  j_carp=F('m','08',carpenter,tuck='hat',stubble=.6,hairc='#a87a44'),
+ nezab=F('f','15',lost,hairs='#33261d',hairc='#33261d',lips='#b0706e',tone=(.95,.90,.88)),
  j_flor=F('f','04',florist,hairc='#a85a2c',lips='#b8646a'),
  j_guard=F('f','13',guard,hairc='#3a2a20',lips='#a05c58',pal=dict(main='#2a344c',cloak='#252f46')),
  j_walk1=F('f','14',walk1,hairc='#4c2a1a',lips='#a8605a'),

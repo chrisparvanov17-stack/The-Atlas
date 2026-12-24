@@ -185,7 +185,7 @@ function hill(){const G=X.view();hush();X.film('hill',()=>{const s=t(),q=g();s.c
 /* ---------- Незабравка is home: she lives beside her brother, and some days she is the one who needs help ---------- */
 const GIRL='Незабравка',NO=['Днес помня всичко. А ти какво научи?','Батко ми разказва по една история всяка вечер. Имаме да наваксаме шестдесет години!','Знам как идва забравата: тихо, ден след ден. Затова си струва да преговаряш по малко.'];
 let GL=null;
-async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('j_flor');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
+async function home(L){if(L.id!=='hub'||!t().fin||GL===L)return;GL=L;try{const r=await X.rig('nezab');if(!X.live(L)||L.npcs.some(n=>n.act==='nezab'))return;const x=6.4,z=9.6;window.nkLast.atHome(r);r.o.position.set(x,L.H(x,z),z);r.o.rotation.y=Math.atan2(L.spawn.x-x,L.spawn.z-z);L.group.add(r.o);X.play(r,'idle');const lb=X.label('💙 '+GIRL,null,'#a9ccff');lb.position.set(0,3.4,0);r.o.add(lb);L.col.push({x,z,r:.7});L.npcs.push({g:r,x,z,nm:GIRL,ico:'💙',lines:NO,act:'nezab',lb})}catch(e){console.warn('nezab',e)}}
 /* once a day she has forgotten one thing the player knows. A wrong answer is never written down as the player's mistake */
 function help(){const s=t(),d=X.today(),n=+d.slice(-2),pool=s.ask===d?[]:X.known();
  if(!pool.length)return X.talk('💙',GIRL,[NO[n%NO.length]]);

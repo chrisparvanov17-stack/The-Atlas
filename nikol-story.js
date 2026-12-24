@@ -193,7 +193,7 @@ async function setupShore(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.bac
  e.top=V(lx,L.lampY||X.H(lx,lz)+27.8,lz);/* the room with the lamp */
  e.ray=ray();e.ray.position.copy(e.top);const h=X.glow('#ffe2a0',13);h.position.copy(e.top);g.add(e.ray,h);
  e.sh=sailer();g.add(e.sh);e.sa=46;e.sc=-16;
- const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('j_flor')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
+ const [ca,lo,gi]=await Promise.all([X.rig('j_capt'),X.rig('j_map'),X.rig('nezab')]);if(S!==e)return;e.ca=ca;e.lo=lo;e.gi=gi;g.add(ca.o,lo.o,gi.o);
  /* the memory is made of blue light, and we only ever see her from behind */
  gi.o.scale.multiplyScalar(.7);gi.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false})}});e.gm=[];gi.o.traverse(m=>{if(m.isMesh)e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
@@ -257,7 +257,7 @@ async function setupTree(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back
  e.sea=(a,b,c)=>{e.pt(a,c,e.P);e.P.y=y0+b;e.nr=G.cam.aspect<.8?1.2:0};e.see=(a,b,c)=>{e.pt(a,c,e.K);e.K.y=y0+b;if(e.nr){const y=e.P.y;e.P.sub(e.K).multiplyScalar(e.nr).add(e.K);e.P.y=y;e.nr=0}};e.ry=a=>Math.atan2(F.O.x,F.O.z)+a;
  clear(e);e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible));
  e.mk=gr.mark.clone();e.gd=gr.dir;e.fc=gr.fl.reduce((a,b)=>{const q=F.at(-1,5);return Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a});
- const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('j_flor'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
+ const [bi,gi,bo]=await Promise.all([X.rig('j_gran'),X.rig('nezab'),X.rig('j_trad')]);if(S!==e)return;e.bi=bi;e.gi=gi;e.bo=bo;const sap=e.sap=window.nkLook.trees([{k:'birch',x:0,z:0,y:0,s:.16}],0);g.add(bi.o,gi.o,bo.o,sap);
  /* the memory is made of blue light */
  gi.o.scale.multiplyScalar(.7);bo.o.scale.multiplyScalar(.8);e.gm=[];for(const o of[gi.o,bo.o,sap])o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});e.gm.push(m.material)});e.gg=X.glow('#6aa8ff',6);g.add(e.gg);
  await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;g.add(e.z.o);e.eyes=[-1,1].map(s=>{const q=X.glow('#cfe2ff',.13);q.position.set(s*.1,.02,.36);q.material.fog=false;e.z.hd.add(q);return q});
@@ -410,7 +410,7 @@ function lightUp(o){const l=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=f
 const headOf=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});return h||o};
 async function setupLost(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
  yard(e,19);
- const [st,za,gi,...cr]=await Promise.all(['j_poet','j_scribe','j_flor','j_shop','j_trad','j_gran'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{st,za,gi,cr});g.add(st.o,za.o);
+ const [st,za,gi,...cr]=await Promise.all(['j_poet','j_scribe','nezab','j_shop','j_trad','j_gran'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{st,za,gi,cr});g.add(st.o,za.o);
  e.gm=[];[gi,...cr].forEach((q,i)=>{q.o.scale.multiplyScalar(i?1:.7);g.add(q.o);const l=lightUp(q.o);e.gm.push(l)});e.gg=X.glow('#6aa8ff',5);g.add(e.gg);
  await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
  try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12);g.add(y.o);e.z=window.nkFall.shade();e.z.o.scale.setScalar(.66);e.eyes=[]}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.z=forgetting();e.z.br.visible=true;e.eyes=[-1,1].map(s=>{const o=X.glow('#cfe2ff',.13);o.position.set(s*.1,.02,.36);o.material.fog=false;e.z.hd.add(o);return o})}
@@ -469,7 +469,7 @@ function oldDoor(){const g=new T.Group(),m=()=>new T.MeshBasicMaterial({color:ne
  for(let i=0;i<5;i++)add(.19,1.95,.05,(i-2)*.2,1.04,.34);add(.12,2.2,.14,-.6,1.1,.6);add(.12,2.2,.14,.6,1.1,.6);add(1.32,.12,.14,0,2.2,.6);add(.96,.08,.07,0,.55,.5);add(.96,.08,.07,0,1.6,.5);add(.07,.07,.12,.36,1.05,1);
  const l=new T.Mesh(new T.PlaneGeometry(1,.9),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{k:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float k;void main(){float a=pow(v.y,2.2)*smoothstep(0.,.16,v.x)*smoothstep(1.,.84,v.x);gl_FragColor=vec4(vec3(1.9,1.05,.38)*k*a,a*k);}'}));l.rotation.x=-Math.PI/2;l.position.set(0,.05,.5);g.add(l);g.userData={l,set(s,k){g.visible=s>.01;g.children.forEach(o=>{if(o!==l)o.material.opacity=s*o.material.userData.k});l.material.uniforms.k.value=s*k}};return g}
 async function setupSlice(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];yard(e,14);
- const [k,o,u,a,m,gi]=await Promise.all(['j_count','elder','teacherm','j_gran','j_trad','j_flor'].map(q=>X.rig(q)));if(S!==e)return;e.at8={k,o,u,a,m};for(const q in e.at8)g.add(e.at8[q].o);e.gi=gi;gi.o.scale.multiplyScalar(.7);g.add(gi.o);e.gm=lightUp(gi.o);e.hg=headOf(gi.o);e.gg=X.glow('#6aa8ff',4.5);g.add(e.gg);
+ const [k,o,u,a,m,gi]=await Promise.all(['j_count','elder','teacherm','j_gran','j_trad','nezab'].map(q=>X.rig(q)));if(S!==e)return;e.at8={k,o,u,a,m};for(const q in e.at8)g.add(e.at8[q].o);e.gi=gi;gi.o.scale.multiplyScalar(.7);g.add(gi.o);e.gm=lightUp(gi.o);e.hg=headOf(gi.o);e.gg=X.glow('#6aa8ff',4.5);g.add(e.gg);
  await window.nkDrake?.load(HELP.ver).catch(()=>0);if(S!==e)return;try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12);g.add(y.o)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return}
  e.fe=feast();e.pt(0,0,e.fe.position);e.fe.rotation.y=e.ry(0);g.add(e.fe);e.door=oldDoor();e.pt(0,0,e.door.position);e.door.rotation.y=e.ry(0);g.add(e.door);
  /* sixteen paper lanterns; the last one is blue */
@@ -532,7 +532,7 @@ async function setupBay(e){const by=X.bay();if(!by||by.on())throw new Error('no 
  const hv=V(0,0,0);e.face=(k,dx,dz,far,fov,drop)=>{const q=k==='d'?e.kid?e.kid.bone.head:e.db.hd:e.hb[k],l=Math.hypot(dx,dz);r.b.worldToLocal(q.getWorldPosition(hv));const y=hv.y+(k==='d'?0:.07);e.loc(hv.x+dx/l*far,y+.06,hv.z+dz/l*far,e.P);e.loc(hv.x,y-drop,hv.z,e.K);e.fov=fov};
  /* she stands on the water next to the bow, where the evening is brightest */
  e.pond=(u,n)=>{e.loc(-4.3+n*.3,.95+n*.1,8.4-u*.05,e.P);e.loc(-7.6,1.05,12.4,e.K);e.fov=44-n*2};
- const [bo,gi,a1,a2]=await Promise.all(['elder','j_flor','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
+ const [bo,gi,a1,a2]=await Promise.all(['elder','nezab','j_shop','j_trad'].map(k=>X.rig(k)));if(S!==e)return;Object.assign(e,{bo,gi,cr:[a1,a2]});bo.o.scale.multiplyScalar(1/SH);bo.o.position.set(BO[0],dk(BO[1]),BO[1]);g.add(bo.o);await Promise.all([window.nkDrake?.load(HELP.ver),window.nkFall?.cloth()]).catch(()=>0);if(S!==e)return;
  /* the same Искрица and the same dark cloaks as in the opening; the old ones only if a file is missing */
  try{const y=e.kid=window.nkFall.small();y.o.scale.multiplyScalar(1.12/SH);g.add(y.o);window.nkFall.dress(e,e.me);window.nkFall.dress(e,bo,null)}catch(q){console.warn(q);e.kid=null;await drake(e);if(S!==e)return;e.dr.o.scale.setScalar(.5/SH)}
  const hd=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});if(!h)throw new Error('no head');return h};e.hb={b:hd(bo.o),me:hd(e.me.o)};

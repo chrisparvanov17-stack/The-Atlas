@@ -74,3 +74,7 @@ def spikes(k,r,n,H_,sel,W=.012):
         n_=c-k.hc;n_/=np.linalg.norm(n_);d=n_*.8+np.array([0,.25,.75]);d/=np.linalg.norm(d);t=np.linspace(0,1,6);h=H_*r.uniform(.65,1.1);rib(k,c+d*(h*t)[:,None]+np.array([0,.25,-.12])*(h*t*t)[:,None]+r.normal(0,.004,3),W,r,.85)
 def hs_spiky(k):scalp(k);r=np.random.default_rng(17);cap(k,r,380,.25,.011);spikes(k,r,520,.062,lambda v:v[2]>.0);knot(k,k.hc,.004)
 def hs_mohawk(k):scalp(k);r=np.random.default_rng(18);cap(k,r,420,.16,.009,off=.002);spikes(k,r,2600,.105,lambda v:abs(v[0])<.020 and v[2]>-.02,.013);knot(k,k.hc,.004)
+
+def hs_one(k):
+    """one long braid down the back: the girl of the story"""
+    scalp(k);r=np.random.default_rng(21);T=k.hc+[0,.112,-.035];pull(k,r,640,T);braid(k,r,T,.46,0);knot(k,T,.014)
