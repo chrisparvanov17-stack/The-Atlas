@@ -50,15 +50,15 @@ const AIR={
  hub:{sun:[-.5,.62,-.45],sc:'#b4c6ff',si:1.6,hc:'#86a0f2',hg:'#2c3840',hi:1.05,sky:['#071033','#4468bd'],fog:'#2c4488',fn:36,ff:330,ex:1.3,sat:1.06,cl:.35},
  geo:{sun:[.275,.12,-.96],sc:'#ffa061',si:2.7,hc:'#7d8fb4',hg:'#2a2826',hi:.62,sky:['#101d40','#7c4c4c'],fog:'#4a4a58',fn:26,ff:340,ex:1.0,sat:.86,cl:.4},
  /* the old forest is day: a pale sun behind the oldest tree, green shade below */
- nature:{sun:[.22,.62,-.75],sc:'#fff0cc',si:2.6,hc:'#a9c4b0',hg:'#2c3320',hi:.72,sky:['#8fb0a8','#dfe8d2'],fog:'#a3b79f',fn:8,ff:230,ex:1.05,sat:.92,cl:.5},
+ nature:{nt:0,gl:.6,sun:[.22,.62,-.75],sc:'#fff0cc',si:2.6,hc:'#a9c4b0',hg:'#2c3320',hi:.72,sky:['#8fb0a8','#dfe8d2'],fog:'#a3b79f',fn:8,ff:230,ex:1.05,sat:.92,cl:.5},
  /* Bulgarian: the sun is low behind the autumn leaves */
- bel:{sun:[.42,.27,-.82],sc:'#ffb46a',si:2.9,hc:'#a3a3ac',hg:'#4c3826',hi:.85,sky:['#5b6f86','#f0c58a'],fog:'#c79a64',fn:10,ff:220,ex:1,sat:.92,cl:.4},
+ bel:{nt:0,gl:.34,sun:[.42,.27,-.82],sc:'#ffb46a',si:2.9,hc:'#a3a3ac',hg:'#4c3826',hi:.85,sky:['#5b6f86','#f0c58a'],fog:'#c79a64',fn:10,ff:220,ex:1,sat:.92,cl:.4},
  /* maths: a full moon behind the pyramid */
- math:{sun:[.16,.40,-.9],sc:'#cfdcff',si:1.8,hc:'#5f7396',hg:'#20242c',hi:.75,sky:['#070b16','#33435c'],fog:'#3a4a60',fn:20,ff:320,ex:1.2,sat:.8,stars:1,cl:.25},
+ math:{sun:[.34,.44,-.8],sc:'#cfdcff',si:1.9,hc:'#7389ae',hg:'#2a303a',hi:1.05,sky:['#070b16','#33435c'],fog:'#3a4a60',fn:20,ff:320,ex:1.2,sat:.8,stars:1,cl:.25},
  /* history: the last hour of the day */
- hist:{sun:[-.42,.2,-.88],sc:'#ffc070',si:3,hc:'#9a9aa8',hg:'#4a3a22',hi:.6,sky:['#4f6f92','#f3cf92'],fog:'#d0a86c',fn:30,ff:430,ex:1,sat:.9,cl:.3},
+ hist:{nt:0,gl:.2,sun:[-.42,.2,-.88],sc:'#ffc070',si:3,hc:'#9a9aa8',hg:'#4a3a22',hi:.6,sky:['#4f6f92','#f3cf92'],fog:'#d0a86c',fn:30,ff:430,ex:1,sat:.9,cl:.3},
  /* English: night and rain */
- eng:{sun:[.35,.5,-.6],sc:'#8fb0d8',si:1,hc:'#4f6a8c',hg:'#1c2428',hi:.8,sky:['#070d18','#25384c'],fog:'#22313f',fn:8,ff:180,ex:1.25,sat:.9,cl:.6}};
+ eng:{nt:.4,sun:[.35,.5,-.6],sc:'#8fb0d8',si:1,hc:'#5f7ea4',hg:'#222c32',hi:.95,sky:['#070d18','#25384c'],fog:'#22313f',fn:8,ff:180,ex:1.25,sat:.9,cl:.6}};
 const air=ld=>ld.cave?null:window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);
 
 /* ---------- building parts ---------- */
