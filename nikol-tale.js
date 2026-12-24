@@ -194,7 +194,7 @@ function help(){const s=t(),d=X.today(),n=+d.slice(-2),pool=s.ask===d?[]:X.known
 /* ---------- Искрица flies along ---------- */
 const flies=()=>on()&&!!t().wave;
 const away=()=>{const G=X.view();return !G?.L||!!G.battleCam||!!G.room||X.away()};
-async function call(){if(F||call.w)return;call.w=1;try{const r=await X.rig('cr_dragon:#ff9a5a');const G=X.view();if(!G)return;r.fly=true;r.mv=true;r.o.scale.setScalar(.3);r.o.traverse(o=>{if(o.isMesh)o.castShadow=false});G.scene.add(r.o);F={r,G,p:null,ry:0,joy:0}}finally{call.w=0}}
+async function call(){if(F||call.w)return;call.w=1;try{let r=null;/* the same Искрица as in the scenes */try{r=await window.nkStory.iskra(.6)}catch(q){r=await X.rig('cr_dragon:#ff9a5a');r.o.scale.setScalar(.3)}const G=X.view();if(!G)return;r.fly=true;r.mv=true;r.o.traverse(o=>{if(o.isMesh)o.castShadow=false});G.scene.add(r.o);F={r,G,p:null,ry:0,joy:0}}finally{call.w=0}}
 /* her nest is empty now: she is with the player */
 function nest(L){if(L.id!=='hub'||!flies())return;const i=L.npcs.findIndex(n=>n.act==='dragon');if(i<0)return;const n=L.npcs[i];L.npcs.splice(i,1);n.g.o.visible=false;n.g.o.parent?.remove(n.g.o);n.lb?.parent?.remove(n.lb);const c=L.col.findIndex(c=>Math.hypot(c.x-n.x,c.z-n.z)<.5);if(c>=0)L.col.splice(c,1)}
 function fly(dt){const G=X.view();if(F&&F.G!==G)F=null;if(!flies())return;if(!F){call();return}const o=F.r.o,off=away()||X.scene();o.visible=!off;if(off){F.p=null;return}

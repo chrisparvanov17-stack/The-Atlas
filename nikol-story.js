@@ -301,7 +301,15 @@ function stage(e){const {G,L}=e,g=new T.Group();e.o=g;const me=G.me.o;e.back={p:
  /* a: forwards, b: up, c: to the right of someone who looks at the square from the roof */
  e.on=(a,b,c,o)=>o.set(R.x+D.x*a+Q.x*c,R.y+b,R.z+D.z*a+Q.z*c);const tall=()=>G.cam.aspect<.8;e.eye=(a,b,c)=>{const f=tall()?1.32:1;e.on(a*f,b*(tall()?1.08:1),c*f,e.P)};e.look=(a,b,c)=>e.on(a,b,c,e.K);e.at=(x,y,z)=>e.P.set(x,X.H(x,z)+y,z);e.to=(x,y,z)=>e.K.set(x,X.H(x,z)+y,z);
  e.face=Math.atan2(D.x,D.z)}
-async function drake(e){const dr=await X.rig('cr_dragon:#ff9a5a');if(S!==e)return;dr.o.scale.setScalar(.5);e.o.add(dr.o);e.dr=dr;e.dp=V(0,0,0);dr.o.traverse(o=>{if(o.userData.n?.jw)e.db=o.userData.n});if(!e.db)throw new Error('no dragon');e.dm={jaw:0,tilt:0,droop:0,nod:0,look:0}}
+/* Искрица as she looks since the night of the lanterns, with the joints of the older little dragon, so every scene can go on moving
+   her the way it always did: the scene turns the joints in n, and at the next step they become her new pose */
+async function iskra(k=1){const D=window.nkDrake;if(!D||!window.nkFall?.small)throw new Error('no dragon');await D.load(HELP.ver||'');const y=window.nkFall.small(),o=new T.Group(),j=()=>({rotation:new T.Euler()}),n={jw:j(),hd:j(),nk:j(),'w-1':j(),w1:j()};
+ n.hd.getWorldPosition=v=>y.bone.head.getWorldPosition(v);y.o.scale.multiplyScalar(1.12*k);y.o.position.z=-.5*k;/* her neck is longer than the old one's */o.add(y.o);y.mesh.material.color.multiplyScalar(1.7);y.mesh.castShadow=k===1;let t=Math.random()*9;
+ const r={o,n,kid:y,fly:false,mv:false,mx:{timeScale:1,update(dt){t+=dt;const w=(n.w1.rotation.z-n['w-1'].rotation.z)/2,f=r.fly?1:0;
+  Object.assign(y.S,{fly:f*.75,flap:f,fold:f?0:cl(1-Math.max(0,w)*1.5),low:f?0:.3,neck:.12-n.nk.rotation.x*.75,look:-n.hd.rotation.x*.8,tilt:n.hd.rotation.z*.8,turn:cl(n.hd.rotation.y,-.6,.6),jaw:Math.max(.01,n.jw.rotation.x*.55),shut:Math.sin(t*.9)>.985?1:0,heat:.14,tail:.6});
+  for(const q in n)n[q].rotation.set(0,0,0);o.updateMatrixWorld(true);y.tick(dt,t,r.fly?6:4)}}};y.tick(0,0);return r}
+async function drake(e){try{const r=await iskra();if(S!==e)return;e.o.add(r.o);e.dr=r;e.db=r.n;e.dp=V(0,0,0);e.dm={jaw:0,tilt:0,droop:0,nod:0,look:0};return}catch(q){console.warn('the older dragon plays',q)}
+ const dr=await X.rig('cr_dragon:#ff9a5a');if(S!==e)return;dr.o.scale.setScalar(.5);e.o.add(dr.o);e.dr=dr;e.dp=V(0,0,0);dr.o.traverse(o=>{if(o.userData.n?.jw)e.db=o.userData.n});if(!e.db)throw new Error('no dragon');e.dm={jaw:0,tilt:0,droop:0,nod:0,look:0}}
 /* people of the village take a place in the scene; everybody goes back to work afterwards */
 function cast(e){e.ppl=[];e.put=(act,x,z,rx,rz,an)=>{const n=e.L.npcs.find(n=>n.act===act);if(!n)return null;const o=n.g.o,q={n,p:o.position.clone(),ry:o.rotation.y,an};o.position.set(x,X.H(x,z),z);o.rotation.y=Math.atan2(rx-x,rz-z);X.play(n.g,an);e.ppl.push(q);q.x=x;q.z=z;return q}}
 function clear(e){const {G,L,o:g}=e,me=G.me.o;
@@ -599,5 +607,5 @@ const SCENES={
   tune:()=>{const i=S.i,at=k=>BAY.findIndex(b=>b.id===k);return i<at('quiet')||i>=at('plan')?'lantern':i<at('sis')?'still':i>=at('tired')&&i<at('who')?'grey':'lost'}}};
 /* what a scene in a file of its own needs from here */
 const HELP={lanterns,mine,stream,drake,turn,flower:()=>{const f=flowers([{x:0,y:0,z:0,s:1.15}]),g=new T.Group();f.set(1);g.add(f.m);return g},flowers,feast,SEAT,GAP,braid,headOf,next,you:()=>you(),cur:()=>S,old:'elder',ver:''};
-window.nkStory={big(f,v){HELP.ver=v;const d=f.init(T,X,HELP);d.spare='roof';SCENES.roof=SCENES.grey;SCENES.grey=d;if(window.nkLast)SCENES.hill=window.nkLast.init(T,X,HELP)},where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,grove,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
+window.nkStory={big(f,v){HELP.ver=v;const d=f.init(T,X,HELP);d.spare='roof';SCENES.roof=SCENES.grey;SCENES.grey=d;if(window.nkLast)SCENES.hill=window.nkLast.init(T,X,HELP)},where:id=>SCENES[id]?.land||'hub',init(t,x){T=t;X=x;B=window.nkBeasts;return this},open,tick,cam,grove,iskra,tune:()=>S?S.def.tune():null,on:()=>!!S,end,_s:()=>S,get _b(){return S?S.B:BEATS},_go:id=>{if(S){S.i=S.B.findIndex(b=>b.id===id)-1;next()}}};
 })();
