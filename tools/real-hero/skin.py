@@ -35,7 +35,14 @@ def wrinkles(k,seed=4):
 def head(H,out):
     """H: the hero's sheet"""
     h=rd(fit.tex(H['head'],'head_color'));g=np.array(H.get('tone',(.93,.88,.85) if H['sex']=='f' else (.86,.79,.74)));src=h.copy();face=P(.5,.33,.2,.2);skin_t=np.median(h[int(.40*N):int(.44*N),int(.40*N):int(.44*N)].reshape(-1,3),0)
-    if H.get('hairc'):
+    if H.get('hairline'):
+        # fair hair is too close to the skin to be told apart by colour: its edge is drawn by hand on the picture, in 900ths
+        from PIL import ImageDraw as ID
+        im=Image.new('L',(N,N));q=ID.Draw(im);f=N/900;q.polygon([(x*f,y*f) for x,y in H['hairline']],fill=255);q.polygon([(x*f,y*f) for x,y in((500,900),(500,740),(552,668),(640,608),(745,602),(765,585),(850,556),(900,556),(900,900))],fill=255);m=GF(np.asarray(im)/255.,5*f/1.14);l=h.mean(2);fine=np.clip((GF(l,14)-l)*4+.5,0,1);m=np.clip(m*1.5-.25+(fine-.5)*.9*(m>.02)*(m<.98),0,1)[...,None]
+        band=np.clip((h[...,2]-h[...,1]+.02)/.03,0,1)*(((xx<.06)|(xx>.93))&(yy>.16)&(yy<.25)|(yy>.62)&(xx>.52));band=GF(band.astype('f4'),2)[...,None];c=np.array(paint._h(H['hairc']));L=np.clip(l/np.median(l[m[...,0]>.9]),0,2.2)[...,None]
+        h=h*(1-m)+np.clip(c*(.15+.85*L**1.3),0,1)*m*(1-band)+np.clip(np.array(paint._h(H.get('ribbon','#5f82b8')))*(l/.72)[...,None],0,1)*m*band
+        w=np.exp(-(((np.abs(xx-.5)-.065)/.050)**2+((yy-.250-.10*np.abs(np.abs(xx-.5)-.06))/.010)**2)**2)[...,None];h=h*(1-w*.18)
+    elif H.get('hairc'):
         # hair = whatever is far from the skin's own colour, outside the face
         c=np.array(paint._h(H['hairc']));l=h.mean(2);d=np.abs(h/np.maximum(l[...,None],.02)-skin_t/skin_t.mean()).sum(2)+np.clip(np.abs(l-skin_t.mean())-.12,0,1)*3;m=np.clip((GF(d,3)-H.get('hairk',.22))/.15,0,1);inner=np.exp(-(((xx-.5)/.175)**2+((yy-.33)/.20)**2)**4);neck=np.clip((yy-.50)/.03,0,1)*(yy<.72)*(np.abs(xx-.5)<.42);m=m*(1-inner)*(1-neck*(1-H.get('hairneck',0)));eye=(yy>.60)&(xx<.36);m[eye]=0
         med=np.median(l[m>.8]) if (m>.8).any() else .3;L=np.clip(l/med,0,2.2)[...,None];h=h*(1-m[...,None])+np.clip(c*(.25+.75*L),0,1)*m[...,None];H['_hairmed']=1
