@@ -414,7 +414,14 @@ function yard(e,A){const {G,L}=e,F=bed({castle:L.castle});e.pt=(a,c,o)=>{const p
  e.sea=(a,b,c)=>{e.pt(a,c,e.P);e.P.y=Math.max(e.P.y+.5,y0+b);e.nr=G.cam.aspect<.8?1.35:0};e.see=(a,b,c)=>{e.pt(a,c,e.K);e.K.y=y0+b;if(e.nr){const y=e.P.y;e.P.sub(e.K).multiplyScalar(e.nr).add(e.K);e.P.y=y;e.nr=0}};e.ry=a=>Math.atan2(F.O.x,F.O.z)+a;
  clear(e);e.walk=L.group.children.filter(o=>{let s=0;if(o.visible)o.traverse(m=>{s=s||m.isSkinnedMesh});return s});e.hid.push(...e.walk,...(L.amb||[]).filter(o=>o.visible))}
 /* people of a memory are made of blue light; the list holds their materials */
-function lightUp(o){const l=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),transparent:true,opacity:0,skinning:!!m.isSkinnedMesh,blending:T.AdditiveBlending,depthWrite:false});l.push(m.material)});return l}
+function lightUp(o){const l=[],pre=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=false;const q=[].concat(m.material)[0],sk=!!m.isSkinnedMesh,cut=q?.alphaTest||0;
+ /* the light follows the painted face and hair, so a memory has eyes and a look, not only an outline */
+ const k=m.material=new T.MeshBasicMaterial({color:new T.Color(.32,.62,1.5),map:q?.map||null,alphaTest:cut,transparent:true,opacity:0,skinning:sk,side:q?.side??T.FrontSide,blending:T.AdditiveBlending,depthWrite:false});
+ if(k.map){k.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','{vec4 c=texture2D(map,vUv);float g=sqrt(dot(c.rgb,vec3(.3,.55,.15)));diffuseColor.rgb*=.42+1.45*g;diffuseColor.a*=mix(1.,c.a,'+(cut?'1.':'0.')+');}')};k.customProgramCacheKey=()=>'nkMem'+(cut?1:0)}
+ l.push(k);pre.push([m,k,sk,cut])});
+ /* only what is in front shines: otherwise teeth and eyes glow through the skin */
+ for(const [m,k,sk,cut]of pre){const d=new T.MeshBasicMaterial({map:cut?k.map:null,alphaTest:cut,transparent:true,skinning:sk,side:k.side,colorWrite:false});Object.defineProperty(d,'visible',{get:()=>k.opacity>.02});const c=sk?new T.SkinnedMesh(m.geometry,d):new T.Mesh(m.geometry,d);if(sk)c.bind(m.skeleton,m.bindMatrix);c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);c.frustumCulled=m.frustumCulled;c.renderOrder=8;m.renderOrder=9;/* after everything else that can be seen through */m.parent.add(c)}
+ return l}
 const headOf=o=>{let h=null;o.traverse(q=>{if(q.isBone&&!h&&/head$/i.test(q.name))h=q});return h||o};
 async function setupLost(e){const {G,L}=e,g=new T.Group(),me=G.me.o;e.o=g;e.back={p:me.position.clone(),ry:me.rotation.y,yaw:G.yaw,fov:G.cam.fov,vis:me.visible,car:G.carV};e.ppl=[];
  yard(e,19);
