@@ -13,7 +13,7 @@ const NOISE=`float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);r
 float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){float s=0.,w=.5;for(int i=0;i<OCT;i++){s+=w*nn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;w*=.5;}return s;}`;
 const AIRF=`vec3 air(vec3 d,vec3 sd){float y=max(d.y,0.),s=max(dot(d,sd),0.),az=dot(normalize(d.xz+1e-4),normalize(sd.xz))*.5+.5;
- vec3 hor=mix(vec3(.085,.115,.205),vec3(.80,.27,.10),az*az*az),mid=mix(vec3(.040,.075,.155),vec3(.24,.125,.19),az*az);
+ vec3 hor=mix(vec3(.080,.110,.165),vec3(.84,.36,.13),az*az*az),mid=mix(vec3(.036,.062,.112),vec3(.20,.135,.135),az*az);
  vec3 c=mix(hor,mid,smoothstep(0.,.20,y));c=mix(c,vec3(.012,.030,.078),smoothstep(.12,.75,y));
  return c+vec3(1.2,.44,.14)*pow(s,16.)*.30+vec3(1.8,.85,.36)*pow(s,130.)*.55;}`;
 const SKY=`varying vec3 v;uniform vec3 uSD;uniform float uT,uG,uF;uniform vec3 uFd;${NOISE}${AIRF}
@@ -21,7 +21,7 @@ void main(){vec3 d=normalize(v),sd=normalize(uSD),c=air(d,sd);float y=max(d.y,0.
  vec3 g=d*95.,id=floor(g);float q=hh(id.xy+id.z*17.3);c+=vec3(.8,.9,1.)*step(.975,q)*smoothstep(.32,0.,length(fract(g)-.5))*smoothstep(.35,.8,y)*(.6+.4*sin(uT*1.7+q*900.));
  c+=vec3(4.2,2.1,.8)*smoothstep(.99935,.99965,s);
  vec2 hs=normalize(sd.xz),w=vec2(uT*.0045,uT*.0025);
- vec3 li=mix(vec3(.10,.115,.19),vec3(1.35,.44,.15),az*az*az),dk=mix(vec3(.020,.030,.058),vec3(.085,.050,.075),az*az);
+ vec3 li=mix(vec3(.10,.115,.155),vec3(1.35,.53,.20),az*az*az),dk=mix(vec3(.018,.026,.042),vec3(.062,.048,.054),az*az);
  /* high torn clouds, lit from below by the low sun */
  vec2 p=d.xz/(y+.13)*vec2(.62,.62)+w;float f=fb(p),f2=fb(p+hs*.20);float a=smoothstep(.40-uG*.12,.66,f)*smoothstep(.02,.13,y),l=clamp((f-f2)*3.6+.30,0.,1.);
  vec3 k=dk+li*l*l*(1.-.55*smoothstep(.1,.7,y))*(.25+.75*exp(-a*1.1));k+=vec3(1.6,.6,.2)*pow(s,24.)*(1.-a)*.5;c=mix(c,k,a*.94);
@@ -58,7 +58,7 @@ function sea(L,q,sk){const lv=L.W.sea.lv,R=[150,120,80,60][q]||60,S=[160,128,96,
  const o=new T.Mesh(g,m);o.position.y=lv;o.name='sea';o.frustumCulled=false;o.raycast=()=>{};L.group.add(o);return o}
 
 /* ---------- stone ---------- */
-const C={},once=(k,f)=>C[k]||(C[k]=f());
+const C={},RK=()=>window.nkRock?.on?window.nkRock:null,once=(k,f)=>{k+=RK()?'':'_';return C[k]||(C[k]=f())};
 /* far things stay readable in the haze */
 const clear=(m,k)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\n float fogFactor=smoothstep(fogNear,fogFar,vFogDepth)*'+k.toFixed(2)+';gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif').replace(/vFogDepth/g,T.REVISION<'129'?'fogDepth':'vFogDepth')};m.customProgramCacheKey=()=>'epic'+k;return m};
 /* rows of cut stone with salt, soot and moss */
@@ -67,7 +67,7 @@ function ashlar(){const W=1024,H=1024,mk=()=>{const c=document.createElement('ca
  for(let i=0;i<2600;i++){const v=r()>.5?255:0,s=1+r()*9;x.fillStyle=`rgba(${v},${v},${v},${.03+r()*.07})`;const X0=r()*W,Y=r()*H;x.beginPath();x.ellipse(X0,Y,s,s*.6,r()*3,0,7);x.fill();y.fillStyle=`rgba(${v},${v},${v},.10)`;y.beginPath();y.ellipse(X0,Y,s*.7,s*.4,r()*3,0,7);y.fill()}
  for(let i=0;i<70;i++){const X0=r()*W,Y=r()*H,l=90+r()*320,g=x.createLinearGradient(0,Y,0,Y+l),c=r()>.6?'40,54,34':r()>.5?'226,224,214':'30,26,24';g.addColorStop(0,`rgba(${c},${.18+r()*.2})`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(X0,Y,4+r()*26,l)}
  const t=[a,b].map((c,i)=>{const q=new T.CanvasTexture(c);q.wrapS=q.wrapT=T.RepeatWrapping;q.anisotropy=8;if(!i)q.encoding=T.sRGBEncoding;return q});return t}
-const M={stone:(c='#c9c2b4')=>once('st'+c,()=>{const [a,b]=once('ash',ashlar);return clear(new T.MeshStandardMaterial({color:lin(c),map:a,bumpMap:b,bumpScale:.12,roughness:.92,userData:{lin:1}}),.55)}),
+const M={stone:(c='#c9c2b4')=>once('st'+c,()=>{if(RK())return RK().mat({wall:1,c:c==='#c9c2b4'?'#d8d0c6':'#a39d98',n:1.5,haze:.6});const [a,b]=once('ash',ashlar);return clear(new T.MeshStandardMaterial({color:lin(c),map:a,bumpMap:b,bumpScale:.12,roughness:.92,userData:{lin:1}}),.55)}),
  rock:()=>once('rk',()=>clear(NS.gmat('#4d4a50','stone').clone(),.6)),plain:(c,o={})=>once('pl'+c,()=>clear(new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.7,userData:{lin:1}},o)),.55)),
  lit:()=>once('lit',()=>{const m=new T.MeshBasicMaterial({color:new T.Color(2.1,1.05,.34),userData:{lin:1}});return clear(m,.4)})};
 M.rock.t=1;
@@ -77,9 +77,9 @@ const TOP=37.4;
 function tower(){return once('tower',()=>{const b=NL.builder(),st=M.stone(),dk=M.stone('#8f8a86'),iron=M.plain('#23262c',{metalness:.4,roughness:.5}),cop=M.plain('#3f7668',{roughness:.6,metalness:.25}),gold=M.plain('#c8963a',{metalness:.7,roughness:.35}),slate=M.plain('#2e3440',{roughness:.8}),wood=NL.M.plank();
  const uv=(g,u,v)=>{const a=g.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,a.getX(i)*u,a.getY(i)*v);return g},lathe=(p,n=56)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n),cyl=(a,c,h,n=32,o)=>new T.CylinderGeometry(a,c,h,n,1,!!o);
  /* stepped foot */
- [[12.6,13.6,1.2,-.2],[11.2,11.8,1.1,.9],[9.6,10.1,1.1,2]].forEach(([a,c,h,y])=>b.add(uv(cyl(a,c,h,40),9,.32),dk,0,y+h/2,0));
+ const wu=RK()?.72:1;[[12.6,13.6,1.2,-.2],[11.2,11.8,1.1,.9],[9.6,10.1,1.1,2]].forEach(([a,c,h,y])=>b.add(uv(cyl(a,c,h,40),9,.32),dk,0,y+h/2,0));
  /* the tower gets thin quickly at first, then slowly: like a tree */
- const rad=y=>3.1+1.0*Math.pow(1-y/30,1.2)+3.0*Math.pow(1-y/30,7),pr=[];for(let i=0;i<=30;i++)pr.push([rad(i),i+3]);b.add(uv(lathe(pr),5,5.2),st);
+ const rad=y=>3.1+1.0*Math.pow(1-y/30,1.2)+3.0*Math.pow(1-y/30,7),pr=[];for(let i=0;i<=30;i++)pr.push([rad(i),i+3]);b.add(uv(lathe(pr),5*wu,5.2*wu),st);
  for(const y of[3.4,11,18.5,26])b.add(uv(cyl(rad(y-3)+.28,rad(y-3)+.36,.55,48),8,.12),dk,0,y,0);
  for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2,g=new T.BoxGeometry(1.15,9,2.5,1,6,1),p=g.attributes.position;for(let k=0;k<p.count;k++){const t=p.getY(k)/9+.5;if(p.getZ(k)>0)p.setZ(k,1.25-2.3*Math.pow(t,1.4))}g.computeVertexNormals();uv(g,.35,1.4);b.add(g,dk,Math.sin(a)*6.4,6.6,Math.cos(a)*6.4,0,a,0)}
  /* tall narrow windows that climb round the tower */
@@ -113,11 +113,20 @@ function build(L,ld,add,solid,free,r,q){if(!on(ld))return;const G=new T.Group(),
  {const a=Math.atan2(lz,lx)+L.side*.62;L.cove={x:Math.cos(a)*165,z:Math.sin(a)*165}}
  E.rays=[ray(),ray()];E.rays.forEach(o=>{o.position.copy(E.top);G.add(o)});E.glow=X.glow('#ffc878',16);E.glow.position.copy(E.top);E.glow.material.fog=false;G.add(E.glow);E.core=new T.Mesh(new T.SphereGeometry(1.05,18,12),new T.MeshBasicMaterial({color:new T.Color(3,1.7,.6),fog:false}));E.core.position.copy(E.top);G.add(E.core);
  /* rock on the face of the cliff */
- {const D=new T.Object3D(),A=[],n=[120,90,60,40][q]||40,th=Math.atan2(c.z,c.x),W=window.nkWorlds;for(let t=0;t<n*14&&A.length<n;t++){const a=th+(r()-.5)*1.25,e=W.edge(L.W,Math.cos(a)*170,Math.sin(a)*170),d=e-1+r()*9,x=Math.cos(a)*d,z=Math.sin(a)*d,y=H(x,z),up=H(Math.cos(a)*(e-6),Math.sin(a)*(e-6));if(up<3)continue;A.push([x,Math.min(y,up-3)-1,z,3+r()*4.6])}
+ if(RK()){/* tall broken pieces that stand shoulder to shoulder, then what fell from them */const R=RK(),W=window.nkWorlds,th=Math.atan2(c.z,c.x),A=[[],[],[],[],[]],n=[1,.85,.7,.55][q]||.55,wet=lv+.4;
+  const edge=a=>W.edge(L.W,Math.cos(a)*170,Math.sin(a)*170),at=(a,d)=>H(Math.cos(a)*d,Math.sin(a)*d);
+  for(let a=th-.80;a<th+.80;a+=.026/n){const e=edge(a),up=at(a,e-7);if(up<3)continue;for(const [o,k] of[[1.5,1],[-2.6,.8]]){if(k<1&&r()>.55*n)continue;const d=e+o+(r()-.5)*2,top=up+(r()-.35)*2.4-(k<1?-.8:0),bt=lv-2,s=Math.max(1.6,(top-bt)/4.3),w=Math.min(s*1.25,3.1+r()*1.7);A[r()>.5?1:0].push({x:Math.cos(a)*d,z:Math.sin(a)*d,y:(top+bt)/2,s:w,sy:s,sz:w*1.05,ry:-(a+PI/2)+(r()-.5)*.7+(r()>.5?PI:0),rz:(r()-.5)*.10})}}
+  for(let t=0,m=0;t<900&&m<90*n;t++){const a=th+(r()-.5)*1.7,e=edge(a),d=e+3+r()*9;if(at(a,e-7)<2.5)continue;const s=.7+Math.pow(r(),2)*3;A[2].push({v:0,x:Math.cos(a)*d,z:Math.sin(a)*d,y:Math.max(lv-.5,at(a,d))+s*.12,s,ry:r()*7,rx:(r()-.5)*.6});m++}
+  if(L.lake)for(let t=0;t<900&&A[3].length<60*n;t++){const a=r()*7,d=L.lake.r+1+r()*7,x=L.lake.x+Math.cos(a)*d,z=L.lake.z+Math.sin(a)*d,y=H(x,z);if(y>.4&&y<11&&H(L.lake.x+Math.cos(a)*(d+7),L.lake.z+Math.sin(a)*(d+7))>y+2.5)A[3].push({x,y:y-.4,z,s:1.2+r()*2.6,ry:r()*7,rx:(r()-.5)*.5})}
+  /* the bones of the hill break through the grass, most of them where you first look */
+  if(L.lake)for(let t=0;t<1400&&A[4].length<34*n;t++){const a=Math.atan2(lz-L.lake.z,lx-L.lake.x)+(r()-.5)*2.3,d=L.lake.r+5+r()*46,x=L.lake.x+Math.cos(a)*d,z=L.lake.z+Math.sin(a)*d,y=H(x,z);if(Math.hypot(x,z)>W.edge(L.W,x,z)-6||L.pathD(x,z)<6||L.flats.some(f=>Math.hypot(f.x-x,f.z-z)<f.r+2)||L.col.some(k=>Math.hypot(k.x-x,k.z-z)<k.r+3)||y<lv+1.5||Math.hypot(x-lx,z-lz)<17||A[4].some(p=>Math.hypot(p.x-x,p.z-z)<6))continue;const s=1.3+Math.pow(r(),1.6)*2.6,ry=r()*7;A[4].push({x,z,y:y-s*.35,s,sy:s*(.55+r()*.4),ry,rx:-.7+(r()-.5)*.5,rz:(r()-.5)*.3});solid(x,z,s*1.05);for(let k=0;k<2;k++){const a=r()*7,d=s*(1.4+r()),X2=x+Math.cos(a)*d,Z2=z+Math.sin(a)*d;A[2].push({x:X2,z:Z2,y:H(X2,Z2),s:.3+r()*.6,ry:r()*7})}}
+  const mt=R.mat({wet,haze:.7}),put=(l,g)=>{if(!l.length)return;const nr=[75,60,45,30][q]??30;K.many(G,l,()=>[[R.geo(g),mt]],{max:nr,cell:40});K.many(G,l,()=>[[R.geo(g,1),mt]],{min:nr,max:480,cell:40,cast:false})};put(A[0],'cliff0');put(A[1],'cliff1');put(A[2],'rock1');put(A[3],'rock3');put(A[4],'cliff1');
+  [[.16,222,9,34],[.27,246,13,52],[-.20,236,10,30],[-.34,285,16,46],[.52,300,11,36],[1.5,300,16,40],[2.5,290,13,44],[3.4,310,17,32],[-1.6,300,14,42]].slice(0,q>1?6:9).forEach(([a,R1,w,h],i)=>{const o=new T.Mesh(R.geo('stack'+i%2),mt);o.scale.set(w*.82,h/6.6,w*.82);o.position.set(Math.cos(th+a)*R1,lv+h*.36,Math.sin(th+a)*R1);o.rotation.y=i*2.1;o.raycast=()=>{};G.add(o);const f=new T.Mesh(R.geo('rock'+i%4),mt);f.scale.set(w*1.5,w*.8,w*1.4);f.position.set(o.position.x+w*.5,lv,o.position.z-w*.3);f.rotation.y=i;f.raycast=()=>{};G.add(f)})}
+ else{const D=new T.Object3D(),A=[],n=[120,90,60,40][q]||40,th=Math.atan2(c.z,c.x),W=window.nkWorlds;for(let t=0;t<n*14&&A.length<n;t++){const a=th+(r()-.5)*1.25,e=W.edge(L.W,Math.cos(a)*170,Math.sin(a)*170),d=e-1+r()*9,x=Math.cos(a)*d,z=Math.sin(a)*d,y=H(x,z),up=H(Math.cos(a)*(e-6),Math.sin(a)*(e-6));if(up<3)continue;A.push([x,Math.min(y,up-3)-1,z,3+r()*4.6])}
   if(L.lake)for(let t=0;t<900&&A.length<n*1.5;t++){const a=r()*7,d=L.lake.r+2+r()*6,x=L.lake.x+Math.cos(a)*d,z=L.lake.z+Math.sin(a)*d;const y=H(x,z);if(y>1&&y<11&&H(L.lake.x+Math.cos(a)*(d+7),L.lake.z+Math.sin(a)*(d+7))>y+3)A.push([x,y-1.6,z,2+r()*3])}
   const m=new T.InstancedMesh(NS.rockGeo(31,4,.9),M.rock(),A.length);A.forEach(([x,y,z,s],i)=>{D.position.set(x,y,z);D.rotation.set(r()*.5,r()*7,r()*.5);D.scale.set(s,s*(1.1+r()*.9),s*(.8+r()*.4));D.updateMatrix();m.setMatrixAt(i,D.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.raycast=()=>{};G.add(m)}
  /* pillars of rock in the sea, most of them near the cliff */
- {const th=Math.atan2(c.z,c.x);[[.16,222,7,30],[.30,250,10,46],[-.20,236,8,26],[-.34,285,13,40],[.52,300,9,30],[1.5,300,14,34],[2.5,290,10,40],[3.4,310,15,28],[-1.6,300,12,36]].slice(0,q>1?6:9).forEach(([a,R,w,h],i)=>{const o=new T.Mesh(stack(i+2,w,h),M.rock());o.position.set(Math.cos(th+a)*R,lv+h*.5-3,Math.sin(th+a)*R);o.rotation.y=i;o.castShadow=false;o.raycast=()=>{};G.add(o)})}
+ if(!RK()){const th=Math.atan2(c.z,c.x);[[.16,222,7,30],[.30,250,10,46],[-.20,236,8,26],[-.34,285,13,40],[.52,300,9,30],[1.5,300,14,34],[2.5,290,10,40],[3.4,310,15,28],[-1.6,300,12,36]].slice(0,q>1?6:9).forEach(([a,R,w,h],i)=>{const o=new T.Mesh(stack(i+2,w,h),M.rock());o.position.set(Math.cos(th+a)*R,lv+h*.5-3,Math.sin(th+a)*R);o.rotation.y=i;o.castShadow=false;o.raycast=()=>{};G.add(o)})}
  /* one ship, far out: its lantern goes to and fro and never comes home until the land is saved */
  {const b=NL.builder(),w=M.plain('#1d1a1c'),s=M.plain('#4a3b3c',{side:T.DoubleSide}),h=new T.SphereGeometry(1,16,10,0,PI*2,PI/2,PI/2);h.scale(2,2.3,7);b.add(h,w,0,1.6,0);b.add(new T.BoxGeometry(3,1.4,3),w,0,2.2,-5);for(const [z,k] of[[2.6,1],[-2,.86]]){b.log(.18,13*k,0,7.5*k,z,0,0,0,w);for(const [y,W] of[[5.2,6],[9,4.4]]){const g=new T.PlaneGeometry(W*k,3.4*k,8,4),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.8*(1-Math.pow(p.getX(i)/(W*k/2),2)));g.computeVertexNormals();b.add(g,s,0,y*k+.6,z)}}E.ship=b.done();E.ship.scale.setScalar(1.7);E.sl=X.glow('#ffb45a',11);E.sl.material.fog=false;E.sl.position.set(0,4.6,5.6);E.ship.add(E.sl);G.add(E.ship);E.sa=Math.atan2(c.z,c.x)}
  /* lamps along the road: dark until you come */
@@ -191,5 +200,7 @@ function stop(){if(!shot)return;const s=shot;shot=null;s.b.classList.add('go');c
 /* after the camera of the game is placed */
 function lens(dt,c){css();quiet(dt);const G=X.g(),s=shot;if(G?.L&&G.me){veil(dt,G,G.L);breeze(dt,G,G.L);if(G.motes)G.motes.visible=!on(G.L.ld)}if(!s)return;if(G.L!==s.L||G.battleCam||window.nkStory?.on()){stop();return}const k=G.keys,mv=G.joy.x||G.joy.y||k.w||k.a||k.s||k.d||k.arrowup||k.arrowdown||k.arrowleft||k.arrowright||G.move;s.t+=dt;if(s.t>2)seen.add(s.L.id);if(mv&&s.t<LEN-1)s.t=LEN-1;const blk=s.b.firstChild;blk.style.opacity=s.t<LEN-1?0:s.t<LEN-.45?sm(LEN-1,LEN-.45,s.t):1;if(s.t>LEN){blk.style.transition='opacity .9s';stop();requestAnimationFrame(()=>{blk.style.opacity=0});return}
  const u=cl(s.t/LEN),e=u*u*(3-2*u)*.55+u*.45;s.a.lerpVectors(s.p0,s.p1,e);s.a.y+=Math.sin(s.t*.8)*.12;s.c.lerpVectors(s.l0,s.l1,e);c.position.copy(s.a);c.lookAt(s.c);const f=c.aspect<.8?62:42;if(Math.abs(c.fov-f)>.02){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld()}
-window.nkEpic={init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,sky,tower,build,arrive,lens,stop,_c:()=>cur,_s:()=>shot};
+/* before a land is built: fetch its stones. If that fails, the land keeps its simple ones */
+async function ready(ld,q){const R=window.nkRock;if(!R)return;R.on=on(ld)?await R.load(q):false}
+window.nkEpic={ready,init(t,x){T=t;X=x;NL=x.NL;NS=x.NS;return this},on,sky,tower,build,arrive,lens,stop,_c:()=>cur,_s:()=>shot};
 })();
