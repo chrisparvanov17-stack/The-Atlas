@@ -43,7 +43,7 @@ function menu(){const G=X.G();if(!G||G.busy)return;const on=X.others(),ov=docume
 /* ---------- the duel ---------- */
 async function start(o){const G=X.G();if(!G||D)return;D={...o,their:{},mine:{},r:0,seen:Date.now(),A:{hp:HP,au:2},B:{hp:HP,au:2},ok:0};const d=D,live=()=>D===d&&X.G()===G&&!!G.L;
  try{G.busy?.esc?.()}catch(e){}G.root.querySelectorAll('.gOv,.gTalk').forEach(x=>x.remove());G.busy={key:()=>{},esc:()=>{}};let beat=0;if(!d.bot)beat=setInterval(()=>pulse(d),1800);d.stop=()=>{clearInterval(beat);clearInterval(d.tm)};
- if(G.L.id!=='hub'){await X.travel('hub');G.busy={key:()=>{},esc:()=>{}}}if(!live()){d.stop();if(D===d)D=null;return}
+ if(G.L.id!=='hub'){await X.travel('hub');G.busy={key:()=>{},esc:()=>{}}}/* both must see each other */if(!d.bot&&d.side)X.near(d.k);if(!live()){d.stop();if(D===d)D=null;return}
  const L=G.L,A=L.arena,q=Math.hypot(A.x,A.z)||1,cx=-60,cz=55,ux=-A.z/q,uz=A.x/q,s=d.side?1:-1,pos=(k)=>[cx+ux*3.9*k,cz+uz*3.9*k],me=G.me.o,[mx,mz]=pos(s),[ox,oz]=pos(-s);
  me.position.set(mx,L.H(mx,mz),mz);me.rotation.y=Math.atan2(ox-mx,oz-mz);G.move=null;Object.keys(G.keys).forEach(k=>G.keys[k]=0);
  const top=document.createElement('div');top.className='arT';const msg=document.createElement('div');msg.className='arM';const box=document.createElement('div');box.className='gBat';box.style.setProperty('--c','#a3363a');const hand=document.createElement('div');hand.className='gHandF ar';G.root.append(top,msg,box,hand);
