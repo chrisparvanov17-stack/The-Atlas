@@ -122,7 +122,7 @@ const BEATS=[
  {id:'come',who:'o',t:'Не тук. Всеки научен урок връща по нещо изгубено. Тръгваме тази нощ.',len:7,cam(e,u){const p=e.op;P3(e.P,p.x-1.4,1.62,p.z-2-u*.04);P3(e.K,p.x+.02,2.16,p.z);e.fov=36}},
  {id:'name',len:6.4,on:e=>{snd('name');e.d.querySelector('.stN').classList.add('on')},cam:null}];
 const IX={},I=k=>IX[k]??(IX[k]=BEATS.findIndex(b=>b.id===k));
-function card(e,t){const c=document.createElement('div');c.className='stH1';c.textContent=t;e.d.append(c);setTimeout(()=>c.remove(),2900)}
+function card(e,t){const c=document.createElement('div');c.className='stH1';c.textContent=t;e.d.append(c);e.h1=c}
 function css(){if(document.getElementById('flCss'))return;const s=document.createElement('style');s.id='flCss';s.textContent=`#nkG .stH1{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(24px,4vw,42px)/1.2 Philosopher,Georgia,serif;color:#e8dcc4;letter-spacing:.06em;pointer-events:none;animation:flH 2.8s both}@keyframes flH{0%,100%{opacity:0}25%,75%{opacity:1}}
 #nkG .flW{position:absolute;inset:auto 0 calc(9% + 18px);display:flex;justify-content:space-between;padding:0 max(18px,4vw);pointer-events:none}#nkG .flW button{pointer-events:auto;width:clamp(84px,15vw,128px);height:clamp(84px,15vw,128px);border-radius:50%;border:2px solid #ffd98a;background:#1a1420b8;color:#ffe9c0;font:700 40px/1 system-ui;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}#nkG .flW button.on{background:#c8641ecc}
 #nkG .flT{position:absolute;left:50%;top:calc(9% + 20px);transform:translateX(-50%);width:min(560px,calc(100% - 250px));text-align:center;font:700 clamp(18px,2.5vw,26px)/1.25 Philosopher,Georgia,serif;text-shadow:0 2px 12px #000,0 0 3px #000;pointer-events:none;text-wrap:balance}@media(max-width:600px){#nkG .flT{top:calc(9% + 66px);width:calc(100% - 40px);font-size:22px}}`;document.head.append(s)}
@@ -189,7 +189,7 @@ function poses(e,dt){const b=BEATS[Math.max(0,e.i)],id=b.id,i=Math.max(0,e.i),u=
  for(const x of e.dressed||[]){x.c.U.t.value=t;x.c.U.w.value=ease(x.c.U.w.value,air?1.5:on('push','loom','jump')?1.1:.35,2);x.c.U.b.value=ease(x.c.U.b.value,x.r===e.G.me&&air?.55:0,3)}
  /* Боян comes last, out of the dark of the gate */
  e.bo.o.visible=i>=I('old')&&i<I('name');if(e.bo.o.visible){const k=id==='old'?seg(u,0,1.2):1;e.bo.o.position.set(e.op.x,0,e.op.z+(1-k)*1.2);e.bo.o.rotation.y=H.turn(Math.PI,Math.atan2(-2.3-e.op.x,END+4.3-e.op.z),.9);const w=k<1?'walk':'idle';if(e.ba!==w){e.ba=w;X.play(e.bo,w,{fade:.3})}e.bo.mx.update(dt)}
- my.hot=i>=I('hurt')?1:0;
+ if(e.h1&&id!=='hour'){e.h1.remove();e.h1=null}my.hot=i>=I('hurt')?1:0;
  /* the lantern with your name: it falls, stands on the tower, flies, and comes back into your hands for the last stand */
  const n=my.n;mo.visible=true;mo.scale.setScalar(i>=I('hurt')?.6:.82);mo.rotation.set(0,Math.PI,0);
  if(fall){mo.position.set(1.5+Math.sin(u*.9)*.4,9-u*2.2,22+u*.4);mo.rotation.set(Math.sin(u*1.1)*.22,.35+Math.sin(u*.7)*.25,Math.sin(u*.9)*.28);const k=mix(n,1,seg(u,2,6.2));my.show(k);my.lit=mix(1,.42,seg(u,2,6.2))*(u>7.2?.6+.4*Math.sin(u*40):1);const l=Math.ceil(k);if(l!==e.lv){if(e.lv!=null)snd('puff');e.lv=l}}
