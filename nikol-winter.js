@@ -5,8 +5,8 @@ let T,X,NL,NS,W=null;
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const season=()=>{const f=window.__winter;if(f!=null)return !!f;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11&&n>=10||m===0&&n<=8};
 const on=ld=>!!ld&&ld.id==='hub'&&season();
-/* moonlight on snow, so the windows, lamps and fires are the warm part */
-const AIR={sun:[-.5,.5,-.45],sc:'#b4c8ff',si:1.05,hc:'#6d8be2',hg:'#3c4a7c',hi:.62,sky:['#071033','#3d5fb8'],fog:'#2e4688',fn:40,ff:330,ex:1.12,sat:1.08,cl:.3};
+/* the last light behind the mountains: blue snow, a warm edge on the roofs, and the windows are the warmest thing */
+const AIR={nt:.6,gl:.25,sun:[.4,.17,-.9],sc:'#ffc090',si:1.7,hc:'#8ea4c0',hg:'#4a5564',hi:.74,sky:['#13223a','#bfa08a'],fog:'#8893a4',fn:16,ff:270,ex:1.05,sat:.9,cl:.4};
 const D=()=>{const g=X.g2();return g.xm||(g.xm={orn:[]})};
 const TREE={x:10,z:21,R:4.6,H:15};
 const ORN=[['star','Звезда','⭐','#ffd24a'],['heart','Сърце','❤️','#ff4a6a'],['bell','Камбанка','🔔','#f0b030'],['ball','Синя топка','🔵','#3a8af0'],['snow','Снежинка','❄️','#dff2ff'],['candy','Бонбон','🍬','#ff7ab8']];
@@ -26,14 +26,14 @@ function ornament(k){const c=ORN.find(o=>o[0]===k)||ORN[3],m=shiny(c[3],.55),g=n
  return g}
 /* the tree is seven skirts of branches with drooping tips; edge(y) is its radius at a height */
 const edge=y=>Math.max(.15,TREE.R*(1-(y-1.6)/(TREE.H-1.6)));
-function tree(){const g=new T.Group(),grn=NL.patch(new T.MeshStandardMaterial({color:lin('#1f5a35'),roughness:.95,userData:{lin:1,gr:1}}),{snow:.9}),wood=NS.gmat('#5b3420','wood'),TN=8;g.add(mesh(new T.CylinderGeometry(.5,.75,2.4,14),wood,0,1.1,0));
+function tree(){const g=new T.Group(),grn=NL.patch(new T.MeshStandardMaterial({color:lin('#1f5a35'),roughness:.95,userData:{lin:1,gr:1}}),{snow:.9}),wood=NS.gmat('#5b3420','wood'),WQ=window.nkWood?.on,TN=WQ?0:8;if(WQ)g.add(window.nkWood.xmas(TREE.H,edge));else g.add(mesh(new T.CylinderGeometry(.5,.75,2.4,14),wood,0,1.1,0));
  for(let i=0;i<TN;i++){const f=i/TN,y0=1.5+f*(TREE.H-2.6),r=TREE.R*(1-f*.9),h=3.1*(1-f*.42),c=new T.ConeGeometry(r,h,44,5,true),p=c.attributes.position;
   for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),y=p.getY(k),t=.5-y/h,a=Math.atan2(z,x),b=Math.pow(Math.abs(Math.sin(a*5.5+i*1.3)),.6),q=1-t*.24*(1-b)+t*.05*Math.sin(a*23+i);p.setX(k,x*q);p.setZ(k,z*q);p.setY(k,y-t*t*.55*b+t*.14*Math.sin(a*17))}
   c.computeVertexNormals();const m=mesh(c,grn,0,y0+h/2,0);m.receiveShadow=true;g.add(m)}
- const cs=['#ff4a4a','#ffd24a','#4a9aff','#6aff8a'],m4=new T.Matrix4(),L=[];W.lights=cs.map(c=>bulb(c));
- cs.forEach((c,j)=>{const im=new T.InstancedMesh(new T.SphereGeometry(.1,8,6),W.lights[j],46);for(let i=0;i<46;i++){const t=(i*4+j)/184,a=t*Math.PI*2*7.5,y=1.9+Math.pow(t,.86)*(TREE.H-3.2),r=edge(y)*.98+.1;m4.makeTranslation(Math.cos(a)*r,y,Math.sin(a)*r);im.setMatrixAt(i,m4)}g.add(im)});
- [['#d8262e',1],['#e8b03a',2],['#2f6fd0',3]].forEach(([c,sd])=>{const im=new T.InstancedMesh(new T.SphereGeometry(.24,16,12),shiny(c,.12),22);for(let i=0;i<22;i++){const t=(i+.33*sd)/22,a=i*2.4+sd*2.1,y=2+t*(TREE.H-5),r=edge(y)*.95+.12;m4.makeTranslation(Math.cos(a)*r,y,Math.sin(a)*r);im.setMatrixAt(i,m4)}im.castShadow=true;g.add(im)});
- const st=mesh(starG(1,.28),new T.MeshStandardMaterial({color:lin('#ffd24a'),emissive:lin('#ffb020'),emissiveIntensity:1.5,roughness:.3,userData:{lin:1,nogr:1}}),0,TREE.H+.55,0);g.add(st);W.star=st;const h=halo('#ffcf6a',8);h.position.y=TREE.H+.55;g.add(h);W.halo=h;const h2=halo('#ff9a4a',13);h2.position.y=4;h2.material.opacity=.16;g.add(h2);
+ const cs=WQ?['#ffd49a','#ffbe70','#ffe2b8','#ffc98a']:['#ff4a4a','#ffd24a','#4a9aff','#6aff8a'],m4=new T.Matrix4(),L=[];W.lights=cs.map(c=>bulb(c));
+ cs.forEach((c,j)=>{const im=new T.InstancedMesh(new T.SphereGeometry(WQ?.06:.1,8,6),W.lights[j],46);for(let i=0;i<46;i++){const t=(i*4+j)/184,a=t*Math.PI*2*7.5,y=1.9+Math.pow(t,.86)*(TREE.H-3.2),r=edge(y)*.98+.1;m4.makeTranslation(Math.cos(a)*r,y,Math.sin(a)*r);im.setMatrixAt(i,m4)}g.add(im)});
+ (WQ?[['#8a1a22',1],['#b08436',2],['#8c98a2',3]]:[['#d8262e',1],['#e8b03a',2],['#2f6fd0',3]]).forEach(([c,sd])=>{const im=new T.InstancedMesh(new T.SphereGeometry(WQ?.19:.24,16,12),shiny(c,WQ?.03:.12),22);for(let i=0;i<22;i++){const t=(i+.33*sd)/22,a=i*2.4+sd*2.1,y=2+t*(TREE.H-5),r=edge(y)*.95+.12;m4.makeTranslation(Math.cos(a)*r,y,Math.sin(a)*r);im.setMatrixAt(i,m4)}im.castShadow=true;g.add(im)});
+ const st=mesh(starG(WQ?.6:1,WQ?.16:.28),new T.MeshStandardMaterial({color:lin('#ffd24a'),emissive:lin('#ffb020'),emissiveIntensity:1.5,roughness:.3,userData:{lin:1,nogr:1}}),0,TREE.H+.55,0);g.add(st);W.star=st;const h=halo('#ffcf6a',WQ?3.2:8);h.position.y=TREE.H+.55;g.add(h);W.halo=h;const h2=halo('#ff9a4a',13);h2.position.y=4;h2.material.opacity=.16;g.add(h2);
  W.mine=new T.Group();g.add(W.mine);return g}
 function hang(){if(!W)return;while(W.mine.children.length)W.mine.remove(W.mine.children[0]);D().orn.slice(-24).forEach((k,i)=>{const o=ornament(k),a=Math.PI*.5+(i%8-3.5)*.42+(i>>3)*.2,y=2.5+(i>>3)*1.25+(i%2)*.45,r=edge(y)+.42;o.position.set(Math.cos(a)*r,y,Math.sin(a)*r);o.rotation.y=Math.PI/2-a;o.scale.setScalar(1.35);W.mine.add(o)})}
 function gifts(b,x,z,n,sd){const C=[['#c8262e','#ffd24a'],['#1f6a3e','#ffffff'],['#2a5cc0','#ffe27a'],['#e8b03a','#c8262e'],['#8a3ab0','#dff2ff'],['#f3ece0','#c8262e']];for(let i=0;i<n;i++){const a=i/n*6.283+sd,r=1+((i*7+sd*3)%5)*.32,w=.6+((i*5)%4)*.16,h=.5+((i*3)%4)*.16,q=C[(i+sd)%C.length|0],px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,m=NS.gmat(q[0],'plain'),rb=NS.gmat(q[1],'plain'),ry=a*1.7,y=b.H(px,pz);

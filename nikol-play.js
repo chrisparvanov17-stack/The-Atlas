@@ -4,7 +4,7 @@ let T=null,X=null,W=null;
 /* ---------- Рашков ---------- */
 const NM='Рашков, Босът',ICO='👑',AT={x:-5.4,z:15};
 async function spawn(L){W=null;if(L.id!=='hub')return;const g=await X.rig('rashkov');if(!X.live(L))return;const {x,z}=AT,y=L.H(x,z);
- const gold=new T.MeshStandardMaterial({color:new T.Color('#e0ae3c').convertSRGBToLinear(),roughness:.3,metalness:.6}),st=new T.MeshStandardMaterial({color:new T.Color('#cfc4ae').convertSRGBToLinear(),roughness:.9}),D=new T.Group();
+ const gold=new T.MeshStandardMaterial({color:new T.Color('#e0ae3c').convertSRGBToLinear(),roughness:.3,metalness:.6}),st=new T.MeshStandardMaterial({color:new T.Color(window.nkWood?.on?'#8a8274':'#cfc4ae').convertSRGBToLinear(),roughness:.9}),D=new T.Group();
  const m=(ge,mt,yy,rx)=>{const o=new T.Mesh(ge,mt);o.position.y=yy;if(rx)o.rotation.x=rx;o.receiveShadow=o.castShadow=true;D.add(o);return o};
  m(new T.CylinderGeometry(2.5,2.75,.5,40),st,.05);m(new T.CylinderGeometry(2,2.15,.3,40),st,.4);m(new T.TorusGeometry(2.42,.07,8,48),gold,.3,Math.PI/2);m(new T.TorusGeometry(1.95,.055,8,48),gold,.55,Math.PI/2);
  const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),gr=q.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,236,170,.75)');gr.addColorStop(.45,'rgba(255,214,110,.26)');gr.addColorStop(1,'rgba(255,200,80,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);

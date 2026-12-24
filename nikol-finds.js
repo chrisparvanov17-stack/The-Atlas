@@ -163,7 +163,7 @@ function gTick(L,dt){const R=L.fnR,p=X.me().position;R.t+=dt;if(Math.hypot(p.x-L
 
 /* ---------- 3. the flying ship over the village ---------- */
 let ride=null,tm=0;
-function ship(){return proto('ship',b=>{const w1=wood('#8a5a30'),w2=wood('#5b3820'),gold=NS.gmat('#d8a83c','plain',{metalness:.55,roughness:.4}),A=mat('#c8322e'),B=mat('#f4ead2'),bl=mat('#2f6fb8',{side:T.DoubleSide});
+function ship(){return proto('ship',b=>{const w1=wood('#8a5a30'),w2=wood('#5b3820'),wq=window.nkWood?.on,gold=NS.gmat(wq?'#8a6c34':'#d8a83c','plain',{metalness:.55,roughness:.4}),A=mat(wq?'#6e2c26':'#c8322e'),B=mat(wq?'#a89878':'#f4ead2'),bl=mat(wq?'#3a4a58':'#2f6fb8',{side:T.DoubleSide});
  /* hull: ribs of planks from bow to stern */
  for(let i=0;i<15;i++){const f=i/14*2-1,z=f*7,w=2.35*Math.pow(1-Math.pow(Math.abs(f),2.6),.55)+.25,lift=f>0?f*f*1.5:f*f*.9;b.box(w*2,.22,1.06,w1,0,lift*.35,z);for(const s of[-1,1]){b.box(.2,1.25,1.08,i%2?w1:w2,s*(w+.02),lift*.45+.25,z,0,0,-s*.12);b.box(.26,.16,1.1,gold,s*(w+.12),lift*.45+.95,z)}b.box(w*1.5,.7,1.06,w2,0,-.45+lift*.4,z);b.box(w*.8,.6,1.06,w2,0,-1+lift*.45,z)}
  b.add(new T.ConeGeometry(.28,3.2,10),gold,0,1.35,8.4,PI/2-.25,0,0);b.box(3,1.7,2.2,w2,0,1.5,-5.4);b.box(3.5,.2,2.7,w1,0,2.4,-5.4);for(const s of[-1,1])b.box(.7,.7,.1,NL.M.glow(),s*.8,1.6,-4.26);
