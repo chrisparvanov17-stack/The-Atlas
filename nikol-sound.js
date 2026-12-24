@@ -29,9 +29,6 @@ const TUNES={
  /* the story: lantern night, silence, the grey, and the lantern tune again when it is only a memory */
  lantern:{b:80,r:62,s:MAJ,ch:[0,5,3,4],f:'ABAC',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',C:'7..5 4... 3.21 0...',lead:'box',pad:1,arp:1},
  still:{b:50,r:50,s:MIN,ch:[0,0,0,0],f:'.',lead:'glass'},
- dread:{b:44,r:38,s:MIN,ch:[0,0,5,0],f:'..A.',A:'7... .... 6... ....',lead:'glass',drone:1},
- chase:{b:138,r:50,s:MIN,ch:[0,5,3,4],f:'AABC',A:'7.77 .5.7 8.75 4...',B:'9.98 7.5. 8.7. 5...',C:'9..8 7..5 9.89 7...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
- stand:{b:96,r:57,s:MAJ,ch:[5,3,0,4],f:'AB',A:'4... 5.7. 9... 8.7.',B:'9... 8.7. 99.. 9...',lead:'horn',bass:1,perc:'war',pad:1,arp:1},
  grey:{b:46,r:50,s:MIN,ch:[0,0,5,0],f:'A..B',A:'7... .... 8... ....',B:'9... .... 7... ....',lead:'glass',drone:1},
  lost:{b:58,r:57,s:MIN,ch:[0,5,3,4],f:'AB',A:'4..2 1... 2.34 2...',B:'5..4 2... 3.42 1...',lead:'glass',pad:1},
  dread:{b:46,r:46,s:MIN,ch:[0,0,5,0],f:'.',lead:'glass',drone:1},
@@ -184,9 +181,6 @@ const S={
  chirp(t){const f=620+rnd()*420;note(fx,t,f,.1,.028,{w:'triangle',to:f*(.8+rnd()*.7),a:.012});note(fx,t,f*2.01,.07,.008,{a:.01})},
  hum(t){const f=205+rnd()*70;note(fx,t,f,.12,.03,{w:'triangle',to:f*(.88+rnd()*.24),a:.02,lp:900})},
  whisper(t){hiss(echo,t,.24,.12,{f:1500+rnd()*2200,q:2.2,a:.09});hiss(fx,t,.2,.022,{f:2600+rnd()*1800,q:1.6,a:.08})},
- /* the night that forgot: the ground shakes, wings beat, */
- rumble(t){hiss(fx,t,3.6,.22,{k:'lowpass',f:140,to:60,q:.8,a:1.1});note(fx,t,41,3.8,.20,{to:33,a:.8});note(fx,t+.3,61.5,3.2,.07,{to:55,a:1})},
- swoop(t){hiss(fx,t,1.1,.13,{f:300,to:1900,q:.9,a:.35});hiss(fx,t+.8,1.4,.08,{f:1500,to:260,q:.9,a:.2})},
  puff(t){hiss(fx,t,.22,.022,{f:1500,to:300,q:.8,a:.02});send(note(fx,t,520+rnd()*160,.35,.012,{w:'triangle',to:240}))},
  lull(t){hiss(fx,t,2.6,.06,{f:900,to:120,q:.7,a:.25});note(fx,t+.6,98,2.6,.045,{to:49,a:.5})},
  wash(t){hiss(echo,t,2.4,.18,{f:2600,to:240,q:.9,a:.5});[12,7,3,0,-5].forEach((n,i)=>send(note(fx,t+i*.28,mf(69+n),1.2,.03,{w:'triangle',a:.05})))},
