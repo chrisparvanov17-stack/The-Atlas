@@ -251,6 +251,7 @@ Object.assign(X,{
  drops(S){const m=S.M('#fbf6ec',.15,.05);S.put('Head',0,S.HY-.05,-.012,...[-1,1].flatMap(s=>[S.me(new T.SphereGeometry(.0055,10,8),m,s*.083,.008,0),S.me(new T.SphereGeometry(.0085,12,9),m,s*.084,-.008,0,0,0,0,1,1.25,1)]))}
 });
 HERO.ballstar={b:'f',bare:['Skin_Arms','Skin_Calf'],hair:'long',hc:'#c9974f',x:S=>{X.ball(S,'#f8a6cd','#ffd3e6');X.heels(S,'#f48dbb');if(!S.own)X.tress(S);X.choker(S);X.drops(S);X.wand(S,'#ff8ac0')}};
+HERO.satin={b:'f',bare:['Skin_Arms','Skin_Calf'],hair:'pony',hc:'#2a1b15',x:S=>{X.ball(S,'#eeb2c9','#ffe3ee');X.heels(S,'#ded9e2');X.drops(S);X.wand(S,'#ff9ccf')}};
 /* "Звездна полунощ", earned at New Year: midnight blue with stars that glow, a tall hat and a sparkler; it fits both bodies */
 let NST=null;const starry=()=>{if(NST)return NST;const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,512,512);g.fillStyle='#fff';for(let i=0;i<26;i++){const x=30+(i*197)%452,y=30+(i*313+(i>>3)*41)%452,r=i%4===0?30:i%2?11:18;g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=k%2?r*.42:r;g[k?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()}NST=new T.CanvasTexture(c);NST.wrapS=NST.wrapT=T.RepeatWrapping;return NST};
 const night=(c,u,v)=>{const k='night'+c+u;if(MT[k])return MT[k];const t=starry().clone();t.needsUpdate=true;t.repeat.set(u,v);return MT[k]=new T.MeshStandardMaterial({color:lin(c),roughness:.6,metalness:.1,side:T.DoubleSide,emissive:lin('#ffd27a'),emissiveMap:t,emissiveIntensity:1.5})};
