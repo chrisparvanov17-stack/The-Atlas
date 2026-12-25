@@ -4,7 +4,7 @@
 (()=>{'use strict';
 let T,X,B=null,F=null,P=null,el=null,pts=null,wait=0,shown=0;
 const CELL=2.5,N=224,HALF=N*CELL/2,LIGHTS=30,GAP=2.6,SIDE=1.35,hyp=Math.hypot;
-const wet=(L,h,x,z)=>L.W?.sea?h<L.W.sea.lv+.15:!!L.lake&&h<-1.1&&hyp(x-L.lake.x,z-L.lake.z)<L.lake.r+6;
+const wet=(L,h,x,z)=>window.nkWater.wet(L,x,z)||(L.W?.sea?h<L.W.sea.lv+.15:!!L.lake&&h<-1.1&&hyp(x-L.lake.x,z-L.lake.z)<L.lake.r+6);
 const cx=i=>(i%N+.5)*CELL-HALF,cz=i=>((i/N|0)+.5)*CELL-HALF,cl=(v,a,b)=>v<a?a:v>b?b:v,at=(x,z)=>cl(Math.floor((z+HALF)/CELL),0,N-1)*N+cl(Math.floor((x+HALF)/CELL),0,N-1);
 /* the land as small squares: 1 a road, 1.3 grass, much more for walls, trees, water and the edge of the land. Heights and water are looked up only where the way comes past */
 function grid(L){if(B&&B.L===L&&B.k===L.col.length)return B;const c=new Float32Array(N*N).fill(1.3);
