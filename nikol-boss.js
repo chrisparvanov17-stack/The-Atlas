@@ -29,7 +29,13 @@ const KINDS={
   look:[null,{eye:'#d6e6e2',vein:'#000000',v:0,leaf:'#4a3a2c',cry:.3},{eye:'#ffffff',vein:'#000000',v:0,leaf:'#2c2a2c',cry:.5},{eye:'#ffc46b',vein:'#000000',v:0,leaf:'#6a5236',cry:2}],
   air:[{tex:'page',n:90,size:.42,c:['#a89878','#8c8a86','#e2c894'],fall:.45,swirl:1.7},{tex:'ink',n:70,size:.16,c:['#0b0c10','#07080b','#2a2118'],fall:-.35,swirl:.7,far:12}],thing:bookGeo,skn:{b:.05,f:1.2,lo:.45,hi:1.2,r:.9},cam:[.80,1.5,1.98,1.85,1.05],
   veil:'ink',ring:['#d8c49a','#c9ced8','#ffd98a','#ffd98a'],bar:['#d8c49a','#c9ced8','#ffd25a'],snd:{wait:'pages',rise:['pages','rumble'],roar:['roar','toll'],wall:['rumble','pages'],run:'pages'},
-  say:['📖 Думите изчезват от страниците…','🖋️ Мастилото залива всичко!','💎 Думите се връщат! Пазителят отслабва!']}};
+  say:['📖 Думите изчезват от страниците…','🖋️ Мастилото залива всичко!','💎 Думите се връщат! Пазителят отслабва!']},
+ cr_weigh:{land:'math',s:1.7,tune:'scale',body:weigher,pose:tip,cold:1,slam:1,big:1.3,skin:['#59616a','#4fb6c8'],
+  atks:[{n:'⚖️ Удар с везната',fx:[],c:'#d8b070'},{n:'🪨 Каменни стъпала',fx:[],c:'#aeb9c8'},{n:'🌌 Тежестта на нощта',fx:[],c:'#b9c8ea'}],
+  look:[null,{eye:'#cfe0ff',vein:'#000000',v:0,leaf:'#4a5058',cry:.3},{eye:'#ffffff',vein:'#000000',v:0,leaf:'#3a4048',cry:.6},{eye:'#ffc46b',vein:'#000000',v:0,leaf:'#5e5a4c',cry:2}],
+  air:[{tex:'dust',n:120,size:.13,c:['#8d97a6','#a9b4c6','#e0c48a'],fall:.12,swirl:.9},{tex:'spark',n:46,size:.20,c:['#9db4e6','#5b6d96','#ffe2a4'],fall:-.55,swirl:.35,far:14}],thing:stepGeo,skn:{b:.06,f:1.1,lo:.45,hi:1.2,r:.95},cam:[1.32,1.6,2.02,1.9,1.16],
+  veil:'night',ring:['#d8b070','#c4d2f0','#ffd98a','#ffd98a'],bar:['#d8b070','#c4d2f0','#ffd25a'],snd:{wait:'chain',rise:['rumble','chain'],roar:['roar','toll'],wall:['rumble','heavy'],run:'rumble'},
+  say:['🌑 Звездите угаснаха една по една…','⚖️ Везната се наклони!','💎 Везната е в равновесие! Пазителят отслабва!']}};
 const OF={};for(const k in KINDS){KINDS[k].id=k;OF[KINDS[k].land]=k}
 
 /* ---------- the body: an old tree that holds the crystal between its ribs ---------- */
@@ -65,6 +71,14 @@ function keeper(b,G,K){const m=wet(G,K),me=(p,k,s,q)=>part(p,G.parts['t_'+k],q||
  quartz(node(up,'cry',0,.74,.27),[[0,0,.0,.062,.34,.05,.06],[.07,-.08,0,.036,.20,.1,-.45],[-.075,-.05,.0,.040,.22,0,.5],[.03,-.13,.05,.026,.13,.5,-.2]]);
  const hd=node(up,'hd',0,1.58,.10),jaw=node(hd,'jaw',0,-.055,.05);me(hd,'mask');me(jaw,'chin');eyes(hd,.083,.225,.158,.024,.12);
  for(const s of[-1,1]){const a=node(up,'a'+s,s*.70,1.30,-.02);a.rotation.order='ZYX';me(a,'arm',s);const f=node(a,'f'+s,s*.33,-.60,.06);me(f,s>0?'hand':'fist',s);if(s<0){const c=node(f,'ch',-.02,-.80,.12);me(c,'chain');me(node(c,'bk',0,-.80,0),'book')}}
+ return m}
+/* the weigher, tools/real-beasts/beasts.py weigher(): stairs of cut stone, and across the shoulders a pair of scales that somebody loaded wrongly */
+function weigher(b,G,K){const m=wet(G,K),me=(p,k,s,q)=>part(p,G.parts['w_'+k],q||m,s);
+ for(const s of[-1,1])me(node(b,'r'+s,s*.30,0,0),'leg',s);const up=node(b,'up',0,1.06,0);me(up,'trunk');me(node(up,'ct',0,1.46,-.02),'cloth',1,wet(G,K,1));me(node(up,'sk',0,0,0),'skirt',1,wet(G,K,1));
+ quartz(node(up,'cry',0,.74,.24),[[0,0,.0,.062,.34,.05,.06],[.07,-.08,0,.036,.20,.1,-.45],[-.075,-.05,.0,.040,.22,0,.5],[.03,-.13,.05,.026,.13,.5,-.2]]);
+ const hd=node(up,'hd',0,1.62,.10),jaw=node(hd,'jaw',0,-.055,.05);me(hd,'mask');me(jaw,'chin');eyes(hd,.088,.225,.205,.030,-.14);
+ const bm=node(up,'bm',0,1.66,-.30);me(bm,'beam');for(const s of[-1,1])me(node(bm,'pn'+s,s*1.84,-.09,0),'pan',s);
+ for(const s of[-1,1]){const a=node(up,'a'+s,s*.86,1.28,-.03);a.rotation.order='ZYX';me(a,'arm',s);me(node(a,'f'+s,s*.33,-.60,.06),'hand',s)}
  return m}
 function drawn(b){const {limb,blob,cone,flat,merge,mat,noise}=B,crack=(x,y,z)=>Math.abs(noise(x*5.5+9,y*1.5,z*5.5)-.5),bark=mat('bark',{b:.12,f:1.9,lo:.36,hi:1.35,r:.97});
  const paint=(()=>{const o=new T.Color(),a=lin('#6d5642'),k=lin('#1d1613'),g=lin('#4a5f2a');return(x,y,z,nx,ny)=>{o.copy(k).lerp(a,cl(.3+y*.14+(noise(x*4,y*2,z*4)-.5)*.8)*cl(crack(x,y,z)*5+.12));return ny>.62?o.lerp(g,cl((ny-.62)*2.2*noise(x*5,y*5,z*5))):o}})();
@@ -124,6 +138,17 @@ function glide(n,t,{z,hurt,weak,wind,down,roar,wake,storm,cast}){const br=Math.s
    /* the book goes once round on its chain: back, over the head, down in front, and home */
    const u=cast||0,o=u?mix(mix(mix(0,1.95,seg(u,0,.27)),5.72,seg(u,.25,.39)),Math.PI*2,seg(u,.62,.95)):0,sw=Math.sin(t*1.5)*.10*z-roar*.25;n.ch.rotation.set(o+sw-(ux+ax+fx),0,-az*(1-wind)*(1-down));n.bk.rotation.set(Math.sin(t*1.5-.7)*.08,.5+Math.sin(t*.6)*.3*(1-wind)*(1-down),0);
    const v=n.up.children[0].material.userData.w;v.uF.value=.35+.75*(wake||0)+1.0*z;v.uC.value+=((weak?.12:1)-v.uC.value)*.03;for(const [q,k] of[[n.ct,.05],[n.rb,.018]]){const w=q.children[0].material.userData.w;w.uC.value=v.uC.value;w.uF.value=v.uF.value;w.uW.value=t*(1+storm*.6);w.uB.value=k*(1+storm*1.3+roar*1.6+wind)}}
+/* everything about it is slow; the scales are its temper. They hang level at first, tip in part two and come to rest in the last part */
+function tip(n,t,{z,hurt,weak,wind,down,roar,wake,storm,cast}){const br=Math.sin(t*.8)*(1+weak*.8),S=n._tip||(n._tip={a:0,t}),dt=Math.min(.1,Math.max(0,t-S.t));S.t=t;S.a+=((storm?.40:0)-S.a)*Math.min(1,dt*1.6);
+   const u=cast||0,ux=mix(.78,.02+weak*.12,z)-wind*.16+down*.34-roar*.16-hurt*.16,uy=Math.sin(t*.31)*.05*z;n.up.position.y=mix(.10,1.06,z)+br*.012*z-weak*.05-down*.16;n.up.rotation.set(ux,uy,Math.sin(t*.47)*.025*z+hurt*.07-S.a*.22);
+   n.jaw.rotation.x=roar*.55+hurt*.2+Math.max(0,br)*.02;n.hd.rotation.set(mix(.52,.02-(1-z)*.66,wake)+br*.018-roar*.3+hurt*.2+weak*.12-down*.12,Math.sin(t*.27)*.12*z,Math.sin(t*.6)*.03*z+S.a*.35);
+   /* the blow: it lifts the scales over its head and brings both loaded pans down in front of it. o: over the head, f: in front */
+   const o=u?seg(u,.0,.26)*(1-seg(u,.80,.97)):0,f=u?seg(u,.27,.38)*(1-seg(u,.60,.79)):0;n.bm.position.set(0,mix(mix(1.66,2.72,o),.82,f),mix(mix(-.30,.02,o),1.18,f));
+   n.bm.rotation.set(0,Math.sin(t*.37)*.05*z*(1-o),(S.a+Math.sin(t*.55)*(.035+S.a*.18)*z*(1-weak*.7)+(1-z)*.10+roar*Math.sin(t*9)*.05+hurt*.16)*(1-o*.7));
+   /* the pans always hang down, and lag behind */
+   for(const s of[-1,1])n['pn'+s].rotation.set(-ux+Math.sin(t*1.25+s)*(.035+storm*.07)*z+roar*.18*s-o*(1-f)*.35+f*.10,0,-n.bm.rotation.z+S.a*.22+Math.sin(t*1.1+s*2)*(.03+storm*.05)+f*.16*s);
+   for(const s of[-1,1]){const q=s>0?.5:0,A=n['a'+s],F=n['f'+s];A.rotation.set(mix(mix(mix(-.62,-.10,z)+Math.sin(t*.7+q)*.045*z-roar*.75,-2.85,o),-1.30,f),0,s*(mix(mix(.06,.13,z)+roar*.55+br*.015,-.05,o)));F.rotation.x=mix(mix(-.35,-.30,z)-roar*.65+Math.sin(t*.9+q)*.04*z,-.22,o);n['r'+s].position.y=(z-1)*.85;n['r'+s].rotation.x=Math.sin(t*.5+s)*.01*z}
+   const v=n.up.children[0].material.userData.w;v.uF.value=.45+.6*(wake||0)+.75*z+storm*.7;v.uC.value+=((weak?.12:1)-v.uC.value)*.03;for(const [q,k] of[[n.ct,.035],[n.sk,.03]]){const w=q.children[0].material.userData.w;w.uC.value=v.uC.value;w.uF.value=v.uF.value;w.uW.value=t*(.8+storm*.5);w.uB.value=k*(1+storm*1.2+roar*1.6+wind)}}
 function move(m,G,K,pose){const LOOK=K.look;return n=>{const own=m&&(K.cold?wet(G,K):G.skin(...K.skin)),sk=own&&own.userData.u,S=n._b.userData.bs={rise:1,ph:1,look:Object.assign({},LOOK[1]),k:m?{vein:new T.MeshStandardMaterial({color:0,emissive:lin('#7a3fd0'),emissiveIntensity:0}),leaf:new T.MeshStandardMaterial({color:lin('#4a5a30')})}:{},n};if(m)n._b.traverse(o=>{if(o.material===m)o.material=own});/* the chart is lit like the rest but keeps its own wave */
   n._b.traverse(o=>{if(o.isMesh&&['eye','vein','cry','leaf'].includes(o.material.name))o.material=S.k[o.material.name]=S.k[o.material.name]||o.material.clone()});
   return(t,mv)=>{const r=S.r,u=r?r.at:0,a=r?r.act:'',z=S.rise,hurt=a==='hit'?Math.sin(cl(u/.4)*Math.PI):0,weak=S.ph===3?1:0,
@@ -139,6 +164,7 @@ function css(){if(document.getElementById('bsCss'))return;const s=document.creat
 #nkG .bsV.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(60,20,6,0) 30%,rgba(52,18,8,.6) 76%,rgba(28,8,4,.9))}#nkG .bsV.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(90,70,10,0) 40%,rgba(70,64,12,.42) 82%,rgba(40,44,8,.7))}
 #nkG .bsV.sea.p1{background:radial-gradient(120% 95% at 50% 46%,rgba(6,12,18,0) 26%,rgba(8,16,24,.6) 72%,rgba(3,7,11,.9))}#nkG .bsV.sea.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(14,22,32,0) 26%,rgba(10,18,30,.66) 74%,rgba(3,6,12,.94))}#nkG .bsV.sea.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(96,66,20,0) 40%,rgba(74,50,18,.4) 82%,rgba(36,26,12,.7))}
 #nkG .bsV.ink.p1{background:radial-gradient(120% 95% at 50% 46%,rgba(14,11,8,0) 28%,rgba(16,12,9,.58) 74%,rgba(6,5,4,.9))}#nkG .bsV.ink.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(8,8,10,0) 28%,rgba(6,7,9,.66) 74%,rgba(2,2,3,.95))}#nkG .bsV.ink.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(110,74,20,0) 42%,rgba(88,58,18,.36) 84%,rgba(44,28,10,.66))}
+#nkG .bsV.night.p1{background:radial-gradient(120% 95% at 50% 46%,rgba(6,9,18,0) 28%,rgba(7,10,20,.6) 74%,rgba(3,4,10,.9))}#nkG .bsV.night.p2{background:radial-gradient(120% 95% at 50% 46%,rgba(8,12,26,0) 40%,rgba(6,9,22,.5) 80%,rgba(2,3,9,.85))}#nkG .bsV.night.p3{background:radial-gradient(120% 95% at 50% 46%,rgba(96,72,28,0) 42%,rgba(58,46,26,.38) 84%,rgba(26,22,18,.66))}
 #nkG .bsB{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer}#nkG .bsB>u{position:absolute;left:0;right:0;height:9%;background:#07040c;transition:transform .5s cubic-bezier(.2,.8,.2,1)}#nkG .bsB>u:first-child{top:0;transform:translateY(-101%)}#nkG .bsB>u+u{bottom:0;transform:translateY(101%)}#nkG .bsB.on>u{transform:none}
 #nkG .bsB button{position:absolute;right:16px;bottom:calc(9% + 14px + env(safe-area-inset-bottom));min-height:44px;padding:8px 18px;border-radius:22px;border:1.5px solid #ffffff66;background:#160c06b3;color:#fff2d6;font:700 16px/1.2 system-ui;cursor:pointer}#nkG .bsB button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
 #nkG .bsN{position:absolute;left:0;right:0;bottom:19%;padding:0 18px;text-align:center;color:#fff4de;pointer-events:none;opacity:0}#nkG .bsN.on{animation:bsN 2.7s both}
@@ -156,6 +182,8 @@ const TX={};function tex(k){if(TX[k])return TX[k];const c=document.createElement
  if(k==='rain'){const g=x.createLinearGradient(0,0,0,32);g.addColorStop(0,'#fff0');g.addColorStop(.7,'#fffc');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(15,0,2.2,32)}
  else if(k==='scrap'){x.beginPath();x.moveTo(5,8);x.lineTo(15,4);x.lineTo(28,9);x.lineTo(25,17);x.lineTo(28,26);x.lineTo(14,24);x.lineTo(7,28);x.lineTo(9,17);x.fill();x.strokeStyle='#4a3a28';x.lineWidth=1.5;x.setLineDash([3,2]);x.beginPath();x.moveTo(9,12);x.quadraticCurveTo(17,22,25,13);x.stroke()}
  else if(k==='page'){x.beginPath();x.moveTo(5,5);x.quadraticCurveTo(16,8,26,4);x.lineTo(28,27);x.quadraticCurveTo(17,24,6,28);x.fill();x.strokeStyle='#3a2f24';x.lineWidth=1.3;for(let i=0;i<5;i++){x.setLineDash([5+i%3*2,2]);x.beginPath();x.moveTo(8,10+i*3.4);x.lineTo(i===4?17:25,9.4+i*3.4);x.stroke()}}
+ else if(k==='dust'){const g=x.createRadialGradient(16,16,1,16,16,13);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,32,32)}
+ else if(k==='spark'){x.beginPath();x.moveTo(16,1);x.quadraticCurveTo(17,15,31,16);x.quadraticCurveTo(17,17,16,31);x.quadraticCurveTo(15,17,1,16);x.quadraticCurveTo(15,15,16,1);x.fill()}
  else if(k==='ink'){x.beginPath();x.arc(16,17,9,0,7);x.fill();x.beginPath();x.arc(25,8,3.4,0,7);x.fill()}
  else{x.beginPath();x.moveTo(4,28);x.quadraticCurveTo(4,6,28,4);x.quadraticCurveTo(26,28,4,28);x.fill()}return TX[k]=new T.CanvasTexture(c)}
 const calmAir=()=>{for(const q of AIR){q.o.parent?.remove(q.o);q.o.geometry.dispose();q.o.material.dispose()}AIR=[]};
@@ -173,6 +201,8 @@ let BG=null;function ribGeo(){const p=()=>lin('#2c2a2a');return BG||(BG=B.merge(
 let PG=null;function bookGeo(){if(PG)return PG;const C=['#4a1f18','#33291c','#25302c','#4c361f','#322527'].map(lin),pg=lin('#857654'),l=[],bx=(w,h,d,x,y,z,ry,rz,c)=>{const g=new T.BoxGeometry(w,h,d).rotateY(ry).rotateZ(rz).translate(x,y,z),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));l.push(g)};
  let x=0,y=-.35;for(let i=0;i<9;i++){const h=.17+(i*7%4)*.035,w=.92-i*.035+(i%3)*.06,d=.70-i*.02,ry=Math.sin(i*2.3)*.5,rz=-.02-i*.022,c=C[i*3%5];x+=.012+i*.011;bx(w-.05,h-.055,d-.04,x,y+h/2,0,ry,rz,pg);bx(w,.03,d,x,y+.015,0,ry,rz,c);bx(w,.03,d,x,y+h-.015,0,ry,rz,c);y+=h}
  bx(.10,2.7,.10,-.52,.80,-.28,.2,-.10,lin('#33241a'));bx(.09,2.1,.09,-.42,.55,.36,.5,.07,lin('#33241a'));bx(.07,.30,.62,-.50,1.35,.03,0,-.05,lin('#3c2a1d'));bx(.62,.05,.46,.05,y+.20,.10,.6,.62,C[0]);return PG=B.merge(l)}
+/* the stone road gives up its steps: broken blocks, one on the other */
+let SG=null;function stepGeo(){if(SG)return SG;const C=['#5b636c','#4a5159','#6a7076'].map(lin),l=[];let y=-.4;[[1.05,.52,.95],[.84,.46,.78],[.66,.50,.60],[.44,.40,.44],[.24,.34,.26]].forEach(([w,h,d],i)=>{const g=new T.BoxGeometry(w,h,d,2,2,2),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=B.noise(p.getX(k)*4+i*3,p.getY(k)*4,p.getZ(k)*4+i)-.5;p.setXYZ(k,p.getX(k)*(1-a*.22),p.getY(k)*(1-a*.12),p.getZ(k)*(1-a*.22))}g.rotateY(Math.sin(i*2.7)*.35).rotateZ(.03*Math.sin(i*1.9)).translate(.05*Math.sin(i*2),y+h/2,.04*Math.cos(i*3));g.computeVertexNormals();const c=C[i%3],a=new Float32Array(p.count*3);for(let k=0;k<p.count;k++)a.set([c.r,c.g,c.b],k*3);g.setAttribute('color',new T.BufferAttribute(a,3));l.push(g);y+=h-.01});return SG=B.merge(l)}
 function roots(K,list,life){const sc=X.scene(),m=new T.InstancedMesh(K.thing(),B.mat('bark',K.skn),list.length);m.castShadow=true;m.frustumCulled=false;sc.add(m);const o={m,list,t:0,life,sc,cp:null};/* the camera of this picture: see lens() */m.onBeforeRender=(r,s,c)=>{if(c.isPerspectiveCamera)(o.cp||(o.cp=new T.Vector3())).setFromMatrixPosition(c.matrixWorld)};draw(o,0);return o}
 /* a piece right in front of the lens sinks away, so it never hides the fight */
 const lens=(o,q)=>o.cp?cl((Math.hypot(q.x-o.cp.x,q.z-o.cp.z)-3.2*Math.max(1,q.s))/1.6):1;
