@@ -22,7 +22,7 @@ def kind(n):
 for name, model in WHO.items():
     d = f'{SRC}/{model}'; m = pmx.load(glob.glob(d+'/*.pmx')[0]); bone = {b['e']: np.array(b['p']) for b in m['B']}; bi = {b['e']: i for i, b in enumerate(m['B'])}
     head, neck = bone['head'], bone['neck']; sheet = Image.new('RGBA', (1024, 1024)); F, V, UV, PT = [], [], [], []; new = {}; parts = []
-    order = ['Skull', 'HairBack', 'Face', 'FaceMouth', 'EyeWhite', 'EyeIris', 'EyeHighlight', 'FaceEyeline', 'FaceEyelash', 'FaceBrow']; tri = {}
+    body = np.asarray(Image.open(f"{d}/{next(os.path.basename(a['t']) for a in m['M'] if '_Body_' in (a['t'] or ''))}").convert('RGB')); skin = np.median(body[::16, ::16].reshape(-1, 3), 0); order = ['Skull', 'HairBack', 'Face', 'FaceMouth', 'EyeWhite', 'EyeIris', 'EyeHighlight', 'FaceEyeline', 'FaceEyelash', 'FaceBrow']; tri = {}
     for a in m['M']:
         t = a['t'] or ''; k = kind(t); f = m['F'][a['f'][0]:a['f'][1]]
         if '_Body_' in t:
@@ -32,11 +32,12 @@ for name, model in WHO.items():
         if k == 'HairBack' : continue
         im = Image.open(f'{d}/{os.path.basename(t)}').convert('RGBA'); x, y, w, h = CELL[k]
         if k == 'Skull':
-            uv = m['UV'][np.unique(f)]; q = np.asarray(im)[(uv[:, 1]*im.height).astype(int).clip(0, im.height-1), (uv[:, 0]*im.width).astype(int).clip(0, im.width-1)]; c = tuple(np.median(q, 0).astype(int)); im = Image.new('RGBA', (8, 8), c)
+            uv = m['UV'][np.unique(f)]; q = np.asarray(im)[(uv[:, 1]*im.height).astype(int).clip(0, im.height-1), (uv[:, 0]*im.width).astype(int).clip(0, im.width-1)]; c = tuple(int(v) for v in skin)+(255,); im = Image.new('RGBA', (8, 8), c)
         # clear pixels keep the colour of their neighbours, so there is no dark edge
         A = np.asarray(im.resize((w, h), Image.LANCZOS)).copy(); al = A[..., 3:]/255.
         if al.min() < .9:
             c = (A[..., :3]*al).reshape(-1, 3).sum(0)/max(al.sum(), 1); A[..., :3] = np.where(al > .05, A[..., :3], c)
+        if k == 'Face': A[..., :3] = np.clip(A[..., :3]*(skin/np.median(A[int(h*.28):int(h*.4), int(w*.4):int(w*.6), :3].reshape(-1, 3), 0)), 0, 255)       # the same skin colour as the neck
         sheet.paste(Image.fromarray(A), (x, y))
     for k in order:
         f = tri.get(k)
@@ -63,7 +64,7 @@ for name, model in WHO.items():
                 for j in look.get(int(i), ()): D[j] += np.array(dd)*U*w*[1, 1, -1]
         M.append(D)
     eye = ((bone['leftEye']+bone['rightEye'])/2-head)*U*[1, 1, -1]; iris = P[PT == 4]; chin = P[(PT == 0) & (P[:, 2] > .03)][:, 1].min(); nk = (neck-head)*U*[1, 1, -1]
-    H = json.dumps({'n': len(P), 't': len(F), 'm': list(MORPH), 'eye': [0, float(iris[:, 1].mean()), float(iris[:, 2].max())], 'chin': float(chin), 'top': float(P[:, 1].max()), 'neck': nk.tolist(), 'q': .0001}).encode(); H += b' '*(-len(H) % 4)
+    H = json.dumps({'skin': '#%02x%02x%02x' % tuple(int(v) for v in skin), 'n': len(P), 't': len(F), 'm': list(MORPH), 'eye': [0, float(iris[:, 1].mean()), float(iris[:, 2].max())], 'chin': float(chin), 'top': float(P[:, 1].max()), 'neck': nk.tolist(), 'q': .0001}).encode(); H += b' '*(-len(H) % 4)
     i16 = lambda a: np.round(np.asarray(a)/.0001).clip(-32767, 32767).astype('<i2').tobytes()
     b = struct.pack('<I', len(H))+H+i16(P)+(np.c_[N, np.zeros(len(N))]*127).round().astype('i1').tobytes()+np.round(np.array(UV)*65535).astype('<u2').tobytes()+PT.astype('u1').tobytes()
     b += b'\0'*(-len(b) % 4)+F.astype('<u2').tobytes(); b += b'\0'*(-len(b) % 4)+b''.join(i16(d) for d in M)
