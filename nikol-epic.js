@@ -31,7 +31,7 @@ void main(){vec3 d=normalize(v),sd=normalize(uSD),c=air(d,sd);float y=max(d.y,0.
  vec3 bk=mix(dk*.9,dk*.6+li*.10,fb(vec2(an*7.+9.,y*15.)))+li*rim*rim*.42;float rn=smoothstep(.45,.9,nn(vec2(an*6.+4.,1.)))*(1.-smoothstep(0.,h+.02,y));bk+=vec3(.035,.045,.075)*rn*(.6+.4*nn(vec2(an*160.,y*9.+uT*.5)));
  float fl=uF*pow(max(dot(normalize(vec3(d.x,0.,d.z)),uFd),0.),26.);bk+=vec3(.75,.85,1.3)*fl*fb(vec2(an*12.,y*18.));c=mix(c,bk,b);
  float m=exp(-y*26.);c=mix(c,air(vec3(d.x,.012,d.z),sd),m*.55);gl_FragColor=vec4(max(c,0.),1.);}`;
-function sky(o,ld,G){if(!on(ld))return o;const u=o.material.uniforms;Object.assign(u,{uF:{value:0},uFd:{value:new T.Vector3(0,0,1)}});const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:u,defines:{OCT:(G?.q||0)>1?3:5},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKY});o.material=m;return o}
+function sky(o,ld,G){if(!on(ld))return o;const u=o.material.uniforms;Object.assign(u,{uF:{value:0},uFd:{value:new T.Vector3(0,0,1)}});return o;const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:u,defines:{OCT:(G?.q||0)>1?3:5},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKY});o.material=m;return o}
 
 /* ---------- the open sea ---------- */
 let wet=null;const waves=()=>wet||(wet=new T.TextureLoader().load('assets/bay/water.webp?v=1',t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true}));

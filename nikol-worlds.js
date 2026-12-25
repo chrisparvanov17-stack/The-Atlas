@@ -46,20 +46,21 @@ const sink=(w,x,z,h)=>{const R=Math.hypot(x,z),e=edge(w,x,z);return R>e?mix(h,w.
 const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2(z,x))):268;
 
 /* ---------- light and air ---------- */
-const AIR={
- /* home: the first light of the morning, mist between the houses, a lamp or two still lit */
- hub:{nt:.2,gl:.3,sun:[.4,.24,-.88],sc:'#ffd2a0',si:2.3,hc:'#a3b2be',hg:'#43412f',hi:.78,sky:['#6b87a0','#ecd6b8'],fog:'#bcc0ba',fn:12,ff:250,ex:1,sat:.88,cl:.45},
- geo:{sun:[.275,.12,-.96],sc:'#ffa061',si:2.7,hc:'#7d8fb4',hg:'#2a2826',hi:.62,sky:['#101d40','#7c4c4c'],fog:'#4a4a58',fn:26,ff:340,ex:1.0,sat:.86,cl:.4},
- /* the old forest is day: a pale sun behind the oldest tree, green shade below */
- nature:{nt:0,gl:.6,sun:[.22,.62,-.75],sc:'#fff0cc',si:2.6,hc:'#a9c4b0',hg:'#2c3320',hi:.72,sky:['#8fb0a8','#dfe8d2'],fog:'#a3b79f',fn:8,ff:230,ex:1.05,sat:.92,cl:.5},
- /* Bulgarian: the sun is low behind the autumn leaves */
- bel:{nt:0,gl:.34,sun:[.42,.27,-.82],sc:'#ffb46a',si:2.9,hc:'#a3a3ac',hg:'#4c3826',hi:.85,sky:['#5b6f86','#f0c58a'],fog:'#c79a64',fn:10,ff:220,ex:1,sat:.92,cl:.4},
- /* maths: a full moon behind the pyramid */
- math:{sun:[.34,.44,-.8],sc:'#cfdcff',si:1.9,hc:'#7389ae',hg:'#2a303a',hi:1.05,sky:['#070b16','#33435c'],fog:'#3a4a60',fn:20,ff:320,ex:1.2,sat:.8,stars:1,cl:.25},
- /* history: the last hour of the day */
- hist:{nt:0,gl:.2,sun:[-.42,.2,-.88],sc:'#ffc070',si:3,hc:'#9a9aa8',hg:'#4a3a22',hi:.6,sky:['#4f6f92','#f3cf92'],fog:'#d0a86c',fn:30,ff:430,ex:1,sat:.9,cl:.3},
- /* English: night and rain */
- eng:{nt:.4,sun:[.35,.5,-.6],sc:'#8fb0d8',si:1,hc:'#5f7ea4',hg:'#222c32',hi:.95,sky:['#070d18','#25384c'],fog:'#22313f',fn:8,ff:180,ex:1.25,sat:.9,cl:.6}};
+const AIR={/* every land has its own hour and colour, all of them bright: coloured shadows (hc, hg) instead of black ones */
+ /* home: a clear summer morning */
+ hub:{nt:0,gl:.7,sun:[.55,.62,-.56],sc:'#fff0cf',si:1.5,hc:'#a9c4f2',hg:'#8f9a86',hi:.78,sky:['#2f7fe0','#bfe6fb'],fog:'#bfe0f4',fn:50,ff:430,ex:1,sat:1.08,cl:.6},
+ /* the coast: a golden late afternoon over a blue sea */
+ geo:{nt:0,gl:.9,sun:[.275,.30,-.91],sc:'#ffd9a0',si:1.6,hc:'#a6b4ee',hg:'#a08f8a',hi:.78,sky:['#3f86dd','#ffe3c2'],fog:'#d6dcea',fn:60,ff:520,ex:1,sat:1.08,cl:.6},
+ /* the old forest: green and gold, light between the leaves */
+ nature:{nt:0,gl:.8,sun:[.34,.66,-.66],sc:'#fff3c4',si:1.6,hc:'#9fc6ea',hg:'#8a9c70',hi:.80,sky:['#3b93e2','#d2f0ee'],fog:'#c3e6e2',fn:40,ff:330,ex:1,sat:1.08,cl:.6},
+ /* Bulgarian: red and gold woods under a high blue autumn sky */
+ bel:{nt:0,gl:.8,sun:[.46,.46,-.76],sc:'#ffe2ac',si:1.6,hc:'#b0b2ea',hg:'#a88a78',hi:.80,sky:['#3f8ae0','#ffe9cc'],fog:'#f3dcc6',fn:40,ff:340,ex:1,sat:1.08,cl:.6},
+ /* maths: a starry night, blue and violet, never black */
+ math:{nt:1,sun:[.34,.52,-.78],sc:'#c4d4ff',si:1.15,hc:'#8f9cf0',hg:'#66709c',hi:.95,sky:['#141f5c','#6f7fd6'],fog:'#5f6fc0',fn:36,ff:400,ex:1,sat:1.1,stars:1,cl:.5},
+ /* history: warm ruins at the golden hour */
+ hist:{nt:0,gl:1,sun:[-.50,.40,-.77],sc:'#ffdc98',si:1.65,hc:'#b4b0e4',hg:'#b89a78',hi:.80,sky:['#4a90dc','#ffe4b4'],fog:'#f6dcb4',fn:60,ff:480,ex:1,sat:1.08,cl:.5},
+ /* English: a soft rainy day, green hills, light behind the clouds */
+ eng:{nt:0,gl:.4,sun:[.35,.62,-.6],sc:'#eef6ff',si:1.2,hc:'#b4cdea',hg:'#8c9c8c',hi:.95,sky:['#6fa4d6','#dcebf2'],fog:'#cfe0ea',fn:40,ff:360,ex:1,sat:1.05,cl:.6}};
 const air=ld=>ld.cave?(window.nkDeep?.on(ld)?window.nkDeep.air(ld):null):window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);
 
 /* ---------- building parts ---------- */
