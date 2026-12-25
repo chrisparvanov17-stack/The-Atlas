@@ -17,7 +17,9 @@ float tnR(float d){return smoothstep(-.06,.16,d)*.68+smoothstep(.18,.62,d)*.32;}
 `;
 function on(){if(old||!T)return;const S=T.ShaderChunk;old={};const set=(k,...r)=>{old[k]=S[k];let s=S[k];for(let i=0;i<r.length;i+=2){if(!s.includes(r[i]))console.warn('toon',k,i);s=s.split(r[i]).join(r[i+1])}S[k]=s};
  set('lights_physical_pars_fragment','void RE_Direct_Physical(',RAMP+'void RE_Direct_Physical(','float dotNL = saturate( dot( geometry.normal, directLight.direction ) );','float dotNL = tnR( dot( geometry.normal, directLight.direction ) );',
-  'material.specularColor, material.specularRoughness);\n\t#endif','material.specularColor, material.specularRoughness)*mix(.22,1.,smoothstep(.06,.3,material.specularColor.g));\n\t#endif');
+  'material.specularColor, material.specularRoughness);\n\t#endif','material.specularColor, material.specularRoughness)*(saturate(dot(geometry.normal,directLight.direction))/max(dotNL,.04))*mix(.22,1.,smoothstep(.06,.3,material.specularColor.g));\n\t#endif');
+ /* at the very edge of a shape the shine can run off to a huge number: keep it in bounds, or it leaves white dots */
+ old.lights_fragment_end=S.lights_fragment_end;S.lights_fragment_end+='\n#ifdef STANDARD\nreflectedLight.directSpecular=clamp(reflectedLight.directSpecular,vec3(0.),vec3(2.));reflectedLight.indirectSpecular=clamp(reflectedLight.indirectSpecular,vec3(0.),vec3(2.));reflectedLight.directDiffuse=clamp(reflectedLight.directDiffuse,vec3(0.),vec3(4.));\n#endif\n';
  set('lights_lambert_vertex','saturate( dotNL )','smoothstep(-.25,.7,dotNL)','saturate( -dotNL )','smoothstep(-.25,.7,-dotNL)');
  set('lights_pars_begin','float hemiDiffuseWeight = 0.5 * dotNL + 0.5;','float hemiDiffuseWeight = smoothstep(-1.1,.6,dotNL);');
  /* pictures are read a little blurred, so photographs turn into painted surfaces; cut-out leaves stay sharp */
