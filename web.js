@@ -14,6 +14,7 @@ async function load(){const {data:{session}}=await sb.auth.getSession();if(!sess
   /* who is signed in, for the games in Kris's Atlas (nkApi only knows the last game profile opened) */
   const pr=api()?.PROF?.[MINE];window.atlasMe={w:MINE,n:String(row?.name||pr?.n||'Player').slice(0,24),i:String(row?.icon||pr?.i||'🧑‍🎓').slice(0,8)};dispatchEvent(new Event('atlas:me'))}
  window.atlasReadyDone?.();mark();
+ /* while the player chooses, the game's own files are already on the way */if(MINE&&!navigator.connection?.saveData)setTimeout(()=>window.nkGame?.warm?.(),1200);
  if(!MINE)setTimeout(create,200)}
 
 /* every other player becomes a profile button in the lobby */
