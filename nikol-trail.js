@@ -23,7 +23,7 @@ const list=id=>(Q[id]||[]).filter(q=>!st().d[q.id]&&X.won(q.after)),land=id=>!!Q
 const H=(x,z)=>X.view().L.H(x,z),me=()=>X.me().position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 /* ---------- the mission ---------- */
-const ask=(id,q)=>({txt:`Поговори с ${q.by}`,hint:`${q.ico} ${q.n}`,why:`Приключение: ${q.n}`,land:id,kind:'npc',key:'trail',nm:q.by});
+const ask=(id,q)=>({txt:`Поговори с ${q.by.replace('Морякът','моряка')}`,hint:`${q.ico} ${q.n}`,why:`Приключение: ${q.n}`,land:id,kind:'npc',key:'trail',nm:q.by});
 function goal(g){const L=X.view().L;if(R&&R.L===L)return {txt:R.txt+(R.max>1?` (${R.n}/${R.max})`:''),hint:`${R.q.ico} ${R.q.n}`,why:R.q.n,land:L.id,kind:'trail'};
  if(g?.kind!=='shrine'||!Q[g.land]||/^📅/.test(g.hint||''))return null;const q=list(g.land)[0];return q?ask(g.land,q):null}
 /* when all runes are taken the adventures still wait */
@@ -133,6 +133,6 @@ function tick(L,dt){if(!R)return;if(R.L!==L){clear();return}tm+=dt;if(X.busy()||
  /* monsters leave the player alone during an adventure */
  R.cm-=dt;if(R.cm<0){R.cm=1.5;const t=performance.now()+4000;L.mons.forEach(m=>{m.calm=Math.max(m.calm||0,t)})}
  R.tick(dt);if(R&&!R.over&&R.left!=null){R.left-=dt;hud();if(R.left<=0)end(false)}}
-const css=`#nkG .trB .trT{display:block;height:7px;border-radius:4px;margin-top:8px;background:#ffffff22;overflow:hidden}#nkG .trB .trT u{display:block;height:100%;border-radius:4px}#nkG.trOn .gGoal{visibility:hidden}#nkG.inBat .trB,#nkG:has(.gOv,.gTalk) .trB{display:none}`;
+const css=`#nkG .trB .trT{display:block;height:7px;border-radius:4px;margin-top:8px;background:#ffffff22;overflow:hidden}#nkG .trB .trT u{display:block;height:100%;border-radius:4px}#nkG.trOn .gGoal{visibility:hidden}#nkG.inBat .trB,#nkG:has(.gOv,.gTalk) .trB{display:none}@media(max-width:640px){#nkG .lfRace.trB{left:8px;top:64px;transform:none;width:calc(100% - 122px);padding:8px 40px 8px 12px}#nkG .lfRace.trB p{font-size:15px}}`;
 window.nkTrail={init(t,x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}T=t;X=x;return this},goal,free,pos,person,spawn,tick,land,on:()=>!!R,stop,_:{Q,r:()=>R,start,list}};
 })();

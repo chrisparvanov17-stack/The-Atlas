@@ -52,6 +52,8 @@ const css=`#nkG .rnS{--g:#ffcf7a;width:min(620px,100%);max-height:100%;overflow:
 #nkG .rnW{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #7a6a48;border-radius:8px;background:rgba(255,190,90,.08)}#nkG .rnW i{font-style:normal;font-size:40px}#nkG .rnW p{margin:0;font-size:20px;line-height:1.4}#nkG .rnT{margin:14px 0 0;font-size:16px;color:#d3cab6}
 #nkG .rnD{display:flex;gap:7px;justify-content:center;margin:14px 0 10px}#nkG .rnD i{width:9px;height:9px;transform:rotate(45deg);background:#4d4f50}#nkG .rnD i.on{background:var(--g);box-shadow:0 0 8px #ffae3a}
 #nkG .rnN{display:flex;justify-content:space-between;gap:10px}#nkG .rnL{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:#c9bfa8;font-size:15px;text-decoration:underline;cursor:pointer}
-@media(max-width:640px),(max-height:520px){#nkG .rnS{padding:14px 16px}#nkG .rnH{margin-bottom:8px}#nkG .rnG svg{width:30px;height:45px}#nkG .rnH h2{font-size:21px}#nkG .rnS li{font-size:16px}#nkG .rnW p{font-size:17px}#nkG .rnS .tcSvg{max-height:26vh}}`;
+@media(max-width:640px),(max-height:520px){#nkG .rnS{padding:14px 16px}#nkG .rnH{margin-bottom:8px}#nkG .rnG svg{width:30px;height:45px}#nkG .rnH h2{font-size:21px}#nkG .rnS li{font-size:16px}#nkG .rnW p{font-size:17px}#nkG .rnS .tcSvg{max-height:26vh}}
+/* a phone held sideways: the picture beside the words, so the buttons are always in sight */
+@media(max-height:520px) and (min-width:641px){#nkG .rnS{width:min(780px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nkG .rnS>*{grid-column:1/-1}#nkG .rnS>.tcP{grid-column:1;align-self:center;margin:0}#nkG .rnS>ul{grid-column:2;margin:0;align-self:center}#nkG .rnS .tcSvg{max-height:44vh}#nkG .rnD{margin:8px 0}}`;
 window.nkRune={init(x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}X=x;return this},has,weak,word,open,R};
 })();
