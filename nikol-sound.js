@@ -209,6 +209,11 @@ S.thunder=t=>{hiss(fx,t,2.6,.2,{k:'lowpass',f:420,to:60,a:.05});for(let i=0;i<5;
 /* hundreds of pages that turn at once, and the bell of a school nobody goes to */
 S.pages=t=>{for(let i=0;i<16;i++)hiss(fx,t+i*.055+rnd()*.05,.07+rnd()*.06,.05*(1-i/22),{f:1700+rnd()*2600,q:.9,a:.012});hiss(fx,t,1.1,.035,{f:900,to:300,q:.7,a:.3})};
 S.toll=t=>{for(const [m,v,d] of[[1,.16,4],[2.02,.07,2.8],[2.76,.05,2],[5.4,.018,1.1]])send(note(fx,t+.05,98*m,d,v,{w:'sine',a:.006}))};LIVE.toll=()=>C('bell',.4,{r:.5,echo:1});
+/* an oar in the water, a step into a boat, a heavy door */
+S.oar=t=>{hiss(fx,t,.5,.035,{f:700,to:320,q:.8,a:.12});hiss(fx,t+.42,.25,.014,{f:1900,to:900,q:1.2,a:.03})};
+S.splash=t=>{hiss(fx,t,.7,.09,{f:1500,to:260,q:.7,a:.03});note(fx,t+.03,150,.3,.06,{to:60})};
+S.door=t=>{note(fx,t,92,.26,.12,{to:44});hiss(fx,t,.2,.05,{k:'lowpass',f:700,to:140})};LIVE.door=()=>{C('creak',.22,{r:.8})};
+S.page=t=>{for(let i=0;i<4;i++)hiss(fx,t+i*.06,.09,.04,{f:1900+rnd()*1800,q:.9,a:.012})};
 const BOW={heavy:.45,final:.3,boom:.4,roar:.4,rumble:.6};
 function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(BOW[k]){dip.gain.cancelScheduledValues(t);dip.gain.setTargetAtTime(BOW[k],t,.02);dip.gain.setTargetAtTime(1,t+.3,.4)}if(LIVE[k]?.(t)!==true)S[k](t);return true}
 
