@@ -4,8 +4,9 @@
    Body, face and recorded movements: Microsoft Rocketbox, MIT licence (assets/real/LICENSE.txt). The outfit is our own. */
 (()=>{'use strict';
 let T=null,get=null,P=null,SRC=null;
+/* heel: how high the heels lift the hero, printed by tools/real-hero/satin.py */
 /* s: body (all men share one skeleton and one set of movements, all women another), w: how the weapon is held, gown: a long skirt, so smaller steps */
-const D=(s,w='sword',gown=0)=>({s,w,gown}),FILES={base_f:D('f'),base_m:D('m'),knight:D('m'),rashkov:D('m'),v10:D('m','staff'),shadowknight:D('m'),barbarian:D('m','axe'),rogue_hooded:D('m'),ninja:D('m'),princess:D('f','wand',1),icequeen:D('f','wand',1),rosequeen:D('f','wand',1),fairy:D('f','wand'),mage:D('f','staff',1),witch:D('f','staff',1),classic:D('f','sword',1),ballstar:D('f','wand',1),newyear:D('f','wand',1),
+const D=(s,w='sword',gown=0)=>({s,w,gown}),FILES={base_f:D('f'),base_m:D('m'),knight:D('m'),rashkov:D('m'),v10:D('m','staff'),shadowknight:D('m'),barbarian:D('m','axe'),rogue_hooded:D('m'),ninja:D('m'),princess:D('f','wand',1),icequeen:D('f','wand',1),rosequeen:D('f','wand',1),fairy:D('f','wand'),mage:D('f','staff',1),witch:D('f','staff',1),classic:D('f','sword',1),ballstar:D('f','wand',1),newyear:D('f','wand',1),satin:Object.assign(D('f','wand'),{heel:.0499}),
  skeleton_minion:D('m','axe'),skeleton_warrior:D('m'),skeleton_mage:D('m','staff',1),skeleton_rogue:D('m'),
  j_shop:D('f','none',1),j_smith:D('m','axe'),j_mech:D('f','axe'),j_fish:D('m','rod'),j_trav:D('m','staff'),j_gard:D('f','none',1),j_map:D('f','none',1),j_sail:D('m'),j_capt:D('m','spy',1),j_geo:D('f','axe'),j_herb:D('f','none',1),j_gran:D('f','staff',1),j_for:D('m','axe'),j_star:D('f','spy',1),j_tale:D('f','none',1),j_scribe:D('m','pen',1),j_poet:D('m','pen'),j_build:D('f','axe'),j_trad:D('m'),j_count:D('m','none',1),j_arch:D('f','pen'),j_keeper:D('m','none',1),j_tom:D('m'),j_post:D('m'),j_bard:D('m'),j_bake:D('m'),j_carp:D('m','axe'),j_flor:D('f','none',1),j_guard:D('f'),j_walk1:D('f','none',1),j_walk2:D('f','none',1),j_walk3:D('m','staff'),teacherf:D('f','staff',1),teacherm:D('m','staff',1),santa:D('m','staff',1),elder:D('m','staff'),nezab:D('f','none',1)},TALL=1.4,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ez=(k,dt)=>1-Math.exp(-k*dt);
 const calm=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -37,6 +38,14 @@ vec3 rE=mix(rG*.35,rS*1.05,smoothstep(-.15,.7,rU))+rS*.8*exp(-(rU-.1)*(rU-.1)*34
 float rD=dot(rN,directionalLights[0].direction),rW=(rD-.02)/.24;reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.75,.2,.1)*directionalLights[0].color*.13*exp(-rW*rW);
 #endif
 }`,
+/* satin: long bright streaks where a fold turns towards the light, as in a photo studio; metal and pearls stay as they are */
+ satin:`float rU=dot(reflect(-rV,rN),rUp),rA=1.;
+#ifdef USE_AOMAP
+rA=texture2D(aoMap,vUv).r;
+#endif
+vec3 rR=reflect(-rV,rN);float rK=(1.-metalnessFactor)*rA,s1=exp(-pow((rR.x+.42)*7.5,2.))*smoothstep(-.35,.35,rU),s2=exp(-pow((rR.x-.55)*9.,2.))*smoothstep(-.3,.4,rU),s3=exp(-pow((rU-.62)*4.,2.));
+reflectedLight.directDiffuse+=(diffuseColor.rgb*.35+vec3(.65,.58,.62))*rS*rK*(s1*.62+s2*.42+s3*.20)+diffuseColor.rgb*rS*rK*(.10+rF*.55);
+reflectedLight.indirectSpecular+=(rS*(.55+.9*smoothstep(-.1,.7,rU))+rG*.4)*diffuseColor.rgb*metalnessFactor*rA*1.1;}`,
  soft:`reflectedLight.directDiffuse+=(diffuseColor.rgb+.015)*rS*rF*.8;}`};
 function light(m,k,fire){m.onBeforeCompile=s=>{if(fire)window.nkFiends.burnable(s,fire);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',HEAD+LIT[k]);
   if(k==='gear'){const t=m.userData.tier||(m.userData.tier=plainTier());s.uniforms.uTierC=t.c;s.uniforms.uTierG=t.g;s.uniforms.uDye=m.userData.dye||(m.userData.dye={value:new T.Vector4(0,0,0,0)});
@@ -71,8 +80,8 @@ function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const one=n.startsWith('w
  const root=g.scene;root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;/* the story scenes find faces and hair by these names */o.name=(k==='Hair'?'H_':'')+'real_'+k+(k==='Skin'?'_Head':'')+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;wide(o);
    if(k==='Glow'){o.material=new T.MeshBasicMaterial({vertexColors:true,skinning:true,name:'Glow'});o.castShadow=false;return}
    for(const q of['map','normalMap','roughnessMap'])if(m[q])m[q].anisotropy=4;
-   if(k==='Gear'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'gear')}
-   else if(k==='Skin'){m.roughness=.52;m.metalness=0;light(m,'skin')}
+   if(k==='Gear'||k==='Satin'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,k==='Satin'?'satin':'gear')}
+   else if(k==='Skin'||k==='Body'){m.roughness=.52;m.metalness=0;light(m,'skin')}
    else if(k==='Bones'){m.aoMap=m.roughnessMap;m.metalness=0;m.metalnessMap=null;o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,'soft')}
    else{m.metalness=0;light(m,'soft')}
    if(k==='Hair'||k==='Fur'){m.transparent=false;m.alphaTest=k==='Fur'?.4:.32;m.depthWrite=true;m.side=T.DoubleSide;m.roughness=k==='Fur'?.95:.62}
@@ -104,6 +113,19 @@ function cloak(root,B){const C=[0,1,2].map(c=>[0,1,2,3].map(r=>B['cl'+c+r]));if(
   for(let c=0;c<3;c++){pw.setFromRotationMatrix(tmM(C[c][0].parent));for(let r=0;r<4;r++){rw.copy(pw).multiply(q0[c][r]);a.copy(UP).applyQuaternion(rw);b.copy(X[c][r+1]).sub(X[c][r]).normalize();sw.setFromUnitVectors(a,b);rw.premultiply(sw);C[c][r].quaternion.copy(pw).invert().multiply(rw);pw.copy(rw)}}};
  function tmM(o){return new T.Matrix4().extractRotation(o.matrixWorld)}}
 
+/* ---------- a short wide skirt: ten bones round the waist. It swings after the hero, opens in a fall, and always makes room for the legs ---------- */
+function skirt(root,B){const S=[];for(let i=0;B['sk'+i];i++){const a=i*Math.PI*.2,b=B['sk'+i];S.push({b,q:b.quaternion.clone(),x:Math.sin(a),z:Math.cos(a),a:0,v:0,ax:new T.Vector3(-Math.cos(a),0,Math.sin(a))})}
+ const p=new T.Vector3(),was=new T.Vector3(),d=new T.Vector3(),k=new T.Vector3(),q=new T.Quaternion(),qi=new T.Quaternion(),pw=new T.Quaternion(),pi=new T.Quaternion(),rw=new T.Quaternion(),ax=new T.Vector3(),LG=['l','r'].map(s=>[B['thigh_'+s],B['calf_'+s],new T.Vector3()]),REST=Math.atan2(.275,.33),P0=B.pelvis.getWorldQuaternion(new T.Quaternion()).premultiply(root.getWorldQuaternion(new T.Quaternion()).invert()).invert(),lean=new T.Quaternion(),li=new T.Quaternion();let still=true;
+ return dt=>{root.updateWorldMatrix(true,true);const s=root.getWorldScale(d).y;root.getWorldQuaternion(q);qi.copy(q).invert();p.setFromMatrixPosition(B.pelvis.matrixWorld);if(still||p.distanceTo(was)>1.2*s){was.copy(p);still=false}
+  d.copy(p).sub(was).divideScalar(Math.max(dt,1/120)*s).clampLength(0,4).applyQuaternion(qi);was.copy(p);
+  /* everything is measured from the hips, so the skirt also hangs right when the hero lies or sits */B.pelvis.getWorldQuaternion(pw);pi.copy(pw).invert();lean.copy(qi).multiply(pw).multiply(P0);li.copy(lean).invert();const up=clamp((k.set(0,1,0).applyQuaternion(lean).y-.3)/.5,0,1);
+  for(const L of LG){k.setFromMatrixPosition(L[0].matrixWorld);L[2].setFromMatrixPosition(L[1].matrixWorld).sub(k).normalize().applyQuaternion(qi).applyQuaternion(li)}
+  for(const o of S){/* what the air and the hero's own speed do */let to=clamp(-(o.x*d.x+o.z*d.z)*.09-d.y*.16,-.08,.7);if(calm())to*=.4;to=to*up-.8*(1-up);
+   /* what the legs need */const low=-.2*up-.8*(1-up);let need=low;for(const [,,v]of LG){const r=Math.hypot(v.x,v.z),c=r>.05?(v.x*o.x+v.z*o.z)/r:0,l=Math.atan2(r,-v.y);if(c>0)need=Math.max(need,low+(l+.24-.17*clamp((l-.8)/.6,0,1)-REST-low)*c*c)}
+   for(let l=Math.min(dt,.05);l>0;l-=1/90){const e=Math.min(l,1/90);o.v+=((to-o.a)*70-o.v*9)*e;o.a+=o.v*e}
+   need=Math.min(need,.85);if(o.a<need){o.a=need;o.v=Math.max(0,o.v)}
+   rw.setFromAxisAngle(ax.copy(o.ax).applyQuaternion(lean).applyQuaternion(q),o.a).multiply(pw).multiply(o.q);o.b.quaternion.copy(pi).multiply(rw)}}}
+
 /* ---------- the face ---------- */
 const MOOD={idle:{angry:.1,shut:.1,smile:.08},soft:{smile:.3,shut:.06},brave:{angry:.55},run:{angry:.35,open:.1},ready:{angry:.75},slash:{angry:1,grit:.7,open:.22},cast:{angry:.8,open:.15},hit:{worry:.4,grit:1,open:.25,shut:.6},die:{shut:1,open:.18},cheer:{smile:.75,open:.25},wave:{smile:.6},talk:{},yes:{smile:.35},tired:{open:.16,worry:.4}};
 const HOLD={staff:{def:-1.35,run:-1.1,ready:-.75,slash:-.2,cast:-.9,hit:-1,die:0},wand:{def:.55,run:.4,ready:-.35,slash:0,cast:-.4},axe:{def:.75,run:.6,ready:-.1},rod:{def:-.55},spy:{def:.6},pen:{def:.2},none:{def:0}};
@@ -117,7 +139,7 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
  /* own copies of the metal and the skin, so two players with the same hero can wear different things */
  /* the skeletons burn away when they are beaten */
  const fire=name.startsWith('skeleton')&&window.nkFiends?{b:{value:0},c:{value:window.nkFiends.lin('#ffb060')}}:null;
- const own={};root.traverse(o=>{if(!o.isMesh||!(fire?/^(Gear|Skin|Bones|Hair|Fur|Eyes)$/:/^(Gear|Skin)$/).test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,m.name==='Gear'?'gear':m.name==='Skin'?'skin':'soft',fire)}o.material=own[k]});
+ const own={};root.traverse(o=>{if(!o.isMesh||!(fire?/^(Gear|Skin|Bones|Hair|Fur|Eyes)$/:/^(Gear|Skin|Body)$/).test(o.material.name))return;const sw=/_sword$/.test(o.name),k=o.material.name+(sw?'s':'');if(!own[k]){const m=own[k]=o.material.clone();m.userData={};light(m,m.name==='Gear'?'gear':m.name==='Skin'||m.name==='Body'?'skin':'soft',fire)}o.material=own[k]});
  const hair0=root.getObjectByName('H_real_Hair'),sx=FILES[name].s;let on={},want='';
  r.sex=sx;r.wear=async l=>{const list=OWNHAIR.test(name)?outfit(wst,l,own1):[];if(l.xh&&!/^(witch|rogue_hooded|ninja|skeleton|santa)/.test(name))list.push('head_santa');const key=list.join();if(key===want){tint(l);return}want=key;const got=await Promise.all(list.map(p=>load('w_'+p+'_'+sx).catch(e=>{console.warn('piece',p,e)})));if(want!==key)return;
   for(const p in on)if(!list.includes(p)){for(const m of on[p]){m.parent.remove(m);m.material.dispose()}delete on[p]}
@@ -127,14 +149,14 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
  const body0=root.getObjectByName('real_Skin_Head')||root.children[0];
  const tint=l=>{for(const p in on)for(const m of on[p]){const t=m.material;if(t.name==='Gear'){setTier(t,ARMOUR[l.at|0]||ARMOUR[0]);const c=wst?.tc&&/^(top_|cape_|bot_skirt)/.test(p)?new T.Color(wst.tc).convertSRGBToLinear():null;(t.userData.dye||(t.userData.dye={value:new T.Vector4()})).value.set(c?c.r:0,c?c.g:0,c?c.b:0,c?.85:0)}else if(t.name==='Fur'&&p.startsWith('hs_'))t.color.set(l.hc||'#4a2a1a').convertSRGBToLinear().multiplyScalar(1.7)}};
  r.setLook=l=>{l=l||{};const d=JSON.stringify(l);if(d===r.dress)return;r.dress=d;r.wear(l);if(own.Gear)setTier(own.Gear,ARMOUR[l.at|0]||ARMOUR[0]);if(own.Gears)setTier(own.Gears,BLADE[l.wt|0]||BLADE[0]);
-  if(own.Skin)own.Skin.color.set(window.nkPeople?.SKINS?.[l.sk|0]||'#ffffff').convertSRGBToLinear();
+  for(const m of[own.Skin,own.Body])m?.color.set(window.nkPeople?.SKINS?.[l.sk|0]||'#ffffff').convertSRGBToLinear();
   if(l.xh&&!r.hat&&!want.includes('head_santa')){r.hat=santa(B.Head);B.Head.add(r.hat);r.hat.userData.sit(root,B)}else if(!l.xh&&r.hat){B.Head.remove(r.hat);r.hat=null}};
- root.scale.setScalar(TALL);r.o.add(root);const mx=r.mx=new T.AnimationMixer(root);for(const c of gown?small(A.all):A.clips)r.acts[c.name]=mx.clipAction(c);r.acts.arms=r.acts.idle;
+ root.scale.setScalar(TALL);root.position.y=(FILES[name].heel||0)*TALL;r.o.add(root);const mx=r.mx=new T.AnimationMixer(root);for(let c of gown?small(A.all):A.clips){if(B.sk0&&c.name==='die'){c=c.clone();c.duration=.88}/* in the short dress a beaten hero sinks to a crouch and stays there, instead of falling over */r.acts[c.name]=mx.clipAction(c)}r.acts.arms=r.acts.idle;
  r.M={yes:'yes',ready:'ready',idle:'idle',walk:'walk',run:'run',cast:'cast',jump:'jump',hit:'hit',die:'die',cheer:'cheer',use:'use',talk:'talk',slash:'slash',sit:'sit',arms:'idle'};
  if(name.startsWith('skeleton'))Object.assign(r.M,{idle:'ready',spawn:'cheer'},name==='skeleton_mage'?{}:{cast:'slash'});
  await r.wear(L||{});
  window.nkAlive?.person?.(r,root,{B,flow:null},FILES[name].s);
- const sq=B.sword?.quaternion.clone(),AXZ=new T.Vector3(0,0,1),flow=cloak(root,B),run=mx.update.bind(mx),s={bl:1+Math.random()*3,t:Math.random()*9,v:{}},eq={l:B.eye_l?.quaternion.clone(),r:B.eye_r?.quaternion.clone()},E=new T.Euler(),Q=new T.Quaternion(),Q2=new T.Quaternion(),Q3=new T.Quaternion();
+ const sq=B.sword?.quaternion.clone(),AXZ=new T.Vector3(0,0,1),flow=B.sk0?skirt(root,B):cloak(root,B),run=mx.update.bind(mx),s={bl:1+Math.random()*3,t:Math.random()*9,v:{}},eq={l:B.eye_l?.quaternion.clone(),r:B.eye_r?.quaternion.clone()},E=new T.Euler(),Q=new T.Quaternion(),Q2=new T.Quaternion(),Q3=new T.Quaternion(),Q2b=new T.Quaternion(),AXF=new T.Vector3(),wands=[];if(B.sk0)root.traverse(o=>{if(o.isMesh&&/_sword$/.test(o.name))wands.push(o)});
  const set=(n,v)=>{if(D[n]!=null)I[D[n]]=v},put=b=>{for(const n of['angry','smile','open','grit','worry'])set(n,s.v[n]||0);const c=clamp(b+(s.v.shut||0)*(1-b),0,1);set('blinkL',c);set('blinkR',c)};
  r.face={pose(n){s.v=Object.assign({},MOOD[n]||{});put(0)}};
  mx.update=dt=>{const out=run(dt);if(!(dt>0))return out;s.t+=dt;s.bl-=dt;if(s.bl<-.16)s.bl=Math.random()<.18?.12:2+Math.random()*3.8;const b=s.bl<0?Math.sin(clamp(-s.bl/.16,0,1)*Math.PI):0,al=r.alive,k=MOOD[r.name]&&r.name!=='idle'?r.name:r.mood||(al?.eff>.75?'tired':FILES[name].s==='f'?'soft':'idle'),m=MOOD[k]||MOOD.idle,e=ez(k==='idle'||k==='soft'?4:13,dt);
@@ -144,6 +166,8 @@ async function rig(name,L,wst){const own1=name==='classic';if(own1)name=(L?.b||'
   /* the sword points down while nothing happens and comes up for a fight */
   if(B.sword){const h=HOLD[FILES[name].w],v=h?(h[r.name]??(['idle','walk','talk','look','yes','use','sit',''].includes(r.name)?h.def:0)):TILT[r.name]??0;s.tilt=(s.tilt??v)+(v-(s.tilt??v))*ez(9,dt);B.sword.quaternion.copy(sq).multiply(Q.setFromAxisAngle(AXZ,s.tilt))}
   if(fire){if(r.name==='die'){s.fire=(s.fire||0)+dt;if(s.fire>.45){fire.b.value=Math.min(1.2,(s.fire-.45)/1.05);(r.em=r.em||window.nkFiends.embers(r.o,'#ffb060',1.5,.5))(s.fire-.45);if(!s.sh){s.sh=1;root.traverse(o=>{if(o.material?.name==='Glow')o.visible=false;if(s.fire>.8)o.castShadow=false});if(s.fire<=.8)s.sh=0}}}else s.fire=0}
+  if(B.sk0){/* the arms stay beside the wide skirt, not in it; the wand is only there when it is needed */const k=/^(idle|walk|run|look|talk|ready|yes|arms|)$/.test(r.name)?r.name==='run'?.16:r.name==='ready'?.10:.34:0;s.arm=(s.arm||0)+(k-(s.arm||0))*ez(7,dt);root.updateWorldMatrix(true,true);root.getWorldQuaternion(Q3);for(const [n,z]of[['l',1],['r',-1]]){const o=B['upperarm_'+n],w=o.getWorldQuaternion(Q2);o.parent.getWorldQuaternion(Q).invert();o.quaternion.copy(Q).multiply(Q2b.setFromAxisAngle(AXF.set(0,0,1).applyQuaternion(Q3),z*s.arm)).multiply(w)}
+   s.wand=/^(ready|slash|cast|hit)$/.test(r.name)?5:Math.max(0,(s.wand||0)-dt);for(const o of wands)o.visible=s.wand>0}
   flow?.(dt);if(r.onStep&&FT)feet();return out};
  /* a foot lands just after it has reached furthest forward, once in every stride: the sound of the step comes from here */
  const FT=B.foot_l&&B.foot_r?[B.foot_l,B.foot_r].map(b=>({b,z:0,top:-9,up:false})):null,feet=()=>{const go=r.name==='walk'||r.name==='run',e=root.matrixWorld.elements,k=1/(e[8]*e[8]+e[9]*e[9]+e[10]*e[10]);for(const f of FT){const q=f.b.matrixWorld.elements,z=((q[12]-e[12])*e[8]+(q[13]-e[13])*e[9]+(q[14]-e[14])*e[10])*k;if(z<f.z-.0005&&f.up&&z<f.top-.02){f.up=false;if(go&&f.top>.08)r.onStep(r.name==='run')}if(!f.up&&z>f.low+.12){f.up=true;f.top=z}f.top=f.up?Math.max(f.top,z):f.top;f.low=f.up?z:Math.min(f.low??z,z);f.z=z}};

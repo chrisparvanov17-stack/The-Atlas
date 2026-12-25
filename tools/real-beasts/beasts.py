@@ -535,6 +535,167 @@ def helm():
         c.to('#3a3226',st(noise(P,1.7,4,9),.50,.72)*.75);c.wear('#a89878','#0d0a07',.35,.8);c.to('#1b2218',st(-P[:,1],1.05,1.9)*.8,.6);c.to('#221c14',st(noise(P,24,2),.62,.8)*.35)
     c.paint=pc
     return[l,u,w,h,j,a,f,q,n,y,c]
+# ---------- the library boss: the keeper of a chained library, in a coat of loose pages, with a broken window for a crown ----------
+def tome_(c,w,h,t,R,cl=1,col=None):
+    """one old book: x = from the spine to the open side, y = height, z = thickness. Gives covers, pages, iron"""
+    c=A(*c);p=lambda *v:tuple(c+R@np.array(v,np.float32));cv=[box(p(0,0,t),(w,h,.017),.008,R),box(p(0,0,-t),(w,h,.017),.008,R),box(p(-w,0,0),(.020,h,t+.012),.012,R)];pg=[box(p(-.006,0,0),(w-.020,h-.022,t-.004),.006,R)];ir=[]
+    if cl:
+        for k in(-.55,.55):ir.append(box(p(w*.30,h*k,0),(w*.74,.020,t+.027),.008,R));cv.append(box(p(-w-.012,h*k*1.05,0),(.018,.020,t+.006),.012,R))
+        for a in(-1,1):
+            for b in(-1,1):
+                for z in(-1,1):ir.append(box(p(w*.84,h*.86*a,z*(t+.012)),(w*.17,h*.13,.012),.006,R)) if b>0 else 0
+    q=col or ('#35150f','#2a1e14','#1a2320','#3d2a17','#23191a','#2e2a1c')[int(abs(c[0]*37+c[1]*91+c[2]*53)*10)%6]
+    for f in cv:f.col=q
+    return cv,pg,ir
+def near_(fs,P):
+    d=np.full(len(P),9.,np.float32);C=np.zeros((len(P),3),np.float32)
+    for f in fs:
+        lo,hi=np.asarray(f.b[0])-.05,np.asarray(f.b[1])+.05;m=np.flatnonzero(((P>lo)&(P<hi)).all(1))
+        if len(m):e=f(P[m]);w=m[e<d[m]];d[m]=np.minimum(d[m],e);C[w]=hx(f.col)
+    return C
+def leaves(RR,y0,rows,dy,L,n,seed,a0=-1.,a1=4.,flare=.09,pull=0.,b=1.3,ax=0.):
+    """rows of loose pages that overlap like feathers, on a round body RR(y,a); only where a0<|angle|<a1"""
+    g=np.random.default_rng(seed);ln=g.uniform(.55,1.,(rows,n)).astype(np.float32);tw=g.uniform(-1,1,(rows,n)).astype(np.float32);ou=g.uniform(.3,1.2,(rows,n)).astype(np.float32);tl=g.uniform(-.22,.22,(rows,n)).astype(np.float32)
+    def f(P):
+        a=np.arctan2(P[:,0],P[:,2]-ax);r=np.hypot(P[:,0],P[:,2]-ax);y=P[:,1];o=np.full(len(P),9.,np.float32);e=noise(P,9,2,seed)-.5
+        for i in range(rows):
+            u=(y0-i*dy-y)/L;m=(u>-.15)&(u<1.15)
+            if not m.any():continue
+            um=u[m];q=(a[m]/(2*PI)+.5)*n+.5*(i%2)+um*tl[i,0]*0;k0=np.floor(q).astype(int)%n;q=q+um*tl[i,k0]*.6;k=k0;fr=q-np.floor((a[m]/(2*PI)+.5)*n+.5*(i%2))-.5;w=2*PI*np.maximum(r[m],.2)/n
+            rt=RR(y[m],a[m])+.012+flare*ou[i,k]*np.clip(um,0,1)**1.6+fr*tw[i,k]*.09*np.clip(um,0,1)+pull*um
+            d=np.abs(r[m]-rt)*.72-.0105;d=np.maximum(d,(np.abs(fr)-.47+.10*e[m])*w*.8);d=np.maximum(d,np.maximum((um-ln[i,k]-.16*e[m]+.10*fr*tw[i,k])*L,-um*L)*.8);d=np.maximum(d,np.maximum(a0-np.abs(a[m]),np.abs(a[m])-a1)*r[m]*.8);o[m]=np.minimum(o[m],d)
+        return o
+    f.b=(A(-b,y0-rows*dy-L,-b),A(b,y0+.05,b));return f
+def writing(c,k,seed=0,f=58.,ink='#1c1612',fade=.5):
+    """lines of old writing; in places somebody has wiped them out"""
+    P=c.P;a=np.arctan2(P[:,0],P[:,2]);y=P[:,1]+.012*np.sin(a*7+seed);ln=np.abs(((y*f/(2*PI))%1)-.5)*2;row=np.floor(y*f/(2*PI));wd=noise(np.c_[a*9+row*3.7,row*1.9,row*0].astype(np.float32),3.,2,seed);sc=noise(np.c_[a*60,y*120,a*0].astype(np.float32),1.,2,seed+3);gone=st(noise(P,1.9,3,seed+7),fade-.05,fade+.12)
+    c.to(ink,k*st(ln,.62,.86)*st(wd,.36,.44)*st(sc,.32,.5)*(1-gone)*.82)
+def keeper(cv=(),pg=(),ir=(),wd=(),sto=(),pap=(),seed=0,cloth='#2b201b',cloth2='#4a3529',ink=0.,txt=1):
+    """leather cloth, book covers, page edges, iron, shelf wood, stone and loose pages on one body; ink = from which height down it has soaked up ink"""
+    def paint(c):
+        P=c.P;c.base(cloth,cloth2,3.4,4,seed);c.R[:]=.72+.2*st(noise(P,4,3,seed),.35,.65);c.to('#120c09',st(noise(P*A(1,.4,1),9,3,seed+2),.56,.8)*.5);c.wear('#6d5440','#050403',.4,.95)
+        m=lambda fs,e=.012:st(-far(fs,P),-e,.002)
+        if len(wd):k=m(wd);g=noise(P*A(1,.12,1),13,3,seed+4);c.to(mix(hx('#21170f'),hx('#5d4129'),st(g,.3,.7)),k,.7,0);c.to('#a07c50',k*st(c.c,.4,1.2)*.6);c.to('#0a0705',k*st(-c.w,.2,1.1)*.85)
+        if len(cv):
+            k=m(cv);col=near_(cv,P);c.to(col*(.75+.5*noise(P,18,3,seed+5))[:,None],k,.52,0);c.to('#8a6a44',k*st(c.c,.4,1.2)*.45,.6);c.to('#0c0806',k*st(-c.c,.2,1.)*.8);c.to('#17100b',k*st(noise(P,6,3,seed+8),.55,.75)*.6)
+        if len(pg):k=m(pg,.008);t=np.sin((P[:,0]*.8+P[:,1]*.45+P[:,2]*.9)*260);c.to(mix(hx('#3f3422'),hx('#83734f'),st(t,-.5,.8)),k,.95,0);c.to('#2a2016',k*st(-c.w,.1,1.)*.75)
+        if len(pap):
+            k=m(pap,.010);c.to(mix(hx('#5a4c37'),hx('#a08e6a'),st(noise(P,3.2,4,seed+6),.3,.7)),k,.94,0);c.to('#c2b188',k*st(c.c,.3,1.2)*.45);c.to('#2c2117',k*st(noise(P,3.6,4,seed+9),.46,.70)*.75);c.to('#1a130d',k*st(-c.w,.15,1.1)*.8)
+            if txt:writing(c,k,seed)
+        if len(sto):k=m(sto,.014);c.to(mix(hx('#47443f'),hx('#8b8579'),st(noise(P,3.2,4,seed+3),.28,.72)),k,.93,0);c.to('#b3ab98',k*st(c.c,.35,1.2)*.55);c.to('#171614',k*st(-c.c,.15,.9)*.85);c.to('#3a4230',k*st(noise(P,5,3,seed+7),.55,.72)*st(c.N[:,1],-.2,.6)*.7)
+        if len(ir):k=m(ir);r=noise(P,9,4,seed+5);c.to(mix(hx('#151517'),hx('#43291c'),st(r,.44,.70)),k,None,0);c.R[:]=c.R*(1-k)+k*(.36+.4*st(r,.4,.6));c.to('#7d7a78',k*st(c.c,.4,1.2)*.75,.3)
+        if ink:k=st(ink-P[:,1]+.35*(noise(P*A(1,.35,1),6,3,seed+1)-.5)*2,-.10,.22);c.to('#050609',k*.93,.16,0)
+    return paint
+def links(a,b,n,r=.05,w=.018,sag=0.):
+    """a chain from a to b"""
+    a,b=A(*a),A(*b);o=[];C=[a+(b-a)*t-A(0,1,0)*sag*4*t*(1-t) for t in np.linspace(0,1,n+1)]
+    for i in range(n):
+        v=C[i+1]-C[i];L=np.linalg.norm(v);v=v/L;x=np.cross(v,A(.13,.21,1.));x/=np.linalg.norm(x);z=np.cross(x,v);x=x if i%2 else z;m=(C[i]+C[i+1])/2;o.append(tube([m+v*math.sin(t)*L*.66+x*math.cos(t)*r for t in np.linspace(0,2*PI,11)],[w,w],n=20))
+    return o
+def tome():
+    g=np.random.default_rng(33);Rr=lambda *a:rot(*a)
+    # ---- the gown: heavy leather, open in front, with rows of pages under it
+    l=Part('t_robe',res=.0125,tris=4600);l.cage=.5
+    RI=lambda y,a:np.interp(-y,[-.15,0,.35,.8,1.15],[.30,.34,.44,.56,.70])
+    def gown(P):
+        x,y,z=P[:,0],P[:,1],P[:,2];a=np.arctan2(x,z);r=np.hypot(x,z);t=np.clip((.12-y)/1.25,0,1);f=2.4*noise(np.c_[np.sin(a),y*.5,np.cos(a)].astype(np.float32),1.5,2,3);R=np.interp(t,[0,.25,.65,1],[.42,.50,.68,.94])+(.015+.075*t)*np.sin(a*10+f)+.04*(noise(P,2,2)-.5);d=np.abs(r-R)*.68-.014;lo=-1.05+.30*np.abs(np.sin(a*4.3+1))**2+.22*(noise(np.c_[np.sin(a)*3,np.cos(a)*3,a*0].astype(np.float32),3,2)-.5);d=np.maximum(d,(lo-y)*.7);d=np.maximum(d,(y-.12)*.8);return np.maximum(d,(.36+.42*t+.05*np.sin(y*9+np.sign(a))-np.abs(a))*r*.75)
+    gown.b=(A(-1.2,-1.15,-1.2),A(1.2,.15,1.2));PG=leaves(RI,.02,5,.21,.36,17,5,flare=.10,b=1.05);l.add(PG,k=0);l.add(gown,k=.004)
+    bt=[loop((0,.05-i*.052,0),.455-.002*i,.42,.030,(.06,.03)) for i in range(2)];l.add(*bt,k=.006);cv,pg,ir=[],[],[]
+    for x,z,yy,w,h,t,ry,rz in[(-.36,.34,-.42,.115,.155,.050,-.6,.12),(.40,.30,-.56,.10,.14,.060,.7,-.10),(-.56,-.02,-.60,.12,.16,.045,-1.5,.06),(.13,.50,-.38,.07,.10,.035,.1,-.2)]:
+        q=tome_((x*1.12,yy,z*1.12),w,h,t,Rr(-.10,ry,rz));cv+=q[0];pg+=q[1];ir+=q[2]+links((x,.03,z),(x*1.10,yy+h+.02,z*1.10),max(2,int((-yy-h)/.085)),.030,.011)
+    l.add(*cv,k=.004);l.add(*pg,k=.003);l.add(*ir,k=.003);l.rough(lambda P:.010*(noise(P*A(1,.35,1),11,3)-.5)*st(far(cv+pg+ir+[PG],P),0,.02)+.003*(noise(P,40,2)-.5));l.paint=keeper(cv,pg,ir+bt,(),(),[PG],1,'#2a1d18','#4d3528',ink=-.80)
+    # ---- the trunk: a shelf with the books still in it; the crystal sits where one book is missing
+    u=Part('t_trunk',res=.0128,tris=7400);u.add(tube([(0,-.10,-.12),(0,.5,-.16),(0,1.1,-.16),(0,1.62,-.06)],[.26,.27,.30,.15]),k=0);u.add(ell((0,1.36,-.08),(.52,.20,.27)),k=.08);w=[];cv,pg,ir=[],[],[]
+    for s in(-1,1):w+=[beam((s*.40,.02,.20),(s*.50,1.24,.26),.048,.060),beam((s*.38,.02,-.32),(s*.47,1.24,-.34),.048,.055),beam((s*.175,.42,.36),(s*.185,1.05,.38),.026,.030)]
+    for y,x in[(.04,.44),(.40,.47),(.78,.50),(1.20,.56)]:w+=[beam((-x,y+.01,.27),(x,y-.012,.27),.030,.105),beam((-x,y,-.30),(x,y,-.30),.032,.06)]
+    w+=[beam((-.60,1.27,.24),(.60,1.23,.24),.036,.13)]
+    def row(x0,x1,y,z,H,ry=0,dep=.13):
+        x=x0
+        while x<x1-.03:
+            t=g.uniform(.026,.052);h=H*g.uniform(.70,.96);tl=g.uniform(-.05,.05) if g.random()>.25 else g.uniform(.12,.26)*(1 if g.random()>.5 else -1);R=Rr(0,ry,tl)@np.array([[0,0,1],[0,1,0],[-1,0,0]],np.float32)          # the spine looks out
+            q=tome_((x+t,y+h,z+g.uniform(-.03,.02)),dep,h,t,R,0);cv.extend(q[0]);pg.extend(q[1]);x+=2*t+.022
+    row(-.38,.36,.075,.22,.155);row(-.42,-.21,.435,.24,.165);row(.21,.42,.435,.24,.165);row(-.45,-.21,.815,.25,.175);row(.21,.45,.815,.25,.175);row(-.36,.34,.07,-.32,.15);row(-.40,.38,.43,-.32,.16);row(-.43,.41,.81,-.32,.18)
+    for s,bk in((-1,[(0,.0,.30,.23,.070,.3),(.02,.155,.27,.21,.062,-.25),(-.03,.30,.235,.18,.055,.7),(.02,.41,.17,.14,.035,.1)]),(1,[(0,.0,.29,.22,.075,-.4),(-.02,.16,.25,.20,.058,.35)])):      # great books piled on the shoulders
+        for dx,dy,ww,hh,t,ry in bk:
+            R=Rr(0,ry+(PI if s<0 else 0),0)@Rr(0,0,-s*.10*(1 if s>0 else -1))@Rr(PI/2,0,0);q=tome_((s*.74+dx,1.46+dy-abs(dx),-.10+dx*.6),ww,hh,t,R,1);cv+=q[0];pg+=q[1];ir+=q[2]
+    ir+=links((-.52,1.52,.24),(.44,.52,.44),13,.046,.017,.10)+links((.60,1.50,.22),(-.40,.30,.42),15,.046,.017,.12)+[loop((0,-.02,-.02),.46,.40,.034,(.05,.02))]
+    for y in(.46,.73,1.0):ir.append(tube([(-.175,y,.40),(0,y+.0,.435),(.175,y,.40)],[.016,.018,.016]))
+    u.cut(ell((0,.74,.36),(.165,.30,.26)),.02);u.F=u.F;u.add(*w,k=.006);u.add(*cv,k=.004);u.add(*pg,k=.003);u.add(*ir[:-3],k=.003);PP=[]
+    for x,y,z,rx,ry,rz in[(-.30,.40,.40,.5,-.2,.2),(.33,.36,.41,.4,.3,-.3),(.10,.03,.40,.35,.1,.1),(-.22,.02,.41,.5,-.3,-.2),(.44,1.18,.40,.4,.4,.2),(-.52,1.18,.36,.45,-.5,-.1)]:R=Rr(rx,ry,rz);PP.append(box(tuple(A(x,y,z)+R@A(0,-.13,0)),(.085,.13,.0105),.006,R))
+    PP+=drape(g,(-.70,1.40,.18),5,(.16,.03,.10),.42,.016)+drape(g,(.70,1.40,.18),5,(.16,.03,.10),.36,.016);u.add(*PP,k=.004)
+    al=cv+pg+ir;u.rough(lambda P:grain(P,.010,0)*st(-far(w,P),-.012,.0)+.012*(noise(P*A(1,.5,1),9,3)-.5)*st(far(al+w+PP,P),0,.03));kp=keeper(cv,pg,ir,w,(),PP,2)
+    def pu(c):kp(c);c.to('#040404',st(-np.linalg.norm((c.P-A(0,.74,.30))/A(.20,.36,.30),axis=1),-1.0,-.6)*.8*(1-st(-far(ir[-3:]+w,c.P),-.012,.002)))
+    for f in ir[-3:]:pass
+    u.paint=pu
+    # ---- the window of the library behind its head, broken on one side
+    q=Part('t_arch',res=.0125,tris=3600);W=.72;ys=.10;S=[];OY=.52
+    def arc(cx,sg,r,a0,a1,n,tw,dz,seed):
+        o=[]
+        for i in range(n):
+            t0,t1=a0+(a1-a0)*i/n,a0+(a1-a0)*(i+1)/n;tm=(t0+t1)/2;R=np.array([[math.sin(tm)*sg,math.cos(tm)*sg,0],[math.cos(tm),-math.sin(tm),0],[0,0,1]],np.float32);p=(cx-sg*math.cos(tm)*r*-1*-1,ys+math.sin(tm)*r,0);j=g.uniform(-.012,.012);o.append(box((p[0]+j,p[1],j),((abs(t1-t0)*r)/2+.002,tw,dz),.012,R))
+        return o
+    # left curve: centre on the right foot; right curve: the other way round, but it broke off half way
+    S+=arc(W,1,2*W,0,PI/3,8,.085,.090,1)+arc(-W,-1,2*W,0,PI/3*.66,5,.085,.090,2);S+=arc(W,1,2*W-.17,.02,PI/3*.86,7,.035,.055,3)+arc(-W,-1,2*W-.17,.02,PI/3*.55,4,.035,.055,4)
+    for s in(-1,1):
+        for i in range(6 if s<0 else 5):S.append(box((s*W+g.uniform(-.012,.012),ys-.11-i*.215,g.uniform(-.012,.012)),(.090,.104,.095),.014,Rr(0,0,g.uniform(-.03,.03))))
+        S.append(box((s*W,ys+.005,0),(.125,.035,.12),.012))
+    S+=[tube([(math.cos(t)*.335,OY+math.sin(t)*.335,0) for t in np.linspace(.75,2*PI-.12,16)],[.044,.044],n=34)]
+    for k in range(4):
+        t=k*PI/2+PI/4
+        if k!=0:S.append(tube([(math.cos(t+d)*(.335-.16*math.cos(d*2.2)),OY+math.sin(t+d)*(.335-.16*math.cos(d*2.2)),0) for d in np.linspace(-.72,.72,7)],[.026,.026],n=14))
+    S+=[beam((-.24,.28,0),(-.24,-1.02,0),.034,.045),beam((.22,.26,0),(.22,-.42,0),.034,.045),beam((-.62,-.55,0),(-.22,-.55,0),.028,.04)];q.add(*S,k=.004);cr=[rock((.56,.62,0),(.12,.09,.10),4,8),rock((.66,.98,.0),(.11,.09,.11),9,8)];q.add(cr[1],k=.01);vi=drape(g,(-.45,.55,.05),7,(.20,.10,.04),.50,.013)+drape(g,(.50,.20,.05),4,(.12,.05,.04),.42,.012);q.add(*vi,k=.006)
+    q.rough(lambda P:.022*(noise(P,7,3)-.5)-.030*st(noise(P,3.2,3,5),.62,.74)+.006*(noise(P,34,2)-.5));q.paint=keeper(sto=[ell((0,0,0),(3,3,3))],seed=3)
+    # ---- the head: a plaster face without a mouth, bound in strips of writing, deep in a cowl
+    h=Part('t_mask',res=.0078,tris=5200);fc=ell((0,.20,-.0),(.195,.335,.205));h.add(fc,k=0);h.add(tube([(0,-.16,-.10),(0,.06,-.06)],[.13,.15]),k=.05)
+    for s in(-1,1):h.add(tube([(s*.185,.315,.085),(s*.11,.325,.185),(s*.03,.285,.205)],[.024,.034,.026]),k=.03);h.add(ell((s*.105,.115,.135),(.060,.045,.055),rot(0,s*.4,-s*.35)),k=.03)
+    h.add(tube([(0,.29,.195),(.002,.19,.250),(0,.115,.245)],[.024,.027,.030]),k=.025);eh=[ell((s*.083,.225,.215),(.050,.034,.090),rot(0,s*.22,-s*.10)) for s in(-1,1)]
+    for e in eh:h.cut(e,.014)
+    ck=[tube([(-.03,.52,.12),(-.055,.38,.19),(-.10,.27,.19),(-.12,.12,.17),(-.09,-.02,.17)],[.009,.009,.007,.009,.004],n=20),tube([(.11,.42,.13),(.14,.30,.15),(.17,.16,.12)],[.006,.007,.003],n=12)]
+    for e in ck:h.cut(e,.005)
+    def band(n,o,w,s0):
+        n=A(*n);n/=np.linalg.norm(n)
+        def f(P):q=P-A(0,.20,0);v=q@n-o+.010*np.sin(q[:,0]*20+s0);return np.maximum(np.abs(fc(P)-.014)*.8-.0085,(np.abs(v)-w+.012*(noise(P,14,2,s0)-.5))*.8)
+        f.b=(A(-.26,-.2,-.26),A(.26,.6,.27));return f
+    BD=[band((.12,1,.10),-.185,.040,1),band((-.20,1,.0),-.262,.034,2),band((.30,1,.1),.165,.036,3),band((-.42,1,.1),.215,.030,4),band((.75,.8,.0),-.115,.026,5)];h.add(*BD,k=.004)
+    for e in eh:h.cut(e,.008)
+    def cowl(P):
+        q=P-A(0,.24,-.07);a=np.arctan2(q[:,0],q[:,2]);b=np.clip(-q[:,1],0,1);r=np.array([.275,.50,.31],np.float32);q2=q-np.c_[q[:,0]*0,q[:,1]*0,-.16*st(q[:,1],.15,.6)].astype(np.float32);k=np.linalg.norm(q2/r,axis=1);e=k*(k-1)/(np.linalg.norm(q2/(r*r),axis=1)+1e-9);e=np.where(q[:,1]<0,np.hypot(q[:,0],q[:,2]/1.08)-.275-b*.62,e);f=.022*np.sin(a*8+q[:,1]*5)*st(b,-.05,.25)+.030*(noise(P,4,2,3)-.5)
+        d=np.abs(e+f)-.0135;op=(np.abs(q[:,0])/(.212+.02*np.sin(q[:,1]*12)))**2+((q[:,1]+.10)/.46)**2;d=np.maximum(d,np.where(q[:,2]>-.02,(1-np.sqrt(op))*.2,-1));lo=-.46+.10*np.sin(a*4+1)+.14*(noise(np.c_[np.sin(a)*3,np.cos(a)*3,a*0].astype(np.float32),3,2)-.5);return np.maximum(d*.66,(lo-q[:,1])*.6)
+    cowl.b=(A(-.66,-.40,-.66),A(.66,.82,.60));h.add(cowl,k=.004);kc=links((-.40,-.10,.20),(.40,-.10,.20),9,.036,.013,.10);h.add(*kc,k=.003)
+    h.rough(lambda P:.010*(noise(P*A(1,.4,1),12,3)-.5)*st(np.abs(cowl(P)),.03,.0)+.004*(noise(P,50,2)-.5));kh=keeper((),(),kc,(),(),(),4,'#271a16','#493026')
+    def ph(c):
+        kh(c);P=c.P;fk=st(-fc(P),-.085,-.050)*(1-st(-np.abs(cowl(P)),-.016,.0));c.to(mix(hx('#6a6253'),hx('#a0967f'),st(noise(P,5,4),.3,.7)),fk,.85,0);c.to('#4a4032',fk*st(noise(P,11,3,4),.55,.75)*.6);bk=st(-far(BD,P),-.008,.001);c.to(mix(hx('#51442f'),hx('#93815d'),st(noise(P,6,3,5),.3,.7)),bk,.95,0);c.to('#1a130d',(bk+fk)*st(-c.w,.15,1.)*.85);writing(c,bk,6,120.,fade=.62)
+        for e in eh:c.to('#030303',st(-e(P),-.03,.012))
+        for s in(-1,1):t=st(-np.abs(P[:,0]-s*(.083+.018*np.sin(P[:,1]*24+s))),-.017,-.006)*(P[:,1]<.21)*st(P[:,1],-.16+.10*s,.02+.1*s)*(P[:,2]>.08);c.to('#050609',t*np.maximum(fk,bk)*.92,.2)                                                                                # ink that ran from the eyes
+        for e in ck:c.to('#050403',st(-e(P),-.010,.002))
+    h.paint=ph
+    # ---- the jaw: strips that tear apart when it roars, and a beard of torn pages
+    j=Part('t_chin',res=.0078,tris=1700);j.add(ell((0,-.075,.040),(.108,.066,.110)),k=0);j.cut(ell((0,.0,.09),(.08,.050,.10)),.012);bd=[]
+    for i in range(9):x=-.115+i*.029;L=(.26+.30*g.random())*(1-abs(x)*2.2);R=Rr(-.12+g.uniform(-.1,.1),x*3,g.uniform(-.2,.2)-x);bd.append(box(tuple(A(x,-.09,.125-abs(x)*.6)+R@A(0,-L/2,0)),(.024,L/2,.0085),.005,R))
+    j.add(*bd,k=.004);j.rough(lambda P:.004*(noise(P,40,2)-.5));j.paint=keeper(pap=[ell((0,0,0),(2,2,2))],seed=5,ink=-.42)
+    # ---- the arms, bound in strips
+    def wrap(line,rad,n,seed):
+        C=spline(line,24);o=[]
+        for i in range(n):t=(i+.5)/n;k=int(t*23);v=C[min(23,k+1)]-C[max(0,k-1)];v/=np.linalg.norm(v);x=np.cross(v,A(0,.1,1));x/=np.linalg.norm(x);z=np.cross(x,v);r=np.interp(t,np.linspace(0,1,len(rad)),rad)+.012;tl=.55*math.sin(i*2.1+seed);o.append(tube([C[k]+x*math.cos(b)*r+z*math.sin(b)*r+v*(math.sin(b)*tl*r) for b in np.linspace(0,2*PI,11)],[.0145,.0145],n=20))
+        return o
+    a=Part('t_arm',res=.0115,tris=1900);L1=[(0,.02,0),(.16,-.18,.0),(.33,-.60,.06)];a.add(tube(L1,[.155,.105,.085]),k=0);wa=wrap(L1[1:],[.096,.077],15,1);a.add(*wa,k=.008)
+    def slv(P):q=P-A(.07,.0,0);v=A(.42,-.90,.05);v=v/np.linalg.norm(v);t=q@v;r=np.linalg.norm(q-t[:,None]*v,axis=1);an=np.arctan2(q[:,2],q[:,0]);d=np.abs(r-(.150+.16*np.clip(t,0,1)+.014*np.sin(an*7+t*9)))*.75-.013;return np.maximum(d,np.maximum(-.10-t,t-(.36+.09*np.sin(an*3+1)+.14*(noise(P,4,2)-.5)))*.8)
+    slv.b=(A(-.3,-.7,-.4),A(.6,.3,.4));a.add(slv,k=.01);a.rough(lambda P:.010*(noise(P*A(1,.5,1),11,3)-.5));a.paint=keeper(pap=wa,seed=6)
+    f=Part('t_hand',res=.0105,tris=2600);L2=[(0,.04,0),(.03,-.30,.05),(.02,-.64,.11)];f.add(tube(L2,[.092,.078,.058]),k=0);wb=wrap(L2,[.084,.070,.050],19,3);f.add(*wb,k=.008);f.add(ell((.02,-.71,.13),(.105,.115,.055)),k=.03)
+    for i in range(4):x=(i-1.5)*.056;f.add(tube([(.02+x,-.77,.14),(.02+x*1.7,-.96,.23),(.02+x*1.9,-1.16,.21),(.02+x*1.7,-1.38,.10)],[.034,.027,.024,.004],n=18),ell((.02+x*1.7,-.96,.23),(.031,.031,.031)),ell((.02+x*1.9,-1.16,.21),(.027,.027,.027)),k=.008)
+    f.add(tube([(-.05,-.68,.16),(-.16,-.82,.28),(-.16,-1.02,.30)],[.034,.027,.004]),k=.01);f.rough(lambda P:.007*(noise(P*A(1,.4,1),14,3)-.5));f.paint=keeper(pap=wb,seed=7,cloth='#4b4034',cloth2='#7b6b55',ink=-.80)
+    k=Part('t_fist',res=.0105,tris=2400);k.add(tube(L2,[.098,.085,.066]),k=0);k.add(*wb,k=.008);k.add(ell((.02,-.70,.10),(.125,.115,.095)),k=.03)
+    for i in range(4):x=(i-1.5)*.062;k.add(tube([(.02+x,-.72,.02),(.02+x,-.85,.03),(.02+x*.95,-.90,.12),(.02+x*.95,-.83,.22),(.02+x*.9,-.71,.22)],[.038,.036,.036,.033,.018],n=16),k=.008)
+    kr=[loop((.02,-.80,.12),.085,.085,.022,(0,0)),loop((.02,-.52-.0,.09),.115,.105,.022,(.1,.1))]+links((.02,-.42,.17),(.10,-.78,.22),5,.036,.013);k.add(tube([(-.08,-.62,.13),(-.13,-.70,.22),(-.05,-.76,.27),(.05,-.76,.26)],[.042,.038,.033,.018]),k=.01);k.add(*kr,k=.004);k.rough(lambda P:.007*(noise(P*A(1,.4,1),14,3)-.5));k.paint=keeper(ir=kr,pap=wb,seed=8,cloth='#4b4034',cloth2='#7b6b55',ink=-.86)
+    # ---- the book it swings: origin where the chain ends, the book hangs below
+    n=Part('t_book',res=.0125,tris=2600);q3=tome_((0,-.62,0),.36,.47,.135,Rr(0,0,0),1,'#33120d');bi=q3[2]+[beam((-.02,-.17,.150),(-.02,-1.06,.150),.030,.014),beam((-.02,-.17,-.150),(-.02,-1.06,-.150),.030,.014),beam((-.36,-.62,.150),(.34,-.62,.150),.030,.014),beam((-.36,-.62,-.150),(.34,-.62,-.150),.030,.014)]
+    for z in(-1,1):bi+=[ell((-.02,-.62,z*.158),(.105,.105,.045)),ell((-.02,-.62,z*.20),(.045,.045,.05))]+[ell((x,y,z*.158),(.034,.034,.034)) for x in(-.27,.24) for y in(-.26,-.98)]
+    bi+=[loop((0,-.075,0),.0,.0,.0)][:0]+[tube([(math.cos(t)*.075,-.075+math.sin(t)*.080,0) for t in np.linspace(0,2*PI,12)],[.026,.026],n=24)];n.add(*q3[0],k=.005);n.add(*q3[1],k=.003);n.add(*bi,k=.004);n.rough(lambda P:.008*(noise(P,12,3)-.5));n.paint=keeper(q3[0],q3[1],bi,seed=9,ink=-1.02)
+    y=Part('t_chain',res=.010,tris=1000);ch=links((0,.04,0),(0,-.86,0),7,.052,.022);y.add(*ch,k=.002);y.rough(lambda P:.005*(noise(P,18,3)-.5));y.paint=keeper(ir=ch,seed=10)
+    # ---- the coat of pages down its back
+    c=Part('t_coat',res=.0125,tris=5200);c.cage=.5;CC=leaves(lambda y,a:np.interp(-y,[-.1,.3,1.2,2.4],[.56,.60,.74,1.02])+.03*np.sin(a*5+y*2),.06,8,.27,.50,19,12,a0=1.02,flare=.15,b=1.5,ax=.02);bs=lambda P:np.maximum(np.maximum(np.abs(np.hypot(P[:,0],P[:,2]-.02)-np.interp(-P[:,1],[-.1,.3,1.2,2.4],[.53,.57,.71,.98]))*.8-.012,np.maximum(P[:,1]-.05,-2.10-P[:,1]+.35*(noise(P,3,2)-.5))*.8),(1.10-np.abs(np.arctan2(P[:,0],P[:,2]-.02)))*.45)
+    bs.b=(A(-1.2,-2.4,-1.2),A(1.2,.1,.7));c.add(bs,k=0);c.add(CC,k=.003);c.rough(lambda P:.004*(noise(P,20,2)-.5));c.paint=keeper(pap=[CC],seed=11,ink=-1.55)
+    return[l,u,q,h,j,a,f,k,n,y,c]
 # ---------- real bones, one piece per joint of the men's skeleton; make.py dresses them like any hero ----------
 def bones():
     import json;J=json.load(open('/tmp/h/bones_m.json'));o=[];B=lambda n:(lambda p:np.array([p[0],p[2],-p[1]]))(J['Bip01 '+n][0])
@@ -597,4 +758,4 @@ def bones():
         c.to('#050302',k*.96);t=(np.abs(y-1.612)<.024)&(z>.078);c.to('#a48f5e',t*st(c.c,.0,.6)*.7,.45);c.to('#080403',t*st(-c.w,.2,1.)*.9)
     p.paint=ph;return o
 if __name__=='__main__':
-    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n in('treant','helm') else 1024)
+    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n in('treant','helm','tome') else 1024)

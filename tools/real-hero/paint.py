@@ -245,3 +245,30 @@ def atlas(parts,size=2048,pad=6):
             q=np.pad(a[:h,:w],[(pad,pad+max(0,h-h2)),(pad,pad+max(0,w-w2))]+[(0,0)]*(a.ndim-2),mode='edge')[:h+2*pad,:w+2*pad];A[y-pad:y+h+pad,x-pad:x+w+pad]=q[:A[y-pad:y+h+pad,x-pad:x+w+pad].shape[0],:A[y-pad:y+h+pad,x-pad:x+w+pad].shape[1]]
         put(C,c);put(R,np.clip(k.R,.05,1));put(M,np.clip(k.M,0,1));put(N,nn)
     return B,C,R,M,N
+# ---- the pink satin dress (satin.py). v = 0 where a piece is sewn on, k.Hh at its loose edge
+def _satin(k,c='#e088ab',hi='#f8c6d9'):
+    """smooth shiny cloth: almost no weave, slow changes of tone"""
+    c=np.array(_h(c));k.C=mix(c*.94*np.ones(3),c*1.05,k.n(.06,3));k.C=mix(k.C,np.array(_h(hi))*np.ones(3),.22*st(k.n(.045,3),.52,.8));k.H+=.05*np.sin((k.u-k.v)*2*PI/.0016);k.R[:]=.30;k.M[:]=0
+def _edge(k,y,w,c,a):
+    g=np.exp(-((k.v-y)/w)**2)[...,None]*a;k.C=k.C*(1-g)+np.array(_h(c))*g
+def P_satin(k):_satin(k)
+def P_satinskirt(k):
+    _satin(k);_edge(k,k.Hh-.004,.0026,'#fff0f6',.75);k.C*=(1-.10*np.exp(-((k.v)/.03)**2))[...,None];k.H+=.8*np.exp(-((k.v-k.Hh+.009)/.0016)**2)
+def P_organza(k):
+    """thinner and paler, with a bright rolled edge"""
+    _satin(k,'#e89dbb','#fcdce7');t=k.v/k.Hh;k.C=mix(k.C,np.array(_h('#f6c6d8'))*np.ones(3),.45*st(t,.45,1.));k.C*=(1-.16*(1-st(t,0,.35)))[...,None];_edge(k,k.Hh-.0012,.0022,'#ffffff',.9);k.R[:]=.36
+def P_corset(k):
+    _satin(k,'#de86a9');x=k.u-k.W/2;t=k.v/k.Hh
+    for q in(0,.034,.072,.118,.180,.255,.335):
+        for s in((-1,1) if q else(1,)):
+            e=x-s*q*(1.22-.62*t+.16*t*t);b=np.exp(-(np.abs(e)/.0034)**4);k.H+=1.7*b;k.C=mix(k.C,np.array(_h('#f6c0d4'))*np.ones(3),b*.42)
+            for d in(-.0042,.0042):g=np.exp(-((e-d)/.0010)**2);k.H-=1.0*g;k.C*=(1-.10*g)[...,None]
+    g=np.exp(-((k.v-k.Hh+.005)/.003)**2);k.H+=1.6*g;k.C=mix(k.C,np.array(_h('#f6c0d4'))*np.ones(3),g*.5)
+def P_whiteleather(k):k.C[:]=np.array(_h('#ded9e2'));k.C*=(.94+.10*k.n(.02))[...,None];k.R[:]=.34
+def P_silver(k):k.C[:]=np.array(_h('#d9d8de'));k.R[:]=.24;k.M[:]=1
+def P_butterfly(k):
+    k.C[:]=np.array(_h('#cfcdd4'));k.R[:]=.30;k.M[:]=1;t=k.v/k.Hh;v=np.abs(((k.u/k.W*5)%1)-.5);g=np.exp(-(v/.09)**2)*(t>.12)+np.exp(-((t-.95)/.05)**2);k.H+=1.6*g;k.C*=(.80+.25*np.clip(g,0,1))[...,None]
+def P_crystal(k):
+    k.C[:]=np.array(_h('#f4f2fa'));q=((np.floor(k.u/k.W*8)+np.floor(k.v/k.Hh*5))%3)/2;k.C*=(.62+.45*q)[...,None];k.R[:]=.12;k.M[:]=.55
+def P_pearl(k):k.C[:]=np.array(_h('#f6ece8'));k.R[:]=.18
+def P_hairtie(k):k.C[:]=np.array(_h('#2a1b15'));y=np.sin((k.u*.4+k.v)*2*PI/.004);k.H+=1.2*y;k.C*=(.85+.35*y)[...,None];k.R[:]=.45

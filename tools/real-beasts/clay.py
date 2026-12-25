@@ -133,6 +133,26 @@ def flip(P):
 def to_mesh(name,V,F,off):
     B=np.stack([V[:,0],-V[:,2],V[:,1]],1)+off;m=bpy.data.meshes.new(name);m.vertices.add(len(B));m.vertices.foreach_set('co',B.astype(np.float32).ravel());m.loops.add(len(F)*3);m.loops.foreach_set('vertex_index',F.astype(np.int32).ravel());m.polygons.add(len(F));m.polygons.foreach_set('loop_start',np.arange(len(F))*3);m.polygons.foreach_set('use_smooth',np.ones(len(F),bool));m.update(calc_edges=True);m.validate();o=bpy.data.objects.new(name,m);bpy.context.scene.collection.objects.link(o);return o
 def attr(o,n,C):a=o.data.color_attributes.new(n,'FLOAT_COLOR','POINT');a.data.foreach_set('color',np.c_[C,np.ones(len(C))].astype(np.float32).ravel())
+def charts(l,small=.0012):
+    """lays the skin of a light model out in few, large pieces: thousands of crumbs would leave no room for the picture.
+    Faces that look the same way form a piece, crumbs join the neighbour they touch most, and each piece is seen straight from the front."""
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    me=l.data;nf=len(me.polygons);V=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',V);V=V.reshape(-1,3);F=np.empty(nf*3,np.int32);me.polygons.foreach_get('vertices',F);F=F.reshape(-1,3)
+    n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);ar=np.linalg.norm(n,axis=1)/2+1e-12;n=n/(2*ar[:,None]);E=np.sort(np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1);f=np.tile(np.arange(nf),3);k=E[:,0].astype(np.int64)*len(V)+E[:,1];o=np.argsort(k,kind='stable');s=np.flatnonzero(k[o][1:]==k[o][:-1]);a,b=f[o][s],f[o][s+1];L=np.linalg.norm(V[E[o][s,0]]-V[E[o][s,1]],axis=1)
+    m=n*ar[:,None]
+    for _ in range(4):q=m.copy();np.add.at(q,a,m[b]*.5);np.add.at(q,b,m[a]*.5);m=q
+    m/=np.linalg.norm(m,axis=1)[:,None]+1e-9;D=np.array([(x,y,z) for x in(-1,0,1) for y in(-1,0,1) for z in(-1,0,1) if abs(x)+abs(y)+abs(z)==1],np.float32);lab=np.argmax(m@D.T,1)
+    comp=lambda ok:connected_components(coo_matrix((np.ones(ok.sum()),(a[ok],b[ok])),shape=(nf,nf)),directed=False)[1]
+    def nrm(c):N=np.zeros((c.max()+1,3));np.add.at(N,c,n*ar[:,None]);return N/(np.linalg.norm(N,axis=1)[:,None]+1e-9)
+    c=comp(lab[a]==lab[b]);tot=ar.sum()
+    for lim in(.15,.15,.15,.05,.05,.05,.05,.05):
+        A_=np.bincount(c,ar);N=nrm(c);cut=c[a]!=c[b];x,y,w=np.r_[c[a][cut],c[b][cut]],np.r_[c[b][cut],c[a][cut]],np.r_[L[cut],L[cut]];M=coo_matrix((w,(x,y)),shape=(len(A_),)*2).tocsr().tocoo();d=(N[M.row]*N[M.col]).sum(1);go=(A_[M.row]<small*tot)&(A_[M.col]>=A_[M.row])&(d>lim);r,cl,w=M.row[go],M.col[go],M.data[go]*(.3+d[go]);o=np.argsort(w);to=np.arange(len(A_));to[r[o]]=cl[o]
+        for _ in range(6):to=to[to]
+        c=np.unique(to[c],return_inverse=True)[1]
+        bad=(n*nrm(c)[c]).sum(1)<.12;c=comp((c[a]==c[b])&(bad[a]==bad[b]))
+    N=nrm(c);u=np.cross(N,np.where(np.abs(N[:,1:2])<.9,[[0,1.,0]],[[1.,0,0]]));u/=np.linalg.norm(u,axis=1)[:,None]+1e-9;v=np.cross(N,u);P=V[F];U=np.stack([(P*u[c][:,None]).sum(2)+c[:,None]*50.,(P*v[c][:,None]).sum(2)],2)
+    if not me.uv_layers:me.uv_layers.new(name='UVMap')
+    me.uv_layers[0].data.foreach_set('uv',U.astype(np.float32).ravel());me.update();return c.max()+1
 def bake(name,parts,size=1024,out='/tmp/h',cage=.03,gloss=None):
     """parts -> /tmp/h/<name>/<name>.glb: one node per part, one picture set for all"""
     t0=time.time();OUT=f'{out}/{name}/';os.makedirs(OUT,exist_ok=True);bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;hi=[];lo=[];off=[]
@@ -145,8 +165,12 @@ def bake(name,parts,size=1024,out='/tmp/h',cage=.03,gloss=None):
         while l.data.color_attributes:l.data.color_attributes.remove(l.data.color_attributes[0])
     print('clay',round(time.time()-t0,1),[len(h.data.polygons)for h in hi],'light',sum(len(l.data.polygons)for l in lo))
     bpy.ops.object.select_all(action='DESELECT')
+    print('pieces',[charts(l) for l in lo])
     for l in lo:l.select_set(True)
-    bpy.context.view_layer.objects.active=lo[0];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=.004,area_weight=.3);bpy.ops.uv.average_islands_scale();bpy.ops.uv.pack_islands(margin=.004,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.context.view_layer.objects.active=lo[0];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.pack_islands(shape_method='CONCAVE',rotate=True,scale=True,margin_method='FRACTION',margin=1.6/size);bpy.ops.object.mode_set(mode='OBJECT')
+    def used(l):q=np.empty(len(l.data.loops)*2,np.float32);l.data.uv_layers[0].data.foreach_get('uv',q);q=q.reshape(-1,3,2);e,g=q[:,1]-q[:,0],q[:,2]-q[:,0];return np.abs(e[:,0]*g[:,1]-e[:,1]*g[:,0]).sum()/2
+    print('picture used',round(float(sum(used(l) for l in lo)),3),round(time.time()-t0,1),flush=True)
+    if os.environ.get('UVONLY'):return
     sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=1;sc.render.threads_mode='FIXED';sc.render.threads=2
     hm=bpy.data.materials.new('hi');hm.use_nodes=True;t=hm.node_tree;at=t.nodes.new('ShaderNodeAttribute');em=t.nodes.new('ShaderNodeEmission');mo=next(n for n in t.nodes if n.type=='OUTPUT_MATERIAL');t.links.new(at.outputs['Color'],em.inputs['Color']);t.links.new(em.outputs[0],mo.inputs[0])
     for h in hi:h.data.materials.clear();h.data.materials.append(hm)
