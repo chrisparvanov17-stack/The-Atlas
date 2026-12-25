@@ -77,7 +77,7 @@ const MV={},moves=s=>MV[s]||(MV[s]=glb('moves_'+s).then(g=>{for(const c of g.ani
 /* skipped while out of the picture: the circle is wide enough for any movement */
 function wide(o){const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox,c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),k=1/o.getWorldScale(new T.Vector3()).x;g.boundingSphere=new T.Sphere(c,z.length()/2+.9*k);o.frustumCulled=true}
 function load(n){P=P||{};return P[n]||(P[n]=(async()=>{const one=n.startsWith('w_'),[g,clips]=await Promise.all([glb(n),one?[]:moves(FILES[n].s)]);
- const root=g.scene;root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;/* the story scenes find faces and hair by these names */o.name=(k==='Hair'?'H_':'')+'real_'+k+(k==='Skin'?'_Head':'')+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;wide(o);
+ const root=g.scene;/* phones: heroes up to 1024, villagers up to 512 */await window.nkPace?.lighter(root,/^(j_|v\d|teacher|elder|santa)/.test(n)?512:1024);root.traverse(o=>{if(o.isMesh){const m=o.material,k=m.name;/* the story scenes find faces and hair by these names */o.name=(k==='Hair'?'H_':'')+'real_'+k+(k==='Skin'?'_Head':'')+(o.name.startsWith('Sword')?'_sword':'');o.castShadow=k!=='Fur';o.receiveShadow=true;wide(o);
    if(k==='Glow'){o.material=new T.MeshBasicMaterial({vertexColors:true,skinning:true,name:'Glow'});o.castShadow=false;return}
    for(const q of['map','normalMap','roughnessMap'])if(m[q])m[q].anisotropy=4;
    if(k==='Gear'||k==='Satin'){m.aoMap=m.roughnessMap;m.aoMapIntensity=.9;m.normalScale.set(1,-1).multiplyScalar(1);if(!o.geometry.attributes.uv2)o.geometry.setAttribute('uv2',o.geometry.attributes.uv);light(m,k==='Satin'?'satin':'gear')}
