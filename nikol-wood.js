@@ -3,13 +3,13 @@
    loaded only when the forest needs them; without them the forest keeps its simple trees. Show only. window.nkWood */
 (()=>{'use strict';
 let T=null,NL=null,V='',S={},kd='fir';const P={};const X={},C={},PI=Math.PI,/* what grows in each land. tree: fir, broad or none; g, path: the ground; w: what nikol-wild.js takes from it; amounts are shares of the forest's own */LANDS={
- nature:{tree:'mix',tint:['#8cc63f','#6cb344','#a6d04e','#57a552'],fern:['#7fbf45','#62ad4a','#a2cc55'],ridge:['#a9d3dc','#6fae9a'],shaft:'#fff3c0',mist:'#d6f0e4',mk:.16,dim:[.9,.8],g:['#7fb53f','#62a03f'],path:'#d9bd8a',rock:'#a99c8a',w:{trees:.62,fires:0,grass:['#8cc545','#6cae40','#b9da62']}},
+ nature:{tree:'mix',tint:['#8cc63f','#6cb344','#a6d04e','#57a552'],fern:['#7fbf45','#62ad4a','#a2cc55'],ridge:['#a9d3dc','#6fae9a'],shaft:'#fff3c0',mist:'#d6f0e4',mk:.16,dim:[.9,.8],g:['#74b045','#579a46'],path:'#d9bd8a',rock:'#a99c8a',w:{trees:.62,fires:0,grass:['#8cc545','#6cae40','#b9da62']}},
  bel:{tree:'mix',tint:['#f0a63a','#e27a34','#f3c64e','#d2553a','#ea8f3a'],fern:['#eda948','#d9803a','#f2cc66'],ridge:['#d9bcc8','#b98a86'],shaft:'#ffe0a0',mist:'#fbe4cc',mk:.16,dim:[.9,.8],g:['#c9a548','#b98a40'],path:'#dcb98c',rock:'#b39a88',ferns:.6,young:.45,logs:.5,roots:.6,rocks:.8,w:{trees:.55,gates:0,fires:0,grass:['#d9b04a','#c08f40','#f0d070']}},
  math:{tree:0,ridge:['#7f8fe0','#4a55a8'],mist:'#9aa8f0',mk:.18,dim:[.9,.85],g:['#7f8cc0','#65709f'],path:'#aab2d8',rock:'#8a90b8',rocks:2.2,w:{trees:1e-4,bare:1,gates:0,fires:0,grass:['#93a8e0','#7484c0','#c0d0ff']}},
  hist:{tree:0,ridge:['#e4c8b4','#c49a7c'],mist:'#ffe6c0',mk:.14,dim:[1,.9],g:['#dcb868','#c49c56'],path:'#e6cc9c',rock:'#cfa678',rocks:1.2,w:{trees:1e-4,bare:1,gates:0,fires:0,grass:['#e2c062','#c4a24c','#f4dc8c']}},
  /* home: a few big firs round the houses, a trodden earth path, quiet grass; my: a village that a player builds */
- hub:{tree:'mix',tint:['#8fca45','#72b848','#aad454','#5fab52'],ridge:['#a9cfe6','#74ae94'],mist:'#dcf0f4',mk:.12,dim:[.95,.85],g:['#86bd48','#6aa845'],path:'#dcc292',rock:'#a99c8a',ferns:.16,young:.3,logs:0,roots:0,rocks:.35,w:{trees:.5,open:80,gates:0,fires:0,shafts:0,ring:22,grass:['#93cc4c','#74b645','#bfe068']}},
- my:{tree:'mix',tint:['#8fca45','#72b848','#aad454','#5fab52'],ridge:['#a9cfe6','#74ae94'],mist:'#dcf0f4',mk:.12,dim:[.95,.85],g:['#86bd48','#6aa845'],path:'#dcc292',rock:'#a99c8a',ferns:.16,young:.3,logs:0,roots:0,rocks:.35,w:{trees:.5,open:62,gates:0,fires:0,shafts:0,grass:['#93cc4c','#74b645','#bfe068']}},
+ hub:{tree:'mix',tint:['#8fca45','#72b848','#aad454','#5fab52'],ridge:['#a9cfe6','#74ae94'],mist:'#dcf0f4',mk:.12,dim:[.95,.85],g:['#7dba4a','#61a549'],path:'#dcc292',rock:'#a99c8a',ferns:.16,young:.3,logs:0,roots:0,rocks:.35,w:{trees:.5,open:80,gates:0,fires:0,shafts:0,ring:22,grass:['#93cc4c','#74b645','#bfe068']}},
+ my:{tree:'mix',tint:['#8fca45','#72b848','#aad454','#5fab52'],ridge:['#a9cfe6','#74ae94'],mist:'#dcf0f4',mk:.12,dim:[.95,.85],g:['#7dba4a','#61a549'],path:'#dcc292',rock:'#a99c8a',ferns:.16,young:.3,logs:0,roots:0,rocks:.35,w:{trees:.5,open:62,gates:0,fires:0,shafts:0,grass:['#93cc4c','#74b645','#bfe068']}},
  /* under the ground and in the pagoda valleys: colours only, the rest is in nikol-deep.js */
  d_geo:{tree:0,ridge:['#8a94a0','#3a424c'],mist:'#6f9ea2',mk:0.3,dim:[.6,.55],g:['#38433f','#232d2b'],path:'#4a5450',ferns:0,young:0,logs:0,roots:0,rocks:0,w:{trees:0,bare:1,gates:0,fires:0}},
  d_nature:{tree:'fir',ridge:['#8a94a0','#3a424c'],mist:'#a3b58c',mk:0.36,dim:[.6,.55],g:['#30301f','#212417'],path:'#40382a',ferns:.5,young:0,logs:0,roots:0,rocks:0,w:{trees:0,bare:1,gates:0,fires:0}},
@@ -61,7 +61,7 @@ const fuse=A=>{const p=[],n=[],u=[],I=[];for(const g of A){const o=p.length/3,a=
 const btrunk=(v,lite)=>once('bt'+v+lite,()=>fuse([stem({H:19,R:.78,S:lite?8:22,n:lite?5:12,k:5,sp:1,h:1.1,seed:v+5,top:.2,lean:.5}),...bones(v).filter(b=>!lite||!b.lev).map(b=>limb(b.q,lite?4:b.lev?5:7))]));
 const bcrown=(v,lite)=>TN.crown(bones(v),v,lite);
 /* which tree a number means: in a mixed wood the second kind is a fir */
-const HT=34,round=v=>kd==='broad'||kd==='mix'&&v!==1,trunk=(v,lite)=>round(v)?btrunk(v,lite):once('tk'+v+lite,()=>stem(lite?{H:HT,R:1.45,S:9,n:6,k:5,sp:.9,h:1.5,seed:v+3}:{H:HT,R:1.45,S:36,n:18,k:5+v,sp:1.15,h:1.5,seed:v+3}));
+const HT=34,round=v=>kd==='broad'||kd==='mix'&&v!==1,trunk=(v,lite)=>round(v)?btrunk(v,lite):once('tk'+v+lite,()=>stem(lite?{H:HT,R:.8,S:9,n:6,k:5,sp:.9,h:1.5,seed:v+3}:{H:HT,R:.8,S:24,n:12,k:5+v,sp:1.15,h:1.5,seed:v+3}));
 const crown=(v,lite)=>round(v)?bcrown(v,lite):TN.fir(v,lite,HT);
 /* what grows under the trees: round bushes, or small firs */
 const young=()=>kd==='fir'?TN.sapling():TN.bush(0);

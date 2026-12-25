@@ -21,7 +21,7 @@ function on(){if(old||!T)return;const S=T.ShaderChunk;old={};const set=(k,...r)=
  set('lights_lambert_vertex','saturate( dotNL )','smoothstep(-.25,.7,dotNL)','saturate( -dotNL )','smoothstep(-.25,.7,-dotNL)');
  set('lights_pars_begin','float hemiDiffuseWeight = 0.5 * dotNL + 0.5;','float hemiDiffuseWeight = smoothstep(-1.1,.6,dotNL);');
  /* pictures are read a little blurred, so photographs turn into painted surfaces; cut-out leaves stay sharp */
- set('map_fragment','vec4 texelColor = texture2D( map, vUv );','\n#if defined(ALPHATEST)||defined(TOONSHARP)\nvec4 texelColor = texture2D( map, vUv );\n#else\nvec4 texelColor = texture2D( map, vUv, 1.6 );\n#endif\n');
+ set('map_fragment','vec4 texelColor = texture2D( map, vUv );','\n#if !defined(STANDARD)||defined(ALPHATEST)||defined(TOONSHARP)\nvec4 texelColor = texture2D( map, vUv );\n#else\nvec4 texelColor = texture2D( map, vUv, 1.6 );\n#endif\n');
  set('normal_fragment_maps','mapN.xy *= normalScale;','mapN.xy *= normalScale*.45;')}
 function off(){if(!old)return;Object.assign(T.ShaderChunk,old);old=null}
 
@@ -73,13 +73,11 @@ function blob(g,r,x,y,z,R,n,o={}){const fl=o.fl||.8,ny=o.needle?1:0,m=o.m||[x,y,
 const crown=(B,v,lite)=>once('cr'+v+lite,()=>{const r=rng(91+v*7),g=bag(),E=B.filter(b=>!b.lev).map(b=>b.q[b.q.length-1]),m=[0,15.5,0,9.5],n=lite?9:30,S=lite?.85:.60;
  E.forEach((e,i)=>{if(i<7)blob(g,r,e[0]*.78,e[1]+.4,e[2]*.78,mix(3.9,3.1,i/7)*(.9+r()*.25),n,{m,size:S,fl:.74})});blob(g,r,.3,19.4,-.2,4.6,lite?12:38,{m,size:S,fl:.80});blob(g,r,-.6,15.4,.7,4.9,lite?6:14,{m,size:S,fl:.8});return g.done()});
 /* a fir: skirts of hanging boughs over a dark cone */
-const fir=(v,lite,H,Y0=5.5,R0=6.6)=>once('fi'+v+lite+H,()=>{const r=rng(31+v*26),g=bag(),n=lite?6:9;
- const cone=8;for(let i=0;i<cone;i++){const a=i/cone*2*PI,b=(i+1)/cone*2*PI,N=(q)=>nz(Math.cos(q),.5,Math.sin(q)),P=q=>[Math.cos(q)*R0*.62,Y0+.6,Math.sin(q)*R0*.62];g.v(P(a),N(a),[.625,.75],.55);g.v([0,H-1.5,0],N((a+b)/2),[.625,.75],.95);g.v(P(b),N(b),[.625,.75],.55)}
- for(let t=0;t<n;t++){const f=t/(n-1),y=mix(Y0,H-2.6,Math.pow(f,.92)),R=mix(R0,1.5,Math.pow(f,.85)),k=Math.max(5,Math.round((lite?7:11)-f*(lite?2:5))),a0=r()*7;for(let i=0;i<k;i++){const a=a0+i/k*2*PI+(r()-.5)*.25,l=R*(.9+r()*.2),w=l*(lite?.42:.34)+.35,ca=Math.cos(a),sa=Math.sin(a),i0=r()*2|0,row=q=>{const d=l*q,h=y+R*.34-l*(.50*q*q+.10*q);return[-1,1].map(s=>[[ca*d-sa*s*w*(.45+.55*q),h-.10*w*(s*s),sa*d+ca*s*w*(.45+.55*q)],nz(ca*.85-sa*s*.35,.55,sa*.85+ca*s*.35),[(i0+.02+(s+1)/2*.96)/4,q],mix(.52,1.02,q)*mix(.84,1.12,f)])};let A=row(0);for(let q=1;q<=(lite?2:3);q++){const B=row(q/(lite?2:3));for(const w of[A[0],A[1],B[1],A[0],B[1],B[0]])g.v(...w);A=B}}}
- blob(g,r,0,H-1.7,0,1.05,lite?4:9,{needle:1,fl:1.7,size:.7});return g.done()});
+const fir=(v,lite,H,Y0=6,R0=5.6)=>once('fi'+v+lite+H,()=>{const r=rng(31+v*26),g=bag(),n=lite?5:7,m=[0,Y0+H*.4,0,H*.55];
+ for(let t=0;t<n;t++){const f=t/(n-1),R=mix(R0,R0*.24,Math.pow(f,.9))*(.94+r()*.12);blob(g,r,(r()-.5)*R*.12,mix(Y0,H-R0*.5,Math.pow(f,.94)),(r()-.5)*R*.12,R,lite?9:22,{needle:1,m,fl:mix(.44,1.15,f*f),size:lite?.62:.50})}return g.done()});
 const bush=k=>once('bush'+k,()=>{const r=rng(9+k),g=bag(),m=[0,1,0,2.1];for(const [x,y,z,R] of[[0,1.15,0,1.25],[1.05,.72,.2,.86],[-.9,.70,.45,.92],[.1,.62,-1,.82]])blob(g,r,x,y,z,R,13,{m,size:.62,fl:.84});return g.done()});
 /* young fir, as tall as 5 m */
-const sapling=()=>fir(5,true,5.4,.5,1.9);
+const sapling=()=>fir(5,false,4.9,.8,1.6);
 /* the crown of the oldest tree */
 const great=(lv,r,x,y,z,R)=>blob(lv,r,x,y,z,R,16,{m:[0,46,0,34],size:.66,fl:.66});
 
@@ -92,7 +90,7 @@ const bark=()=>once('bark',()=>{const [cv,x]=canvas(256,512),r=rng(5);x.fillStyl
 /* the ground: painted meadow, sandy paths with a soft edge, warm rock where it is steep */
 const GROUND=`{vec2 p=vGW.xz;vec3 a=texture2D(uGr,p*.019).rgb,b=texture2D(uGr,p*.067+.31).rgb,c=texture2D(uGr,p*.21+a.rg*.1).rgb;float near=1.-smoothstep(14.,46.,-vVPz());
  float pa=smoothstep(.40,-.40,vPth-2.7+(b.r-.5)*2.2+(a.r-.5)*1.4);gPa=pa;
- vec3 g0=diffuseColor.rgb,earth=g0*mix(.84,1.14,smoothstep(.34,.66,a.r*.6+b.g*.4));earth=mix(earth,earth*vec3(1.22,1.06,.66),smoothstep(.50,.72,b.r)*.55);earth*=mix(.94,1.07,smoothstep(.35,.65,c.g));
+ vec3 g0=diffuseColor.rgb,earth=g0*mix(.84,1.14,smoothstep(.34,.66,a.r*.6+b.g*.4));earth=mix(earth,earth*vec3(1.16,1.04,.74),smoothstep(.50,.72,b.r)*.35);earth*=mix(.94,1.07,smoothstep(.35,.65,c.g));
  vec3 way=uPc*mix(.88,1.12,smoothstep(.3,.7,b.r*.5+c.r*.5));way=mix(way,way*vec3(.84,.80,.80),smoothstep(.58,.46,c.b)*.5*near);
  /* flat stones in the path, each with a light top and a shaded foot */
  float sTo=0.;if(uLo<.5&&pa*near>.01){vec2 g=p*.85,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.4;q.x*=1.+h2*.5;q+=(c.rg-.5)*.10;float R=.13+.17*fract(h1*13.7),st=step(.62,fract(h1*91.7))*pa*near;way*=1.-.30*st*smoothstep(R+.09,R,length(q+vec2(.02,-.03)));sTo=st*smoothstep(R,R-.03,length(q));way=mix(way,mix(uPc,vec3(.42,.40,.39),.62)*(1.02+h2*.22)*mix(.92,1.08,c.g),sTo);}
