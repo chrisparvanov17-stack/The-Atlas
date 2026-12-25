@@ -56,9 +56,9 @@ const AIR={/* every land has its own hour and colour, all of them bright: colour
  /* Bulgarian: red and gold woods under a high blue autumn sky */
  bel:{nt:0,gl:.8,sun:[.46,.46,-.76],sc:'#ffe2ac',si:1.6,hc:'#b0b2ea',hg:'#a88a78',hi:.80,sky:['#3f8ae0','#ffe9cc'],fog:'#f3dcc6',fn:40,ff:340,ex:1,sat:1.08,cl:.6},
  /* maths: a starry night, blue and violet, never black */
- math:{nt:1,sun:[.34,.52,-.78],sc:'#c4d4ff',si:1.15,hc:'#8f9cf0',hg:'#66709c',hi:.95,sky:['#141f5c','#6f7fd6'],fog:'#5f6fc0',fn:36,ff:400,ex:1,sat:1.1,stars:1,cl:.5},
+ math:{nt:1,sun:[.34,.52,-.78],sc:'#d8e2ff',si:1.25,hc:'#7f98dc',hg:'#4e5c86',hi:.72,sky:['#0f1c56','#4f7fc8'],fog:'#3f68ae',fn:44,ff:440,ex:1,sat:1.06,stars:1,cl:.5},
  /* history: warm ruins at the golden hour */
- hist:{nt:0,gl:1,sun:[-.50,.40,-.77],sc:'#ffdc98',si:1.65,hc:'#b4b0e4',hg:'#b89a78',hi:.80,sky:['#4a90dc','#ffe4b4'],fog:'#f6dcb4',fn:60,ff:480,ex:1,sat:1.08,cl:.5},
+ hist:{nt:0,gl:.6,sun:[-.50,.40,-.77],sc:'#ffdc98',si:1.65,hc:'#b4b0e4',hg:'#b89a78',hi:.80,sky:['#3f8ce0','#fbe8cc'],fog:'#f2dcc0',fn:60,ff:480,ex:1,sat:1.08,cl:.5},
  /* English: a soft rainy day, green hills, light behind the clouds */
  eng:{nt:0,gl:.4,sun:[.35,.62,-.6],sc:'#eef6ff',si:1.2,hc:'#b4cdea',hg:'#8c9c8c',hi:.95,sky:['#6fa4d6','#dcebf2'],fog:'#cfe0ea',fn:40,ff:360,ex:1,sat:1.05,cl:.6}};
 const air=ld=>ld.cave?(window.nkDeep?.on(ld)?window.nkDeep.air(ld):null):window.nkWinter?.air(ld)||AIR[ld.id]||(ld.my?AIR.hub:null);

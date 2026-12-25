@@ -5,8 +5,8 @@ let T,X,NL,NS,W=null;
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const season=()=>{const f=window.__winter;if(f!=null)return !!f;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11&&n>=10||m===0&&n<=8};
 const on=ld=>!!ld&&ld.id==='hub'&&season();
-/* the last light behind the mountains: blue snow, a warm edge on the roofs, and the windows are the warmest thing */
-const AIR={nt:.6,gl:.25,sun:[.4,.17,-.9],sc:'#ffc090',si:1.7,hc:'#8ea4c0',hg:'#4a5564',hi:.74,sky:['#13223a','#bfa08a'],fog:'#8893a4',fn:16,ff:270,ex:1.05,sat:.9,cl:.4};
+/* a clear winter afternoon: blue shadows on white snow, a low golden sun, the lights of the tree already on */
+const AIR={nt:.15,gl:.7,sun:[.5,.34,-.8],sc:'#ffdcae',si:1.35,hc:'#94aef0',hg:'#8a94bc',hi:.76,sky:['#3f78d4','#ffdcd0'],fog:'#cfd8f0',fn:40,ff:380,ex:1,sat:1.08,cl:.55};
 const D=()=>{const g=X.g2();return g.xm||(g.xm={orn:[]})};
 const TREE={x:10,z:21,R:4.6,H:15};
 const ORN=[['star','Звезда','⭐','#ffd24a'],['heart','Сърце','❤️','#ff4a6a'],['bell','Камбанка','🔔','#f0b030'],['ball','Синя топка','🔵','#3a8af0'],['snow','Снежинка','❄️','#dff2ff'],['candy','Бонбон','🍬','#ff7ab8']];

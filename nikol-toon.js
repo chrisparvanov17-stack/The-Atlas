@@ -72,9 +72,15 @@ function blob(g,r,x,y,z,R,n,o={}){const fl=o.fl||.8,ny=o.needle?1:0,m=o.m||[x,y,
 /* the crown of a broad tree over its bones (nikol-wood.js): few big heaps, the biggest on top */
 const crown=(B,v,lite)=>once('cr'+v+lite,()=>{const r=rng(91+v*7),g=bag(),E=B.filter(b=>!b.lev).map(b=>b.q[b.q.length-1]),m=[0,15.5,0,9.5],n=lite?9:30,S=lite?.85:.60;
  E.forEach((e,i)=>{if(i<7)blob(g,r,e[0]*.78,e[1]+.4,e[2]*.78,mix(3.9,3.1,i/7)*(.9+r()*.25),n,{m,size:S,fl:.74})});blob(g,r,.3,19.4,-.2,4.6,lite?12:38,{m,size:S,fl:.80});blob(g,r,-.6,15.4,.7,4.9,lite?6:14,{m,size:S,fl:.8});return g.done()});
-/* a fir: skirts of hanging boughs over a dark cone */
-const fir=(v,lite,H,Y0=6,R0=5.6)=>once('fi'+v+lite+H,()=>{const r=rng(31+v*26),g=bag(),n=lite?6:9,m=[0,Y0+H*.4,0,H*.55];
- for(let t=0;t<n;t++){const f=t/(n-1),R=mix(R0,R0*.2,Math.pow(f,.85))*(.94+r()*.12);blob(g,r,(r()-.5)*R*.12,mix(Y0,H-R0*.35,Math.pow(f,.92)),(r()-.5)*R*.12,R,lite?9:19,{needle:1,m,fl:mix(.62,1.5,f),size:lite?.66:.56})}return g.done()});
+/* a fir: skirts of boughs, one over the other, each with a ragged hem; near trees also carry loose boughs at the hem */
+function skirt(g,r,x,y,z,R,h,n,m){const a0=r()*6.28,hem=[],mid=[];for(let i=0;i<n;i++){const a=a0+i/n*2*PI,q=i%2?.80:1.06+r()*.10,c=Math.cos(a),s=Math.sin(a);hem.push([x+c*R*q,y-(i%2?0:h*.10),z+s*R*q,c,s]);mid.push([x+c*R*.50,y+h*.40,z+s*R*.50,c,s])}
+ const up=[x,y+h,z],V=(p,k,c,s)=>g.v(p,nz(c*.9,.62,s*.9),[.625+c*.07,.75+s*.14],k*(.86+.24*cl((p[1]-m[1])/m[3]*.5+.5)));
+ for(let i=0;i<n;i++){const j=(i+1)%n,A=hem[i],B=hem[j],C=mid[i],D=mid[j];V(A,i%2?.74:.92,A[3],A[4]);V(C,.92,C[3],C[4]);V(B,j%2?.74:.92,B[3],B[4]);V(B,j%2?.74:.92,B[3],B[4]);V(C,.92,C[3],C[4]);V(D,.92,D[3],D[4]);V(C,.92,C[3],C[4]);V(up,.80,0,0);V(D,.92,D[3],D[4]);
+  /* the dark underside */
+  g.v(A,[0,-1,0],[.625,.75],.58);g.v(B,[0,-1,0],[.625,.75],.58);g.v([x,y+h*.18,z],[0,-1,0],[.625,.75],.5)}}
+const fir=(v,lite,H,Y0=6,R0=5.6)=>once('fi'+v+lite+H,()=>{const r=rng(31+v*26),g=bag(),n=lite?6:8,m=[0,Y0+H*.4,0,H*.55],dy=(H-Y0)/n;
+ for(let t=0;t<n;t++){const f=t/(n-1),R=mix(R0,R0*.26,Math.pow(f,.9))*(.94+r()*.12),y=Y0-dy*.3+(H-Y0)*t/n,h=dy*mix(1.9,1.35,f),x=(r()-.5)*R*.08,z=(r()-.5)*R*.08;skirt(g,r,x,y,z,R,h,lite?10:18,m);
+  if(!lite){const k=Math.round(mix(11,5,f));for(let i=0;i<k;i++){const a=(i+r()*.6)/k*2*PI,c=Math.cos(a),s=Math.sin(a),S=R*.36,d=R*.80,N=nz(c*.8,.7,s*.8),P=(u,w)=>{const D=d+w*S*.85;return[[x+c*D-s*u*S,y+h*.16-w*S*.42,z+s*D+c*u*S],N,[.505+(u+1)/2*.24,.51+(w+1)/2*.48],.98-.10*w]},A=P(-1,-1),B=P(1,-1),C=P(1,1),E=P(-1,1);for(const q of[A,B,C,A,C,E])g.v(...q)}}}return g.done()});
 const bush=k=>once('bush'+k,()=>{const r=rng(9+k),g=bag(),m=[0,1,0,2.1];for(const [x,y,z,R] of[[0,1.15,0,1.25],[1.05,.72,.2,.86],[-.9,.70,.45,.92],[.1,.62,-1,.82]])blob(g,r,x,y,z,R,13,{m,size:.62,fl:.84});return g.done()});
 /* young fir, as tall as 5 m */
 const sapling=()=>fir(5,false,4.9,.8,1.6);
