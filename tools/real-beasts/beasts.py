@@ -322,74 +322,6 @@ def treant():
     f.add(tube([(-.06,-.60,.18),(-.16,-.78,.30),(-.14,-.98,.32)],[.05,.04,.005]),k=.03)
     f.rough(lambda P:bark(P,.026));f.paint=oldwood((),(0,0,0),.7,7)
     return[l,u,h,j,a,f]
-# ---------- the tangler: a bent shape wound from old cord; every knot on it is a question that waits (nikol-knots.js) ----------
-def cord(pts,r,tw=1.5,n=0,ph=0.):
-    """a rope laid of three strands; r = thickness at even steps"""
-    e=np.array(pts,float);m=n or int(np.clip(np.linalg.norm(np.diff(e,axis=0),axis=1).sum()/(1.5*max(r)),12,60));C=spline(pts,m) if len(pts)>2 else np.linspace(pts[0],pts[1],m).astype(np.float32);D=np.gradient(C,axis=0);D/=np.linalg.norm(D,axis=1)[:,None]+1e-9;R=np.interp(np.linspace(0,1,m),np.linspace(0,1,len(r)),r);S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];o=[]
-    x=np.cross(D,(.13,.21,1.));x/=np.linalg.norm(x,axis=1)[:,None]+1e-9;y=np.cross(D,x)
-    for k in range(3):
-        a=(S/max(r)/tw+ph+k*2*PI/3)[:,None];p=C+(np.cos(a)*x+np.sin(a)*y)*R[:,None]*.56;f=tube([tuple(q)for q in p],[v*.56 for v in r],n=m);o.append(f)
-    def f(P):
-        d=o[0](P)
-        for g in o[1:]:d=np.minimum(d,g(P))
-        return d
-    f.b=(np.min([g.b[0]for g in o],0),np.max([g.b[1]for g in o],0));return f
-def wound(n,line,rad,out,seed,r,tw=1.1,span=(0,1),k=8):
-    """cords wound round a limb"""
-    g=np.random.default_rng(seed);C=spline(line,24);D=np.gradient(C,axis=0);D/=np.linalg.norm(D,axis=1)[:,None];o=[]
-    for i in range(n):
-        a0=i/n*2*PI+g.uniform(-.25,.25);w=tw*g.uniform(.5,1.3)*(1 if i%2 else -1);p=[];q0,q1=span[0]+g.uniform(0,.1),span[1]-g.uniform(0,.12);ou=out*g.uniform(.96,1.08)
-        for t in np.linspace(q0,q1,k):
-            j=min(23,int(t*23.99));u=D[j];x=np.cross(u,(0,.1,1));x/=np.linalg.norm(x);y=np.cross(u,x);R=np.interp(t,np.linspace(0,1,len(rad)),rad)*ou;a=a0+w*t*2*PI;p.append(tuple(C[j]+R*(math.cos(a)*x+math.sin(a)*y)))
-        q=r*g.uniform(.75,1.3);o.append(cord(p,[q*.9,q,q,q*.6],ph=i))
-    return o
-def fibre(c,seed=0,warm=.0):
-    P=c.P;c.base('#25211e','#4e4539',5,4,seed);c.R[:]=.94;c.to('#75674f',st(noise(P*np.array([1,.5,1],np.float32),9,3,seed+2),.52,.8)*.5);c.wear('#b59f7c','#070504',.75,1.);c.M[:]=.12
-    c.to('#16110e',st(-P[:,1],-.75,-.1)*.6)
-def tangle():
-    g=np.random.default_rng(21)
-    # ---- the body: a hollow ribcage of cord above a trailing skirt of loose ends, no legs
-    b=Part('body',res=.010,tris=5600);L=[(0,.62,-.02),(0,.98,-.10),(0,1.34,-.17),(.01,1.66,-.10),(0,1.84,.06)];Rd=[.27,.24,.31,.36,.17];b.add(tube(L,[v*.72 for v in Rd]),k=0)
-    for f in wound(24,L,Rd,1.,5,.044,.55,k=9):b.add(f,k=.012)
-    b.add(tube([(-.52,1.66,-.10),(-.24,1.79,-.10),(0,1.80,-.06),(.24,1.79,-.10),(.52,1.66,-.10)],[.12,.15,.17,.15,.12]),k=.05)
-    for f in wound(9,[(-.54,1.64,-.10),(-.24,1.79,-.10),(0,1.80,-.06),(.24,1.79,-.10),(.54,1.64,-.10)],[.13,.16,.18,.16,.13],1.,6,.042,.8,k=9):b.add(f,k=.012)
-    hole=ell((0,1.40,.16),(.17,.25,.24));b.cut(hole,.03)
-    for s in(-1,1):
-        for i in range(4):y=1.22+i*.115;b.add(cord([(s*.29,y+.05,-.05),(s*.31,y+.07,.10),(s*.20,y+.03,.24),(s*.03,y-.03+.02*(i%2),.27)],[.034,.036,.03,.018],ph=i),k=.01)
-    for i in range(26):                                                   # the skirt: cords that hang, drag and curl on the ground
-        a=i/26*2*PI+g.uniform(-.1,.1);R=g.uniform(.42,.78);l=g.uniform(.0,.26);w=g.uniform(-.35,.35);y0=g.uniform(.62,.95)
-        p=[(math.sin(a)*.22,y0,math.cos(a)*.2-.04),(math.sin(a+w*.3)*.33,.55,math.cos(a+w*.3)*.31),(math.sin(a+w*.6)*(.3+R*.25),.27+l*.4,math.cos(a+w*.6)*(.3+R*.25)),(math.sin(a+w)*R,.05+l,math.cos(a+w)*R),(math.sin(a+w*1.5)*(R+.16),.035+l*.8,math.cos(a+w*1.5)*(R+.16))]
-        q=g.uniform(.03,.05);b.add(cord(p,[q,q,q*.9,q*.65,q*.2],ph=i),k=.012)
-    for i in range(9):                                                    # frayed ends off the back and the shoulders
-        x=g.uniform(-.5,.5);z=-.24+abs(x)*.2;b.add(cord([(x,1.72,z),(x*1.05,1.62,z-.13),(x*1.1,1.25+g.uniform(-.1,.1),z-.12),(x*1.12,.85+g.uniform(-.2,.2),z-.2)],[.03,.026,.02,.004],ph=i),k=.01)
-    b.rough(lambda P:.010*(noise(P*np.array([1,.5,1],np.float32),26,2)-.5)+.012*(noise(P,7,2)-.5))
-    def pb(c):fibre(c,1);c.to('#030202',st(-(hole(c.P)),-.01,.05)*.95,1.)
-    b.paint=pb
-    # ---- the head: a drooping hood of cord, an empty face inside
-    h=Part('hd',res=.0085,tris=3200);h.add(ell((0,.20,.02),(.20,.27,.23),rot(.25)),k=0);h.add(tube([(0,-.10,-.06),(0,.08,-.03)],[.12,.15]),k=.05)
-    for i in range(13):                                                   # cords from the crown down over the sides
-        a=-2.5+i*(5.0/12)+g.uniform(-.05,.05);x=math.sin(a);z=math.cos(a);f=.10 if abs(a)<.55 else 0
-        if abs(a)<.75:p=[(x*.05,.50,-.10),(x*.13,.485,.10),(x*.22,.41,.245),(x*.32,.335+.02*(i%2),.29-abs(x)*.12)]
-        else:p=[(x*.05,.50,-.10),(x*.16,.44,z*.14-.02),(x*.245,.22,z*.24+.02),(x*.22,-.02,z*.22+.03),(x*.27,-.22-g.uniform(0,.22),z*.26+.05)]
-        h.add(cord(p,[.03,.04,.042,.034,.008] if len(p)==5 else [.03,.04,.04,.028],ph=i),k=.012)
-    face=ell((0,.17,.22),(.125,.165,.17),rot(.12));h.cut(face,.02)
-    for x,l_ in[(-.07,.2),(.02,.27),(.085,.16)]:h.add(cord([(x,.33,.235),(x*1.1,.18,.262),(x*.8,.18-l_,.225)],[.012,.012,.004]),k=.006)        # threads across the face
-    h.add(cord([(0,.50,-.10),(.04,.60,-.20),(-.02,.56,-.34),(.05,.40,-.42),(.0,.22,-.44)],[.045,.045,.035,.026,.006]),k=.02)
-    h.rough(lambda P:.008*(noise(P*np.array([1,.5,1],np.float32),30,2)-.5));h.paint=lambda c:(fibre(c,3),c.to('#020101',st(-(face(c.P)),-.012,.03),1.))
-    # ---- an arm down to the wrist, and a hand of long cord fingers
-    a=Part('a',res=.0095,tris=1700);AL=[(-.03,.03,0),(.12,-.04,.02),(.22,-.30,.02),(.25,-.62,.12)];a.add(tube(AL,[.085,.08,.06,.05]),k=0)
-    for f in wound(7,AL,[.105,.10,.078,.062],1.,8,.034,.9):a.add(f,k=.01)
-    for i in range(6):x=.06+i*.03;l_=g.uniform(.25,.5);a.add(cord([(x,-.06,.0),(x+.03,-.14-l_*.3,-.05),(x+.01,-.12-l_,-.04)],[.02,.018,.003],ph=i),k=.008)
-    a.rough(lambda P:.008*(noise(P,28,2)-.5));a.paint=lambda c:fibre(c,5)
-    f=Part('h',res=.0075,tris=1500);f.add(tube([(0,.05,0),(.01,-.10,.03)],[.052,.075]),k=0)
-    for q in wound(5,[(0,.06,0),(.0,-.02,.01),(.01,-.13,.035)],[.055,.07,.075],1.,9,.026,1.):f.add(q,k=.01)
-    for i in range(5):x=(i-2)*.034;l_=[.36,.5,.56,.48,.3][i];f.add(cord([(x,-.10,.03),(x*1.7,-.12-l_*.35,.10),(x*2.1,-.12-l_*.7,.10),(x*1.8,-.12-l_,.02)],[.027,.024,.019,.004],ph=i),k=.008)
-    f.rough(lambda P:.007*(noise(P,30,2)-.5));f.paint=lambda c:fibre(c,7)
-    # ---- one knot: cord turned over itself, something warm caught inside
-    k=Part('k',res=.0055,tris=950);t=np.linspace(0,2*PI,30);K=np.stack([np.sin(t)+2*np.sin(2*t),np.cos(t)-2*np.cos(2*t),-1.25*np.sin(3*t)],1)*.046;k.add(cord([tuple(q)for q in K],[.036,.036],n=66),k=0);t=t+.5;K=np.stack([-1.2*np.sin(3*t),np.sin(t)+2*np.sin(2*t),np.cos(t)-2*np.cos(2*t)],1)*.040;k.add(cord([tuple(q)for q in K],[.028,.028],n=66),k=.004);t=t+.4;K=np.stack([np.cos(t)-2*np.cos(2*t),-1.2*np.sin(3*t),np.sin(t)+2*np.sin(2*t)],1)*.043;k.add(cord([tuple(q)for q in K],[.027,.027],n=66),k=.004);k.add(ell((0,0,0),(.084,.084,.084)),k=.004)
-    k.add(cord([(.05,-.09,.05),(.10,-.20,.08),(.07,-.32,.06)],[.024,.02,.004]),cord([(-.06,-.08,.05),(-.08,-.19,.09),(-.12,-.26,.07)],[.022,.018,.004]),k=.008);k.rough(lambda P:.005*(noise(P,34,2)-.5))
-    def pk(c):fibre(c,9);r=np.linalg.norm(c.P,axis=1);q=st(.108-r,0,.03);c.to('#ff9a3c',q);c.glow(q*(.6+.4*noise(c.P,14,2)))
-    k.paint=pk;return[b,h,a,f,k]
 # ---------- the boss of the lighthouse land: what the sea made of a lost ship ----------
 def hull(c,r,h,ya,yb,gap,seed,th=.02,lap=.028,back=9.):
     """planks nailed over each other round a body, broken off at the front; gap = how far open each row is"""
@@ -696,6 +628,97 @@ def tome():
     c=Part('t_coat',res=.0125,tris=5200);c.cage=.5;CC=leaves(lambda y,a:np.interp(-y,[-.1,.3,1.2,2.4],[.56,.60,.74,1.02])+.03*np.sin(a*5+y*2),.06,8,.27,.50,19,12,a0=1.02,flare=.15,b=1.5,ax=.02);bs=lambda P:np.maximum(np.maximum(np.abs(np.hypot(P[:,0],P[:,2]-.02)-np.interp(-P[:,1],[-.1,.3,1.2,2.4],[.53,.57,.71,.98]))*.8-.012,np.maximum(P[:,1]-.05,-2.10-P[:,1]+.35*(noise(P,3,2)-.5))*.8),(1.10-np.abs(np.arctan2(P[:,0],P[:,2]-.02)))*.45)
     bs.b=(A(-1.2,-2.4,-1.2),A(1.2,.1,.7));c.add(bs,k=0);c.add(CC,k=.003);c.rough(lambda P:.004*(noise(P,20,2)-.5));c.paint=keeper(pap=[CC],seed=11,ink=-1.55)
     return[l,u,q,h,j,a,f,k,n,y,c]
+# ---------- the maths land: a giant of cut stone that carries a pair of scales across its shoulders ----------
+def disc(c,R,h,rd=.01,ax=1):
+    """a flat round slab"""
+    c=A(*c)
+    def f(P):
+        q=P-c;y=q[:,ax];r=np.sqrt(np.maximum((q**2).sum(1)-y*y,0));a=r-R+rd;b=np.abs(y)-h+rd;return np.minimum(np.maximum(a,b),0)+np.hypot(np.maximum(a,0),np.maximum(b,0))-rd
+    e=np.full(3,R+.02,np.float32);e[ax]=h+.02;f.b=(c-e,c+e);return f
+def mason(br=(),cl=(),dk=(),seed=0,marks=(),a='#1f2328',b='#585f65'):
+    """cut stone with lichen and old marks, green bronze, torn cloth"""
+    def paint(c):
+        P=c.P;n=noise(P,2.6,4,seed);c.base(a,b,3.0,5,seed);c.R[:]=.86+.1*st(n,.3,.7);c.to('#1d2023',st(noise(P*A(1,.35,1),6,4,seed+2),.54,.76)*.6);c.wear('#8f9595','#060708',.45,1.05);c.to('#4d5638',st(c.N[:,1]*.45+noise(P,7,4,seed+4),.78,1.0)*.75);c.to('#8a7f58',st(noise(P,17,3,seed+6),.66,.74)*.45);c.to('#0c0d0e',st(-c.c,.25,1.1)*.75)
+        for f in marks:c.to('#07080a',st(-f(P),-.012,.004)*.9)
+        if len(cl):
+            k=st(-far(cl,P),-.012,.002);g=noise(P*A(1,.22,1),12,3,seed+3);c.to(mix(hx('#14161d'),hx('#39394a'),st(g,.3,.7)),k,.95,0);w=np.maximum(np.abs(np.sin(P[:,0]*230)),np.abs(np.sin(P[:,1]*230)));c.to('#5b596a',k*st(c.c,.4,1.2)*.6);c.to('#08090c',k*(st(-c.c,.2,1.)*.8+.15*(w<.5)));c.to('#4a4030',k*st(noise(P,5,3,seed+8),.58,.74)*.5)
+        if len(br):
+            k=st(-far(br,P),-.012,.002);r=noise(P,8,4,seed+5);c.to(mix(hx('#21180f'),hx('#59411f'),st(r,.35,.70)),k,None,0);c.R[:]=c.R*(1-k)+k*(.34+.4*st(r,.4,.65));c.to('#3e6a5c',k*st(noise(P,6,4,seed+9)-.25*c.c,.50,.70)*.8,.9);c.to('#a37f45',k*st(c.c,.5,1.3)*.6,.3);c.to('#0b0805',k*st(-c.c,.2,1.)*.85)
+        if len(dk):c.to('#030303',st(-far(dk,P),-.02,.01))
+    return paint
+def weigher():
+    g=np.random.default_rng(51);Rr=lambda *a:rot(*a);chip=lambda P,k=1.:k*(.034*(noise(P,5,4)-.5)-.075*st(noise(P,2.9,3,5),.60,.74)-.030*st(-edge(warp(P,7,.03),3.1),-.035,0))+.007*(noise(P,34,3)-.5)
+    def block(c,h,r=.022,t=.02):t=t*2.2+.012;return box(c,h,r,Rr(*g.uniform(-t,t,3)))
+    # ---- legs: stairs cut out of one stone
+    l=Part('w_leg',res=.0125,tris=2300);S=[block((.03,.10,.06),(.27,.10,.35)),block((.02,.28,.02),(.225,.085,.26)),block((0,.48,-.01),(.185,.115,.20)),block((-.01,.70,-.01),(.215,.10,.225)),block((-.03,.92,-.02),(.18,.13,.19))];l.add(*S,k=.006)
+    kn=[box((0,.70,.215),(.115,.115,.035),.012,Rr(0,0,PI/4))];ab=[loop((.0,.385,.0),.225,.245,.019,(.04,.02)),loop((-.02,.80,-.01),.235,.245,.016,(-.03,.04))];l.add(*kn,*ab,k=.004)
+    for i in range(3):l.add(block((-.13+i*.16,.055,.40),(.066,.055,.10),.02),k=.004)
+    l.rough(lambda P:chip(P));l.paint=mason(kn+ab,seed=1)
+    # ---- the trunk: slabs that grow wider upwards, a pyramid on its head; a dial round the hollow of the crystal
+    u=Part('w_trunk',res=.0128,tris=7200);S=[]
+    for y,h,w,d in[(.02,.11,.40,.27),(.21,.075,.31,.23),(.37,.08,.40,.28),(.55,.095,.50,.325),(.76,.11,.60,.355),(.99,.115,.69,.375),(1.21,.10,.76,.365)]:S.append(block((g.uniform(-.012,.012),y,-.03),(w,h,d),.022,.014))
+    S+=[block((s*.78,1.36,-.05),(.25,.13,.29),.025,.05) for s in(-1,1)]+[block((s*.74,1.52,-.07),(.18,.06,.22),.02,.05) for s in(-1,1)]+[tube([(0,1.2,-.05),(0,1.62,.02)],[.24,.17])];u.add(*S,k=.006)
+    u.cut(ell((0,.76,.36),(.200,.235,.27)),.012);mk=[]
+    for s in(-1,1):                                                  # tally marks: somebody counted for a very long time
+        for i in range(5):
+            x=s*(.36+.047*i);mk.append(box((x,1.0,.365),(.0075,.060,.030),.003,Rr(0,0,.04*math.sin(i*3))))
+        mk.append(box((s*.455,1.0,.365),(.125,.0075,.030),.003,Rr(0,0,s*.42)))
+        for i in range(4):mk.append(box((s*(.62+.05*i),1.36,.262),(.008,.062,.030),.003,Rr(0,0,.05*math.sin(i*2+s))))
+    for m in mk:u.cut(m,.003)
+    dl=[loop((0,.76,.345),.0,.0,.0)][:0]+[tube([(math.cos(t)*.262,.76+math.sin(t)*.262,.335) for t in np.linspace(0,2*PI,25)],[.030,.030],n=44),tube([(math.cos(t)*.335,.76+math.sin(t)*.335,.318) for t in np.linspace(.35,2*PI-.55,22)],[.017,.017],n=40)]
+    for i in range(12):t=i*PI/6;dl.append(beam((math.cos(t)*.275,.76+math.sin(t)*.275,.345),(math.cos(t)*(.345 if i%3 else .39),.76+math.sin(t)*(.345 if i%3 else .39),.330),.012 if i%3 else .020,.016))
+    bl=[loop((0,.115,-.03),.40,.29,.026,(.03,.02)),loop((0,.30,-.03),.36,.27,.024,(-.02,-.03))]+links((-.62,1.44,.235),(.20,1.09,.37),10,.045,.017,.03)+links((.62,1.46,.235),(-.16,1.12,.375),10,.045,.017,.05);u.add(*dl,k=.003);u.add(*bl,k=.003)
+    u.rough(lambda P:chip(P)*st(far(dl+bl,P),0,.03));u.paint=mason(dl+bl,(),[ell((0,.76,.30),(.17,.20,.20))],2,mk)
+    # ---- the beam of the scales, bent by its load, with the pointer behind the head
+    q=Part('w_beam',res=.0115,tris=3600);B_=[tube([(x,.10*(1-(x/1.75)**2)+.05*abs(x/1.75)**6,0) for x in np.linspace(-1.75,1.75,13)],[.038,.052,.066,.080,.092,.080,.066,.052,.038],n=60)]
+    B_+=[disc((0,.12,0),.175,.085,.02,2),disc((0,.12,0),.095,.125,.02,2)]+[tube([(s*1.70,.06,0),(s*1.84,.10,0),(s*1.90,.0,0),(s*1.82,-.085,0),(s*1.755,-.045,0)],[.036,.036,.032,.030,.016],n=18) for s in(-1,1)]
+    B_+=[loop((s*x,.10*(1-(x/1.75)**2),0),.0,.0,.0) for s in() for x in()]+[disc((s*x,.10*(1-(x/1.75)**2),0),r,.022,.008,0) for s in(-1,1) for x,r in((.42,.118),(.80,.105),(1.18,.090),(1.52,.074))]
+    B_+=[tube([(0,.2,0),(0,.62,-.01),(0,1.02,-.02)],[.052,.036,.010],n=20),tube([(math.cos(t)*.52,.30+math.sin(t)*.52,-.02) for t in np.linspace(.42,PI-.95,15)],[.032,.030],n=30)]+[beam((math.cos(t)*.50,.30+math.sin(t)*.50,-.02),(math.cos(t)*(.62 if i%2 else .68),.30+math.sin(t)*(.62 if i%2 else .68),-.02),.014,.016) for i,t in enumerate(np.linspace(.5,PI-1.0,7))]
+    B_+=[beam((math.cos(t)*.12,.12+math.sin(t)*.12,-.02),(math.cos(t)*.52,.30+math.sin(t)*.52,-.02),.020,.018) for t in(.45,PI-.98)];q.add(*B_,k=.005);rg=drape(g,(-.55,.02,.03),6,(.40,.03,.03),.40,.015)+drape(g,(.70,.02,.03),5,(.34,.03,.03),.34,.014);q.add(*rg,k=.004);q.rough(lambda P:.008*(noise(P,9,3)-.5)+.003*(noise(P,40,2)-.5));q.paint=mason(B_,rg,seed=3)
+    # ---- one pan: three chains, a beaten dish, stone weights in it; hangs from the hook
+    n=Part('w_pan',res=.0120,tris=3000);yb=-1.02;ch=[]
+    for i in range(3):t=i*2*PI/3+.5;ch+=links((math.cos(t)*.03,-.06,math.sin(t)*.03),(math.cos(t)*.40,yb+.06,math.sin(t)*.40),10,.040,.0165)
+    rn=[tube([(math.cos(t)*.062,-.025+math.sin(t)*.066,0) for t in np.linspace(0,2*PI,12)],[.022,.022],n=22)]
+    def dish(P):
+        q=P-A(0,yb+.60,0);d=np.abs(np.linalg.norm(q,axis=1)-.74)-.017;return np.maximum(d,q[:,1]+.60-.02+.012*np.sin(np.arctan2(q[:,2],q[:,0])*5))
+    dish.b=(A(-.55,yb-.2,-.55),A(.55,yb+.10,.55));rm=[tube([(math.cos(t)*.44,yb+.015,math.sin(t)*.44) for t in np.linspace(0,2*PI,25)],[.026,.026],n=44),ell((0,yb-.15,0),(.07,.07,.07))]
+    W=[block((-.13,yb+.05,.05),(.145,.165,.14),.02,.12),block((.17,yb+.0,-.09),(.11,.12,.115),.02,.3),block((.10,yb-.02,.20),(.085,.085,.08),.015,.4),block((-.10,yb+.29,.03),(.095,.075,.095),.015,.25)];wr=[tube([(-.13+math.cos(t)*.055,yb+.375+math.sin(t)*.055,.03) for t in np.linspace(-.3,PI+.3,8)],[.018,.018],n=14)]
+    n.add(dish,k=0);n.add(*rm,*rn,*ch,*wr,k=.004);n.add(*W,k=.003);BR=[dish]+rm+rn+ch+wr;n.rough(lambda P:.012*(noise(P,8,3)-.5)*st(far(ch+rn,P),0,.03));n.paint=mason(BR,seed=4)
+    # ---- the head: the face of a statue, worn smooth, a bronze band over the eyes that has cracked open
+    h=Part('w_mask',res=.0080,tris=5200);fc=ell((0,.19,.0),(.205,.33,.215));h.add(fc,box((0,.02,.04),(.150,.13,.15),.05),k=.05);h.add(tube([(0,-.20,-.06),(0,.08,-.05)],[.17,.17]),k=.04)
+    h.add(tube([(0,.30,.205),(0,.19,.262),(0,.105,.258)],[.026,.032,.036]),k=.018);h.add(ell((0,.045,.205),(.080,.018,.040)),k=.014)
+    for s in(-1,1):h.add(tube([(s*.185,.34,.08),(s*.11,.355,.19),(s*.03,.325,.222)],[.028,.040,.028]),k=.02);h.add(ell((s*.115,.12,.150),(.062,.055,.055),rot(0,s*.4,-s*.3)),k=.03)
+    cw=[block((0,.47,-.02),(.265,.062,.255),.014,.01),block((0,.585,-.03),(.215,.055,.205),.014,.02),block((.01,.69,-.03),(.160,.052,.155),.014,.03)];h.add(*cw,k=.004);h.cut(rock((.25,.74,.06),(.24,.25,.26),6,3),.01);sd=[block((s*.235,.20-.0*s,-.06),(.052,.235,.14),.014,.02) for s in(-1,1)]+[block((s*.245,-.10,-.07),(.050,.085,.12),.014,.05) for s in(-1,1)];h.add(*sd,k=.005)
+    def bnd(P):
+        q=P-A(0,.225,0);r=np.sqrt((q[:,0]/.222)**2+(q[:,2]/.242)**2);return np.maximum(np.abs((r-1)*.22)-.017,np.abs(q[:,1]+.02*q[:,0])-.066+.010*(noise(P,14,2,4)-.5))
+    bnd.b=(A(-.26,.12,-.27),A(.26,.34,.29));eh=[ell((s*.088,.225,.245),(.050,.024,.075),rot(0,s*.3,-s*.14)) for s in(-1,1)];ck=[tube([(.10,.30,.23),(.075,.235,.25),(.115,.15,.225),(.10,.03,.20),(.125,-.08,.18)],[.008,.012,.010,.007,.004],n=20),tube([(-.02,.52,.245),(-.05,.42,.24),(-.035,.33,.25)],[.010,.008,.005],n=12)]
+    rv=[ell((s*x,.225,z),(.014,.014,.014)) for s in(-1,1) for x,z in((.165,.185),(.205,.105))];h.add(bnd,k=.003);h.add(*rv,k=.003)
+    for e in eh:h.cut(e,.008)
+    for e in ck:h.cut(e,.004)
+    h.rough(lambda P:.45*chip(P)*st(np.abs(bnd(P)),0,.03));kh=mason([bnd]+rv,seed=5,b='#6f7679')
+    def ph(c):
+        kh(c);P=c.P
+        for e in eh:c.to('#020202',st(-e(P),-.018,.008))
+        for e in ck:c.to('#050505',st(-e(P),-.010,.002))
+        for s in(-1,1):t=st(-np.abs(P[:,0]-s*(.088+.012*np.sin(P[:,1]*22+s))),-.018,-.006)*(P[:,1]<.165)*st(P[:,1],-.12,.05)*(P[:,2]>.10);c.to('#33594d',t*.75)      # green tears of the bronze
+    h.paint=ph
+    j=Part('w_chin',res=.0080,tris=1000);jb=[block((0,-.095,.05),(.115,.075,.125),.030,.0),block((0,-.215,.09),(.070,.060,.060),.014,.02),block((0,-.320,.09),(.050,.055,.045),.012,.03)];j.add(*jb,k=.004);jr=[loop((0,-.265,.09),.062,.056,.013)];j.add(*jr,k=.003);j.rough(lambda P:.5*chip(P));j.paint=mason(jr,seed=6,b='#6f7679')
+    # ---- arms of stacked stone
+    a=Part('w_arm',res=.0120,tris=1700);AS=[block((.05,-.05,0),(.185,.150,.185),.03,.06),block((.15,-.27,.01),(.120,.110,.125),.022,.08),block((.24,-.45,.03),(.130,.085,.130),.022,.08)];a.add(tube([(0,0,0),(.33,-.60,.06)],[.10,.09]),*AS,k=.006);ar=[loop((.195,-.365,.02),.145,.145,.017,(.0,-.35))];a.add(*ar,k=.004);a.rough(lambda P:chip(P));a.paint=mason(ar,seed=7)
+    f=Part('w_hand',res=.0110,tris=2500);fs=[block((.02,-.10,.03),(.115,.125,.115),.024,.05),block((.03,-.33,.06),(.135,.105,.130),.024,.06),block((.02,-.52,.09),(.150,.090,.140),.024,.06),block((.02,-.70,.12),(.150,.105,.085),.026,.04)]
+    for i in range(4):x=.02+(i-1.5)*.078;fs+=[block((x,-.875,.145),(.034,.080,.040),.012,.05),block((x*1.02,-1.03,.150),(.031,.075,.036),.012,.07),block((x*1.04,-1.165,.125),(.027,.060,.031),.012,.08)]
+    fs+=[block((-.150,-.76,.20),(.036,.080,.040),.012,.25),block((-.165,-.90,.235),(.031,.070,.034),.012,.2)];f.add(tube([(0,.04,0),(.02,-.75,.12)],[.08,.075]),*fs,k=.005);fr=[loop((.025,-.425,.075),.160,.155,.018,(.12,0)),loop((.025,-.215,.045),.135,.135,.015,(.1,0))];f.add(*fr,k=.004);f.rough(lambda P:.38*chip(P));f.paint=mason(fr,seed=8)
+    # ---- a torn mantle down its back
+    m=Part('w_cloth',res=.0125,tris=2600)
+    def man(P):
+        x,y,z=P[:,0],P[:,1],P[:,2];t=np.clip(-y/2.2,0,1);w=.66+.34*t;zs=-.30-.30*t-.10*np.cos(x*1.4)*0+(.02+.07*t)*np.sin(x*11+2.2*noise(np.c_[x,y*.6,x*0].astype(np.float32),1.6,2,3))+.16*(x/.8)**2*(1-t*.4);n_=noise(np.c_[x*4.5,x*0,x*0].astype(np.float32),1.,3,5);lo=-2.28+.85*n_+.10*np.sin(x*23);d=np.abs(z-zs)*.72-.0125;d=np.maximum(d,(np.abs(x)-w+.05*np.sin(y*8))*.8);d=np.maximum(d,np.maximum(y-.04,(lo-y)*.6));return np.maximum(d,(.70-noise(np.c_[x,y,x*0].astype(np.float32),4.2,3,9))*-.22+.0*x)
+    man.b=(A(-1.05,-2.3,-.85),A(1.05,.08,.12));m.add(man,k=0);m.rough(lambda P:.004*(noise(P,24,2)-.5));m.paint=mason((),[man],seed=9)
+    # ---- and a strip of the same cloth in front, under strands that hang from the belt
+    v=Part('w_skirt',res=.0120,tris=1500)
+    def skt(P):
+        x,y,z=P[:,0],P[:,1],P[:,2];t=np.clip(-y/1.1,0,1);zs=.285+.12*t+(.012+.035*t)*np.sin(x*17+2*noise(np.c_[x,y,x*0].astype(np.float32),2,2,7))-.35*x*x;lo=-1.02+.60*noise(np.c_[x*6,x*0,x*0].astype(np.float32),1.,3,12);d=np.abs(z-zs)*.75-.0125;return np.maximum(np.maximum(d,(np.abs(x)-.27-.05*t+.03*np.sin(y*13))*.8),np.maximum(y-.12,(lo-y)*.6))
+    skt.b=(A(-.45,-1.1,.05),A(.45,.18,.60));vs=drape(g,(-.36,.06,.16),6,(.09,.02,.10),.62,.015)+drape(g,(.37,.06,.16),6,(.09,.02,.10),.52,.015);v.add(skt,k=0);v.add(*vs,k=.004);v.rough(lambda P:.004*(noise(P,24,2)-.5));v.paint=mason((),[skt]+vs,seed=10)
+    return[l,u,q,n,h,j,a,f,m,v]
 # ---------- real bones, one piece per joint of the men's skeleton; make.py dresses them like any hero ----------
 def bones():
     import json;J=json.load(open('/tmp/h/bones_m.json'));o=[];B=lambda n:(lambda p:np.array([p[0],p[2],-p[1]]))(J['Bip01 '+n][0])
@@ -758,4 +781,4 @@ def bones():
         c.to('#050302',k*.96);t=(np.abs(y-1.612)<.024)&(z>.078);c.to('#a48f5e',t*st(c.c,.0,.6)*.7,.45);c.to('#080403',t*st(-c.w,.2,1.)*.9)
     p.paint=ph;return o
 if __name__=='__main__':
-    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n in('treant','helm','tome') else 1024)
+    for n in sys.argv[1:]:bake('b_'+n,globals()[n](),size=1536 if n in('treant','helm','tome','weigher') else 1024)
