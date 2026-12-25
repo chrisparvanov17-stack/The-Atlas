@@ -91,7 +91,7 @@ fires(q,L){const P=q.pts.map(([x,z])=>spot(L,x,z,2));R.max=P.length;const b=()=>
  R.pos=()=>F.filter(f=>!f.on).sort((a,b)=>dist(a,me())-dist(b,me()))[0];
  R.tick=()=>{for(const f of F){if(f.on){f.l.userData.a.scale.setScalar(4.4+Math.sin(tm*9+f.x)*.5);continue}if(dist(me(),f)<2.7){f.on=1;f.l.visible=true;f.e.visible=false;X.swing();if(R.left==null)R.left=q.sec;count(R.n+1,f);if(R.n>=F.length)return end(true,900)}}}},
 sneak(q,L){const c=spot(L,q.at[0],q.at[1],5),RK=q.cover?cover(L,c):[],up=TALL(L)?1.05:.22,lamp=light('#ffcf7a',3.2,TALL(L)?2:1.1);let turn=0;put(lamp,c.x,c.z);let got=0,seen=0,out=null;
- const far=q.cover?13:9,con=new T.RingGeometry(.4,far,q.cover?28:16,q.cover?12:6,-.44,.88);con.rotateX(-Math.PI/2);con.rotateY(-Math.PI/2);/* it opens toward +z, the way a person looks */
+ const far=q.cover?11:9,con=new T.RingGeometry(.4,far,q.cover?28:16,q.cover?12:6,-.44,.88);con.rotateX(-Math.PI/2);con.rotateY(-Math.PI/2);/* it opens toward +z, the way a person looks */
  const W=[0,1,2].map(i=>{const g=new T.Group(),f=new T.Mesh(con.clone(),new T.MeshBasicMaterial({color:'#dfe9ff',transparent:true,opacity:q.cover?.3:.16,depthWrite:false,side:T.DoubleSide}));g.add(f);R.g.add(g);return {g,f,a:i*2.094,r:q.cover?4+i*1.6:5.6+i*1.5,s:i%2?-.42:.42,x:0,z:0,t:i*2,turn:0}});
  const place=w=>{w.x=c.x+Math.cos(w.a)*w.r;w.z=c.z+Math.sin(w.a)*w.r;w.g.position.set(w.x,H(w.x,w.z),w.z);w.g.rotation.y=(w.s>0?Math.atan2(-Math.sin(w.a),Math.cos(w.a)):Math.atan2(Math.sin(w.a),-Math.cos(w.a)))};
  /* the light lies on the ground, also on a slope */
