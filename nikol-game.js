@@ -1665,8 +1665,8 @@ function petTick(dt){if(!G?.L)return;PT.tick(dt);GI.tick(G.L,dt);VA.tick(G.L,dt)
 
 /* ---------- every land has its own activity and its own air ---------- */
 const ACT={
- geo:{n:'Компасна експедиция',i:'🚩',kind:'q',it:'🚩',k:5,txt:'Намери флаговете на откривателя и отговори на въпроса при всеки'},
- nature:{n:'Цветята на гората',i:'🌸',kind:'q',it:'🌸',k:5,txt:'Намери вълшебните цветя. Всяко пита нещо за природата'},
+ geo:{n:'Компасна експедиция',i:'🚩',kind:'q',it:'🚩',k:5,txt:'Намери флаговете на откривателя'},
+ nature:{n:'Цветята на гората',i:'🌸',kind:'q',it:'🌸',k:5,txt:'Намери вълшебните цветя'},
  bel:{n:'Изгубените букви',i:'🔤',kind:'word',word:'ПРИКАЗКА',txt:'Събери буквите и подреди изгубената дума'},
  math:{n:'Числовите камъни',i:'🔢',kind:'order',nums:[3,8,12,17,21,30],txt:'Стъпи на камъните от най-малкото към най-голямото число'},
  hist:{n:'Древните монети',i:'🪙',kind:'q',it:'🏺',k:5,txt:'Намери древните амфори'},
@@ -1693,9 +1693,9 @@ function actClaim(a){const L=G.L,A=ACT[L.ld.sub],st=actSt(L.id);st.got.push(a.id
 function actHit(a){const L=G.L,A=ACT[L.ld.sub],st=actSt(L.id);
  if(A.kind==='order'){const next=A.nums.find((n,i)=>!st.got.includes(i));if(Number(a.ch)!==next){if(!a.warn||performance.now()-a.warn>2500){a.warn=performance.now();snd('no');toast(`🔢 Първо намери камъка с по-малко число! Търси ${next}.`)}return}actClaim(a);return}
  if(A.kind==='word'){actClaim(a);const w=[...A.word].map((ch,i)=>st.got.includes(i)?ch:'_').join(' ');toast(`🔤 ${w}`);return}
- const q=qpool(L.ld.sub,8)[0];if(!q){actClaim(a);return}G.move=null;const ov=document.createElement('div');ov.className='gOv';ov.innerHTML=`<div class="gCard" style="--c:${L.ld.c}"><div class="kk"><span>${A.i} ${esc(A.n)}</span><span></span></div><div class="qW"></div><div class="nx" style="text-align:right;margin-top:8px"></div></div>`;G.root.append(ov);
- const fin=()=>{ov.remove();G.busy=null};G.busy={key:k=>qh?.key(k),esc:()=>{fin();G.me.o.position.x+=3}};prompt(null);
- const qh=qCard(q,ov.querySelector('.qW'),right=>{const nx=ov.querySelector('.nx');nx.innerHTML=`<button class="gB" type="button">${right?'Взимам го ✓':'Разбрах, ще опитам пак'}</button>`;nx.firstChild.onclick=()=>{fin();if(right)actClaim(a);else G.me.o.position.x+=3};snd(right?'coin':'no')},L.ld.c)}
+ /* no question here (those belong to the monsters): the find tells one thing from a rune that is already won */
+ actClaim(a);if(TQ.on())return;const F=landLes(L.ld).filter(l=>ok2(l)&&RN.R[l.k]).flatMap(l=>Object.values(RN.R[l.k].f).flat()),t=F[Math.floor(Math.random()*F.length)];
+ toast(`${A.i} ${Math.min(st.got.length,A.k)}/${A.k}${t?`<div style="font-size:14px;font-weight:600">${esc(t).replace(/\*(.+?)\*/g,'<b>$1</b>')}</div>`:''}`,4200)}
 function actHud(){const el=G?.ui?.querySelector('.gA');if(!el)return;const L=G.L,A=ACT[L?.ld?.sub];if(!A||!L.actG){el.hidden=true;return}const st=actSt(L.id),tot=A.kind==='word'?A.word.length:A.kind==='order'?A.nums.length:A.k;el.hidden=false;
  el.textContent=st.done?`${A.i} ${A.n}: готово за днес ✓`:A.kind==='word'?`${A.i} ${A.n}: ${[...A.word].map((ch,i)=>st.got.includes(i)?ch:'_').join('')}`:`${A.i} ${A.n}: ${st.got.length}/${tot} · ${A.txt}`}
 
