@@ -1,9 +1,9 @@
-/* The people of game 2: they ask for help with something you learned, remember how you helped, and do their own work.
-   X.life() is the saved life data; .folk keeps {story id: the day you helped}. */
+/* The people of game 2: they tell small stories about the lessons, remember how you helped, and do their own work.
+   X.life() is the saved life data; .folk keeps {story id: the day you helped}, .told {story id: the day you heard it}. */
 (()=>{
 let T=null,X=null,W=null;
-/* k lesson, i idea in nikol-teach.js (for the picture), w who asks, q the trouble, a [right, wrong, wrong],
-   n what happened when they tried the wrong ones, y what they understood, m what they say on later days */
+/* k lesson, i idea in nikol-teach.js, w whose story, q the trouble, y what they understood, m what they say to the one who helped them.
+   a and n (the answers and what came of the wrong ones) are from the time when they asked the player; kept, not shown */
 const S=[
 {k:'g14',i:2,w:'Морякът Димо',q:'Тук е обяд, а брат ми пише от Америка, че при него е тъмно. Шегува ли се с мен?',a:['Не. Земята се върти и Слънцето огрява ту едната ѝ страна, ту другата.','Да. По цялата Земя е ден по едно и също време.','Не. Слънцето угасва, когато стигне до Америка.'],n:['Обадих му се веднага и го събудих посред нощ!','Гледах Слънцето цял ден. То си свети и изобщо не угасва.'],y:'Значи когато за мен е ден, от другата страна на Земята е нощ!',m:'Вече звъня на брат ми чак вечер. Ти ми обясни защо: Земята се върти!'},
 {k:'g14',i:1,w:'Картографката Лора',q:'Правя глобус. Каква форма да му дам, за да прилича на истинската Земя?',a:['Кълбо, леко сплескано при полюсите','Плосък кръг, като чиния','Яйце, източено при полюсите'],n:['Но корабите обикалят Земята и се връщат от другата страна. По чиния няма как!','Сложих го на поставката и се търкулна. При полюсите Земята е сплескана, не е източена.'],y:'Кълбо, леко сплескано горе и долу. Сега вече се върти чудесно!',m:'Глобусът ми още се върти! Помня кой ми каза да го сплескам при полюсите.'},
@@ -51,28 +51,15 @@ const MORE={
 'Travelling Tom':['What is your name? My name is Tom!','A new word every day. Това значи: всеки ден по една нова дума!']};
 const F=()=>{const d=X.life();return d.folk=d.folk||{}},short=n=>n.replace(' Младши','').split(' ').pop();
 const age=d=>(Date.parse(X.today())-Date.parse(d))/864e5;
-/* one person asks at a time, once a day in each land: first what the player still mixes up, then new things, then old ones again */
-function pick(L){if(!L?.ld?.sub||L.ld.cave)return null;const f=F(),here=S.filter(s=>L.npcs.some(n=>n.nm===s.w)),day=X.today();if(here.some(s=>f[s.id]===day))return null;
- const ok=here.filter(s=>X.known(s.k)&&(!f[s.id]||age(f[s.id])>=14)),wk=new Set(X.weak());return ok.find(s=>wk.has(s.k+'|'+s.i))||ok.find(s=>!f[s.id])||ok.sort((a,b)=>f[a.id]<f[b.id]?-1:1)[0]||null}
-function look(L){const s=pick(L),n=s&&L.npcs.find(n=>n.nm===s.w);if(W.s===s&&W.n===n)return;if(W.b)W.b.visible=false;W.s=s;W.n=n||null;
- if(n){if(!W.b)W.b=X.label('🙋 Помощ!',null,'#8dffb0');W.b.visible=!X.quiet();W.b.position.set(0,4.55,0);n.g.o.add(W.b);/* the story comes first: until it ends they ask only when you talk to them */if(!X.quiet()&&!W.told){W.told=1;X.toast(`🙋 ${X.esc(n.nm)} има нужда от теб. Виж на картата!`,3600)}}}
-const asks=n=>!!W&&W.n===n&&!!W.s;
-/* ---------- the trouble: choose, the person tries it, and you see what comes of it ---------- */
-function help(n){const s=W.s,G=X.view(),ov=document.createElement('div');ov.className='gOv';let miss=0,over=false;
- const o=X.shuffle(s.a.map((t,i)=>i));
- ov.innerHTML=`<div class="gCard fkC" role="dialog" aria-label="Помогни"><div class="fkH"><i>${n.ico}</i><div><b>${X.esc(n.nm)}</b><small>иска помощ</small></div></div><p class="fkQ">${X.fr(s.q)}</p><div class="gAns">${o.map((i,j)=>`<button type="button" data-i="${i}"><kbd>${j+1}</kbd>${X.fr(s.a[i])}</button>`).join('')}</div><div class="fkR" aria-live="polite"></div><div class="fkB"><button class="gB s" type="button" data-x="1">По-късно</button></div></div>`;
- G.root.append(ov);X.snd('open');X.say(s.q,n.nm);const R=ov.querySelector('.fkR'),B=ov.querySelector('.fkB');
- const close=()=>{X.hush();ov.remove();G.busy=null;if(over){X.play(n.g,'cheer',{once:true});X.gain(miss?10:20,miss?10:20,n.g.o.position);X.save()}};
- const go=i=>{const b=ov.querySelector(`[data-i="${i}"]`);if(!b||b.disabled||over)return;b.disabled=true;
-  if(i){miss++;b.classList.add('no');X.snd('hurt');X.play(n.g,'hit',{once:true});X.miss(s.k+'|'+s.i);const t=s.n[i-1];R.innerHTML=`<p class="fkN"><b>${X.esc(short(n.nm))} опита:</b> ${X.fr(t)}</p>`;X.say(t,n.nm);
-   B.innerHTML='<button class="gB s" type="button" data-x="1">По-късно</button>'+(X.has(s.k+'|'+s.i)?'<button class="gB s" type="button" data-p="1">🦉 Покажи ми с картинка</button>':'')}
-  else{over=true;F()[s.id]=X.today();X.save();b.classList.add('ok');ov.querySelectorAll('[data-i]').forEach(q=>q.disabled=true);X.snd('win');X.play(n.g,'cheer',{once:true});R.innerHTML=`<p class="fkY"><b>Получи се!</b> ${X.fr(s.y)}</p>`;X.say(s.y,n.nm);B.innerHTML='<button class="gB" type="button" data-x="1">💛 Радвам се!</button>'}
-  R.scrollIntoView?.({block:'nearest'})};
- ov.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.i!=null)go(+b.dataset.i);else if(b.dataset.x)close();else if(b.dataset.p){X.hush();X.show(s.k+'|'+s.i)}});
- G.busy={key:k=>{if(/^[1-3]$/.test(k))go(o[k-1]);else if(over&&(k==='enter'||k==='e'||k===' '))close()},esc:close}}
+/* People never test the player: questions belong to the fights. Each story is told once, when its person is met: the trouble and what came of it.
+   .told keeps the stories already heard; .folk stays from the time when the player answered, so those people still remember the help */
+const story=n=>{const f=F(),d=X.life(),o=d.told=d.told||{};return S.find(s=>s.w===n.nm&&!f[s.id]&&!o[s.id])};
+/* fractions like {1/2} have no place in a dialogue line */
+const line=t=>/\{\d/.test(t)?X.plain(t):t;
 /* ---------- talking: they remember you, and say one new thing each time ---------- */
-function talk(n){if(asks(n))return help(n);const f=F(),mine=S.filter(s=>s.w===n.nm&&f[s.id]).sort((a,b)=>f[a.id]<f[b.id]?1:-1),all=n.lines.concat(MORE[n.nm]||[]);
+function talk(n){const f=F(),mine=S.filter(s=>s.w===n.nm&&f[s.id]).sort((a,b)=>f[a.id]<f[b.id]?1:-1),all=n.lines.concat(MORE[n.nm]||[]),st=n.said!=null&&story(n);
  if(n.said==null&&!mine.length){n.said=n.lines.length;return X.talk(n.ico,n.nm,n.lines)}
+ if(st)return X.talk(n.ico,n.nm,[line(st.q),'Дълго мислих и накрая разбрах! '+line(st.y)],()=>{X.life().told[st.id]=X.today();X.save()});
  const l=[];if(mine.length){const s=mine[(n.mem=(n.mem??-1)+1)%mine.length];l.push((n.mem?'':'💛 Ето {го моя помощник|я моята помощничка}! ')+s.m)}
  else if(n.nm==='Пътникът Асен'){const h=S.filter(s=>f[s.id]);if(h.length&&!n.gos){n.gos=1;l.push(`Срещнах ${short(h[h.length-1].w)} по пътя. Още разказва как си ${h.length>1?'помагал{|а} на хората':'{помогнал|помогнала}'} там!`)}}
  l.push(all[(n.said=(n.said??Math.floor(Math.random()*all.length))+1)%all.length]);X.talk(n.ico,n.nm,l)}
@@ -91,9 +78,9 @@ function props(L){if(L.id!=='hub')return;const n=L.npcs.find(n=>n.act==='forge')
  add(new T.CylinderGeometry(.34,.4,.62,14),wd,0,.31,0);add(new T.BoxGeometry(.34,.16,.26),st,0,.7,0);add(new T.BoxGeometry(.66,.16,.32),st,0,.86,0);add(new T.ConeGeometry(.13,.36,12),st,-.5,.87,0,Math.PI/2);
  const x=n.x+Math.sin(a)*1.05,z=n.z+Math.cos(a)*1.05;g.position.set(x,L.H(x,z),z);g.rotation.y=a;L.group.add(g);L.col.push({x,z,r:.5})}
 const STILL=new Set(['dragon','santa','rashkov','settler']);
-function tick(L,dt){if(!L||!W||W.L!==L){W={L,t:1.5,s:null,n:null,b:null};return}
+function tick(L,dt){if(!L||!W||W.L!==L){W={L,t:1.5};return}
  const G=X.view(),p=X.me().position;if(W.sp&&!G.busy){X.play(W.sp.g,'idle');W.sp=null}
- W.t-=dt;if(W.t<0){W.t=1;props(L);if(!G.busy&&!X.nb())look(L)}
+ W.t-=dt;if(W.t<0){W.t=1;props(L)}
  for(const n of L.npcs){const o=n.g.o;if(!n.g.people||!o.visible||STILL.has(n.act)||W.sp===n)continue;const d=Math.hypot(p.x-n.x,p.z-n.z);
   if(n.act!=='folk'&&n.act!=='bard'){if(n.ry==null)n.ry=o.rotation.y;const to=d<5?Math.atan2(p.x-n.x,p.z-n.z):n.ry;let y=to-o.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));if(Math.abs(y)>.02)o.rotation.y+=y*Math.min(1,dt*4)}
   /* glad to see the one who helped */
@@ -105,6 +92,5 @@ function tick(L,dt){if(!L||!W||W.L!==L){W={L,t:1.5,s:null,n:null,b:null};return}
   const p0=n.jp||0;n.jp=p0+dt*j[1];swing(n,MV[j[0].slice(1)](n.jp),n.jk*n.jk*(3-2*n.jk));n.g.level?.(n.jk);if(j[3]&&on&&d<30&&n.jk===1&&p0%1<.7&&n.jp%1>=.7&&!X.calm())FX[j[3]](n)}}
 /* the one who speaks moves their hands */
 function speak(n){if(!W||!n.g.people)return;W.sp=n;X.play(n.g,'talk')}
-const css='#nkG .fkC{width:min(620px,100%)}#nkG .fkH{display:flex;gap:12px;align-items:center}#nkG .fkH i{font-style:normal;font-size:40px;line-height:1}#nkG .fkH b{display:block;font:700 21px/1.2 Philosopher,Georgia,serif}#nkG .fkH small{font-size:14px;font-weight:700;color:#8a4b1c}#nkG .fkQ{font-size:19px;line-height:1.45;margin:12px 0}#nkG .fkC .gAns{grid-template-columns:1fr}#nkG .fkR p{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:17px;line-height:1.45}#nkG .fkN{background:#fbe3d3;color:#5a2412}#nkG .fkY{background:#e0f2d8;color:#1f4318}#nkG .fkB{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#nkG .fkC .gAns .no{opacity:.55}@media(max-height:480px){#nkG .fkQ{font-size:16px;margin:6px 0}#nkG .fkH i{font-size:28px}}';
-window.nkFolk={init(t,x){T=t;X=x;if(!document.getElementById('fkCss')){const s=document.createElement('style');s.id='fkCss';s.textContent=css;document.head.append(s)}return this},tick,talk,asks,speak,_:{S,MORE,pick,swing,MV,w:()=>W}};
+window.nkFolk={init(t,x){T=t;X=x;return this},tick,talk,speak,_:{S,MORE,story,swing,MV,w:()=>W}};
 })();

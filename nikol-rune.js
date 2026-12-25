@@ -1,0 +1,59 @@
+/* Game 2: the rune teaches before the fight. It lights up and shows the lesson in a few short pictures, asks nothing,
+   and at the end tells the weakness of the guardian. window.nkRune, `RN` in nikol-game.js.
+   R[lesson] = {w: the idea that hurts the guardian most, wt: its name, f: {idea in nikol-teach.js: short facts}}.
+   The facts must hold the right answer of every question of the lesson (tools/check-runes.cjs checks it), because the guardian asks
+   only what the rune showed. A lesson without an entry here keeps its long scroll. */
+(()=>{'use strict';
+let X;
+const R={
+g14:{w:3,wt:'годината и сезоните',f:{
+ 0:['Земята е *третата* планета от Слънцето.','Тя е между Венера и Марс.'],
+ 1:['Земята е *кълбо, леко сплеснато при полюсите*.','Експедицията на *Фернандо Магелан* обиколи света и го доказа.'],
+ 2:['Едно завъртане около оста трае *24 часа*.','Затова има ден и нощ.'],
+ 3:['Една *обиколка около Слънцето* трае *365 дни и 6 часа*. Това е една година.','Земята обикаля *с наклонена ос*, затова има сезони.','*22 юни* е лятното слънцестоене, най-дългият ден.'],
+ 4:['Между двата тропика е *горещият пояс*.','Там слънчевите лъчи падат най-право.']}},
+g15:{w:1,wt:'плочите на литосферата',f:{
+ 0:['Отвън навътре: *кора, мантия, ядро*.','Кората е най-тънка *под океаните*.','*Мантията* заема най-голям обем.','Ядрото е най-горещо, *до 6000°C*.'],
+ 1:['„Литос“ значи *камък*.','Литосферата е разделена на плочи. На границите им има *земетресения и вулкани*.'],
+ 2:['*Хидросферата* е водната обвивка: океани, морета, реки.','Атмосферата е въздухът около нас.'],
+ 3:['Педосферата е почвата. Няма я *в ледените и пясъчните пустини*.','Биосферата е всичко живо.']}},
+g16:{w:3,wt:'формите на брега',f:{
+ 0:['Континентите са *7*.','Най-големият е *Азия*, а най-малкият е Австралия.'],
+ 1:['Някога сушата била два огромни континента.','Лавразия: *С. Америка, Европа и Азия*.','Гондвана: Африка, Ю. Америка, Австралия и Антарктида.'],
+ 2:['Водата покрива *2/3* от Земята.','*Тихият* океан е най-големият.','*Северният ледовит* океан е най-малкият и е покрит с лед.'],
+ 3:['*Полуостров*: вода от три страни. Остров: вода от всички страни.','*Провлак*: тясна ивица суша, която свързва две по-големи.']}},
+g20:{w:4,wt:'височините',f:{
+ 0:['Релефът е *всички неравности на земната повърхност*: планини, долини, равнини.'],
+ 1:['Мраморът е *видоизменен варовик*: топлината и натискът са го променили.','Гранитът е огнена скала, а варовикът е утаена.'],
+ 2:['Горива са *нефтът*, въглищата и природният газ.','От каолин се прави *порцелан*.'],
+ 3:['Вътрешните сили издигат планините.','*Външните* сили, вода, вятър и лед, дълбаят пещерите.'],
+ 4:['*Низина*: равно място *до 200 м*, най-ниското.','Планина: *над 500 м*.','*Котловина*: поле, оградено от планини.']}}};
+const has=k=>!!R[k]&&!!window.nkTeach?._.E[k];
+/* true for a question about the idea the guardian fears */
+const weak=q=>!!R[q.k]&&window.nkTeach._.keyOf(q)===q.k+'|'+R[q.k].w;
+const word=k=>R[k]?.wt||'';
+const GL='<svg viewBox="0 0 64 96" width="46" height="69" aria-hidden="true"><path d="M18 6v84M18 10l28 18-28 18M18 46l28 40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const b=t=>X.esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+/* o: k lesson, n its name, no its number, c colour, fight(), scroll() opens the long version */
+function open(o){const G=X.view(),r=R[o.k],TC=window.nkTeach._,cards=Object.keys(r.f).map(i=>({i:+i,f:r.f[i]})),N=cards.length+1;let i=0;
+ const ov=document.createElement('div');ov.className='gOv rnOv';ov.innerHTML=`<div class="rnS${X.calm()?'':' in'}" role="dialog" aria-label="Руна" style="--c:${o.c}"></div>`;G.root.append(ov);const s=ov.firstChild;X.snd('open');X.light?.();
+ const fin=()=>{X.hush();ov.remove();G.busy=null};
+ const show=()=>{const c=cards[i],dots=Array.from({length:N},(_,j)=>`<i class="${j<=i?'on':''}"></i>`).join(''),head=`<div class="rnH"><span class="rnG">${GL}</span><div><small>Руна ${o.no} · ${X.esc(o.n)}</small><h2>${c?X.esc(TC.name(o.k+'|'+c.i)):'Слабостта на пазителя'}</h2></div></div>`;
+  s.innerHTML=head+(c?`<div class="tcP">${TC.pic(TC.E[o.k][c.i][1])}</div><ul>${c.f.map(t=>`<li>${b(t)}</li>`).join('')}</ul>`:`<div class="rnW"><i>🎯</i><p>Той се бои от <b>${X.esc(r.wt)}</b>. Верен отговор за това го удря двойно.</p></div><p class="rnT">Пазителят пита само за това, което руната ти показа.</p>`)+
+   `<div class="rnD">${dots}</div><div class="rnN"><button class="gB s" type="button" data-n="b">${i?'‹ Назад':'Затвори'}</button>${c?'<button class="gB" type="button" data-n="n">Напред ›</button>':'<button class="gB" type="button" data-n="n">⚔️ Към пазителя</button>'}</div>${c?'':'<button class="rnL" type="button" data-n="s">Искам да прочета целия урок</button>'}`;s.scrollTop=0};
+ const go=()=>{if(i<N-1){i++;X.snd('coin');show()}else{fin();o.fight()}},back=()=>{if(i){i--;show()}else fin()};
+ ov.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-n]');if(!q)return;if(q.dataset.n==='s'){fin();o.scroll()}else q.dataset.n==='n'?go():back()});
+ G.busy={key:k=>{if(k==='arrowright'||k==='enter'||k==='e'||k===' ')go();else if(k==='arrowleft')back()},esc:fin};show()}
+const css=`#nkG .rnS{--g:#ffcf7a;width:min(620px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 24px 18px;color:#f1eadb;background:linear-gradient(160deg,#34383c,#1d2023 60%,#15171a);border:1px solid #6a6254;border-radius:10px;box-shadow:0 0 0 5px #16181a,0 0 60px rgba(255,190,90,.28),inset 0 0 70px rgba(0,0,0,.55)}
+#nkG .rnS.in{animation:rnIn .7s ease-out}@keyframes rnIn{from{opacity:0;transform:translateY(26px);filter:brightness(2.2)}}
+#nkG .rnH{display:flex;gap:16px;align-items:center;margin-bottom:12px}#nkG .rnG{color:var(--g);filter:drop-shadow(0 0 9px #ffae3a);line-height:0}#nkG .rnS.in .rnG{animation:rnG 2.6s ease-in-out infinite}@keyframes rnG{50%{filter:drop-shadow(0 0 20px #ffc05a)}}
+#nkG .rnH small{font-size:14px;color:#c9bfa8}#nkG .rnH h2{margin:2px 0 0;font:700 25px/1.2 Philosopher,Georgia,serif;color:#fff6e2}
+#nkG .rnS ul{margin:12px 0 0;padding:0;list-style:none}#nkG .rnS li{font-size:18px;line-height:1.4;padding:5px 0 5px 20px;position:relative}#nkG .rnS li:before{content:'';position:absolute;left:2px;top:14px;width:7px;height:7px;transform:rotate(45deg);background:var(--g)}#nkG .rnS b{color:var(--g)}#nkG .rnS .tcP b{color:inherit}
+#nkG .rnW{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #7a6a48;border-radius:8px;background:rgba(255,190,90,.08)}#nkG .rnW i{font-style:normal;font-size:40px}#nkG .rnW p{margin:0;font-size:20px;line-height:1.4}#nkG .rnT{margin:14px 0 0;font-size:16px;color:#d3cab6}
+#nkG .rnD{display:flex;gap:7px;justify-content:center;margin:14px 0 10px}#nkG .rnD i{width:9px;height:9px;transform:rotate(45deg);background:#4d4f50}#nkG .rnD i.on{background:var(--g);box-shadow:0 0 8px #ffae3a}
+#nkG .rnN{display:flex;justify-content:space-between;gap:10px}#nkG .rnL{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:#c9bfa8;font-size:15px;text-decoration:underline;cursor:pointer}
+@media(max-width:640px),(max-height:520px){#nkG .rnS{padding:14px 16px}#nkG .rnH{margin-bottom:8px}#nkG .rnG svg{width:30px;height:45px}#nkG .rnH h2{font-size:21px}#nkG .rnS li{font-size:16px}#nkG .rnW p{font-size:17px}#nkG .rnS .tcSvg{max-height:26vh}}
+/* a phone held sideways: the picture beside the words, so the buttons are always in sight */
+@media(max-height:520px) and (min-width:641px){#nkG .rnS{width:min(780px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nkG .rnS>*{grid-column:1/-1}#nkG .rnS>.tcP{grid-column:1;align-self:center;margin:0}#nkG .rnS>ul{grid-column:2;margin:0;align-self:center}#nkG .rnS .tcSvg{max-height:44vh}#nkG .rnD{margin:8px 0}}`;
+window.nkRune={init(x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}X=x;return this},has,weak,word,open,R};
+})();
