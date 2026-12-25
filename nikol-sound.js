@@ -30,6 +30,10 @@ const TUNES={
  coast1:{b:104,r:48,s:DOR,ch:[0,0,6,3],f:'AABA',A:'1..5 4... 3..2 1...',B:'7..6 5... 4.32 1...',lead:'horn',bass:2,perc:'war',pad:1},
  coast2:{b:132,r:48,s:MIN,ch:[0,6,5,4],f:'ABAC',A:'1.15 .4.3 2.24 1...',B:'8.75 .7.5 4.54 2...',C:'5.67 8... 9.87 5...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  coast3:{b:126,r:50,s:DOR,ch:[0,3,6,3],f:'AABA',A:'5..4 3.45 6... 5...',B:'8..7 6.56 7... 8...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ scale0:{b:50,r:43,s:HIJ,ch:[0,0,5,0],f:'.A..',A:'1... .... 5... 4...',lead:'box',drone:1},
+ scale1:{b:88,r:43,s:HIJ,ch:[0,5,3,0],f:'AABA',A:'1.1. 5... 4.3. 1...',B:'8... 7.5. 4... 5...',lead:'horn',bass:2,perc:'war',pad:1},
+ scale2:{b:132,r:43,s:HIJ,ch:[0,1,5,4],f:'ABAC',A:'1.15 .5.4 3.31 .1.2',B:'8.87 .7.5 4.43 .2.1',C:'5.5. 4.4. 3.3. 2.2.',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
+ scale3:{b:116,r:50,s:MAJ,ch:[0,4,3,0],f:'AABA',A:'1..3 5... 6.5. 5...',B:'8..7 5.3. 4... 5...',lead:'horn',bass:2,perc:'war',pad:1,arp:1},
  page0:{b:54,r:45,s:HIJ,ch:[0,0,1,0],f:'.A..',A:'4... .... 3... 1...',lead:'box',drone:1},
  page1:{b:96,r:45,s:HIJ,ch:[0,3,1,0],f:'AABA',A:'4... 5.43 1... 3.2.',B:'7..6 5... 4.32 1...',lead:'reed',bass:2,perc:'war',pad:1},
  page2:{b:138,r:45,s:HIJ,ch:[0,1,0,4],f:'ABAC',A:'4.45 .4.3 1.13 .2.1',B:'7.78 .7.5 4.45 .3.1',C:'8.7. 5.4. 3.4. 1.3.',lead:'reed',bass:2,perc:'war',pad:1,arp:1},
@@ -208,6 +212,7 @@ S.horn=t=>{for(const [f,v] of[[65,.17],[97.5,.10],[130.6,.05]])send(note(fx,t+.1
 S.thunder=t=>{hiss(fx,t,2.6,.2,{k:'lowpass',f:420,to:60,a:.05});for(let i=0;i<5;i++)note(fx,t+i*.28+rnd()*.2,58+rnd()*20,.7,.09,{to:30,a:.04})};LIVE.thunder=()=>C('thunder',.42,{echo:1});
 /* hundreds of pages that turn at once, and the bell of a school nobody goes to */
 S.pages=t=>{for(let i=0;i<16;i++)hiss(fx,t+i*.055+rnd()*.05,.07+rnd()*.06,.05*(1-i/22),{f:1700+rnd()*2600,q:.9,a:.012});hiss(fx,t,1.1,.035,{f:900,to:300,q:.7,a:.3})};
+S.chain=t=>{for(let i=0;i<9;i++){const f=900+rnd()*1700;send(note(fx,t+i*.075+rnd()*.05,f,.10+rnd()*.10,.022*(1-i/14),{w:'triangle',a:.002}));hiss(fx,t+i*.075,.05,.02,{f:3200+rnd()*2400,q:2,a:.002})}};
 S.toll=t=>{for(const [m,v,d] of[[1,.16,4],[2.02,.07,2.8],[2.76,.05,2],[5.4,.018,1.1]])send(note(fx,t+.05,98*m,d,v,{w:'sine',a:.006}))};LIVE.toll=()=>C('bell',.4,{r:.5,echo:1});
 const BOW={heavy:.45,final:.3,boom:.4,roar:.4,rumble:.6};
 function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(BOW[k]){dip.gain.cancelScheduledValues(t);dip.gain.setTargetAtTime(BOW[k],t,.02);dip.gain.setTargetAtTime(1,t+.3,.4)}if(LIVE[k]?.(t)!==true)S[k](t);return true}
@@ -216,7 +221,7 @@ function small(k){if(!S[k]||!ready())return false;const t=A.currentTime+.002;if(
 function wake(){try{if(X?.alive()&&A&&A.state!=='running'&&!document.hidden)A.resume()}catch(e){}}
 /* what plays now, chosen from where the player is and what is happening.
    o: key the land, tune a story piece, fight, boss, heat 0..1 how hard the fight is, near 0..1 a monster is close, quiet a window is open, night 0..1, snow, mute */
-const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0],coast0:['dread',0],coast1:['stand',.5],coast2:['chase',1],coast3:['light',.4],page0:['lost',0],page1:['boss',.4],page2:['chase',.9],page3:['light',.5]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
+const AS={forest0:['tense',0],forest1:['boss',.3],forest2:['boss',1],forest3:['light',0],coast0:['dread',0],coast1:['stand',.5],coast2:['chase',1],coast3:['light',.4],page0:['lost',0],page1:['boss',.4],page2:['chase',.9],page3:['light',.5],scale0:['dread',0],scale1:['stand',.6],scale2:['boss',1],scale3:['light',.45]},NEXT={still:['lantern','dread'],lantern:['still','grey'],dread:['chase','stand','grey'],chase:['dread'],stand:['dread'],grey:['lost'],lost:['lantern'],tense:['boss','light']};
 const HOME={hub:1,geo:1,nature:1,bel:1,math:1,hist:1,eng:1,bay:1,cave:1,pagoda:1};let was={},late=0,calmT=0;
 function music(o){const k=o.tune||(o.fight?(o.boss?'boss':'fight'):o.key),[key,heat]=AS[k]||[k,o.heat||0],t=performance.now();
  if(!SC)return !scBad;const r=SC.play(key,{heat,near:o.tune||o.fight?0:o.near||0,quiet:o.quiet,fade:o.fight?.7:o.tune?1.2:2.6,rise:o.fight?.5:o.tune?.9:3.5});
