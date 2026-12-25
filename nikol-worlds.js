@@ -50,7 +50,7 @@ const AIR={/* every land has its own hour and colour, all of them bright: colour
  /* home: a clear summer morning */
  hub:{nt:0,gl:.7,sun:[.55,.62,-.56],sc:'#fff0cf',si:1.5,hc:'#a9c4f2',hg:'#8f9a86',hi:.78,sky:['#2f7fe0','#bfe6fb'],fog:'#bfe0f4',fn:50,ff:430,ex:1,sat:1.08,cl:.6},
  /* the coast: a golden late afternoon over a blue sea */
- geo:{nt:0,gl:.9,sun:[.275,.30,-.91],sc:'#ffd9a0',si:1.6,hc:'#a6b4ee',hg:'#a08f8a',hi:.78,sky:['#3f86dd','#ffe3c2'],fog:'#d6dcea',fn:60,ff:520,ex:1,sat:1.08,cl:.6},
+ geo:{nt:0,gl:.5,sun:[.42,.52,-.74],sc:'#fff0d2',si:1.4,hc:'#a9c8f6',hg:'#a79a86',hi:.8,sky:['#2f86e6','#cfeaff'],fog:'#cfe4f4',fn:60,ff:520,ex:1,sat:1.08,cl:.6},
  /* the old forest: green and gold, light between the leaves */
  nature:{nt:0,gl:.8,sun:[.34,.66,-.66],sc:'#fff3c4',si:1.6,hc:'#9fc6ea',hg:'#8a9c70',hi:.80,sky:['#3b93e2','#d2f0ee'],fog:'#c3e6e2',fn:40,ff:330,ex:1,sat:1.08,cl:.6},
  /* Bulgarian: red and gold woods under a high blue autumn sky */

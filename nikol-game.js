@@ -86,7 +86,7 @@ function dDeco(L,add){const ld=L.ld,th=ld.pagoda?'pagoda':ld.th,pts=L.torch,r=L.
  if(th==='lava')parts('#ff8a3a',160,2.2);else if(th==='sunken')parts('#bff6ff',140,1.4);else if(th==='ice')parts('#ffffff',220,-1.2);else if(th==='jungle')parts('#d8ff7a',90,.4);else if(th==='mine')parts('#ffcf8a',60,.15);else if(th==='crypt')parts('#c9a6ff',70,.3);else parts(PGP[ld.pal].fl,100,.5)}
 const LANDS=[
  {id:'hub',dusk:1,n:'Звездното селце',i:'✨',c:'#ffcf3a',path:'#5a4b3b',g:['#4a6638','#33502f'],sky:['#2a72bd','#a9cbd6'],b:'blue'},
- {id:'geo',dusk:1,sub:'geo',n:'Земята на Компаса',i:'🌍',c:'#1b8a9a',path:'#5a4c3c',g:['#44643c','#2b4a3a'],sky:['#2473c4','#a8d0de'],b:'blue',lake:1,env:'coast',foe:'Сянката на Изгубените карти'},
+ {id:'geo',dusk:1,sub:'geo',n:'Земята на Компаса',i:'🌍',c:'#1b8a9a',path:'#e2cb9a',g:['#86c054','#66aa4e'],sky:['#2473c4','#a8d0de'],b:'blue',lake:1,env:'coast',foe:'Сянката на Изгубените карти'},
  {id:'nature',sub:'nature',n:'Зелената гора',i:'🌿',c:'#2f8f5b',dusk:1,path:'#4a3f36',g:['#3d5a3c','#2a4232'],sky:['#6f93a0','#d8c28e'],rich:1,b:'yellow',forest:1,env:'forest',foe:'Сянката на Тъмния лес'},
  {id:'bel',dusk:1,sub:'bel',n:'Долината на перата',i:'📖',c:'#d9485f',g:['#94762f','#6f5524'],sky:['#6a86a8','#e8b98a'],path:'#6e4a2a',b:'red',env:'autumn',foe:'Сянката на Изтритите думи'},
  {id:'math',dusk:1,sub:'math',n:'Числоград',i:'➗',c:'#7b4cc9',g:['#5f5792','#443c70'],sky:['#352f86','#a596cf'],path:'#6d6480',b:'yellow',env:'crystal',foe:'Сянката на Обърканите числа'},

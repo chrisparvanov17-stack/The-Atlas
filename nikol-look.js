@@ -202,7 +202,7 @@ function kitMat(m){m.map=repaint(m.map);m.roughness=.95;patch(m);m.needsUpdate=t
 function post(R){const gl=R.getContext();if(!R.capabilities.isWebGL2||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))return null;
  const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',cam=new T.OrthographicCamera(-1,1,1,-1,0,1),sc=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;sc.add(quad);
  const mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,toneMapped:false}),V2=()=>({value:new T.Vector2()});
- const bright=mk({t:{value:null},px:V2()},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)*2.-1.);c+=min(texture2D(t,v+o*px).rgb,vec3(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.75,1.6,l),1.);}');
+ const bright=mk({t:{value:null},px:V2()},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)*2.-1.);c+=min(texture2D(t,v+o*px).rgb,vec3(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.05,2.4,l),1.);}');
  const blur=mk({t:{value:null},d:V2()},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.23).rgb+texture2D(t,v-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
  /* soft shadows where things meet: how much sky each point sees, from the depth picture */
  const ZF='float vz(float d){return -pZ.y/((d*2.-1.)+pZ.x);}vec3 vp(vec2 u,float z){vec2 n=u*2.-1.;return vec3((n.x+pP.z)*-z/pP.x,(n.y+pP.w)*-z/pP.y,z);}';
@@ -225,8 +225,8 @@ function post(R){const gl=R.getContext();if(!R.capabilities.isWebGL2||!(gl.getEx
   if(dof.y>0.){float k=sky?1.:smoothstep(dof.x,dof.x*2.4,-z);c=mix(c,texture2D(f,v).rgb,k*dof.y);}
   if(mi.x>0.){vec3 r=mat3(cw)*vp(v,-1.);float rl=length(r);r/=rl;float D=sky?420.:-z*rl;float s=max(dot(r,sd),0.),g=.55*pow(s,5.)+.45*pow(s,24.);
    if(!sky){c+=sc*g*(1.-exp(-D*.0022))*mi.y*.6;float cy=cw[3].y,k=.16,y=r.y;float od=exp(-max(cy-mi.z,0.)*k)*(abs(y)<.0005?D:(1.-exp(-clamp(D*y*k,-30.,30.)))/(y*k));float fg=1.-exp(-max(od,0.)*mi.x);c=mix(c,mc+sc*g*.5*mi.y,clamp(fg,0.,.72));}}}
- vec3 g=texture2D(b,v).rgb*bl;if(hW>.5)g+=texture2D(w,v).rgb*.34;if(sun.z>0.){vec2 dd=(sun.xy-v)/20.,p=v+dd*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 s=vec3(0.);float ww=1.;for(int i=0;i<20;i++){p+=dd;s+=texture2D(b,p).rgb*ww;ww*=.94;}g+=s*.045*sun.z*vec3(1.,.87,.66);}
- c=(c+g)*ex*(1.+fl);c=tone(c);float l=dot(c,vec3(.2126,.7152,.0722)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));c=mix(vec3(l),c,sat*(1.06-.16*smoothstep(.55,.95,(mx-mn)/max(mx,.001))));
+ vec3 g=texture2D(b,v).rgb*bl;if(hW>.5)g+=texture2D(w,v).rgb*.2;if(sun.z>0.){vec2 dd=(sun.xy-v)/20.,p=v+dd*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 s=vec3(0.);float ww=1.;for(int i=0;i<20;i++){p+=dd;s+=texture2D(b,p).rgb*ww;ww*=.94;}g+=s*.022*sun.z*vec3(1.,.87,.66);}
+ c=(c+g)*ex*(1.+fl);c=tone(c);c=mix(c,c*c*(3.-2.*c),.16);float l=dot(c,vec3(.2126,.7152,.0722)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));c=mix(vec3(l),c,sat*(1.14-.18*smoothstep(.55,.95,(mx-mn)/max(mx,.001))));
  /* the grey of the story: colours run down from the roofs to the ground, in a ring that grows from gr.xy; around gk they stay */
  if(gr.w>0.){float k=gs.x;if(hd>.5){float q=texture2D(d,v).x;if(q<.99999){vec3 w=cw[3].xyz+mat3(cw)*vp(v,vz(q));float e=11.-(gr.z-length(w.xz-gr.xy))*1.5,h=w.y-gs.y+(drip(w.x*1.6+w.z*.9)+drip(w.x*4.1-w.z*3.3)*.5-.75)*3.2;k=smoothstep(e-.35,e+.35,h);
    c=mix(c,mix(vec3(l),c,1.5)*1.12,smoothstep(e-2.4,e-.35,h)*(1.-k)*step(h,e)*.8);k*=smoothstep(gk.w*.78,gk.w,length(w-gk.xyz));}}
