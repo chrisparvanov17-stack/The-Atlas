@@ -46,7 +46,7 @@ function build(L,d){const NL=window.nkLook,b=NL.builder(),M=NL.M,n=Math.max(8,Ma
  if(d.kind==='stone'){const st=stone(d.tint),dk=stone(d.tint,2.1),e=d.hl+1.2,top=[],low=lv-3.6;for(let i=0;i<=n;i++)top.push([at(i),yOf(d,at(i))-.04]);
   /* the body with one round opening over the water */const R=Math.min(d.hl*.6,7),y0=lv-3.5,cy=lv-.3,ch=yOf(d,0)-1.0-cy,hole=[];for(let i=0;i<=16;i++){const a=PI-i/16*PI;hole.push([Math.cos(a)*R,cy+Math.sin(a)*ch])}
   const body=[[-e,yOf(d,-d.hl)-.6],...top,[e,yOf(d,d.hl)-.6],[e,low],[R,low],...hole.slice().reverse(),[-R,low],[-e,low]];b.add(slab(body,null,d.hw*2),st);
-  /* the ring of cut stones round the opening */for(let i=0;i<13;i++){const a=(i+.5)/13*PI;for(const k of[-1,1]){const q=new T.BoxGeometry(R*PI/13*.96,.85,.24);b.add(q,dk,k*(d.hw+.06),cy+Math.sin(a)*(ch+.42),Math.cos(a)*(R+.42),0,PI/2,a-PI/2,0)}}
+  /* the ring of cut stones round the opening */for(let i=0;i<13;i++){const a=(i+.5)/13*PI;for(const k of[-1,1]){const tx=R*Math.sin(a),ty=ch*Math.cos(a),q=new T.BoxGeometry(hyp(tx,ty)*PI/13*1.02,.85,.24);b.add(q,dk,k*(d.hw+.06),cy+Math.sin(a)*(ch+.42),Math.cos(a)*(R+.42),0,PI/2,Math.atan2(ty,tx),0)}}
   for(const k of[-1,1]){const w=[...top.map(([u,y])=>[u,y-.1]),...top.slice().reverse().map(([u,y])=>[u,y+.95])],p=slab(w,null,.46);p.translate(k*(d.hw-.02),0,0);b.add(p,st);const c=slab([...top.map(([u,y])=>[u,y+.95]),...top.slice().reverse().map(([u,y])=>[u,y+1.13])],null,.66);c.translate(k*(d.hw-.02),0,0);b.add(c,dk);
    for(const q of[-1,1]){const y=yOf(d,q*d.hl);b.add(new T.BoxGeometry(.95,2.6,.95),dk,k*(d.hw+.02),y+.3,q*d.hl);b.add(new T.BoxGeometry(1.2,.22,1.2),st,k*(d.hw+.02),y+1.66,q*d.hl)}}
   /* the paving */for(let i=0;i<n;i++){const u=(at(i)+at(i+1))/2,l=d.hl*2/n,a=Math.atan2(yOf(d,at(i+1))-yOf(d,at(i)),l);b.box(d.hw*2-.4,.12,l*1.03,dk,0,yOf(d,u)-.05,u,-a,0,0,{t:4})}}
@@ -64,6 +64,7 @@ function crossings(L){for(const c of L.chan)for(const p of L.paths)for(let i=0;i
 /* a jetty from dry ground into the water: walk along (dx,dz) from (x,z) until it is deep enough for a boat */
 function jetty(L,x,z,dx,dz,lv){let a=null,q=0;for(;q<26;q+=.5){const h=L.H0(x+dx*q,z+dz*q);if(h<lv+1.25&&a===null)a=q;if(h<lv-1.3)break}if(a===null||q>=26||q-a>16)return null;a=Math.max(0,a-1);const e=q+2.6,x0=x+dx*a,z0=z+dz*a,x1=x+dx*e,z1=z+dz*e;
  if(L.decks.some(d=>hyp(d.x-(x0+x1)/2,d.z-(z0+z1)/2)<d.hl+4)||L.pathD(x0,z0)<3.2)return null;
+ /* there has to be water to row in, not only a puddle at the end */let w=0;for(let i=0;i<24;i++)for(const r of[5,10])if(L.H0(x1+Math.sin(i*PI/12)*r,z1+Math.cos(i*PI/12)*r)<lv-.7)w++;if(w<20)return null;
  const d=deck(L,x0,z0,x1,z1,1.15,{kind:'jetty',lv});d.y1=lv+.85;d.y0=Math.max(d.y0,lv+.85);
  /* the boat lies beside its end */for(const k of[1,-1]){const bx=x1-dx*1.6+k*dz*2.3,bz=z1-dz*1.6-k*dx*2.3;if(L.H0(bx,bz)<lv-.9){L.boats.push({x:bx,z:bz,a:Math.atan2(dx,dz),lv});break}}L.jet.push(d);return d}
 const clear=(L,x,z,r)=>L.col.every(c=>hyp(x-c.x,z-c.z)>c.r+r)&&L.flats.every(f=>hyp(x-f.x,z-f.z)>f.r+1);
@@ -124,15 +125,15 @@ const wet=(L,x,z)=>!!L.chan?.length&&L.chan.some(c=>Math.abs(c.s(x,z))<c.hw+7&&L
 
 /* ---------- riding ---------- */
 const on=()=>!!S;
-function landing(L){const p=S.b;let best=null,bd=9;const lim=X.lim;for(let r=2;r<6.2;r+=.7)for(let i=0;i<20;i++){const a=i/20*2*PI,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r,d=deckAt(L,x,z),h=L.H(x,z);if(h<p.lv+.05||h>p.lv+(d?1.6:2.4)||hyp(x,z)>lim(L,x,z)-1||L.col.some(c=>hyp(x-c.x,z-c.z)<c.r+.6))continue;const q=r-(d?.8:0);if(q<bd){bd=q;best={x,z}}}return best}
-function board(b){const G=X.G();if(S||!b||G.battleCam)return;S={b,v:0,ph:0,L:G.L};if(G.mountO){G.scene.remove(G.mountO);G.mountO=null;S.mt=1}b.used=1;G.move=null;G.yaw=b.a+PI;G.camP=null;X.snd('splash');X.play(G.me,G.me.acts?.sit?'sit':'idle');if(!X.g2().boatTip){X.g2().boatTip=1;X.save();X.toast('🛶 Напред и назад гребеш, наляво и надясно завиваш. Приближи се до брега, за да слезеш.',6500)}}
+function landing(L){if(!S)return null;const p=S.b;let best=null,bd=9;const lim=X.lim;for(let r=2;r<6.2;r+=.7)for(let i=0;i<20;i++){const a=i/20*2*PI,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r,d=deckAt(L,x,z),h=L.H(x,z);if(h<p.lv+.05||h>p.lv+(d?1.6:2.4)||hyp(x,z)>lim(L,x,z)-1||L.col.some(c=>hyp(x-c.x,z-c.z)<c.r+.6))continue;const q=r-(d?.8:0);if(q<bd){bd=q;best={x,z}}}/* back to where you got in is always allowed */if(!best&&hyp(p.x-S.x,p.z-S.z)<5)best={x:S.x,z:S.z};return best}
+function board(b){const G=X.G();if(S||!b||G.battleCam)return;S={b,v:0,ph:0,L:G.L,x:G.me.o.position.x,z:G.me.o.position.z};if(G.mountO){G.scene.remove(G.mountO);G.mountO=null;S.mt=1}b.used=1;G.move=null;G.yaw=b.a+PI;G.camP=null;X.snd('splash');X.play(G.me,G.me.acts?.sit?'sit':'idle');if(!X.g2().boatTip){X.g2().boatTip=1;X.save();X.toast('🛶 Напред и назад гребеш, наляво и надясно завиваш. Приближи се до брега, за да слезеш.',6500)}}
 function leave(){const G=X.G(),q=S&&landing(G.L);if(!q)return;const s=S;S=null;G.me.o.position.set(q.x,G.L.H(q.x,q.z),q.z);G.me.o.rotation.set(0,G.me.o.rotation.y,0);G.jy=0;G.vy=0;s.b.o.userData.O.forEach((h,i)=>rest(h,i?-1:1));s.b.o.userData.wk.material.opacity=0;X.play(G.me,'idle');X.snd('splash');if(s.mt)X.mount()}
 const act=t=>S?leave():board(t.b);
 const word=()=>S?'🛶 Слез на брега':'🛶 Качи се в лодката';
 function nearest(L,p,chk){for(const b of L.boats||[])if(b.o)chk(hyp(p.x-b.x,p.z-b.z)-3.6,{kind:'boat',b})}
 const aboard=L=>landing(L)?{kind:'boat'}:null;
 /* the place under the keel: deep, no bridge too low above, not out of the land */
-function sails(L,x,z,lv){if(level(L,x,z)!==lv||L.H0(x,z)>lv-.62)return false;const R=hyp(x,z);if(L.W?.sea?R>X.edge(L,x,z)+62:R>250)return false;const d=deckAt(L,x,z);if(d&&yOf(d,loc(d,x,z)[0])<lv+2.1)return false;return!L.col.some(c=>hyp(x-c.x,z-c.z)<c.r+.8)}
+function sails(L,x,z,lv){if(level(L,x,z)!==lv||L.H0(x,z)>lv-.62)return false;const R=hyp(x,z);if(L.W?.sea?R>X.edge(L.W,x,z)+62:R>250)return false;const d=deckAt(L,x,z);if(d&&yOf(d,loc(d,x,z)[0])<lv+2.1)return false;return!L.col.some(c=>hyp(x-c.x,z-c.z)<c.r+.8)}
 function row(dt){const G=X.G();if(!S||!G)return;if(S.L!==G.L){S=null;return}const b=S.b,L=G.L,k=G.keys;if(G.mountO){G.scene.remove(G.mountO);G.mountO=null;S.mt=1}
  const f=G.busy?0:clamp((k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-G.joy.y,-1,1),r=G.busy?0:clamp((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+G.joy.x,-1,1),fast=k.shift||hyp(G.joy.x,G.joy.y)>.85;
  S.v+=((f>0?(fast?9.5:7):3)*f-S.v)*Math.min(1,dt*(f?.9:.55));S.tr=(S.tr||0)+(r-(S.tr||0))*Math.min(1,dt*3);b.a-=S.tr*dt*(.55+.5*Math.min(1,Math.abs(S.v)/4))*(S.v<-.3?-1:1);
