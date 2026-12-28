@@ -982,7 +982,7 @@ const tale=()=>!!TL?.on()&&!TL._t().fin;
 /* inside a dungeon or a pagoda: the next door, then its guardian, then the chest, then the way out */
 function goalIn(){const L=G?.L;if(!L?.gates)return null;const base={hint:`${L.ld.i||'🏯'} ${L.ld.n}`,land:L.id,kind:'in'},at=(o,txt)=>({...base,txt,x:o.x,z:o.z});
  if(L.dchest&&!L.dchest.done)return at(L.dchest,'Отвори сандъка!');if(ST().g2.dchestP?.land===L.id)return at(L.dboss,'Сандъкът се появява…');
- if(L.boss){const i=L.gates.findIndex(g=>!g.open);if(i>=0)return at(L.gates[i],L.ld.pagoda?'Отвори следващата врата':`Отвори врата ${i+1} от ${L.gates.length}`);const b=L.boss.g?.o?.position||L.dboss;return at(b,'Победи пазителя!')}
+ if(L.boss||L.gates.some(g=>!g.open)){const i=L.gates.findIndex(g=>!g.open);if(i>=0)return at(L.gates[i],L.ld.pagoda?'Отвори следващата врата':`Отвори врата ${i+1} от ${L.gates.length}`);const b=L.boss?.g?.o?.position||L.dboss;return at(b,'Победи пазителя!')}
  const p=L.portals[0];return p?at(p,'Излез през портала'):null}
 /* after a rune the teacher of the same land may have a new spell: that comes before the next scroll */
 function goalCalc(){if(CP?.on())return goalIn()||CP.goal();let g=goalCalc1();
@@ -1151,7 +1151,7 @@ function storyTalk(done=()=>goal(true)){const s=ST(),all=!CP?.on()&&LANDS.filter
  if(all)return talk('🛡️','Майстор Боян',['Кристалите светят, а тя пак дойде. Значи търси нещо друго.','Знаеш всички уроци. Сега ще разберем защо тя ги взимаше.'],done);
  talk('🛡️','Майстор Боян',['Ти помниш? Значи не всичко е изгубено!','Това беше Забравата. Тя отнася всичко, което хората знаят.','Но знанието се връща, когато някой го научи отново. Виждаш ли светлинките по пътя?'],done,[['А Искрица?',()=>talk('🛡️','Майстор Боян',['Тя не е спряла да те обича. Само не помни кого.','Докато си спомни, ти ще помниш и за двама ви.'],done)]])}
 function talkBoyan(first){const s=ST();if(!s.g2.st&&s.g2.intro&&!first)return story(()=>storyTalk());if(!s.g2.intro){return storyTalk(()=>{s.g2.intro=1;if(CP.on())CP.opened();if(nb())s.g2.chSeen=1;save();gain(0,20,G.me.o.position);if(!nb()&&!CP.on())setTimeout(()=>chTalk(),500);goal(true)})}
- if(CP?.on()){if(TL.boyan())return CP.tell({t:'talk',act:'boyan'});return talk('🛡️','Майстор Боян',[`${goalCalc().txt}. Следвай светлинките по пътя.`],null,[['Тръгвам!',()=>{}]])}
+ if(CP?.on()){if(TL.boyan())return CP.tell({t:'talk',act:'boyan'});/* the first light: its scene starts by itself in a moment */if(!TL._t().wave&&Object.keys(CP.runes()).length)return;return talk('🛡️','Майстор Боян',[`${goalCalc().txt}. Следвай светлинките по пътя.`],null,[['Тръгвам!',()=>{}]])}
  if(!nb()&&giftReady()){const c=giftGive();return talk('🛡️','Майстор Боян',[`🎁 Подаръкът ти за днес: +${c} 🪙 и 🧪 отвара! Ела и утре за по-голям.`],()=>setTimeout(()=>{if(!G.busy)talkBoyan()},300))}
  if(TL?.boyan())return;if(chTalk())return;
  const g=goalCalc();talk('🛡️','Майстор Боян',[`Браво, ${rank().toLowerCase()}! Спасени земи: ${Object.keys(s.g2.saved).length} от ${LANDS.filter(l=>l.sub&&landLes(l).length).length}.`,`Следващата ти цел: ${g.txt}. Следвай светлинките по пътя.`],null,[['Тръгвам!',()=>{}]])}
@@ -1275,7 +1275,7 @@ async function guardian(s){if(!G||G.battleCam)return;const L=G.L,free=holdBusy()
   const tok=won?(after>before?30+after*10:10):5;gain(0,tok,m.g.o.position);
   if(!won){play(m.g,'cheer',{once:true});setTimeout(()=>remove(m),1400)}
   G.L.shrines.forEach(shrineLook);tint();goal(true);
-  const ns=SPELLS.find(x=>x.need===mastered()&&mastered()>mb);const tch=teachable(G.L.ld).length&&mastered()>mb;
+  const ns=SPELLS.find(x=>x.need===mastered()&&mastered()>mb);const tch=!camp&&teachable(G.L.ld).length&&mastered()>mb;
   if(G.L.castle&&!CP?.on()&&pct(G.L.ld)>=1&&!ST().g2.saved[G.L.id])setTimeout(async()=>{await spawnBoss(G.L);toast(`👑 ${G.L.ld.foe} излезе от замъка!<div style="font-size:14px;font-weight:600">Всички светилища светят. Иди и върни кристала!</div>`,4000);goal(true)},1800);
   return {big:won?(gotRune?'🔮':'🏆'):'💪',h:won?(gotRune?`Руна ${runeNo(s.k)} е твоя!`:'Пазителят е победен!'):'Почти успя!',p:won?`${score} от ${n} верни. +${tok} 🪙`+(gotRune?(camp?'':nx?` · Следващата се отвори: руна ${runeNo(nx.k)} „${nx.l?nx.l.n:nx.n}“.`:` · Събра всички руни тук! Замъкът се отваря.`):'')+(mastered()>mb?' · Чудовищата наоколо станаха по-силни, но и ти също!':'')+(tch?` · 🎓 ${SCHOOL[G.L.ld.sub]?.t} в селото има ново заклинание за теб!`:''):`${score} от ${n} верни. За ★★ трябват поне ${Math.ceil(n*.75)}. Прочети урока още веднъж и опитай пак.`,stars:after,unlock:ns,again:!won?()=>readRune(s):null}}});free()}
 /* the story: a small shadow asks what a friend used to ask. o: qs, t, ico, win, c, done(won) */
@@ -1865,10 +1865,10 @@ function matchGate(gt){const ps=pkPairs(4);if(!ps)return gateQuiz0(gt);const ans
    else{miss++;a.classList.add('no');snd('no');ov.querySelector('.tr').textContent='Грешни връзки: '+miss+' · опитай пак!';setTimeout(()=>a.classList.remove('no'),500)}}})}
 function climbTick(){if(!G?.root)return;const L=G.L;let el=G.root.querySelector('.gClimb');if(!L?.climbEnd||L.climbDone){el?.remove();return}const left=Math.max(0,Math.ceil((L.climbEnd-performance.now())/1000));
  if(!el){el=document.createElement('div');el.className='gClimb';G.root.append(el)}el.innerHTML=left?`⏱️ <b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><small>Стигни пазителя за бонус!</small>`:'⏱️ <b>0:00</b><small>Без бонус този път, но продължи!</small>';el.classList.toggle('late',left<=20)}
-function gateQuiz(gt){if(G.busy||gt.open)return;const pk=G.L.ld.pk;if(pk==='pairs')return memoryGate(gt);if(pk==='match')return matchGate(gt);gateQuiz0(gt)}
+function gateQuiz(gt){if(G.busy||gt.open)return;/* in the campaign only monsters ask: the runes she has won open the door */if(CP?.on()){openGate(gt);return toast('🚪 Вратата позна руните ти и се вдигна.')}const pk=G.L.ld.pk;if(pk==='pairs')return memoryGate(gt);if(pk==='match')return matchGate(gt);gateQuiz0(gt)}
 function gateQuiz0(gt){kQuiz({ico:'🚪',t:'Вратата на знанието',p:'Руните на вратата светват само за верни отговори. Отговори правилно на 2 въпроса и тя ще се вдигне.',need:2,c:G.L.ld.c,win:'Вдигни вратата',next:dngQ,done:ok=>{if(ok)openGate(gt)}})}
 function openGate(gt){const L=G.L,dl=(ST().g2.dngAll||{})[L.id]||0;gt.open=true;L.col=L.col.filter(c=>!gt.cols.includes(c));gt.cols=[];gt.rn.material.color.set('#7dffb0');snd('win');play(G.me,'cheer',{once:true});gain(10,12+dl*4,new T.Vector3(gt.x,4,gt.z));toast('🚪 Вратата се вдигна! Знанието отваря пътя напред.')}
-function trapQuiz(tp){const L=G.L,dl=(ST().g2.dngAll||{})[L.id]||0;Object.keys(G.keys).forEach(k=>G.keys[k]=0);G.move=null;
+function trapQuiz(tp){if(CP?.on()){setTimeout(()=>G?.L.group.remove(tp.o),200);return}const L=G.L,dl=(ST().g2.dngAll||{})[L.id]||0;Object.keys(G.keys).forEach(k=>G.keys[k]=0);G.move=null;
  kQuiz({ico:'⚡',t:'Капан на руните!',p:'Подът засвети под краката ти! Отговори вярно за 15 секунди, за да обезвредиш капана.',need:1,time:15,oneShot:1,c:'#c77dff',next:dngQ,done:ok=>{tp.o.material.color.set(ok?'#7dffb0':'#ff5a5a');setTimeout(()=>L.group.remove(tp.o),1200);
   if(ok){gain(8,10+dl*3,G.me.o.position.clone().add(new T.Vector3(0,2.5,0)));toast('🛡️ Обезвреди капана! Умът е най-добрият щит.')}else{G.maxHp=maxHp();G.hp=Math.max(1,(G.hp||G.maxHp)-1);hud();snd('hurt');play(G.me,'hit',{once:true});toast('⚡ Капанът те удари: -1 ❤️. Запомни верния отговор!')}}})}
 function dChest(pos){const L=G.L;if(L.dchest&&!L.dchest.done)return;const tC=TR.RO[TR.tierOf(chestPts())],tK=new T.Color(TR.COL[tC]);const o=new T.Group(),ch=kit('chest',6.5);if(ch)o.add(ch);else{const b=new T.Mesh(new T.BoxGeometry(2,1.4,1.4),new T.MeshStandardMaterial({color:0x7a3fc0}));b.position.y=.7;o.add(b)}

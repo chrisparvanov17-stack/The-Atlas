@@ -69,7 +69,7 @@ function button(){const G=X.view(),p=G.goalP,m=X.me().position,w=free()&&!X.runn
  if(b)return;b=document.createElement('button');b.type='button';b.className='cpN';b.textContent='Напред ›';b.title='Право при следващата мисия';b.onclick=e=>{e.stopPropagation();b.remove();forward()};G.ui.append(b)}
 
 /* ---------- what stays out of the way during a journey ---------- */
-const KINDS={shrine:1,npc:1,mon:1,castle:1,gate:1,dchest:1,door:1,boat:1},SIDE={race:1,sled:1,quiz:1,bay:1};
+const KINDS={shrine:1,npc:1,mon:1,gate:1,dchest:1,door:1,boat:1},SIDE={race:1,sled:1,quiz:1,bay:1};
 const may=x=>!on()||!!KINDS[x.kind]&&!(x.kind==='npc'&&SIDE[x.n?.act])&&!(x.kind==='mon'&&(x.m?.review||x.m?.giant||x.m?.final||x.m?.knots));
 /* a portal leads home, out of a cave, or where the mission is */
 function way(to){const G=X.view(),g=G.goal;return to==='hub'||G.L.ld.cave||g?.land===to||g?.kind==='cave'&&g.key===to}
@@ -106,7 +106,7 @@ const tell=d=>{if(coop()&&!remote&&mates().length)emit({...d,land:X.view().L.id}
 function together(dt){const js=JSON.stringify(wire());if(js!==sent&&js!==heard&&mates().length){sent=js;emit({t:'slot',s:wire()})}else if(js===heard)sent=js;
  const n=mates().length;if(n>need)emit({t:'need'});need=n;take();
  /* a friend goes on: come along, or stay */
- const G=X.view();let c=G.root.querySelector('.cpG');if(!ask){c?.remove();return}/* already there */if(ask.to===G.L.id&&(G.L.ld.cave||!G.goalP||Math.hypot(G.goalP.x-X.me().position.x,G.goalP.z-X.me().position.z)<40)){ask=null;c?.remove();return}if(Date.now()-ask.t>40000){ask=null;return}if(G.battleCam||X.scene())return;
+ const G=X.view();let c=G.root.querySelector('.cpG');if(!ask){c?.remove();return}/* already there */if(ask.to===G.L.id&&(G.L.ld.cave||!G.goalP||Math.hypot(G.goalP.x-X.me().position.x,G.goalP.z-X.me().position.z)<40)){ask=null;c?.remove();return}/* a busy friend is not left behind: the wait starts when they are free */if(!free()&&Date.now()-(ask.t0=ask.t0||ask.t)<300000)ask.t=Date.now();if(Date.now()-ask.t>40000){ask=null;return}if(G.battleCam||X.scene())return;
  if(!c){c=document.createElement('div');c.className='gInv gPy cpG';c.setAttribute('role','status');c.innerHTML=`<b>${ask.nm} тръгва напред!</b><small class="pyN"></small><div><button type="button" class="gB" data-y="1">Идвам</button><button type="button" class="gB s">Оставам</button></div>`;c.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.y&&!free())return X.toast('Първо довърши това, което правиш.');const to=ask?.to;ask=null;c.remove();if(b.dataset.y)forward(true,to)};G.root.append(c);X.snd('ok')}
  if(free()&&!X.running()){ask.n-=dt;c.querySelector('.pyN').textContent=`Тръгваш след ${Math.max(1,Math.ceil(ask.n))}…`;if(ask.n<=0){const to=ask.to;ask=null;c.remove();forward(true,to)}}else c.querySelector('.pyN').textContent='Ще тръгнеш, щом свършиш.'}
 

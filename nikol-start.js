@@ -27,7 +27,7 @@ function put(m,s){const g=g2(),c=g.cs||(g.cs={});if(began(c[m]))c[m+'0']=c[m];c[
 /* ---------- the look ---------- */
 const css=`@font-face{font-family:Philosopher;font-weight:700;font-display:swap;src:url(assets/fonts/ph-c.woff2) format('woff2');unicode-range:U+0400-04FF,U+2116}@font-face{font-family:Philosopher;font-weight:700;font-display:swap;src:url(assets/fonts/ph-l.woff2) format('woff2');unicode-range:U+0000-00FF,U+2010-2027}
 #nkS{position:fixed;inset:0;z-index:70;overflow:hidden;color:#fff2d6;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;background:#141b33;user-select:none;-webkit-user-select:none}
-#nkS[hidden]{display:none}#nkS *{box-sizing:border-box}#nkS .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}#nkS canvas{position:absolute;inset:0;width:100%;height:100%}
+#nkS[hidden]{display:none}#nkS *{box-sizing:border-box}#nkS .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%}#nkS .bg[hidden]{display:none}#nkS canvas{position:absolute;inset:0;width:100%;height:100%}
 #nkS .sh{position:absolute;inset:0;background:linear-gradient(90deg,#0d1430e6 0,#0d143099 34%,#0d143000 62%),linear-gradient(0deg,#0d1430b0,#0d143000 34%)}
 #nkS .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:max(20px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));overflow:auto}
 #nkS .in>*{flex:none}#nkS h1{margin:0;font:700 clamp(46px,8.4vw,104px)/.95 Philosopher,Georgia,serif;color:#fff6df;letter-spacing:.01em;text-shadow:0 3px 26px #0b1230}
@@ -59,7 +59,7 @@ let raf=0;function lights(c){cancelAnimationFrame(raf);const x=c.getContext('2d'
 
 /* ---------- the screens ---------- */
 function make(){if(EL)return;const s=document.createElement('style');s.textContent=css;document.head.append(s);
- EL=document.createElement('div');EL.id='nkS';EL.hidden=true;EL.innerHTML='<img class="bg" src="assets/ui/title.webp?v=1" alt=""><canvas aria-hidden="true"></canvas><div class="sh"></div><div class="in"></div>';document.body.append(EL);
+ EL=document.createElement('div');EL.id='nkS';EL.hidden=true;EL.innerHTML='<img class="bg" src="assets/ui/title.webp?v=1" alt="" onerror="this.hidden=true"><canvas aria-hidden="true"></canvas><div class="sh"></div><div class="in"></div>';document.body.append(EL);
  EL.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&!b.disabled)act(b.dataset.s)});
  EL.addEventListener('submit',e=>{e.preventDefault();join(e.target.code.value)});
  const k=document.createElement('button');k.id='nkSb';k.type='button';k.hidden=true;k.textContent='‹ Начало';k.onclick=()=>show('title');document.body.append(k)}
