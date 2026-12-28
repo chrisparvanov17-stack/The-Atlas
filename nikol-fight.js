@@ -8,8 +8,9 @@ const EL={f:['🔥','Огън','#ff7a3a'],w:['💧','Вода','#5ab8ff'],s:['�
 const SPE={fire:'f',dragon:'f',ice:'w',star:'l',shield:'l',heal:'n',g1:'s',g2:'w',g3:'s',g4:'f',g5:'w',n1:'n',n2:'n',n3:'n',n4:'n',n5:'n',b1:'l',b2:'w',b3:'l',b4:'s',b5:'f',m1:'s',m2:'s',m3:'s',m4:'n',m5:'l',h1:'l',h2:'n',h3:'n',h4:'l',h5:'l',e1:'s',e2:'f',e3:'l',e4:'n',e5:'f'};
 const WK={cr_slime:'s',cr_bat:'l',cr_mush:'f',cr_spider:'f',cr_wisp:'l',cr_crab:'s',cr_golem:'w',cr_dragon:'w',skeleton_minion:'f',skeleton_rogue:'n',skeleton_mage:'l',skeleton_warrior:'s'};
 const el=sp=>SPE[sp?.id]||null,weak=m=>WK[String(m.type||'').split(':')[0]]||'fwsnl'[[...String(m.nm||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
-const COMBO={nf:['🔥 Горски пожар!','#ff8a3a'],ws:['⚡ Токов удар!','#ffe14a'],fw:['💨 Гореща пара!','#dff2ff']};
-const combo=(mark,sp)=>mark&&COMBO[mark+el(sp)]||null;
+/* any two different elements react, in both orders; the letters stand in the order of the alphabet */
+const COMBO={fn:['🔥 Горски пожар!','#ff8a3a'],sw:['⚡ Токов удар!','#ffe14a'],fw:['💨 Гореща пара!','#dff2ff'],fs:['🎆 Огнена буря!','#ffb03a'],fl:['☀️ Изгрев!','#ffd86a'],nw:['🌳 Бърз растеж!','#7bdc6a'],ns:['🌩️ Гръм в клоните!','#d6f04a'],ln:['🌸 Пълен цвят!','#ffb8dc'],lw:['🌈 Дъга!','#9ad8ff'],ls:['🌟 Звезден удар!','#fff0a8']};
+const react=(a,b)=>a&&b&&a!==b?COMBO[[a,b].sort().join('')]||null:null,combo=(mark,sp)=>react(mark,el(sp));
 /* ---------- aim: tap when the ring meets the circle ---------- */
 const at=(o,h)=>{const v=o.position.clone();v.y+=h;v.project(X.cam());const r=X.root();return [Math.max(80,Math.min(r.clientWidth-80,(v.x+1)/2*r.clientWidth)),Math.max(90,Math.min(r.clientHeight-90,(1-v.y)/2*r.clientHeight))]};
 function hold(key){const b=X.busy();if(!b)return ()=>{};const k=b.key;b.key=key;return ()=>{if(b.key===key)b.key=k}}
@@ -40,9 +41,9 @@ const CSS=`#nkG .ftAim{position:absolute;inset:0;z-index:30;cursor:pointer;touch
 @media (min-width:1000px) and (min-height:641px){#nkG .gHandF{flex-direction:row;align-items:flex-end}#nkG .ftO{position:absolute;left:calc(50% + 322px);bottom:calc(-10px - var(--bt,260px));flex-direction:column;width:max-content}#nkG .gHandF .gSp button.gCard2{width:84px;min-width:84px;height:112px}}
 @media (max-width:560px){#nkG .ftO button{font-size:12px;padding:4px 9px}}`;
 /* a short explanation the first time something new appears, one new thing per fight */
-const TIPS={aim:['🎯 Прицели се!','Верният отговор изстрелва магията. Натисни, когато пръстенът съвпадне с кръга, и ударът става по-силен.'],weak:['🎯 Слабо място','Всяко чудовище се бои от една стихия. Карта с надпис „Слабо място“ удря много по-силно.'],combo:['💥 Комбо','Две стихии една след друга правят комбо: 🌿 после 🔥, 💧 после ⚡, 🔥 после 💧. Търси карта с надпис „Комбо“.'],obj:['🛢️ Около теб','Можеш да използваш нещата до кръга вместо магия. Избери ги и отговори вярно.']};
+const TIPS={aim:['🎯 Прицели се!','Верният отговор изстрелва магията. Натисни, когато пръстенът съвпадне с кръга, и ударът става по-силен.'],weak:['🎯 Слабо място','Всяко чудовище се бои от една стихия. Карта с надпис „Слабо място“ удря много по-силно.'],combo:['💥 Комбо','Две различни стихии една след друга правят комбо. Търси карта с надпис „Комбо“ или повикай приятел с друга стихия.'],obj:['🛢️ Около теб','Можеш да използваш нещата до кръга вместо магия. Избери ги и отговори вярно.']};
 function tip(k,done){const g=X.g2(),s=g.ftip||(g.ftip={});if(s[k]){done();return}s[k]=1;X.save();const d=document.createElement('div');d.className='ftT';d.innerHTML=`<b>${TIPS[k][0]}</b>${TIPS[k][1]}<br><button class="gB" type="button">Разбрах!</button>`;X.root().append(d);let f=0;const rel=hold(k=>{if(k===' '||k==='enter'||k==='e')go()}),go=()=>{if(f)return;f=1;rel();d.remove();done()};d.querySelector('button').onclick=e=>{e.stopPropagation();go()}}
 /* what is already in play: one thing more with every fight */
 const lvlOf=()=>{const n=X.g2().fights||0;return {weak:n>=2,combo:n>=3,obj:n>=4}};
-window.nkFight={init(t,x){T=t;X=x;NS=window.nkScenery;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);return this},EL,el,weak,combo,aim,objects,useObj,tip,lvlOf};
+window.nkFight={init(t,x){T=t;X=x;NS=window.nkScenery;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);return this},EL,el,weak,combo,react,aim,objects,useObj,tip,lvlOf};
 })();

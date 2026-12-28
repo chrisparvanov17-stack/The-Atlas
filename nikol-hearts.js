@@ -141,10 +141,67 @@ function talk(n,then){const s=open(n.nm);if(!s)return false;const h=of(n.nm),i=h
 /* the small "and then?" after an adventure */
 function after(id,say){const x=H[id];if(!x||all().h[id])return;all().h[id]=1;X.save();const t=truth()&&x[2]||x[1];say(X.bg(t),2800+t.length*52,x[0])}
 
+/* ---------- friends in the fight ----------
+   Whoever has told the player a secret (two talks) comes when called: three friends and the hero make a team of four.
+   A tap chooses who helps; only a right answer lets them strike. A strike needs three right answers to come back.
+   [element, body, the name of the move, what they shout] */
+const F={
+'Търговката Ива':['w','j_shop','Дъжд на промоция','Без право на връщане!'],
+'Ковачът Митко':['f','j_smith','Великият тиган','Яйцата не залепват!'],
+'Треньорът Груди':['s','rogue_hooded','Тактическо плетиво','Само да не е мишка!'],
+'Механичката Рени':['f','j_mech','Котва и нитро','Спирачките ги забравих!'],
+'Водещата Мира':['s','teacherf','Гласът на Мира','ДОБЪР ВЕЧЕР!'],
+'Дядо Пешо':['w','v10','Коритото','Пазиии!'],
+'Рибарят Стоян':['w','j_fish','Генади идва','Генади, сега!'],
+'Капитан Вълчо':['w','j_capt','Прилив','Земя! Тоест, супа!'],
+'Картографката Лора':['l','j_map','Лампата на картата','Ето къде си: загубен!'],
+'Морякът Димо':['w','j_sail','Седмото море','Само да не ме мокриш!'],
+'Геоложката Нева':['n','j_geo','Стефан','Стефан, представи се!'],
+'Баба Билка':['n','j_gran','Четвъртата баница','Ял ли си?!'],
+'Билкарката Яна':['n','j_herb','Чай с лук','Още една чаша?'],
+'Горският Петър':['n','j_for','Триметровият кактус','Гората те гледа!'],
+'Звездобройката Ема':['l','j_star','Звезда номер 4813','Ап... ап... АПЧИХ!'],
+'Поетът Стихо':['l','j_poet','Стих без рима','Портокал!'],
+'Разказвачката Мила':['l','j_tale','И тогава...','А краят е за теб!'],
+'Писарят Захари':['s','j_scribe','Летяща запетая','Това беше нарочно!'],
+'Сметчо Търговецът':['s','j_count','Сметката, моля','Дължиш ми чудовище!'],
+'Строителката Вяра':['n','j_build','Крива кула','Така се вижда по-добре!'],
+'Търговецът Боян Младши':['f','j_trad','Трагична с маслини','О, мо-ца-ре-лааа!']};
+const NEED=3,friends=()=>Object.keys(F).filter(n=>all()[n]?.n>1);
+/* the chosen three; while nothing is chosen, the three who trust the player the longest */
+const team=()=>{const h=all(),f=friends();return (h.team||f.slice(0,3)).filter(n=>f.includes(n)).slice(0,3)};
+const pick=n=>{const h=all();let t=team();t=t.includes(n)?t.filter(x=>x!==n):t.concat(n).slice(-3);h.team=t;X.save()};
+/* one fight. c: el elements, root, me, foe() place, atk, add(rig group), sparks, float */
+function fight(c){const t=team();if(!t.length)return null;const ch=t.map(()=>NEED),box=document.createElement('div');let sel=-1,dead=0;box.className='htT';box.setAttribute('role','group');box.setAttribute('aria-label','Приятели');c.root.append(box);
+ const rigs={};t.forEach(n=>X.rig(F[n][1]).then(r=>rigs[n]=r).catch(()=>{}));
+ const draw=()=>{const mk=c.mark();box.innerHTML=t.map((n,i)=>{const [e,,mv]=F[n],rd=ch[i]>=NEED,cb=rd&&c.react(mk,e);return `<button type="button" data-ht="${i}" class="${sel===i?'on':''} ${rd?'':'no'}" aria-pressed="${sel===i}" ${rd?'':'aria-disabled="true"'} title="${X.esc(n+': '+mv)}" style="--ec:${c.EL[e][2]};--p:${ch[i]/NEED*360}deg"><i>${P[n].ico}</i><em>${c.EL[e][0]}</em><span>${X.esc(n.split(' ').length>2?n.split(' ')[1]:n.split(' ').find(w=>/^(Ива|Митко|Груди|Рени|Мира|Пешо|Стоян|Вълчо|Лора|Димо|Нева|Билка|Яна|Петър|Ема|Стихо|Мила|Захари|Сметчо|Вяра)$/.test(w)))}</span>${cb?'<b>Комбо</b>':''}</button>`}).join('')};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;e.stopPropagation();const i=+b.dataset.ht;if(ch[i]<NEED){X.toast(`${X.esc(t[i])} си поема дъх. Още ${NEED-ch[i]} ${NEED-ch[i]===1?'верен отговор':'верни отговора'}.`,1700);return}sel=sel===i?-1:i;draw();if(sel>=0){X.snd('chirp');X.toast(`${P[t[i]].ico} „${X.esc(F[t[i]][2])}“ след верен отговор`,1700)}});draw();
+ if(!all().tip){all().tip=1;X.save();setTimeout(()=>{if(!dead)X.toast('🤝 Приятелите ти са тук! Докосни някого и отговори вярно, и той ще удари с теб.',4200)},2600)}
+ return {draw,show(v){box.style.display=v?'':'none'},
+  /* after a right answer: null, or what the friend's strike adds */
+  strike(){ch.forEach((v,i)=>ch[i]=Math.min(NEED,v+1));if(sel<0){draw();return null}const i=sel,n=t[i],[e,,mv,cry]=F[n],lv=all()[n].n;sel=-1;ch[i]=0;const cb=c.react(c.mark(),e),r=rigs[n];
+   /* the friend steps in beside the monster, on the far side from the camera, so both stay in the picture */
+   if(r&&!dead)setTimeout(()=>{if(dead)return;const m=c.me(),f=c.foe(),v=c.cam(),a=Math.atan2(m.x-f.x,m.z-f.z),px=Math.cos(a),pz=-Math.sin(a),sd=(v.x-f.x)*px+(v.z-f.z)*pz>0?-1:1,x=f.x+Math.sin(a)*2.2+px*sd*2.1,z=f.z+Math.cos(a)*2.2+pz*sd*2.1;
+    r.o.position.set(x,c.H(x,z),z);r.o.rotation.y=Math.atan2(f.x-x,f.z-z);c.scene.add(r.o);c.ring(r.o.position,c.EL[e][2]);X.play(r,'cast',{once:true,ts:1.15});c.live(r);setTimeout(()=>{if(!dead)c.ring(r.o.position,c.EL[e][2]);c.scene.remove(r.o);c.unlive(r)},2300)},160);
+   const el=document.createElement('div');el.className='htC';el.style.setProperty('--ec',c.EL[e][2]);el.innerHTML=`<i>${P[n].ico}</i><div><b>${X.esc(mv)}</b><span>„${X.esc(X.bg(cry))}“</span></div>`;c.root.append(el);setTimeout(()=>el.remove(),2300);
+   draw();return {e,name:mv,cb,dmg:Math.max(1,Math.round(c.atk()*(lv>2?1:.6)))+(cb?2:0)}},
+  end(){dead=1;box.remove();t.forEach(n=>{const r=rigs[n];if(r){c.scene.remove(r.o);c.unlive(r)}})}}}
+
 /* ---------- the page in the hero's book ---------- */
 const last=(nm)=>{const h=all()[nm];if(!h?.n)return null;const s=P[nm].s[h.n-1];return truth()&&s.z||s.q};
 function book(){const met=Object.keys(P).filter(n=>all()[n]?.n);if(!met.length)return '';
- return `<h4>💙 Хората и тайните им (${met.length}/${Object.keys(P).length})</h4><div class="htB">${met.map(n=>{const h=all()[n];return `<div class="tlF"><span class="htI">${P[n].ico}</span><div><b>${X.esc(n)}</b> ${'💙'.repeat(h.n)}${'🤍'.repeat(3-h.n)}<br><small>Мечтае: ${X.esc(P[n].w)}</small><br>${X.esc(X.bg(last(n)))}</div></div>`}).join('')}</div>`}
-const CSS='#nkG .htB .htI{font-size:30px;line-height:1;flex:none}#nkG .htB small{opacity:.8}';
-window.nkHearts={init(x){X=x;if(!document.getElementById('htCss')){const s=document.createElement('style');s.id='htCss';s.textContent=CSS;document.head.append(s)}return this},talk,after,book,_:{P,H,open,of}};
+ return `<h4>💙 Хората и тайните им (${met.length}/${Object.keys(P).length})</h4><div class="htB">${met.map(n=>{const h=all()[n];return `<div class="tlF"><span class="htI">${P[n].ico}</span><div><b>${X.esc(n)}</b> ${'💙'.repeat(h.n)}${'🤍'.repeat(3-h.n)}<br><small>Мечтае: ${X.esc(P[n].w)}</small><br>${X.esc(X.bg(last(n)))}${h.n>1?`<br><button type="button" class="gB s htP" data-ht-pick="${X.esc(n)}" aria-pressed="${team().includes(n)}">${window.nkFight.EL[F[n][0]][0]} ${team().includes(n)?'✓ В отбора за битки':'Вземи в отбора'}</button>`:''}</div></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ht-pick]');if(!b||!X)return;e.stopPropagation();pick(b.dataset.htPick);const t=team();document.querySelectorAll('[data-ht-pick]').forEach(q=>{const on=t.includes(q.dataset.htPick);q.setAttribute('aria-pressed',on);q.textContent=window.nkFight.EL[F[q.dataset.htPick][0]][0]+(on?' ✓ В отбора за битки':' Вземи в отбора')})},true);
+const CSS=`#nkG .htB .htI{font-size:30px;line-height:1;flex:none}#nkG .htB small{opacity:.8}#nkG .htP{margin-top:6px;min-height:44px}
+#nkG .htT{position:absolute;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-70%);z-index:12;display:flex;flex-direction:column;gap:10px}
+#nkG .htT button{position:relative;width:62px;height:62px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff6e0;background:radial-gradient(circle,#2c3550 0 58%,transparent 59%),conic-gradient(var(--ec) var(--p),#0007 0);box-shadow:0 4px 14px #0007;transition:transform .15s}
+#nkG .htT button i{font-style:normal;font-size:28px;line-height:62px}#nkG .htT button em{position:absolute;right:-5px;top:-5px;font-style:normal;font-size:18px;filter:drop-shadow(0 1px 2px #000)}
+#nkG .htT button span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:12px;font-weight:800;padding:1px 7px;border-radius:9px;background:#1e2438;white-space:nowrap}
+#nkG .htT button b{position:absolute;left:58px;top:20px;font-size:12px;padding:2px 8px;border-radius:9px;background:#e9be62;color:#1e273d}
+#nkG .htT button.no{opacity:.62}#nkG .htT button.on{transform:scale(1.14);box-shadow:0 0 0 3px #fff,0 0 22px var(--ec)}#nkG .htT button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#nkG.skA .htT{opacity:0;pointer-events:none}@media(max-width:560px){#nkG .htT{top:112px;transform:none;gap:14px}#nkG .htT button{width:52px;height:52px}#nkG .htT button i{font-size:23px;line-height:52px}#nkG .htT button b{left:50px;top:15px}}
+@media(max-height:480px){#nkG .htT{top:max(10px,env(safe-area-inset-top));transform:none;flex-direction:row;gap:14px}#nkG .htT button{width:46px;height:46px}#nkG .htT button i{font-size:20px;line-height:46px}#nkG .htT button span{font-size:12px;bottom:-9px}#nkG .htT button b{left:50%;top:58px;transform:translateX(-50%)}}
+#nkG .htC{position:absolute;left:0;top:26%;z-index:14;display:flex;gap:12px;align-items:center;padding:10px 34px 10px max(18px,env(safe-area-inset-left));color:#fff6e0;background:linear-gradient(90deg,var(--ec),#1e2438ee 26%,#1e2438cc 80%,transparent);border-radius:0 40px 40px 0;pointer-events:none;animation:htI 2.3s both}#nkG .htC i{font-style:normal;font-size:34px}#nkG .htC b{display:block;font:700 19px/1.2 Philosopher,Georgia,serif;color:#ffe3a0}#nkG .htC span{font-size:16px;font-weight:600}
+@keyframes htI{0%{transform:translateX(-100%)}10%,88%{transform:none;opacity:1}100%{opacity:0}}@media(max-height:480px){#nkG .htC{top:30%;padding-block:6px}}@media(prefers-reduced-motion:reduce){#nkG .htC{animation:none}}`;
+window.nkHearts={init(x){X=x;if(!document.getElementById('htCss')){const s=document.createElement('style');s.id='htCss';s.textContent=CSS;document.head.append(s)}return this},talk,after,book,fight,friends,team,_:{P,H,F,open,of}};
 })();
