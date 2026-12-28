@@ -185,7 +185,7 @@ async function open(d){const G=X.G();if(!G||G.busy||R||going)return;const L=G.L,
  try{const[me]=await Promise.all([X.hero(),wait(300)]);if(X.G()!==G||G.L!==L||G.busy!==hold){undo();return}
   const sc=new T.Scene();sc.background=lin(S.sky||'#14100c');sc.fog=new T.Fog(lin(S.sky||'#14100c'),12,46);
   R={G,L,d,S,sc,me,key:d.L+':'+d.k+(d.big?'':Math.round(d.x)+'_'+Math.round(d.z)),x:0,z:0,yaw:0,pitch:.2,t:0,snow:NL().U.snow.value};NL().U.snow.value=0;
-  const A=R.A=helper(sc,d.v+3);A.stone=wall(S.tint||'#c4b49c',1.3);A.dark=wall(S.tint?'#'+lin(S.tint).multiplyScalar(.6).convertLinearToSRGB().getHexString():'#a08c78',1.5);
+  const A=R.A=helper(sc,d.v+3);A.stone=wall(S.tint||'#d8c8ac',.7);A.dark=wall(S.tint?'#'+lin(S.tint).multiplyScalar(.6).convertLinearToSRGB().getHexString():'#b09a84',.8);
   shell(sc,S,A);S.make(A);A.shine();sc.add(A.b.done());sc.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   const F=S.rooms[0];sc.add(new T.HemisphereLight(lin('#e4dcf0'),lin('#a08474'),1.15));const sun=new T.DirectionalLight(lin('#ffe6c4'),.75);sun.position.set(F[2]*.5,F[4]+7,F[3]*.35);sun.castShadow=(G.q||0)<3;sun.shadow.mapSize.set(1024,1024);const q=Math.max(F[2],F[3])*.75;Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:.5,far:40});sun.shadow.bias=-.0012;sun.shadow.normalBias=.04;sc.add(sun,sun.target);
   /* what may be walked on: every room a little smaller, and the openings between */R.free=S.rooms.map(([x,z,w,d])=>[x-w/2+.42,x+w/2-.42,z-d/2+.42,z+d/2-.42]).concat((S.gaps||[]).map(([x,z,w])=>{const ew=S.rooms.some(r=>Math.abs(Math.abs(x-r[0])-r[2]/2)<.7&&Math.abs(z-r[1])<r[3]/2&&Math.abs(Math.abs(z-r[1])-r[3]/2)>.7),a=w/2-.4;return ew?[x-1.3,x+1.3,z-a,z+a]:[x-a,x+a,z-1.3,z+1.3]}));
