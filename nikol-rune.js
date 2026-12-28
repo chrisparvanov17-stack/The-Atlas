@@ -75,19 +75,27 @@ b11:{w:5,wt:'малкото тире',f:{
  2:['*Сменяме формата на думата*. Каквото се смени, е окончание.','черв-ен-а, черв-ен-о: „-ен-“ остава, значи е *наставка*.'],
  3:['Сложната дума има *два* корена.','Между тях стои съединителна гласна. В „синеок“ тя е *-е-*, в „дървосекач“ е *-о-*.'],
  4:['Едната част обяснява другата? Пишем слято.','ученик от пети клас: *петокласник*'],
- 5:['Пишем с тире, *когато може да се вмъкне „и“ между частите*.','черен и бял: *черно-бял*']}}};
+ 5:['Пишем с тире, *когато може да се вмъкне „и“ между частите*.','черен и бял: *черно-бял*']}},
+/* how: the cards show the trick with their own numbers and the guardian asks with others, so no card gives an answer away */
+fr59:{w:3,wt:'прекия път',how:1,f:{
+ 0:['Размени горното и долното число: {3/5} става *{5/3}*.','Дробта по обърнатата ѝ винаги дава *1*.','Смесено число? Първо го направи една дроб: {2|1/3} = {7/3}, а обърната е {3/7}.'],
+ 1:['Да делиш на дроб е същото като да *умножиш по обърнатата*.','5 : {1/2} = 5 · 2 = 10','4 : {2/3} = 4 · {3/2} = 6'],
+ 2:['*Първо* скобите.','*После* · и : отляво надясно.','*Накрая* + и −.'],
+ 3:['Две части се умножават по едно и също число? *Събери ги и умножи веднъж.*','{1/5} · {3/4} + {4/5} · {3/4} = 1 · {3/4} = {3/4}','Понякога е по-лесно обратно: ({1/2} + {1/3}) · 6 = 3 + 2 = 5','С делението е същото.'],
+ 4:['x · 3 = 12? Тогава x = 12 : 3 = *4*.','x : 3 = 4? Тогава x = 4 · 3 = *12*.','12 : z = 4? Тогава z = 12 : 4 = *3*.'],
+ 5:['Всяко число по 0 дава *0*.','Плюс 0 и минус 0 не променят нищо.','На 0 *не може* да се дели.']}}};
 const has=k=>!!R[k]&&!!window.nkTeach?._.E[k];
 /* true for a question about the idea the guardian fears */
 const weak=q=>!!R[q.k]&&window.nkTeach._.keyOf(q)===q.k+'|'+R[q.k].w;
 const word=k=>R[k]?.wt||'';
 const GL='<svg viewBox="0 0 64 96" width="46" height="69" aria-hidden="true"><path d="M18 6v84M18 10l28 18-28 18M18 46l28 40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const b=t=>X.esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+const b=t=>X.fr(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
 /* o: k lesson, n its name, no its number, c colour, fight(), scroll() opens the long version */
 function open(o){const G=X.view(),r=R[o.k],TC=window.nkTeach._,cards=Object.keys(r.f).map(i=>({i:+i,f:r.f[i]})),N=cards.length+1;let i=0;
  const ov=document.createElement('div');ov.className='gOv rnOv';ov.innerHTML=`<div class="rnS${X.calm()?'':' in'}" role="dialog" aria-label="Руна" style="--c:${o.c}"></div>`;G.root.append(ov);const s=ov.firstChild;X.snd('open');X.light?.();
  const fin=()=>{X.hush();ov.remove();G.busy=null};
  const show=()=>{const c=cards[i],dots=Array.from({length:N},(_,j)=>`<i class="${j<=i?'on':''}"></i>`).join(''),head=`<div class="rnH"><span class="rnG">${GL}</span><div><small>Руна ${o.no} · ${X.esc(o.n)}</small><h2>${c?X.esc(TC.name(o.k+'|'+c.i)):'Слабостта на пазителя'}</h2></div></div>`;
-  s.innerHTML=head+(c?`<div class="tcP">${TC.pic(TC.E[o.k][c.i][1])}</div><ul>${c.f.map(t=>`<li>${b(t)}</li>`).join('')}</ul>`:`<div class="rnW"><i>🎯</i><p>Той се бои от <b>${X.esc(r.wt)}</b>. Верен отговор за това го удря двойно.</p></div><p class="rnT">Пазителят пита само за това, което руната ти показа.</p>`)+
+  s.innerHTML=head+(c?`<div class="tcP">${TC.pic(TC.E[o.k][c.i][1])}</div><ul>${c.f.map(t=>`<li>${b(t)}</li>`).join('')}</ul>`:`<div class="rnW"><i>🎯</i><p>Той се бои от <b>${X.esc(r.wt)}</b>. Верен отговор за това го удря двойно.</p></div><p class="rnT">${r.how?'Пазителят пита за същите хитрости, но с други числа.':'Пазителят пита само за това, което руната ти показа.'}</p>`)+
    `<div class="rnD">${dots}</div><div class="rnN"><button class="gB s" type="button" data-n="b">${i?'‹ Назад':'Затвори'}</button>${c?'<button class="gB" type="button" data-n="n">Напред ›</button>':'<button class="gB" type="button" data-n="n">⚔️ Към пазителя</button>'}</div>${c?'':'<button class="rnL" type="button" data-n="s">Искам да прочета целия урок</button>'}`;s.scrollTop=0};
  const go=()=>{if(i<N-1){i++;X.snd('coin');show()}else{fin();o.fight()}},back=()=>{if(i){i--;show()}else fin()};
  ov.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-n]');if(!q)return;if(q.dataset.n==='s'){fin();o.scroll()}else q.dataset.n==='n'?go():back()});
@@ -97,7 +105,7 @@ const css=`#nkG .rnS{--g:#ffcf7a;width:min(620px,100%);max-height:100%;overflow:
 #nkG .rnH{display:flex;gap:16px;align-items:center;margin-bottom:12px}#nkG .rnG{color:var(--g);filter:drop-shadow(0 0 9px #ffae3a);line-height:0}#nkG .rnS.in .rnG{animation:rnG 2.6s ease-in-out infinite}@keyframes rnG{50%{filter:drop-shadow(0 0 20px #ffc05a)}}
 #nkG .rnH small{font-size:14px;color:#c9bfa8}#nkG .rnH h2{margin:2px 0 0;font:700 25px/1.2 Philosopher,Georgia,serif;color:#fff6e2}
 #nkG .rnS ul{margin:12px 0 0;padding:0;list-style:none}#nkG .rnS li{font-size:18px;line-height:1.4;padding:5px 0 5px 20px;position:relative}#nkG .rnS li:before{content:'';position:absolute;left:2px;top:14px;width:7px;height:7px;transform:rotate(45deg);background:var(--g)}#nkG .rnS b{color:var(--g)}#nkG .rnS .tcP b{color:inherit}
-#nkG .rnW{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #7a6a48;border-radius:8px;background:rgba(255,190,90,.08)}#nkG .rnW i{font-style:normal;font-size:40px}#nkG .rnW p{margin:0;font-size:20px;line-height:1.4}#nkG .rnT{margin:14px 0 0;font-size:16px;color:#d3cab6}
+#nkG .rnW{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #435789;border-radius:8px;background:rgba(255,190,90,.08)}#nkG .rnW i{font-style:normal;font-size:40px}#nkG .rnW p{margin:0;font-size:20px;line-height:1.4}#nkG .rnT{margin:14px 0 0;font-size:16px;color:#d3cab6}
 #nkG .rnD{display:flex;gap:7px;justify-content:center;margin:14px 0 10px}#nkG .rnD i{width:9px;height:9px;transform:rotate(45deg);background:#4d4f50}#nkG .rnD i.on{background:var(--g);box-shadow:0 0 8px #ffae3a}
 #nkG .rnN{display:flex;justify-content:space-between;gap:10px}#nkG .rnL{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:#c9bfa8;font-size:15px;text-decoration:underline;cursor:pointer}
 @media(max-width:640px),(max-height:520px){#nkG .rnS{padding:14px 16px}#nkG .rnH{margin-bottom:8px}#nkG .rnG svg{width:30px;height:45px}#nkG .rnH h2{font-size:21px}#nkG .rnS li{font-size:16px}#nkG .rnW p{font-size:17px}#nkG .rnS .tcSvg{max-height:26vh}}

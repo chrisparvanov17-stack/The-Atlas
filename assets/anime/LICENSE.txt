@@ -1,0 +1,4 @@
+Heads (f, m) and hairstyles (h_*): made from sample models of VRoid Project by pixiv (Base_Female, Base_Male, Victoria_Rubin, Vita, Vivi,
+Darkness_Shibu, Sakurada_Fumiriya, HairSample_Female, HairSample_Male), released by VRoid Project under CC0 1.0 (free for any use).
+We removed the bodies and clothes, joined and shrank the meshes, and repainted colours in the game: tools/anime/heads.py and hair.py.
+clouds.webp: our own, made by tools/anime/clouds.py.

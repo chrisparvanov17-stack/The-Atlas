@@ -3,7 +3,7 @@
    Show only. Loaded after nikol-look.js, used through nkLook.building. */
 (function(){
 let T=null,NL=null,MAT=null;const PI=Math.PI,NIGHT={get value(){return window.nkSky&&window.nkSky.night?window.nkSky.night():0}},PROTO={};
-const WORN={get value(){return window.nkWood?.on&&window.nkRock?.tex.wall?1:0}},GRIME={get value(){return window.nkRock?.tex.wall||null}};
+const WORN={value:0},GRIME={get value(){return window.nkRock?.tex.wall||null}};
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,LC={};
 const lin=c=>LC[c]||(LC[c]=(()=>{const k=new T.Color(c).convertSRGBToLinear();return[k.r,k.g,k.b]})());
 

@@ -115,7 +115,7 @@ function cam(c,tgt,d,H,view){if(!S)return;if(!P){P=V();L=V();A=V()}const s=S.sho
   else if(s.k==='foe'){P.set(hp.x-D.x*5.2*f+px*3.4,hp.y+1.7,hp.z-D.z*5.2*f+pz*3.4);L.set(mix(hp.x,mp.x,.5),hp.y+1.5,mix(hp.z,mp.z,.5))}
   /* behind the whole team, low, slowly closing in */
   else if(s.k==='team'){const r=(6.4+z*2.1-Math.min(1.2,u*.7))*(tall?1.45:1);P.set(mp.x-D.x*r+px*(3.4-u*.5),mp.y+1.7+z*.45,mp.z-D.z*r+pz*(3.4-u*.5));L.set(mp.x-D.x*.6,mp.y+1.1*z,mp.z-D.z*.6)}
-  else{const e=s.k==='final',r=(e?5.4:4.9)*z*(tall?1.85:1),a=(e?-.35+u*.5:.1+u*.12),ca=Math.cos(a),sa=Math.sin(a);P.set(mp.x+(px*ca-D.x*sa)*r,mp.y+(e?1:1.5)*z,mp.z+(pz*ca-D.z*sa)*r);L.set(mp.x-D.x*.7*z,mp.y+1.15*z,mp.z-D.z*.7*z)}
+  else{const e=s.k==='final',r=(e?5.4:4.9)*z*(tall?1.85:1),a=(e?-.35+u*.5:.1+u*.12),ca=Math.cos(a),sa=Math.sin(a);P.set(mp.x+(px*ca-D.x*sa)*r,mp.y+(m.boss?(tall?2.7:2):e?1:1.5)*z,mp.z+(pz*ca-D.z*sa)*r);L.set(mp.x-D.x*.7*z,mp.y+1.15*z,mp.z-D.z*.7*z)}
   if(!S.on){S.cp.copy(P);S.cl.copy(L)}else{const k=1-Math.exp(-d*(s.k==='dash'?14:s.k==='base'?4.5:11));S.cp.lerp(P,k);S.cl.lerp(L,k)}}
  S.on=S.w>0&&!!s||S.on&&S.w>.02;const e=io(S.w);c.position.lerp(S.cp,e);const gy=H(c.position.x,c.position.z)+.55;if(c.position.y<gy)c.position.y=gy;A.copy(tgt).lerp(S.cl,e);
  /* a hill between the camera and the fight would hide both: look over it */

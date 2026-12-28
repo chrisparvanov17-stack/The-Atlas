@@ -15,8 +15,8 @@ const NOISE=`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);r
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}`;
 const SKY=`uniform vec3 uL;uniform sampler2D uAu;
 vec3 skyG(vec3 d){float y=max(d.y,0.),k=dot(normalize(d.xz+vec2(1e-5)),normalize(uL.xz))*.5+.5;k=k*k*k;k*=.35+.65*k;
- vec3 h=mix(vec3(.040,.085,.165),vec3(.40,.19,.21),k*.92),m=mix(vec3(.026,.042,.125),vec3(.072,.058,.165),k),z=vec3(.0045,.012,.042);
- vec3 c=mix(h,m,smoothstep(0.,.17,y));c=mix(c,vec3(.014,.026,.088),smoothstep(.10,.40,y));c=mix(c,z,smoothstep(.3,.9,y));
+ vec3 h=mix(vec3(.13,.32,.52),vec3(.95,.52,.46),k*.92),m=mix(vec3(.055,.15,.42),vec3(.24,.20,.50),k),z=vec3(.012,.045,.17);
+ vec3 c=mix(h,m,smoothstep(0.,.17,y));c=mix(c,vec3(.030,.085,.30),smoothstep(.10,.40,y));c=mix(c,z,smoothstep(.3,.9,y));
  float g=max(dot(normalize(vec3(d.x,y,d.z)),normalize(vec3(uL.x,.05,uL.z))),0.);return c+vec3(1.,.46,.26)*(pow(g,16.)*.17+pow(g,110.)*.30);}
 vec3 aur(vec3 d){return texture2D(uAu,vec2(atan(d.x,d.z)*.1591549+.5,clamp(asin(clamp(d.y,0.,1.))*.6366198,.004,.99))).rgb;}`;
 /* mist: thick at the water, thin higher up; it takes the color of the sky behind it */
@@ -76,8 +76,8 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('uv',new T.BufferAttribute(W,2));g.setIndex(I);own.push(g);
   const m=mat('varying vec3 p;varying vec2 v;varying vec3 a,b;varying float h;void main(){v=uv;h=position.y;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;a=normalize(modelMatrix[0].xyz);b=normalize(modelMatrix[2].xyz);gl_Position=projectionMatrix*viewMatrix*w;}',`varying vec3 p;varying vec2 v;varying vec3 a,b;varying float h;uniform sampler2D uPk,uIce;${SKY}${FOG}
   void main(){if(p.y<0.)discard;vec3 t=texture2D(uPk,v).rgb,e=texture2D(uIce,v*9.).rgb*2.-1.;vec2 s=(t.xy*2.-1.)+e.xy*.16;vec3 n=normalize(a*s.x+b*s.y+vec3(0.,sqrt(max(.04,1.-dot(s,s))),0.));
-   float sn=smoothstep(.50,.74,n.y+e.z*.05+(t.b-.5)*.5+h*.10);vec3 al=mix(vec3(.040,.042,.062),vec3(.66,.72,.86),sn);
-   vec3 l=mix(vec3(.05,.07,.15),vec3(.12,.16,.34),n.y*.5+.5)*(.35+t.b)+vec3(.95,.44,.38)*max(dot(n,normalize(uL+vec3(0.,.05,0.))),0.)*(.4+t.b)+vec3(.02,.10,.065)*n.y;
+   float sn=smoothstep(.50,.74,n.y+e.z*.05+(t.b-.5)*.5+h*.10);vec3 al=mix(vec3(.13,.13,.24),vec3(.74,.80,.94),sn);
+   vec3 l=mix(vec3(.12,.18,.36),vec3(.24,.34,.66),n.y*.5+.5)*(.35+t.b)+vec3(1.15,.66,.52)*smoothstep(.02,.32,dot(n,normalize(uL+vec3(0.,.05,0.))))*(.4+t.b)+vec3(.02,.10,.065)*n.y;
    gl_FragColor=vec4(fogged(al*l,p),1.);${END}`,{uPk:{value:tp}});
   PEAKS.forEach(([x,z,ry,s,h])=>{const k=add(g,m,1);k.position.set(x,-6,z);k.rotation.y=ry;k.scale.set(s,h,s)})}
 
@@ -108,7 +108,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
   float up=smoothstep(.42,.80,m.y+(cr-.5)*-.12+(a.x-.6)*.22),ao=a.x*a.x*.6+a.x*.4,thin=clamp(a.y,0.,1.);
   vec3 al=mix(vec3(.012,.125,.29),vec3(.12,.37,.58),(ban*.62+.12)*(.45+.75*texture2D(uIce,q.xy*.004+q.z*.003).y));al=mix(al,vec3(.55,.76,.90),cr*.16+in1*.12);al=mix(al,vec3(.72,.80,.93),up);
   float wet=smoothstep(2.3,.3,p.y+b.x*.5);al*=1.-wet*.45;
-  vec3 am=mix(vec3(.050,.115,.25),vec3(.12,.20,.40),m.y*.5+.5)*(.15+1.0*ao)+vec3(.02,.13,.09)*max(m.y,0.)*ao;
+  vec3 am=mix(vec3(.11,.24,.48),vec3(.24,.40,.74),m.y*.5+.5)*(.15+1.0*ao)+vec3(.02,.13,.09)*max(m.y,0.)*ao;
   /* the evening light: straight on the surface, and through the ice */
   float dl=max(dot(m,uL),0.)*a.z;vec3 c=al*(am+vec3(1.15,.66,.60)*dl);
   float bk=pow(max(dot(v,uL)*.5+.5,0.),3.);c+=(vec3(.004,.23,.50)*pow(thin,1.7)*(.6+1.1*bk)+vec3(.30,.38,.42)*pow(thin,4.)*(.25+bk))*(1.-up*.55)*(.72+.45*ban-cr*.12+in1*.16)*.95;
@@ -148,7 +148,7 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
    vec3 N=normalize(vec3(n.x*.17,1.,n.y*.17));vec2 inM=q/${SIZE}.+.5;vec3 M=inM.x>0.&&inM.x<1.&&inM.y>0.&&inM.y<1.?texture2D(uMap,inM+n*.0016).rgb:vec3(0.);
    vec2 u=s.xy/s.w,e=n*k*vec2(.026,.075);vec3 rf=texture2D(rfT,u+e).rgb*.4+texture2D(rfT,u+e*1.7+vec2(0.,.004)).rgb*.3+texture2D(rfT,u+e*.45-vec2(0.,.004)).rgb*.3;
    float f=.022+.978*pow(1.-clamp(dot(-v,N),0.,1.),5.);f=mix(f,min(f*1.35+.05,1.),.8);
-   vec3 deep=vec3(.0018,.012,.030)+vec3(.002,.011,.014)*(b.z*.5+.5);
+   vec3 deep=vec3(.006,.060,.115)+vec3(.006,.035,.045)*(b.z*.5+.5);
    /* ice goes on under the water and shines through it */
    deep+=vec3(.012,.30,.36)*M.b*M.b*1.5+vec3(.02,.42,.46)*M.g*.42;
    vec3 o=deep*(1.-f)+rf*f*.96;
@@ -171,8 +171,8 @@ async function make(ren,q=0){const o=Q[q],S=new T.Scene(),own=[],keep=t=>(own.pu
  if(o.flakes){const g=new T.BufferGeometry(),A=new Float32Array(o.flakes*3);for(let i=0;i<A.length;i++)A[i]=r();g.setAttribute('position',new T.BufferAttribute(A,3));own.push(g);const f=add(g,mat('uniform float uT,uH;uniform vec3 uCam;varying float a;void main(){vec3 b=vec3(46.,26.,46.),q=position*b+vec3(-.7,-.8,.4)*uT*(.6+position.x*.7);q.x+=sin(uT*.7+position.y*40.)*.7;q=mod(q-uCam,b)-b*.5;vec4 m=viewMatrix*vec4(q+uCam,1.);a=smoothstep(23.,12.,length(q))*smoothstep(1.,4.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=max(1.,(.035+position.z*.05)*uH/-m.z);}','varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.62,.74,.95),a*smoothstep(.5,.1,d)*.6);'+END,{uH:{value:800}},{transparent:true,depthWrite:false}),0,T.Points);f.frustumCulled=false;f.renderOrder=4;tick.push(()=>{f.material.uniforms.uH.value=ren.domElement.height*.9})}
 
  /* ---------- light for the ship and the hero ---------- */
- const li=[new T.HemisphereLight(lin('#8fa9e6'),lin('#2c4a68'),.42),new T.DirectionalLight(lin('#ffb59a'),1.0),new T.DirectionalLight(lin('#7f9fe0'),.36)];li[1].position.copy(U.uL.value).multiplyScalar(100);li[2].position.set(-40,50,70);li.forEach(l=>{l.layers.enable(1);S.add(l)});
- S.fog=new T.Fog(lin('#6d6a94'),120,1400);aurora();{const s=new T.Scene(),k=new T.Mesh(skyG,sky.material);k.frustumCulled=false;s.add(k);const p=new T.PMREMGenerator(ren),t=ren.getRenderTarget();try{const e=p.fromScene(s,.02,.1,300);own.push(e);S.environment=e.texture}catch(e){console.warn(e)}p.dispose();ren.setRenderTarget(t)}
+ const li=[new T.HemisphereLight(lin('#a8c0f6'),lin('#6a8ab8'),.80),new T.DirectionalLight(lin('#ffb59a'),1.0),new T.DirectionalLight(lin('#7f9fe0'),.36)];li[1].position.copy(U.uL.value).multiplyScalar(100);li[2].position.set(-40,50,70);li.forEach(l=>{l.layers.enable(1);S.add(l)});
+ S.fog=new T.Fog(lin('#8f9ccc'),120,1400);aurora();{const s=new T.Scene(),k=new T.Mesh(skyG,sky.material);k.frustumCulled=false;s.add(k);const p=new T.PMREMGenerator(ren),t=ren.getRenderTarget();try{const e=p.fromScene(s,.02,.1,300);own.push(e);S.environment=e.texture}catch(e){console.warn(e)}p.dispose();ren.setRenderTarget(t)}
  const post=window.nkRFx.post(ren,q>0);if(post)own.push(post);
  let div=o.mir,skip=0;
  return {S,U,wall,post,q,o,set(k,d,every,lite){if(post)post.k=k;div=o.mir+d;skip=every;for(const [b,m,l,s] of fine){const x=lite?l:m;if(b.geometry!==x.g){b.geometry=x.g;b.scale.setScalar(x.s*s);b.updateMatrixWorld()}}},
