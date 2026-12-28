@@ -102,7 +102,7 @@ const PAGES=[
 ['Срещнах едно малко драконче. Каза, че не помни как се казва лятото. Аз му разказах.','То заспа в скута ми. Значи още мога. Значи не всичко е отлетяло.'],
 ['Ако четеш това, значи си {стигнал|стигнала} там, където аз не можах.','Кажи ми какво се вижда оттам. И моля те, не ми казвай „утре“.']];
 const read=()=>sv().p||0;
-function page(){const s=sv(),n=read();if(n>=PAGES.length||G()?.busy)return;s.p=n+1;X.save();const wise=X.g2().tale?.m?.f;
+function page(){const s=sv(),n=read();if(n>=PAGES.length||G()?.busy)return;s.p=n+1;X.save();const wise=(window.nkSlot?.(X.g2())||X.g2()).tale?.m?.f;
  X.talk('📜',n?`Страница ${n+1} от ${PAGES.length}`:'Страница без подпис',PAGES[n].concat(wise?[]:n===0?['Най-долу има следа от мокър пръст. Подпис няма. Кой е писал това и как е стигнало толкова високо?']:[]))}
 /* the pages in the hero's book */
 function book(){const n=read();return n?`<h4>📜 Страници от небето (${n}/${PAGES.length})</h4>${PAGES.slice(0,n).map((p,i)=>`<div class="tlF"><b>${i+1}</b><div>${X.esc(X.bg(p.join(' ')))}</div></div>`).join('')}${n<PAGES.length?'<p>Следващата чака някъде нависоко. Търси сандък върху скала или остров в небето.</p>':''}`:''}

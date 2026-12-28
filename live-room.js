@@ -12,7 +12,7 @@ const tab=Math.random().toString(36).slice(2,10),key=uid+':'+tab,now=()=>Date.no
 const FILL=6,FULL=8,TOP=12;            /* a circle is filled to FILL, split above FULL, friends may come in up to TOP */
 const MOVES=60,FAST=40;                /* messages a second for all walking, for all racing */
 const MOVE=['x','z','y','r','mv','em','ride'];
-const SESS={g2race:1,g2sled:1,g2quiz:1,g2duel:1},NEAR={g2hit:1,g2flex:1,g2help:1,g2bld:1,g2f:1,kt:1,cb:1},PLAY={g2hit:1,g2flex:1};
+const SESS={g2race:1,g2sled:1,g2quiz:1,g2duel:1},NEAR={g2hit:1,g2flex:1,g2help:1,g2bld:1,g2f:1,kt:1,cb:1},PLAY={g2hit:1,g2flex:1},GROUP={g2camp:1};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=v=>Number.isFinite(+v)?+v:0;
 const topicOk=s=>/^[\w:-]{1,60}$/.test(s);
 let mine={},peers=Object.freeze([]),connected=false;
@@ -128,6 +128,8 @@ function emit(topic,d){if(!connected)return;
   /* goodbye to nobody */
   if(!open&&(d?.t==='bye'||d?.t==='out'||d?.t==='end'))return;
   return session(topic,d?.lb||d?.id)?.ch.send(topic,{d})}
+ /* the lobby and the journey of a group: only its members hear them */
+ if(GROUP[topic])return party()?.send(topic,{d});
  if(topic==='g2f'&&d?.t==='call')return hall.send(topic,{d});
  if(NEAR[topic]){if(PLAY[topic]){const t=now();if(t-(lastPlay[topic]||0)<clamp(gap()/2,150,1500))return;lastPlay[topic]=t}
   /* friends of my party who are somewhere else hear about my fight too */

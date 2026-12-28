@@ -130,8 +130,8 @@ m3:['Строителката Вяра','Мелницата се завъртя,
 
 const all=()=>{const g=X.g2();return g.heart||(g.heart={h:{}})},of=n=>all()[n]||(all()[n]={n:0,a:[],at:-1});
 /* how much happened so far: runes and adventures */
-const done=()=>X.mastered()+Object.keys(X.g2().trail?.d||{}).length;
-const truth=()=>!!X.g2().tale?.m?.f,tale=()=>X.g2().tale;
+const done=()=>X.mastered()+Object.keys((window.nkSlot?.(X.g2())||X.g2()).trail?.d||{}).length;
+const tale=()=>(window.nkSlot?.(X.g2())||X.g2()).tale,truth=()=>!!tale()?.m?.f;
 /* the third talk names the girl's traces, so it waits until the story has found the first piece of the name */
 const open=nm=>{const p=P[nm];if(!p)return null;const h=of(nm),s=p.s[h.n];if(!s||h.at>=done())return null;if(X.g2().st&&tale()&&!tale().wave)return null;if(h.n===2&&tale()&&!(tale().ch>=2))return null;return s};
 /* one talk; then() is what the person does anyway (shop, forge, races...) */
@@ -203,5 +203,5 @@ const CSS=`#nkG .htB .htI{font-size:30px;line-height:1;flex:none}#nkG .htB small
 @media(max-height:480px){#nkG .htT{top:max(10px,env(safe-area-inset-top));transform:none;flex-direction:row;gap:14px}#nkG .htT button{width:46px;height:46px}#nkG .htT button i{font-size:20px;line-height:46px}#nkG .htT button span{font-size:12px;bottom:-9px}#nkG .htT button b{left:50%;top:58px;transform:translateX(-50%)}}
 #nkG .htC{position:absolute;left:0;top:26%;z-index:14;display:flex;gap:12px;align-items:center;padding:10px 34px 10px max(18px,env(safe-area-inset-left));color:#fff6e0;background:linear-gradient(90deg,var(--ec),#1e2438ee 26%,#1e2438cc 80%,transparent);border-radius:0 40px 40px 0;pointer-events:none;animation:htI 2.3s both}#nkG .htC i{font-style:normal;font-size:34px}#nkG .htC b{display:block;font:700 19px/1.2 Philosopher,Georgia,serif;color:#ffe3a0}#nkG .htC span{font-size:16px;font-weight:600}
 @keyframes htI{0%{transform:translateX(-100%)}10%,88%{transform:none;opacity:1}100%{opacity:0}}@media(max-height:480px){#nkG .htC{top:30%;padding-block:6px}}@media(prefers-reduced-motion:reduce){#nkG .htC{animation:none}}`;
-window.nkHearts={init(x){X=x;if(!document.getElementById('htCss')){const s=document.createElement('style');s.id='htCss';s.textContent=CSS;document.head.append(s)}return this},talk,after,book,fight,friends,team,_:{P,H,F,open,of}};
+window.nkHearts={init(x){X=x;if(!document.getElementById('htCss')){const s=document.createElement('style');s.id='htCss';s.textContent=CSS;document.head.append(s)}return this},talk,after,/* [who, line] for the card of the journey */line:id=>{const x=H[id];return x?[x[0],truth()&&x[2]||x[1]]:null},book,fight,friends,team,_:{P,H,F,open,of}};
 })();

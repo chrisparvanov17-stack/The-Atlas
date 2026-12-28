@@ -39,7 +39,7 @@ function members(){const on=live(),here=new Set(on.map(p=>p.peer));
  if(M.size)ME.t=now();
  /* two friends can accept the last place at the same moment */
  if(order().findIndex(o=>o.me)>=MAX){drop();X.toast('Отборът вече е пълен: най-много 4 приятели.',3000);return}
- if(!M.size&&(ME.had&&!ME.back||now()-ME.t>ALONE)){const h=ME.had;drop();if(h)X.toast('Отборът се разпусна.')}}
+ if(!M.size&&!X.camp?.()&&(ME.had&&!ME.back||now()-ME.t>ALONE)){const h=ME.had;drop();if(h)X.toast('Отборът се разпусна.')}}
 
 /* ---------- inviting ---------- */
 function invite(k){const p=X.others().find(p=>p.peer===k);if(!p)return;const n=X.esc(nm(at(p).n));if(at(p).pid===undefined){X.toast(`${n} играе със стара версия. Нека опресни страницата.`,3600);return}
@@ -94,7 +94,7 @@ function wish(){const g=G(),L=g.L.id,n=now();
   else return {key:'t'+TV.land,h:`🌀 Отборът отива: ${ld.i} ${X.esc(ld.n)}`,p:`${X.esc(m.n)} води.`,auto:6,go:'🌀 С тях съм',stop:'Оставам тук',ok:()=>TV===v,yes(){done();X.travel(v.land)},no:done}}
  return null}
 /* the leader went to another land */
-function follow(){const l=lead();if(!l||l.me){ME.ll=null;ME.lk=null;TV=null;return}const m=l.m;if(now()-m.t>1500||!m.land)return;
+function follow(){/* in the journey the group is asked by nikol-camp.js */if(X.camp?.())return;const l=lead();if(!l||l.me){ME.ll=null;ME.lk=null;TV=null;return}const m=l.m;if(now()-m.t>1500||!m.land)return;
  if(ME.lk!==l.k){const first=!ME.lk;ME.lk=l.k;ME.ll=m.land;if(!first)return;if(m.land!==G().L.id)TV={land:m.land,k:l.k};return}
  if(m.land!==ME.ll){ME.ll=m.land;TV=m.land!==G().L.id?{land:m.land,k:l.k}:null}}
 let last=0;

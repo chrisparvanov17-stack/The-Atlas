@@ -15,7 +15,7 @@ const REM={},MY={};
 const key=()=>api().prof().key,path=w=>'kids/'+w;
 const raw=()=>{try{return localStorage.getItem(key())||''}catch(_){return ''}};
 /* What the others need to see: level, look, home, village, shared goals. The long private lists (missed questions, repetition) stay out. */
-const OUT={top:['sr','miss','ch','plan','rs'],g2:['before','sr','tc','miss','map','srs','seenIt','q','tq','act','revDay']};
+const OUT={top:['sr','miss','ch','plan','rs'],g2:['before','sr','tc','miss','map','srs','seenIt','q','tq','act','revDay','cs']};
 const pub=S=>{const o={...S};OUT.top.forEach(k=>delete o[k]);if(o.g2){o.g2={...o.g2};OUT.g2.forEach(k=>delete o.g2[k])}return o};
 const adopt=d=>{let x;try{x=JSON.parse(d.s)}catch(_){return}const S=api().S();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,x);api().save();sent=raw();if(!A.hidden&&!document.querySelector('#nkApp .gmW')&&!document.getElementById('nkW')&&!document.getElementById('nkD'))api().draw()};
 async function push(){const w=api().who();if(!DB||!MY[w])return;if(busy){dirty=true;return}const S=api().S(),upd=S.upd||Date.now();busy=true;dirty=false;sentT=Date.now();try{await DB.doc(path(w)).set({s:JSON.stringify(S),pub:pub(S),upd,xp:S.xp||0});MY[w]=upd}catch(_){if(api().who()===w)dirty=true}busy=false}
