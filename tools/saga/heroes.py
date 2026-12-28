@@ -108,4 +108,68 @@ def girl(d, load):
     for t in tex('Brow')+tex('Eyeline'): T[bn(t)] = ramp(load(t), [(0, (52, 28, 26)), (1, (110, 66, 48))])
     for t in tex('Onepiece'): T[bn(t)] = coat(load(t))
     return T
-DRESS = {'girl': girl}
+def graft_hair(k, d, other, drop=()):                            # hair of another free model, moved to this head, with its own springs
+    name = lambda D: [b['e'] or b['n'] for b in D['B']]; A, O = name(d), name(other); h0, h1 = A.index('head'), O.index('head'); mv = np.array(d['B'][h0]['p'])-np.array(other['B'][h1]['p']); ids = {}
+    def bone(i):
+        if i == h1 or not O[i].startswith('Hair'): return h0
+        if i not in ids: pa = bone(other['B'][i]['pa']); d['B'].append({**other['B'][i], 'p': (np.array(other['B'][i]['p'])+mv).tolist(), 'pa': pa}); ids[i] = len(d['B'])-1
+        return ids[i]
+    fl = np.array([1, 1, -1])
+    for i, n in enumerate(O):
+        if n.startswith('Hair'): bone(i)
+    for m in other['M']:
+        if not m['t'] or 'Hair' not in m['t'] or any(x in m['t'] for x in drop): continue
+        F = other['F'][m['f'][0]:m['f'][1]]; u, inv = np.unique(F, return_inverse=True); J = np.array([[bone(j) if j >= 0 else h0 for j in r] for r in other['J'][u]])
+        k.part('graft_'+m['t'], (other['P'][u]+mv)*fl*.08, other['UV'][u], inv.reshape(-1, 3)[:, ::-1], J, other['W'][u])
+
+def star(dr, x, y, r, fill):
+    dr.polygon([(x+math.sin(i*math.pi/4)*(r if i % 2 == 0 else r*.30), y-math.cos(i*math.pi/4)*(r if i % 2 == 0 else r*.30)) for i in range(8)], fill=fill)
+
+def long_coat(im):                                               # black coat: the painted folds stay, cloth turns night blue, metal turns gold, embroidery is added
+    a = np.asarray(im.convert('RGBA')).astype(float); H, W = a.shape[:2]; l = a[..., :3]@np.array([.3, .59, .11]); y, x = np.mgrid[0:H, 0:W]; f = W/900
+    t = np.clip(l/62, 0, 1)**.85; stops = [0, .18, .45, .75, 1]; col = [(10, 13, 28), (20, 27, 54), (33, 45, 86), (52, 68, 118), (88, 108, 164)]; o = np.stack([np.interp(t, stops, [c[i] for c in col]) for i in range(3)], -1)
+    bow = (((x > 82*f) & (x < 146*f)) | ((x > 756*f) & (x < 828*f))) & (y > 196*f) & (y < 354*f); l = np.where(bow, np.minimum(l, 34), l); m = np.clip((l-78)/50, 0, 1)[..., None]; g = np.clip(l/230, 0, 1); gold = np.stack([np.interp(g, [0, .5, 1], c) for c in ((96, 214, 255), (56, 158, 236), (28, 78, 170))], -1); jab = ((x > 372*f) & (x < 528*f) & (y > 236*f) & (y < 356*f))[..., None]; ivory = np.stack([np.interp(g, [0, .5, 1], c) for c in ((120, 214, 255), (104, 200, 248), (118, 190, 234))], -1)
+    o = o*(1-m)+np.where(jab, ivory, gold)*m; vest = np.clip(1-np.abs(x/f-450)/38, 0, 1)*(y > 380*f)*(y < 575*f); vest = np.clip(vest*6, 0, 1)[..., None]*(l < 78)[..., None]; o = o*(1-vest)+np.stack([np.interp(np.clip(l/40, 0, 1), [0, 1], c) for c in ((44, 104), (16, 34), (24, 42))], -1)*vest
+    out = Image.fromarray(np.dstack([np.clip(o, 0, 255), a[..., 3]]).astype('u1'), 'RGBA'); lay = Image.new('RGBA', out.size); dr = ImageDraw.Draw(lay); G, D = (236, 190, 92, 255), (150, 104, 44, 255); L = lambda p, w: (dr.line([(q[0]*f, q[1]*f+w*f*.55) for q in p], fill=D, width=int(w*f), joint='curve'), dr.line([(q[0]*f, q[1]*f) for q in p], fill=G, width=int(w*f), joint='curve'))
+    al = a[..., 3] > 128
+    for x0, x1 in ((2, 408), (492, 898)):
+        edge = [(c, (np.where(al[:, int(min(W-1, c*f))])[0].max())/f) for c in range(x0, x1, 4)]; e = np.array(edge); e[:, 1] = np.convolve(np.pad(e[:, 1], 4, 'edge'), np.ones(9)/9, 'valid'); L([(p[0], p[1]-15) for p in e], 5); L([(p[0], p[1]-25) for p in e], 1.6)
+        for i, p in enumerate(e[4::9]): star(dr, p[0]*f, (p[1]-44-(i % 2)*12)*f, (9 if i % 2 else 6)*f, G)
+        L([(p[0], p[1]-50+6*math.sin(i*.35)) for i, p in enumerate(e)], .9)
+    for c, s in ((399, -1), (501, 1)): L([(c, 484), (c+s*1, 640), (c+s*2, 832)], 4); L([(c+s*9, 484), (c+s*10, 640), (c+s*11, 828)], 1.3)
+    for x0, x1 in ((4, 230), (672, 896)): L([(x0, 379), (x1, 379)], 4); L([(x0, 388), (x1, 388)], 1.3); L([(x0, 452), (x1, 452)], 5); [star(dr, (x0+14+i*28)*f, 420*f, (9 if i % 2 else 5)*f, G) for i in range(8)]
+    lay.putalpha(Image.composite(lay.getchannel('A'), Image.new('L', lay.size), Image.fromarray((al*255).astype('u1')))); out.alpha_composite(lay); return out
+
+def wanderer(d, load):
+    """The traveller, about sixteen: long night-blue coat with gold embroidery, burgundy waistcoat, high boots, long dark hair."""
+    import os, pmx, copy; here = os.environ.get('VROID', '/tmp/n/vr'); other = pmx.load(here+'/Sendagaya_Shino/Sendagaya_Shino.pmx'); bn = os.path.basename; T = {}; k = Kit(d)
+    for m in d['M']:
+        if m['t'] and 'Hair' in m['t']: m['t'] = ''
+    graft_hair(k, d, other); k.done(); hair = [(0, (14, 10, 18)), (.45, (32, 21, 30)), (.75, (58, 36, 42)), (.92, (98, 62, 58)), (1, (196, 140, 112))]
+    name = [b['e'] or b['n'] for b in d['B']]; hd = np.array(d['B'][name.index('head')]['p']); hp = np.array(d['B'][name.index('hips')]['p']); P = d['P']; J0 = d['J'][np.arange(len(P)), d['W'].argmax(1)]
+    own = np.zeros(len(P), bool)                                  # human ears: the long tips are folded back to the head
+    for m in d['M']:
+        if m['t'] and ('_Face_' in m['t'] or 'Body' in m['t']): own[np.unique(d['F'][m['f'][0]:m['f'][1]])] = True
+    e = own & (J0 == name.index('head')) & (np.abs(P[:, 0]) > .078/.08); w = .078/.08; P[e, 0] = np.sign(P[e, 0])*(w+(np.abs(P[e, 0])-w)*.10); P[e, 1] = P[e, 1]*.7+(hd[1]+.045/.08)*.3
+    sk = np.array([i for i, n in enumerate(name) if 'Skirt' in n]); c = np.isin(J0, sk); top = P[c, 1].max(); nar = lambda y: 1-.36*np.clip((top-y)/(top-P[c, 1].min()), 0, 1)**.8      # a coat, not a ball dress
+    c |= (J0 == name.index('hips')) & (P[:, 1] < top); tops = np.zeros(len(P), bool)
+    for m in d['M']:
+        if m['t'] and 'Tops' in m['t']: tops[np.unique(d['F'][m['f'][0]:m['f'][1]])] = True
+    c &= tops; q = nar(P[c, 1]); P[c, 0] = hp[0]+(P[c, 0]-hp[0])*q; P[c, 2] = hp[2]+(P[c, 2]-hp[2])*q
+    for i in sk: b = d['B'][i]; q = float(nar(b['p'][1])); b['p'] = [hp[0]+(b['p'][0]-hp[0])*q, b['p'][1], hp[2]+(b['p'][2]-hp[2])*q]
+    for m in d['M']:
+        t = m['t'] and bn(m['t'])
+        if not t: continue
+        if t.startswith('graft_'): T[t] = ramp(Image.open(here+'/Sendagaya_Shino/'+t[6:]).convert('RGBA'), hair)
+        elif 'Tops' in t: T[t] = long_coat(load(m['t']))
+        elif 'Brow' in t or 'Eyeline' in t or 'Eyelash' in t: T[t] = ramp(load(m['t']), [(0, (30, 18, 24)), (1, (90, 56, 50))])
+        elif 'EyeIris' in t:
+            a = np.asarray(load(m['t'])).astype(float); l = a[..., :3]@np.array([.3, .59, .11])/255; c = np.stack([np.interp(l, [0, .2, .42, .7, 1], q) for q in ((14, 24, 48, 120, 235), (30, 74, 168, 226, 255), (40, 78, 140, 176, 240))], -1); T[t] = Image.fromarray(np.dstack([c, a[..., 3]]).astype('u1'), 'RGBA')
+        elif 'Body' in t:                                         # stockings become dark trousers and high leather boots with a gold band
+            im = load(m['t']); a = np.asarray(im).astype(float); H, W = a.shape[:2]; y, x = np.mgrid[0:H, 0:W]; l = a[..., :3].max(-1); dark = (l < 70) & (y > .3*H); q = H/450; n = np.asarray(Image.fromarray((np.random.default_rng(4).random((64, 64))*255).astype('u1')).resize((W, H), Image.BICUBIC)).astype(float)/255
+            side = (x < 108*q) | (x > 342*q); boot = dark & side & (y > 322*q); shade = np.abs(((x/q) % 108)/54-1); trous = np.array([34, 32, 46.])*(.75+.5*n[..., None]); lea = np.array([84, 50, 36.])*(.86+.2*n[..., None]+.30*(1-shade[..., None])**2); a[..., :3] = np.where(dark[..., None], np.where((boot | (dark & ~side))[..., None], np.where(side[..., None], lea, trous), trous), a[..., :3])
+            for y0, h, c in ((322, 9, (226, 178, 84)), (333, 2, (70, 38, 26)), (372, 4, (70, 38, 26)), (412, 4, (70, 38, 26))): b = dark & side & (y > y0*q) & (y < (y0+h)*q); a[b, :3] = c
+            T[t] = Image.fromarray(a.clip(0, 255).astype('u1'), 'RGBA')
+        elif 'Shoes' in t: T[t] = ramp(load(m['t']), [(0, (44, 26, 21)), (.15, (66, 40, 30)), (.6, (96, 60, 42)), (.93, (128, 84, 56)), (1, (150, 100, 64))])
+    return T
+DRESS = {'girl': girl, 'wanderer': wanderer}
