@@ -2,7 +2,7 @@
    Everything here is generated in code, so there is nothing extra to download. Used by nikol-game.js as window.nkLook. */
 (function(){
 let T=null;
-const U={lo:{value:0},t:{value:0},cut:{value:0},cutK:{value:.2},cam:{value:null},snow:{value:0},sun:{value:null},sunC:{value:null},wet:{value:0},rim:{value:null}};
+const U={lo:{value:0},t:{value:0},cut:{value:0},cutK:{value:.2},cam:{value:null},snow:{value:0},sun:{value:null},sunC:{value:null},wet:{value:0},rim:{value:null},me:{value:null}};
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const TEX={},MAT={};
@@ -48,7 +48,7 @@ function snowy(s,m,k=1){if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial)|
  s.fragmentShader='uniform float uSnow;varying vec4 vSn;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`if(uSnow>0.){float sq=sin(vSn.x*.9+sin(vSn.z*.7)*1.3)*sin(vSn.z*1.1+sin(vSn.x*.5)*1.7);float sk=smoothstep(.3,.72,vSn.w+sq*.12);${k<1?'sk*=smoothstep(-.5,1.1,sin(vSn.x*2.3+sin(vSn.z*1.7+vSn.y*.9)*2.1)+sin(vSn.z*3.1+sin(vSn.x*2.2-vSn.y*1.3)*1.9)+.6*sin((vSn.x+vSn.z)*5.3+sin(vSn.y*3.1)*2.));':''}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.83,.97),sk*uSnow*(.9+.08*sq)*${k.toFixed(2)});}
 #include <alphatest_fragment>`)}
 const snowOnly=m=>{const pv=m.onBeforeCompile;m.onBeforeCompile=s=>{pv.call(m,s);if(!/vSn/.test(s.vertexShader))snowy(s,m)};m.customProgramCacheKey=()=>'nksnow';return m};
-function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uSun=U.sun;s.uniforms.uSunC=U.sunC;if(!U.cam.value)U.cam.value=new T.Vector3();s.uniforms.uCam=U.cam;s.uniforms.uCut=U.cut;s.uniforms.uCutK=U.cutK;
+function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uSun=U.sun;s.uniforms.uSunC=U.sunC;if(!U.cam.value)U.cam.value=new T.Vector3();s.uniforms.uCam=U.cam;if(!U.me.value)U.me.value=new T.Vector3(0,-99,0);s.uniforms.uMe=U.me;s.uniforms.uCut=U.cut;s.uniforms.uCutK=U.cutK;
   let v=s.vertexShader,f=s.fragmentShader;
   if(o.wind)v=v.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
@@ -57,14 +57,15 @@ function patch(m,o={}){m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uSun=U
  vec3 ip=vec3(0.);
 #endif
  float gu=.55+.45*sin(uT*.6+ip.x*.03+ip.z*.02);
- ${o.wind==='grass'?`float hh=uv.y*uv.y;float fd=1.-smoothstep(${o.far}.*.68,${o.far}.,distance(uCam.xz,ip.xz));transformed.y*=fd;transformed.x+=(sin(uT*2.1+ip.x*.35+ip.z*.2)*.16+.1)*hh*gu;transformed.z+=cos(uT*1.7+ip.z*.4)*.09*hh*gu;vTip=uv.y;vGu=smoothstep(.2,1.,sin(uT*.9-ip.x*.11-ip.z*.07)*.5+.5);`
+ ${o.wind==='grass'?`float hh=uv.y*uv.y;float fd=1.-smoothstep(${o.far}.*.68,${o.far}.,distance(uCam.xz,ip.xz));transformed.y*=fd;transformed.x+=(sin(uT*2.1+ip.x*.35+ip.z*.2)*.16+.1)*hh*gu;transformed.z+=cos(uT*1.7+ip.z*.4)*.09*hh*gu;{vec2 aw=ip.xz-uMe.xz;float ad=length(aw),ab=hh*smoothstep(1.7,.35,ad)*step(abs(ip.y-uMe.y),2.5);gPush=(ad>.01?aw/ad:vec2(1.,0.))*ab*.75;gLow=1.-ab*.45;}vTip=uv.y;vGu=smoothstep(.2,1.,sin(uT*.9-ip.x*.11-ip.z*.07)*.5+.5);`
   :`float hh=clamp(position.y*.09,0.,1.4);transformed.x+=(sin(uT*1.1+ip.x)*.22+sin(uT*3.1+position.x*2.+position.z)*.05)*hh*gu;transformed.z+=(cos(uT*.9+ip.z)*.16+cos(uT*2.7+position.z*2.)*.05)*hh*gu;${o.leaf?'vTip=.8;vGu=0.;':''}`}`);
-  v='uniform float uT;uniform vec3 uCam;varying vec3 vVP;'+(o.wind?'varying float vTip;varying float vGu;':'')+'\n'+v.replace('#include <project_vertex>','#include <project_vertex>\n vVP=mvPosition.xyz;');
+  v='uniform float uT;uniform vec3 uCam,uMe;vec2 gPush=vec2(0.);float gLow=1.;varying vec3 vVP;'+(o.wind?'varying float vTip;varying float vGu;':'')+'\n'+v.replace('#include <project_vertex>','#include <project_vertex>\n'+(o.wind==='grass'?'if(gLow<1.){vec4 gq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n vec3 gb=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;gq=instanceMatrix*gq;gq.y=gb.y+(gq.y-gb.y)*gLow;gq.xz+=gPush;\n#endif\n mvPosition=modelViewMatrix*gq;gl_Position=projectionMatrix*mvPosition;}\n':'')+' vVP=mvPosition.xyz;');
   f='uniform float uCut;uniform float uCutK;varying vec3 vVP;\n'+f.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  if(uCut>0.){float cz=-vVP.z;if(cz<uCut-1.4){float q=length(vVP.xy*vec2(1.,.85))/max(cz,.1);float h=max(smoothstep(uCutK*1.7,uCutK,q),smoothstep(3.6,2.,cz));if(h>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}`);
   if(o.leaf)f=f.replace(/\( gl_FrontFacing \) \?/g,'true ?');
   if(o.leaf&&o.wind)f='uniform vec3 uSun;uniform vec3 uSunC;varying float vTip;varying float vGu;\n'+f.replace('#include <fog_fragment>',`{vec3 sv=normalize((viewMatrix*vec4(uSun,0.)).xyz);float bk=pow(max(dot(normalize(vVP),sv),0.),3.);
- gl_FragColor.rgb+=diffuseColor.rgb*uSunC*(bk*.20*vTip+vGu*vTip*vTip*.10);${o.wind==='grass'?'gl_FragColor.rgb*=mix(.86,1.06,smoothstep(0.,.8,vTip));':''}}
+ /* light that comes through the leaf: warmer and stronger than what falls on it */
+ float wr=pow(max(dot(normalize(vVP),sv),0.),1.4);vec3 th=diffuseColor.rgb*vec3(1.25,1.12,.55);gl_FragColor.rgb+=uSunC*(th*(bk*.34+wr*.10)*vTip+diffuseColor.rgb*vGu*vTip*vTip*.10);${o.wind==='grass'?'gl_FragColor.rgb*=mix(.86,1.06,smoothstep(0.,.8,vTip));':''}}
 #include <fog_fragment>`);
   s.vertexShader=v;s.fragmentShader=f;snowy(s,m,o.snow??1)};m.customProgramCacheKey=()=>'nkl'+JSON.stringify(o);return m}
 const solidM=(k,t,o={})=>MAT[k]||(MAT[k]=patch(new T.MeshStandardMaterial(Object.assign({map:t?tex(t):null,bumpMap:t?tex(t):null,bumpScale:.05,roughness:.96,userData:{lin:1}},o))));
@@ -215,13 +216,16 @@ function post(R){const gl=R.getContext();if(!R.capabilities.isWebGL2||!(gl.getEx
  gl_FragColor=vec4(mix(1.,clamp(1.-o*.23,0.,1.),smoothstep(70.,45.,-p.z)),0.,0.,1.);}`);
  const soft=mk({t:{value:null},d:{value:null},o:V2(),pZ:V2()},'uniform sampler2D t;uniform sampler2D d;uniform vec2 o;uniform vec2 pZ;float vz(float q){return -pZ.y/((q*2.-1.)+pZ.x);}void main(){float z=vz(texture2D(d,v).x),s=0.,w=0.;for(int i=-2;i<=2;i++){vec2 u=v+o*float(i);float k=exp(-abs(vz(texture2D(d,u).x)-z)*3.)*(1.-abs(float(i))*.22);s+=texture2D(t,u).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}');
  const copy=mk({t:{value:null},px:V2()},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)*2.-1.);c+=min(texture2D(t,v+o*px).rgb,vec3(4.));}gl_FragColor=vec4(c*.25,1.);}');
- const fin=mk({t:{value:null},b:{value:null},w:{value:null},f:{value:null},ao:{value:null},d:{value:null},hd:{value:0},hA:{value:0},hW:{value:0},dof:V2(),sun:{value:new T.Vector3()},ex:{value:1},sat:{value:1},bl:{value:.42},px:V2(),shp:{value:0},pP:{value:new T.Vector4()},pZ:V2(),cw:{value:new T.Matrix4()},sd:{value:new T.Vector3()},sc:{value:new T.Color()},mc:{value:new T.Color()},mi:{value:new T.Vector3()},fl:{value:0},tm:{value:0},gr:{value:new T.Vector4()},gk:{value:new T.Vector4()},gs:V2()},`uniform sampler2D t;uniform sampler2D b;uniform sampler2D w;uniform sampler2D f;uniform sampler2D ao;uniform sampler2D d;uniform float hd,hA,hW,shp,fl,tm;uniform vec2 dof;uniform vec3 sun;uniform float ex,sat,bl;uniform vec2 px;uniform vec4 pP;uniform vec2 pZ;uniform mat4 cw;uniform vec3 sd,sc,mc,mi;uniform vec4 gr,gk;uniform vec2 gs;${ZF}
+ const fin=mk({t:{value:null},b:{value:null},w:{value:null},f:{value:null},ao:{value:null},d:{value:null},hd:{value:0},hA:{value:0},hW:{value:0},dof:V2(),sun:{value:new T.Vector3()},ex:{value:1},sat:{value:1},bl:{value:.42},px:V2(),shp:{value:0},cs:{value:0},ct:{value:0},pP:{value:new T.Vector4()},pZ:V2(),cw:{value:new T.Matrix4()},sd:{value:new T.Vector3()},sc:{value:new T.Color()},mc:{value:new T.Color()},mi:{value:new T.Vector3()},fl:{value:0},tm:{value:0},gr:{value:new T.Vector4()},gk:{value:new T.Vector4()},gs:V2()},`uniform sampler2D t;uniform sampler2D b;uniform sampler2D w;uniform sampler2D f;uniform sampler2D ao;uniform sampler2D d;uniform float hd,hA,hW,shp,fl,tm,cs,ct;uniform vec2 dof;uniform vec3 sun;uniform float ex,sat,bl;uniform vec2 px;uniform vec4 pP;uniform vec2 pZ;uniform mat4 cw;uniform vec3 sd,sc,mc,mi;uniform vec4 gr,gk;uniform vec2 gs;${ZF}
  float drip(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(fract(sin(i*127.1)*43758.5453),fract(sin((i+1.)*127.1)*43758.5453),f);}
+ float ch(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float cn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ch(i),ch(i+vec2(1.,0.)),f.x),mix(ch(i+vec2(0.,1.)),ch(i+vec2(1.,1.)),f.x),f.y);}
  ${window.nkToon.TONE}
  void main(){vec3 c=texture2D(t,v).rgb;
  if(shp>0.){vec3 m=texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb;vec3 e=c-m*.25;c+=clamp(e,-.12*c-.01,.12*c+.01)*shp;}
  if(hd>.5){float q=texture2D(d,v).x;float z=vz(q);bool sky=q>.99999;
   if(hA>.5&&!sky){float a=texture2D(ao,v).r;float lm=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(.9,2.2,lm));c*=mix(vec3(.50,.46,.64),vec3(1.),a);}
+  /* the shadows of clouds travel over the land */
+  if(cs>0.&&!sky){vec3 r=mat3(cw)*vp(v,z),w=cw[3].xyz+r;vec2 h=(w.xz-sd.xz/max(sd.y,.25)*w.y)*.0125+vec2(ct,ct*.6);float m=cn(h)*.6+cn(h*2.3+7.)*.28+cn(h*5.1-ct)*.12;m=smoothstep(.50,.62,m)*cs;c*=mix(vec3(1.),vec3(.60,.68,.86),m);}
   if(dof.y>0.){float k=sky?1.:smoothstep(dof.x,dof.x*2.4,-z);c=mix(c,texture2D(f,v).rgb,k*dof.y);}
   if(mi.x>0.){vec3 r=mat3(cw)*vp(v,-1.);float rl=length(r);r/=rl;float D=sky?420.:-z*rl;float s=max(dot(r,sd),0.),g=.55*pow(s,5.)+.45*pow(s,24.);
    if(!sky){c+=sc*g*(1.-exp(-D*.0022))*mi.y*.6;float cy=cw[3].y,k=.16,y=r.y;float od=exp(-max(cy-mi.z,0.)*k)*(abs(y)<.0005?D:(1.-exp(-clamp(D*y*k,-30.,30.)))/(y*k));float fg=1.-exp(-max(od,0.)*mi.x);c=mix(c,mc+sc*g*.5*mi.y,clamp(fg,0.,.72));}}}
@@ -244,7 +248,7 @@ function post(R){const gl=R.getContext();if(!R.capabilities.isWebGL2||!(gl.getEx
    const df=rich&&!o.ph?o.dof:0;if(df>.01){if(!f1){f1=RT('f',sz.x>>2,sz.y>>2);f2=RT('f',sz.x>>2,sz.y>>2)}copy.uniforms.t.value=main.texture;copy.uniforms.px.value.set(1/sz.x,1/sz.y);pass(copy,f1);smooth(f1,f2,2);u.f.value=f1.texture}
    bright.uniforms.t.value=main.texture;bright.uniforms.px.value.set(1/sz.x,1/sz.y);pass(bright,a);smooth(a,b,2);if(w1){copy.uniforms.t.value=a.texture;copy.uniforms.px.value.set(1/a.width,1/a.height);pass(copy,w1);smooth(w1,w2,2);u.w.value=w1.texture}
    let z=0;if(dir&&q<2){sp.copy(dir).multiplyScalar(400).add(camera.position).project(camera);if(sp.z<1){const e2=Math.max(Math.abs(sp.x),Math.abs(sp.y));z=Math.max(0,1-Math.max(0,e2-.9)/.9)}}
-   u.hd.value=rich?1:0;u.hA.value=rich?1:0;u.hW.value=w1?1:0;u.dof.value.set(o.focus,df);u.shp.value=q<1&&!o.ph?.22:0;u.px.value.set(1/sz.x,1/sz.y);u.fl.value=o.flash;u.tm.value=(U.t.value*7)%6;if(atm&&rich){u.cw.value.copy(camera.matrixWorld);u.sd.value.copy(atm.dir);u.sc.value.copy(atm.sun);u.mc.value.copy(atm.mist);u.mi.value.set(atm.k,atm.g,atm.y)}else u.mi.value.set(0,0,0);
+   u.hd.value=rich?1:0;u.hA.value=rich?1:0;u.hW.value=w1?1:0;u.dof.value.set(o.focus,df);u.shp.value=q<1&&!o.ph?.22:0;u.px.value.set(1/sz.x,1/sz.y);u.fl.value=o.flash;u.tm.value=(U.t.value*7)%6;if(atm&&rich){u.cw.value.copy(camera.matrixWorld);u.sd.value.copy(atm.dir);u.sc.value.copy(atm.sun);u.mc.value.copy(atm.mist);u.mi.value.set(atm.k,atm.g,atm.y);const n=atm.sun,l=n.r*.3+n.g*.6+n.b*.1;u.cs.value=l>.25?Math.min(1,l*1.1)*(1-U.wet.value*.7):0;u.ct.value=(U.t.value*.012)%1000}else{u.mi.value.set(0,0,0);u.cs.value=0}{const m=window.nkGame?._g?.()?.me?.o;if(m&&U.me.value)U.me.value.copy(m.position)}
    u.sun.value.set(sp.x*.5+.5,sp.y*.5+.5,z);u.t.value=main.texture;u.b.value=a.texture;u.ex.value=o.ex;u.sat.value=o.sat;{const g=o.grey;if(g){u.gr.value.set(g.x,g.z,g.r,g.a);u.gk.value.set(g.kx,g.ky,g.kz,g.kr);u.gs.value.set(rich?g.sky:g.all,g.y)}else u.gr.value.w=0}pass(fin,null);R.shadowMap.autoUpdate=sh},dispose(){drop();key=''}};return o}
 
 /* distant wooded ridges instead of toy mountains */

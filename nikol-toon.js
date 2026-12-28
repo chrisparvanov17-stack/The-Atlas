@@ -15,11 +15,13 @@ float tnR(float d){return smoothstep(-.03,.07,d)*.86+smoothstep(.45,.62,d)*.14;}
 float tnR(float d){return smoothstep(-.06,.16,d)*.68+smoothstep(.18,.62,d)*.32;}
 #endif
 `;
-function on(){if(old||!T)return;const S=T.ShaderChunk;old={};const set=(k,...r)=>{old[k]=S[k];let s=S[k];for(let i=0;i<r.length;i+=2){if(!s.includes(r[i]))console.warn('toon',k,i);s=s.split(r[i]).join(r[i+1])}S[k]=s};
+function on(){if(old||!T)return;/* light under the skin: where light turns to shadow, people, cloth and creatures glow in a deeper shade of their own colour */
+ const SSS=`\n#ifdef TOONP\n{float dr=dot(geometry.normal,directLight.direction),sB=smoothstep(-.34,-.02,dr)*(1.-smoothstep(.02,.22,dr));vec3 dc=material.diffuseColor;float dl=dot(dc,vec3(.3,.59,.11));reflectedLight.directDiffuse+=directLight.color*max(mix(vec3(dl),dc,1.7),0.)*vec3(1.12,.78,.70)*sB*.34;}\n#endif\n`;const S=T.ShaderChunk;old={};const set=(k,...r)=>{old[k]=S[k];let s=S[k];for(let i=0;i<r.length;i+=2){if(!s.includes(r[i]))console.warn('toon',k,i);s=s.split(r[i]).join(r[i+1])}S[k]=s};
  set('lights_physical_pars_fragment','void RE_Direct_Physical(',RAMP+'void RE_Direct_Physical(','float dotNL = saturate( dot( geometry.normal, directLight.direction ) );','float dotNL = tnR( dot( geometry.normal, directLight.direction ) );',
   'material.specularColor, material.specularRoughness);\n\t#endif','material.specularColor, material.specularRoughness)*(saturate(dot(geometry.normal,directLight.direction))/max(dotNL,.04))*mix(.22,1.,smoothstep(.06,.3,material.specularColor.g));\n\t#endif');
  /* at the very edge of a shape the shine can run off to a huge number: keep it in bounds, or it leaves white dots */
  old.lights_fragment_end=S.lights_fragment_end;S.lights_fragment_end+='\n#ifdef STANDARD\nreflectedLight.directSpecular=clamp(reflectedLight.directSpecular,vec3(0.),vec3(2.));reflectedLight.indirectSpecular=clamp(reflectedLight.indirectSpecular,vec3(0.),vec3(2.));reflectedLight.directDiffuse=clamp(reflectedLight.directDiffuse,vec3(0.),vec3(4.));\n#endif\n';
+ {const k='lights_physical_pars_fragment',a='reflectedLight.directDiffuse += ',S1=S[k],p=S1.indexOf(a,S1.indexOf('void RE_Direct_Physical('));if(p<0)console.warn('toon sss');else{const e=S1.indexOf(';',p)+1;S[k]=S1.slice(0,e)+SSS+S1.slice(e)}}
  set('lights_lambert_vertex','saturate( dotNL )','smoothstep(-.25,.7,dotNL)','saturate( -dotNL )','smoothstep(-.25,.7,-dotNL)');
  set('lights_pars_begin','float hemiDiffuseWeight = 0.5 * dotNL + 0.5;','float hemiDiffuseWeight = smoothstep(-1.1,.6,dotNL);');
  /* pictures are read a little blurred, so photographs turn into painted surfaces; cut-out leaves stay sharp */
@@ -99,6 +101,8 @@ const bark=()=>once('bark',()=>{const [cv,x]=canvas(256,512),r=rng(5);x.fillStyl
 const GROUND=`{vec2 p=vGW.xz;vec3 a=texture2D(uGr,p*.019).rgb,b=texture2D(uGr,p*.067+.31).rgb,c=texture2D(uGr,p*.21+a.rg*.1).rgb;float near=1.-smoothstep(14.,46.,-vVPz());
  float pa=smoothstep(.40,-.40,vPth-2.7+(b.r-.5)*2.2+(a.r-.5)*1.4);gPa=pa;
  vec3 g0=diffuseColor.rgb,earth=g0*mix(.84,1.14,smoothstep(.34,.66,a.r*.6+b.g*.4));earth=mix(earth,earth*vec3(1.16,1.04,.74),smoothstep(.50,.72,b.r)*.35);earth*=mix(.94,1.07,smoothstep(.35,.65,c.g));
+ /* small relief: clumps and hollows catch the light of the sun */
+ if(near>.02){float e=texture2D(uGr,(p+vec2(.10,.07))*.21+a.rg*.1).g-c.g,e2=texture2D(uGr,(p+vec2(.03,.02))*.83).g-texture2D(uGr,p*.83).g;earth*=1.+clamp(e*1.6+e2*1.1,-.22,.22)*near;}
  vec3 way=uPc*mix(.88,1.12,smoothstep(.3,.7,b.r*.5+c.r*.5));way=mix(way,way*vec3(.84,.80,.80),smoothstep(.58,.46,c.b)*.5*near);
  /* flat stones in the path, each with a light top and a shaded foot */
  float sTo=0.;if(uLo<.5&&pa*near>.01){vec2 g=p*.85,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),h2=fract(h1*57.31);vec2 q=f-vec2(h1-.5,h2-.5)*.4;q.x*=1.+h2*.5;q+=(c.rg-.5)*.10;float R=.13+.17*fract(h1*13.7),st=step(.62,fract(h1*91.7))*pa*near;way*=1.-.30*st*smoothstep(R+.09,R,length(q+vec2(.02,-.03)));sTo=st*smoothstep(R,R-.03,length(q));way=mix(way,mix(uPc,vec3(.42,.40,.39),.62)*(1.02+h2*.22)*mix(.92,1.08,c.g),sTo);}
