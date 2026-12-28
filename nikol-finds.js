@@ -213,7 +213,7 @@ function map(L,em){if(L.ship)em(DOCK,'🎈');if(L.fnP)em(L.fnP,L.id==='hist'?'�
 const open=id=>(id==='hist'||id==='eng')&&!!X&&X.has('bag');
 const tag=id=>id==='hist'?`🏺 Разкопки · ${artN()} от 12`:`🔔 Думи · ${wordN()} от ${WORDS.length}`;
 const CSS=`#nkG .fnB{pointer-events:auto}#nkG:has(.fnB) .gGoal{visibility:hidden}#nkG .fnB small+p{margin-top:3px}#nkG .fnV{display:inline-block;padding:2px 8px;border-radius:9px;background:#ffffff24;cursor:pointer}
-#nkG .fnL{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px -30px 0 0}#nkG .lfRace.fnB .fnL button{position:static;width:auto;height:auto;min-height:44px;padding:6px 10px;border-radius:12px;font-size:16px;font-weight:800;background:#ffffff1f;border:2px solid #ffffff40;color:#fff}#nkG .lfRace.fnB .fnL button.on{background:#d8a83c;color:#2a1a08;border-color:#ffe9a8}
+#nkG .fnL{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px -30px 0 0}#nkG .lfRace.fnB .fnL button{position:static;width:auto;height:auto;min-height:44px;padding:6px 10px;border-radius:12px;font-size:16px;font-weight:800;background:#ffffff1f;border:2px solid #ffffff40;color:#fff}#nkG .lfRace.fnB .fnL button.on{background:#d8a83c;color:#161f34;border-color:#ffe9a8}
 #nkG.fnFly .gMis,#nkG.fnFly .gJump{visibility:hidden}@media(max-width:640px){#nkG .lfRace.fnB .fnL button{font-size:15px}}`;
 window.nkFinds={init(t,x,lf){T=t;X=x;LF=lf;NL=window.nkLook;NS=window.nkScenery;NB=window.nkBeasts;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);return this},lay,spawn,tick,near,word,act,map,open,tag,qs,BANK,ART,WORDS,_ride:()=>ride,_d:()=>D(),_mus:L=>museum(L)};
 })();

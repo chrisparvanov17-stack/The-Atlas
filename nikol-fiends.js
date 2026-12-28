@@ -39,28 +39,32 @@ const KIND={
 };
 const WHOLE={b:{value:0},c:{value:null}};
 const lin=c=>new T.Color(c).convertSRGBToLinear();
-/* the colour a land gives its monster, brought down to something that could live there */
-function earthy(c){const q=new T.Color(c),h={};q.getHSL(h);return q.setHSL(h.h,h.s*.55,Math.min(.44,.16+h.l*.42)).convertSRGBToLinear()}
+/* the colour a land gives its monster: clear and strong, never neon */
+const OWN={mush:'#e0604e',spider:'#8d6fe0',bat:'#7a70dc',golem:'#8fa6cc',crab:'#f07a3e',slime:'#4cc6e4',wisp:'#8fb2f2',tangle:'#b98a58'};
+function earthy(c){const q=new T.Color(c),h={};q.getHSL(h);return q.setHSL(h.h,Math.min(.78,h.s*.85),Math.min(.62,.30+h.l*.42)).convertSRGBToLinear()}
 /* painted surface: in the third picture red = hollows, green = roughness, blue = up to half: takes the creature's colour, above: glows */
-function skin(src,color,glow,fade,burn=WHOLE){WHOLE.c.value=WHOLE.c.value||new T.Color(0,0,0);const m=new T.MeshStandardMaterial({map:src.map,normalMap:src.normalMap,roughnessMap:src.roughnessMap,roughness:1,metalness:0}),u={uT:{value:earthy(color)},uG:{value:lin(glow)}};
+function skin(src,color,glow,fade,burn=WHOLE){WHOLE.c.value=WHOLE.c.value||new T.Color(0,0,0);const m=new T.MeshStandardMaterial({map:src.map,normalMap:src.normalMap,roughnessMap:src.roughnessMap,roughness:1,metalness:0,defines:{STANDARD:'',TOONP:1}}),u={uT:{value:earthy(color)},uG:{value:lin(glow)}};
  m.onBeforeCompile=s=>{burnable(s,burn);Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vOy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOy=position.y;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uT,uG;varying float vOy;')
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 float fM=min(1.,texelRoughness.b*2.),fG=smoothstep(.55,.95,texelRoughness.b),fO=texelRoughness.r;fM*=1.-step(.52,texelRoughness.b);
-{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uT*l*2.6,fM*.9)*mix(.45,1.,fO);}
+{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uT*(.35+l*1.5),fM*.95)*mix(.62,1.,fO);}
 ${fade?'if(vOy<1.1){float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(d>smoothstep(.1,.95,vOy)+.02)discard;}':''}`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uG*fG*.85;')
-  /* a thin cold edge of sky light, so the outline reads in the dark */
+  /* a thin bright edge, so the shape reads against the land */
   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.5)*saturate(normal.y*.6+.55);reflectedLight.indirectDiffuse*=mix(.5,1.,fO);reflectedLight.indirectDiffuse+=(ambientLightColor+.02)*rm*fO*.32;\n#if NUM_DIR_LIGHTS>0\nreflectedLight.indirectDiffuse+=directionalLights[0].color*(diffuseColor.rgb*.11*(.4+.6*saturate(dot(normal,normalize(vViewPosition))))*mix(.5,1.,fO)+rm*.02);\n#endif\n}')};
  m.customProgramCacheKey=()=>'fiend'+(fade?1:0);m.userData.u=u;return m}
 /* a small burning eye deep in its hole */
 let EG=null;function eyeMat(c){const k='e'+c;return MT[k]||(MT[k]=new T.MeshBasicMaterial({color:lin(c).multiplyScalar(1.5)}))}
+const inkMat=()=>MT.ink||(MT.ink=new T.MeshBasicMaterial({color:lin('#2a1822')})),glintMat=()=>MT.gl||(MT.gl=new T.MeshBasicMaterial({color:'#ffffff'}));
+/* a thin dark line round the shape, like the people have */
+const inked=(me,c)=>{const A=window.nkAnime;if(!A?.lineMat)return;const k='ln'+c,m=MT[k]||(MT[k]=A.lineMat('#'+earthy(c).multiplyScalar(.16).convertLinearToSRGB().getHexString(),0)),o=new T.Mesh(me.geometry,m);o.name='ink';o.userData.ink=1;me.add(o)};
 let HT=null;function halo(c){const k='h'+c;if(MT[k])return MT[k];if(!HT){const v=document.createElement('canvas');v.width=v.height=64;const x=v.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.25,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);HT=new T.CanvasTexture(v)}return MT[k]=new T.SpriteMaterial({map:HT,color:lin(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending})}
-function maker(d,parts,src){return(b,color)=>{const m=skin(src,color,d.c),mf=d.fade&&skin(src,color,d.c,1),at={'':b};if(d.z)b.scale.setScalar(d.z);
- for(const [f,name,par,q,mir] of d.p){let g=at[par];if(name){g=new T.Group();g.name=name;g.position.set(...q);at[par].add(g);at[name]=g}const me=new T.Mesh(parts[f],f==='ck'?mf:m);me.castShadow=me.receiveShadow=true;if(mir)me.scale.x=-1;g.add(me)}
- const [p,x,y,z,r,tl]=d.e;EG=EG||new T.SphereGeometry(1,14,10);for(const s of S){const g=new T.Group();g.name='ge'+s;g.position.set(s*x,y,z);at[p].add(g);const e=new T.Mesh(EG,eyeMat(d.c));e.scale.set(r*1.3,r*.6,r*.5);e.rotation.z=s*tl;g.add(e);const h=new T.Sprite(halo(d.c));h.scale.setScalar(r*9);h.position.z=r*.8;g.add(h)}
+function maker(d,parts,src){return(b,color)=>{color=color||OWN[d.f]||'#a0a8b8';const m=skin(src,color,d.c),mf=d.fade&&skin(src,color,d.c,1),at={'':b};if(d.z)b.scale.setScalar(d.z);
+ for(const [f,name,par,q,mir] of d.p){let g=at[par];if(name){g=new T.Group();g.name=name;g.position.set(...q);at[par].add(g);at[name]=g}const me=new T.Mesh(parts[f],f==='ck'?mf:m);me.castShadow=me.receiveShadow=true;if(mir)me.scale.x=-1;if(!(d.fade&&f==='ck'))inked(me,color);g.add(me)}
+ const [p,x,y,z,r,tl]=d.e;EG=EG||new T.SphereGeometry(1,14,10);for(const s of S){const g=new T.Group();g.name='ge'+s;g.position.set(s*x,y,z);at[p].add(g);g.rotation.z=s*tl*.5;for(const[m,a,b,z,x,y]of[[inkMat(),2.35,2.75,.7,0,0],[eyeMat(d.c),1.75,2.15,.9,0,-.1],[inkMat(),.8,1.25,1.05,0,-.1],[glintMat(),.5,.6,1.2,.55,.95]]){const e=new T.Mesh(EG,m);e.scale.set(r*a,r*b,r*z);e.position.set(r*x,r*y,0);g.add(e)}}
  /* bodies are shared by all monsters of one kind and colour, so the one that burns gets skins of its own; the same program draws them */
- return n=>{const b=n._b;b.userData.burn=u=>{let q=b.userData.fire;if(!q){q=b.userData.fire={b:{value:0},c:{value:lin(d.c)}};const own=skin(src,color,d.c,0,q),of=d.fade&&skin(src,color,d.c,1,q);b.traverse(o=>{if(o.isMesh){if(o.material===m)o.material=own;else if(mf&&o.material===mf)o.material=of}});q.em=embers(b.parent,d.c,d.f==='bat'?2.4:1.9,.55)}
+ return n=>{const b=n._b;b.userData.burn=u=>{let q=b.userData.fire;if(!q){q=b.userData.fire={b:{value:0},c:{value:lin(d.c)}};b.traverse(o=>{if(o.userData.ink)o.visible=false});const own=skin(src,color,d.c,0,q),of=d.fade&&skin(src,color,d.c,1,q);b.traverse(o=>{if(o.isMesh){if(o.material===m)o.material=own;else if(mf&&o.material===mf)o.material=of}});q.em=embers(b.parent,d.c,d.f==='bat'?2.4:1.9,.55)}
   q.b.value=Math.min(1.2,u/1.25);if(u>.4&&!q.sh){q.sh=1;b.traverse(o=>{o.castShadow=false})}for(const s of S)if(n['ge'+s])n['ge'+s].visible=u<.35;q.em(u)};return d.an(n)}}}
 /* bodies that are put together elsewhere: the guardians in nikol-boss.js */
 const RAW={cr_treant:{f:'treant',raw:1},cr_helm:{f:'helm',raw:1},cr_tome:{f:'tome',raw:1},cr_weigh:{f:'weigher',raw:1}};

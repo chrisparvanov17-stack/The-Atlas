@@ -4,7 +4,7 @@
    A horse is only for getting around: it never changes a fight, a question or a reward. */
 (()=>{'use strict';
 let T=null,get=null,SRC=null,WAIT=null;const TEX={};
-const HORSES={h_snow:{n:'Снежинка',i:'🐎',coat:'snow',hair:'#d9d5cc',d:'Твоят сребърен кон на бели петна. Галопира през големите земи.'},h_amber:{n:'Златка',i:'🐎',coat:'amber',hair:'#cf9468',d:'Твоят златист кон със светла грива и бяла звезда. Галопира през големите земи.'}};
+const HORSES={h_snow:{n:'Снежинка',i:'🐎',coat:'snow',hair:'#eef1fb',d:'Твоят сребърен кон на бели петна. Галопира през големите земи.'},h_amber:{n:'Златка',i:'🐎',coat:'amber',hair:'#ffe0a0',d:'Твоят златист кон със светла грива и бяла звезда. Галопира през големите земи.'}};
 const Z=1.42,SEAT=[0,1.665,.09],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,st=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},ez=(k,dt)=>1-Math.exp(-k*dt),PI2=Math.PI*2;
 const calm=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const tex=(u,s)=>TEX[u]||(TEX[u]=new Promise((ok,no)=>new T.TextureLoader().load(u,t=>{t.flipY=false;if(s)t.encoding=T.sRGBEncoding;t.anisotropy=4;ok(t)},undefined,no)));
@@ -28,6 +28,8 @@ const GAIT=[{f:[0,.5,.25,.75],st:.62,L:1.75,up:[.10,.11],a:[.42,.42]},{f:[0,.5,.
 const ang=(y,z)=>Math.atan2(z,-y),LEGS=[['h','l',0],['h','r',1],['f','l',2],['f','r',3]];
 function build(id){const h=HORSES[id],o=new T.Group();if(!h)return o;const H=o.userData.horse={id,ready:false,v:0,t:Math.random()*20,ph:0,turn:0,air:0,w:[1,0,0,0],slope:0,roll:0};
  Promise.all([load(),tex('assets/beasts/horse_'+h.coat+'.webp'+(api.ver||''),1)]).then(([src,map])=>{if(H.gone)return;const root=T.SkeletonUtils.clone(src.scene),B=H.B={};H.U={uT:{value:0},uW:{value:0}};root.traverse(q=>{if(q.isBone||/^(root|body|hips|chest|neck|head|tail|ear|[fh]\d_)/.test(q.name)&&!q.isMesh)B[q.name]=q;if(q.isMesh){q.material=q.name==='hair'?hairMat(q.material,h.hair,H.U):(H.M=H.M||coat(q.material,map));q.castShadow=true;q.receiveShadow=q.name!=='hair';q.frustumCulled=false}});
+  /* a thin line round the body, like the people have */
+  if(window.nkAnime?.lineMat){const L=[];root.traverse(q=>{if(q.isSkinnedMesh&&q.name!=='hair')L.push(q)});for(const q of L){const k=new T.SkinnedMesh(q.geometry,nkAnime.lineMat(h.coat==='snow'?'#3a4262':'#4a2414',0));k.name='ink';k.bind(q.skeleton,q.bindMatrix);k.frustumCulled=false;k.position.copy(q.position);k.quaternion.copy(q.quaternion);k.scale.copy(q.scale);q.parent.add(k)}}
   H.P={};for(const n in B)H.P[n]=B[n].position.clone();
   /* rest places of the leg joints, seen from the side */
   const at=n=>{const v=new T.Vector3();for(let q=B[n];q&&q!==root;q=q.parent)v.add(H.P[q.name]||q.position);return v};H.R={};for(const n in B)H.R[n]=at(n);
