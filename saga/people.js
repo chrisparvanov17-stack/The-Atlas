@@ -7,7 +7,7 @@ const qa=Q(),qb=Q(),v1=V(),v2=V(),v3=V(),q1=Q(),q2=Q();
 export class Person{
   // o: {scale, moves speed, line: outline width}
   constructor(g,o={}){const s=this.root=new T.Group(),b=this.body=T.cloneSkinned(g.scene);s.add(b);this.size=o.scale||1;b.scale.setScalar(this.size);this.bone={};this.skins=[];b.traverse(x=>{if(x.isBone)this.bone[x.name]=x;if(x.isSkinnedMesh)this.skins.push(x)});
-    for(const m of this.skins){const soft=m.material.transparent,map=m.material.map;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;m.material=toon({map,two:true,soft,cut:soft?0:.45,rim:.32});m.frustumCulled=false;m.castShadow=!soft;m.receiveShadow=false;if(soft)m.renderOrder=2;else if(o.line!==0)this.ink=ink(m,o.line||.0021)}
+    for(const m of this.skins){const soft=m.material.transparent,map=m.material.map;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;m.material=toon({map,two:true,soft,cut:soft?0:.45,rim:.32,ramp:'skin'});m.frustumCulled=false;m.castShadow=!soft;m.receiveShadow=false;if(soft)m.renderOrder=2;else if(o.line!==0)this.ink=ink(m,o.line||.0021)}
     this.B=MV.bones.map(n=>this.bone[n]);this.rest=this.B.map(x=>x.quaternion.clone());this.hip=this.bone.hips;this.hip0=this.hip.position.clone();this.center=this.bone.center;this.cen0=this.center.position.clone();this.leg=this.hip0.length()?1:1;
     this.leg=(()=>{const a=V(),c=V();b.updateMatrixWorld(true);this.bone.leftUpperLeg.getWorldPosition(a);this.bone.leftFoot.getWorldPosition(c);return(a.y-c.y)/this.size})();
     this.cur=null;this.old=null;this.mix=1;this.t=0;this.ot=0;this.speed=1;this.once=null;this.face={};this.want={};this.blink=2;this.look=null;this.lx=this.ly=0;this.top=null;this.springs();this.play('idle')}
