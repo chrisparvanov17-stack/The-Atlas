@@ -18,7 +18,7 @@ const KIND={
 const PAG=[
  {air:{nt:0,gl:.6,sun:[-.42,.34,-.84],sc:'#ffd0a0',si:1.6,hc:'#b8a0e0',hg:'#a07c80',hi:.8,sky:['#6a7ed8','#ffc8b0'],fog:'#f0b8b4',fn:24,ff:260,ex:1,sat:1.08,cl:.6},rock:{c:'#c8a89c'},leaf:['#e8604a','#d04a44','#f28a50']},
  {air:{nt:0,gl:.6,sun:[.3,.6,-.72],sc:'#fdf6cc',si:1.5,hc:'#a4d4d8',hg:'#84a080',hi:.85,sky:['#4aa0dc','#d4f2e4'],fog:'#bce4d8',fn:20,ff:230,ex:1,sat:1.08,cl:.6},rock:{c:'#a8b8a8'},leaf:['#8cc850','#66ac50','#b4d85c']},
- {air:{nt:1,sun:[.36,.46,-.8],sc:'#d8e2ff',si:1.25,hc:'#8098e0',hg:'#50609a',hi:.8,sky:['#0f1c56','#5a80cc'],fog:'#446aae',fn:20,ff:250,ex:1,sat:1.06,stars:1,cl:.5},rock:{c:'#98a4c8'},leaf:['#7fa0d8','#6488c4','#a4bcec']},
+ {air:{nt:1,sun:[.36,.46,-.8],sc:'#d8e2ff',si:1.25,hc:'#8ea8ee',hg:'#6478b4',hi:1.05,sky:['#14246a','#6a90dc'],fog:'#4f7ac4',fn:20,ff:250,ex:1,sat:1.06,stars:1,cl:.5},rock:{c:'#98a4c8'},leaf:['#7fa0d8','#6488c4','#a4bcec']},
  {air:{nt:0,gl:.8,sun:[.4,.32,-.86],sc:'#ffe0a0',si:1.65,hc:'#b0b4e4',hg:'#b0906c',hi:.8,sky:['#4a90dc','#ffe6b8'],fog:'#f6dcac',fn:26,ff:280,ex:1,sat:1.08,cl:.6},rock:{c:'#ccb08c'},leaf:['#f4c440','#e4a436','#f8da70']},
  {air:{nt:0,gl:.6,sun:[-.3,.4,-.8],sc:'#fff0dc',si:1.35,hc:'#a4bcf0',hg:'#92a0c8',hi:.85,sky:['#4f8cdc','#e2eefc'],fog:'#d0def4',fn:22,ff:240,ex:1,sat:1.06,cl:.6},rock:{c:'#b8c4d8'},leaf:['#f4f2fa','#e0e8f8','#ffffff'],snow:1}];
 const kind=ld=>!ld?.cave?null:ld.pagoda?PAG[ld.pal]||PAG[0]:KIND[ld.th]||KIND.crypt,air=ld=>kind(ld)?.air||null;
