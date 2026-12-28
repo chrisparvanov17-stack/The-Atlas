@@ -181,7 +181,7 @@ function fight(c){const t=team();if(!t.length)return null;const ch=t.map(()=>NEE
   /* after a right answer: null, or what the friend's strike adds */
   strike(){ch.forEach((v,i)=>ch[i]=Math.min(NEED,v+1));if(sel<0){draw();return null}const i=sel,n=t[i],[e,,mv,cry]=F[n],lv=all()[n].n;sel=-1;ch[i]=0;const cb=c.react(c.mark(),e),r=rigs[n];
    /* the friend steps in beside the monster, on the far side from the camera, so both stay in the picture */
-   if(r&&!dead)setTimeout(()=>{if(dead)return;const m=c.me(),f=c.foe(),v=c.cam(),a=Math.atan2(m.x-f.x,m.z-f.z),px=Math.cos(a),pz=-Math.sin(a),sd=(v.x-f.x)*px+(v.z-f.z)*pz>0?-1:1,x=f.x+Math.sin(a)*2.2+px*sd*2.1,z=f.z+Math.cos(a)*2.2+pz*sd*2.1;
+   if(r&&!dead)setTimeout(()=>{if(dead)return;const m=c.me(),f=c.foe(),v=c.cam(),a=Math.atan2(m.x-f.x,m.z-f.z),px=Math.cos(a),pz=-Math.sin(a),sd=(v.x-f.x)*px+(v.z-f.z)*pz>0?-1:1,w=Math.max(1,Math.min(2.2,(c.size?.()||1)*.8)),x=f.x+Math.sin(a)*2.2*w+px*sd*2.1*w,z=f.z+Math.cos(a)*2.2*w+pz*sd*2.1*w;
     r.o.position.set(x,c.H(x,z),z);r.o.rotation.y=Math.atan2(f.x-x,f.z-z);c.scene.add(r.o);c.ring(r.o.position,c.EL[e][2]);X.play(r,'cast',{once:true,ts:1.15});c.live(r);setTimeout(()=>{if(!dead)c.ring(r.o.position,c.EL[e][2]);c.scene.remove(r.o);c.unlive(r)},2300)},160);
    const el=document.createElement('div');el.className='htC';el.style.setProperty('--ec',c.EL[e][2]);el.innerHTML=`<i>${P[n].ico}</i><div><b>${X.esc(mv)}</b><span>„${X.esc(X.bg(cry))}“</span></div>`;c.root.append(el);setTimeout(()=>el.remove(),2300);
    draw();return {e,name:mv,cb,dmg:Math.max(1,Math.round(c.atk()*(lv>2?1:.6)))+(cb?2:0)}},
