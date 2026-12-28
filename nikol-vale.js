@@ -42,7 +42,7 @@ function add(){const v=mine(),d=X.today();v.d[d]=(v.d[d]||0)+1;X.save();if(R)R.g
 const open1=()=>X.runes()>0;
 /* outside: a quiet "+6" after a round, and one word when a place woke up */
 function tick(L,dt){if(R||!L)return;const V=X.view();if(V.busy||V.battleCam||X.scene?.()){wait=0;return}
- if(fresh&&(wait+=dt)>.9){const n=fresh,v=mine();fresh=0;wait=0;X.float(X.me().position.clone().setY(X.me().position.y+2.7),`+${n} 🏮`,'#ffd38a');if(!v.ex&&open1()){v.ex=1;X.save();setTimeout(()=>!R&&X.toast('🏮 Всеки твой верен отговор пали светлинка в <b>Тъмната долина</b>. Виж я през Звездния кладенец в селото.',6500),900)}scan=Math.min(scan,1.5)}
+ if(fresh&&(wait+=dt)>.9){const n=fresh,v=mine();fresh=0;wait=0;X.float(X.me().position.clone().setY(X.me().position.y+2.7),`+${n} 🏮`,'#ffd38a');if(!v.ex&&!window.nkCamp?.on()&&open1()){v.ex=1;X.save();setTimeout(()=>!R&&X.toast('🏮 Всеки твой верен отговор пали светлинка в <b>Тъмната долина</b>. Виж я през Звездния кладенец в селото.',6500),900)}scan=Math.min(scan,1.5)}
  if((scan-=dt)>0||!open1())return;scan=20;const t=state(),v=mine();if(t.w>(v.s|0)&&t.w>(v.t|0)&&total()+t.n>0){v.t=t.w;X.save();const p=PLACES[t.w-1];X.toast(`${p.i} <b>${p.w}!</b><br>Тъмната долина те чака в Звездния кладенец.`,6000)}}
 const seen=()=>state().w<=(mine().s|0);
 const status=t=>t.w>=N?(t.stars?`Долината е будна. Над нея вече има ${t.stars} нови звезди.`:'Долината е будна. Всеки верен отговор вече пали звезда над нея.'):t.have>=t.need?`Светлините за ${PLACES[t.w].to} са събрани. Утре ще видиш как ${PLACES[t.w].t}.`:`Още ${one(t.need-t.have)}, за да ${PLACES[t.w].t}.`;
