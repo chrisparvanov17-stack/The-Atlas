@@ -60,12 +60,14 @@ function chapter(i){const c=CH[i],a=at();X.snd('win');show(`<small class="cpW">$
 function done(id){const s=S(),f=FIND[id];if(!s||!f)return;const isNew=!s.k[id];s.k[id]=1;X.save();const q=X.adventure(id),h=X.hook(id);WAITS.push(()=>show(`<small class="cpW">${X.esc(q?.n||'Приключение')}</small><div class="cpF"><i>${f[0]}</i><div><b>${X.esc(f[1])}</b><span>${X.esc(f[2])}</span></div></div>${isNew?'':''}<p class="cpH">${h?`„${X.esc(X.bg(h[1]))}“<small>${X.esc(h[0])}</small>`:''}</p>`,forward));X.goal()}
 
 /* ---------- "Напред": straight to the next mission ---------- */
-async function forward(quiet,to){const G=X.view();if(!G||G.busy||G.battleCam)return;X.goal();const L=G.L,land=to||G.goal?.land;if(!land)return;went=Date.now();
+/* a cave is walked on foot until its guardian has fallen and the chest is open; then the way out is short */
+const inCave=L=>!!L.ld.cave&&(L.gates?.some(g=>!g.open)||!!L.boss||!!L.dchest&&!L.dchest.done||!!X.g2().dchestP);
+async function forward(quiet,to){const G=X.view();if(!G||G.busy||G.battleCam||!to&&inCave(G.L))return;X.goal();const L=G.L,land=to||(L.ld.cave?L.ld.of:G.goal?.land);if(!land)return;went=Date.now();
  if(coop()&&quiet!==true)emit({t:'fwd',land});
  if(land!==L.id){await X.travel(land);if(X.view()!==G||G.L.id!==land)return;went=Date.now();X.goal();await new Promise(r=>setTimeout(r,500));if(X.view()!==G||G.busy)return}
  if(G.L.ld.cave||G.goal?.land!==land)return;
  const p=G.goalP,m=X.me().position;if(p&&!p.via&&Math.hypot(p.x-m.x,p.z-m.z)>16)X.tp({x:p.x,z:p.z,off:G.goal.kind==='boss'?17:G.goal.kind==='cave'?10:G.goal.kind==='dig'?14:5})}
-function button(){const G=X.view(),p=G.goalP,m=X.me().position,w=free()&&!X.running()&&G.goal&&p&&(p.via||Math.hypot(p.x-m.x,p.z-m.z)>45);let b=G.root.querySelector('.cpN');if(!w){b?.remove();return}
+function button(){const G=X.view(),p=G.goalP,m=X.me().position,w=free()&&!X.running()&&!inCave(G.L)&&G.goal&&p&&(p.via||Math.hypot(p.x-m.x,p.z-m.z)>45);let b=G.root.querySelector('.cpN');if(!w){b?.remove();return}
  if(b)return;b=document.createElement('button');b.type='button';b.className='cpN';b.textContent='Напред ›';b.title='Право при следващата мисия';b.onclick=e=>{e.stopPropagation();b.remove();forward()};G.ui.append(b)}
 
 /* ---------- what stays out of the way during a journey ---------- */

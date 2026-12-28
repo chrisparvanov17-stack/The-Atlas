@@ -125,7 +125,7 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  const iv=setInterval(()=>{if(!u.on()||cp.ended){clearInterval(iv);return}const t=now(),late=t-beat>6000;beat=t;if(host){if(late)return;for(const p of [...cp.party])if(p.k!==cp.me){if(X.here(p.k))p.gone=0;else if(!p.gone)p.gone=t;else if(t-p.gone>GONE)drop(p.k)}if(t-lastS>4000){lastS=0;flush()}}else{if(late)heard=t;if(cp.got&&t-heard>LOST){u.abort('Връзката с битката прекъсна.');return}}pump();draw()},1000);
  function stop(){over=1;clearInterval(iv);for(const t of[stT,winT,bigT,meT,strike.t])clearTimeout(t);el?.remove();el=null;for(const f of X.all()){f.ps='';f.of=null;if(f.r?.name==='die'){f.r.lock=0;f.r.name=''}}X.root()?.querySelectorAll('.tmH').forEach(x=>x.remove())}
  if(host){Object.assign(me(),{h:u.hp(),mx:u.max(),r:role||'a',s:0,d:0,L:0,sv:0,at:now()});role=role||'a'}
- return {got,tell,hit,mineNow,fall,next,stop,draw,wire,flush,team,down:()=>!!dn,saving:()=>{const p=save&&of(save);return p&&p.d?save:null},hello:()=>({t:'join',v:V,h:u.hp(),mx:u.max(),r:role||''}),
+ return {got,tell,hit,n:()=>Math.max(1,cp.party.length),mineNow,fall,next,stop,draw,wire,flush,team,down:()=>!!dn,saving:()=>{const p=save&&of(save);return p&&p.d?save:null},hello:()=>({t:'join',v:V,h:u.hp(),mx:u.max(),r:role||''}),
   soon:()=>{const n=(host?need2():cp.th||10)-ch;return big||!big1()?0:n},big:()=>!!big,_s:()=>({ch,win,big,EV,Q,on,cur,role,dn,save,life,over,cap:cap(role)})}}
 
 const CSS=`#nkG .tmS{position:absolute;z-index:13;left:12px;top:50%;transform:translateY(-62%);width:236px;display:flex;flex-direction:column;gap:7px;color:#fff2d6;font:600 14px/1.3 system-ui,sans-serif;transition:opacity .22s}#nkG.skA .tmS{opacity:0;pointer-events:none}#nkG.inBat:has(.tmS) .gOnl{display:none!important}

@@ -558,7 +558,7 @@ function buildLand(id){const ld=land(id),sd=[...id].reduce((a,c)=>a*31+c.charCod
   if(id!=='hub')await people();
   /* wandering monsters in subject lands */
   if(ld.cave){const ros=dth(ld).mons;const pts=L.torch||[];for(let i=1;i<pts.length;i++){for(const sd of(i%2?[1]:[-1,1])){const x=pts[i].x+sd*(3+r()*4),z=pts[i].z+r()*6,e=ros[(i*2+(sd>0?1:0))%ros.length];const m=await spawnMon(L,e[0],x,z,e[2]?{nm:e[2]}:{});m.cave=1}}
-   if(ST().g2.dng?.[id]!==today2()){{const bs=ld.pagoda?ld.pboss:dth(ld).boss;L.boss=await spawnMon(L,bs[0],L.dboss.x,L.dboss.z,{boss:1,s:bs[1],nm:ld.foe,sub:'Пазител на съкровището',trick:null})}L.boss.cave=1;play(L.boss.g,'cheer')}}
+   if(CP?.on()||ST().g2.dng?.[id]!==today2()){{const bs=ld.pagoda?ld.pboss:dth(ld).boss;L.boss=await spawnMon(L,bs[0],L.dboss.x,L.dboss.z,{boss:1,s:bs[1],nm:ld.foe,sub:'Пазител на съкровището',trick:null})}L.boss.cave=1;play(L.boss.g,'cheer')}}
   if(ld.sub){const types=({coast:['skeleton_minion','cr_crab','cr_slime:#3fd6c8','skeleton_rogue'],forest:['cr_mush','cr_spider','skeleton_rogue','cr_slime:#7ad44a'],autumn:['cr_mush:#d9733a','cr_bat','skeleton_mage','cr_wisp:#ffb35a'],crystal:['cr_golem:#9d8fd8','cr_wisp:#c9a6ff','skeleton_warrior','cr_slime:#b07aff'],desert:['cr_golem:#d9b36a','cr_spider:#c98a3a','skeleton_rogue','skeleton_warrior'],island:['cr_crab','cr_slime:#4fd6ff','cr_bat','skeleton_minion']})[ld.env]||['skeleton_minion','skeleton_rogue','skeleton_mage','cr_slime'];const n=10+landLes(ld).length;
    for(let i=0,tries=0;i<n&&tries<300;tries++){const a=r()*Math.PI*2,d=25+r()*220,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,6)||L.H(x,z)<-1||Math.hypot(x-L.spawn.x,z-L.spawn.z)<30||L.shrines.some(s=>Math.hypot(x-s.x,z-s.z)<14))continue;const m=await spawnMon(L,types[i%types.length],x,z);i++}
    if(L.castle&&!CP?.on()&&pct(ld)>=1&&(!ST().g2.saved[id]||rematch(id)))await spawnBoss(L)}
@@ -1257,6 +1257,8 @@ const gear=()=>{const g=ST().g2;g.eq=g.eq||{w:'w0',a:'a0'};g.own=g.own||{w0:1,a0
 /* an item with the strength its tier gives it */
 /* strong gear never skips the learning: a monster takes at least 3 right answers, a boss at least 5 */
 const hitCap=(m,d)=>m.giant?1:Math.min(d,Math.max(1,Math.ceil(m.max/(m.boss?6:3))));
+/* in the campaign a fight also ends in time: about 4 right answers for a monster, 7 for a cave, 9 for the boss of a chapter; with friends each of them gives a share */
+const campHit=(m,d,n=1)=>!CP?.on()||m.giant?d:Math.max(d,Math.ceil(m.max/((m.cave?7:m.boss||m.final?9:4)*n)));
 function upIt(k,x){const u=TR?TR.up(k+':'+x.id):0;return u?k==='w'?{...x,atk:x.atk+u}:{...x,hp:x.hp+u}:x}
 const itemN=id=>{const [k,v]=id.split(':');return ({w:WEAP,a:ARM,pet:PETS,m:MOUNTS,toy:TOYS})[k]?.find(x=>x.id===v)?.n||''};
 const winC=()=>TR?TR.coins():0;
@@ -1374,6 +1376,7 @@ function battle(o){const m=o.foe,me=G.me.o;if(G.battleCam){if(G.battleCam.m!==m)
     sel='spark';
     const shoot=q=>{if(!G||qt)return;const aimQ=q;if(nf()){/* first the friend, then the hero: two elements in one answer react at once */const hp=!tm()&&al?.strike();if(hp){dmg+=hp.dmg;if(hp.e===wk&&FL.weak)dmg+=1;const n=hp.cb;setTimeout(()=>{if(!G)return;boom(fxAt(),n?n[1]:FT.EL[hp.e][2],n?1.7:1);if(n){shock(m.g.o.position,n[1],1.4);floatAt(fxAt().add(new T.Vector3(0,2.6,0)),n[0],n[1],'huge')}},240);mark=n?null:hp.e}
      const e=FT.el(sp),cb=(FL.combo||hp)&&FT.combo(mark,sp),pop=(t,c,h,k)=>setTimeout(()=>{if(G)floatAt(fxAt().add(new T.Vector3(0,h,0)),t,c,k)},300);if(q===2)dmg=Math.ceil(dmg*1.5);else if(q===1)dmg=Math.ceil(dmg*1.2);if(FL.weak&&e===wk){dmg=Math.ceil(dmg*1.5);pop('🎯 Слабо място!','#8dffb0',1.3,'big')}if(cb){dmg+=2+gear().w.atk;pop(cb[0],cb[1],2.1,'huge');if(mark==='f')shield=2;mark=null;setTimeout(()=>{if(G){boom(fxAt(),cb[1],1.8);shock(m.g.o.position,cb[1],1.5)}},420)}else if(e)mark=e}
+    if(!o.soft)dmg=campHit(m,dmg,tm()?te.n():1);
     cast(m,sp,dmg,()=>{if(tm()){punch(te.hit(m.giant?1:dmg,sp.id,mark),fin);FA.then(ask,650);return}if(m.giant)dmg=1;const top=()=>m.g.o.position.clone().add(new T.Vector3(0,2.8*m.s,0));if(m.sh>0&&!o.soft){m.sh--;floatAt(top(),'🛡️ Щитът се счупи! Сега удряй!','#7ad7ff');sparks(top(),'#bfefff',18,6);bar();FA.then(ask,900);return}if(!o.soft)dmg=hitCap(m,dmg);m.hp-=dmg;bar();o.hit?.();if(!o.soft)punch(dmg,fin);if(cp)cpSt();if(m.hp<=0&&!o.soft&&m.trick==='split'&&!m.spl){m.spl=1;m.hp=Math.ceil(m.max/2);bar();floatAt(top(),'💧 Раздели се! Още веднъж!','#7af0ff');play(m.g,'spawn',{once:true});FA.then(ask,1000);return}if(m.hp<=0&&(!o.soft||o.knots)){FA.then(()=>finish(true),m.giant?500:FA.final(m,sp.c));return}FA.then(ask,650)},FA.on()?aimQ:0)};if(o.soft)shoot(0);else setTimeout(()=>{if(!G||qt)return;FT.tip('aim',()=>{if(!qt)FT.aim(m,sp.c,shoot)})},520);gain(10,0)}
    else{streak=0;wind=0;FA.say('');bar();if(!o.soft)handEl.classList.add('used');const dn=tm()&&te.down();if(tm()){floatAt(fxAt(),'💨 Мимо!','#ffffff');te.tell(0)}
     /* a wrong answer: the monster hits you, unless a shield is up. There is no dodging, so one mistake never costs more than a part of all hearts */
