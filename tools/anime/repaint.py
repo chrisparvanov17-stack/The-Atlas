@@ -84,6 +84,8 @@ def one(p):
         if t not in tm:
             x = j['textures'][t]; si = x.get('source', x.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); g = j['images'][si]; im = Image.open(io.BytesIO(bv(g['bufferView'])))
             if kind == 'col' and mat in ('Gear', 'Cloth', 'Satin'): b = webp(paint(im), 82)
+            elif kind == 'col' and mat == 'Bones':  # clean ivory, blue in the hollows
+                a = np.asarray(paint(im)).astype('f4')/255; l = np.clip(a.mean(-1, keepdims=True)*1.25, 0, 1); b = webp(Image.fromarray((255*(np.array([.36, .38, .58])*(1-l)+np.array([1., .965, .87])*l)).astype('u1')), 84)
             elif kind == 'nor': im = im.convert('RGB'); im = im.resize((max(256, im.width//2),)*2, Image.LANCZOS) if im.width > 256 else im; b = webp(im, 78)
             elif kind == 'orm': im = im.convert('RGB'); im = im.resize((max(256, im.width//2),)*2, Image.LANCZOS) if im.width > 256 else im; b = webp(im, 80)
             else: b = bv(g['bufferView'])

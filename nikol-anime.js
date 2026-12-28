@@ -124,6 +124,11 @@ function own(root,name,l){let f=null,h=null;root.traverse(o=>{if(o.name==='real_
    const sk=l.sk?['','#ffe9dc','#eab893','#b9805a','#84563c'][l.sk|0]||c.sk:c.sk;fm.userData.u.uSk.value.copy(lin(sk));for(const m of B)m.uSk.value.copy(lin(sk));
    if(key===now)return;now=key;const g=await hairGeo(st,ht,c.b,S0);if(now===key){h.geometry=g;if(h.userData.ln)h.userData.ln.geometry=g}},body(m){const u={uSk:{value:lin(c.sk)}};B.push(u);return u}}}
 const line=(k,h)=>k==='h'?Object.assign(lineMat('#000',0,.03),{color:h.material.userData.u.uHc.value.clone().multiplyScalar(.2)}):once('ln_'+k,()=>lineMat(k==='f'?'#7a3a2e':'#35232a',k==='f'));
+/* the skeletons: a dark line round the bones and a small flame in each eye */
+const FLAME={skeleton_minion:'#ffb648',skeleton_warrior:'#ff6a4a',skeleton_mage:'#c79bff',skeleton_rogue:'#7dffb0'};let EB=null;
+function skull(root,name){const L=[];root.updateMatrixWorld(true);root.traverse(o=>{if(o.isSkinnedMesh&&/^(Gear|Bones)$/.test(o.material.name))L.push(o)});for(const o of L){const m=new T.SkinnedMesh(o.geometry,line('b'));m.name='ink';m.frustumCulled=o.frustumCulled;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);m.bind(o.skeleton,o.bindMatrix)}
+ const H=find(root,'Head'),l=find(root,'eye_l'),r=find(root,'eye_r');if(!H||!l||!r)return;EB=EB||new T.SphereGeometry(1,12,8);const c=FLAME[name]||'#ffb648',a=once('fl_'+c,()=>{const m=new T.MeshBasicMaterial({color:lin(c).multiplyScalar(1.7)});m.name='Glow';return m}),k=H.matrixWorld.clone().invert();
+ for(const e of[l,r]){const m=new T.Mesh(EB,a);m.name='flame';m.position.setFromMatrixPosition(e.matrixWorld).add(V3(0,0,-.004)).applyMatrix4(k);m.scale.setScalar(.0135/(H.matrixWorld.getMaxScaleOnAxis()||1));H.add(m)}}
 const seatOf=(root,f)=>({o:f.geometry.boundingBox.min.clone().add(V3(.2,.4,.3))});
-window.nkAnime={init(t,g){T=t;get=g;return this},CAST,dress,own,lineMat,LINE,seat,grow};
+window.nkAnime={init(t,g){T=t;get=g;return this},CAST,dress,own,lineMat,LINE,skull,seat,grow};
 })();
