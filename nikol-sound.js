@@ -108,6 +108,9 @@ function play(key,o={}){if(!ready())return;if(key==null){end();return}const k=ke
  const now=A.currentTime;if(cur.t<now-.2)cur.t=now+.05;while(cur.t<now+(o.ahead||.7))cur.t+=step(cur,cur.t);
  mus.gain.setTargetAtTime(o.vol??1,now,.25)}
 
+/* air that rushes past the ears in flight: 0 still, 1 fast */
+let gust=null;function rush(v){if(!A||!noise||!ready())return;if(!gust){if(!v)return;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.Q.value=.7;g.gain.value=0;s.connect(f);f.connect(g);g.connect(fx);s.start();gust={f,g}}
+ gust.g.gain.setTargetAtTime(v*.13*(.8+.2*Math.sin(A.currentTime*1.7)),A.currentTime,.12);gust.f.frequency.setTargetAtTime(260+v*620,A.currentTime,.2)}
 /* ---------- the air: wind, sea, birds, crickets, drops ---------- */
 let W=null,nx=0;
 function bed(){if(W)return W;const mk=(k,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=k;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);b.connect(g);g.connect(air);s.start();return {b,g}};return W={wind:mk('bandpass',420,.7),sea:mk('lowpass',650,.3)}}
@@ -247,6 +250,6 @@ function tick(o){if(!X)return;effects(X.g2().sfx!==0);if(!ready())return;const h
  const quiet=hid||o.key==null;if(place(o,quiet?0:o.tune?(o.tune==='still'?.5:.2):o.fight?.35:talk?.5:1))around(o.key,0,true);else around(o.key,o.night||0,quiet||o.fight||!!o.tune)}
 function stop(){clearInterval(tm);tm=0;if(!A)return;end(.3);SC?.stop(.4);SC?.beds({},.4);was={};if(W)for(const k in W)W[k].g.gain.setTargetAtTime(0,A.currentTime,.1)}
 window.nkSound={init(x){X=x;['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,wake,{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)end(.2);SC?.stop(.25);SC?.beds({},.2)}else wake()});return this},
- start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,effects,small,walk,step:tread,moment,spell,charge,
+ air:rush,start(get){clearInterval(tm);tm=setInterval(()=>{try{tick(get())}catch(e){}},200)},running:()=>!!tm,stop,tick,effects,small,walk,step:tread,moment,spell,charge,
  _test:{desk,TUNES,V,S,VOICE,step,begin:(k,xm)=>{begin(k,xm);return cur},cur:()=>cur}};
 })();

@@ -11,7 +11,7 @@ const lin=c=>new T.Color(c).convertSRGBToLinear(),me=()=>X.me(),G=()=>X.view();
 const std=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85},o));
 const reset=()=>{S={st:'',e:cap(),dry:null}};
 
-const GR=()=>({geo:'#5d7a38',nature:'#4f7434',bel:'#8a7434',math:'#5a5a86',hist:'#a08850',en:'#56783a'})[G()?.L?.id]||'#56783a';
+const GR=()=>({geo:'#5d7a38',nature:'#4f7434',bel:'#8a7434',math:'#5a5a86',hist:'#a08850',eng:'#56783a'})[G()?.L?.id]||'#56783a';
 /* ---------- the towers ---------- */
 /* a tower of stone: wide ledges, a rough side, grass on its flat top. Its solid part is a plain cylinder of radius r */
 function tower(r,h,seed){const n=22,m=Math.max(6,Math.round(h/1.1)),g=new T.CylinderGeometry(1,1,1,n,m,true),v=g.attributes.position,c=[],rk=lin('#8d8a86'),dk=lin('#5f5d62'),ms=lin('#6f8a4a');
@@ -31,7 +31,7 @@ function wind(h){const g=new T.Group(),m=new T.MeshBasicMaterial({color:lin('#df
 const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
 function place(L){const q=window.nkTrail?._?.Q?.[L.id]||[],keep=[];for(const a of q){for(const p of[...(a.pts||[]),a.at,a.yard])if(p)keep.push([p[0],p[1],a.at?26:11])}
  for(const n of L.npcs)keep.push([n.x,n.z,12]);for(const s of L.shrines)keep.push([s.x,s.z,15]);for(const p of L.portals)keep.push([p.x,p.z,16]);if(L.castle)keep.push([L.castle.x,L.castle.z,48]);keep.push([L.spawn.x,L.spawn.z,24]);
- const r=rnd(({geo:71,nature:193,bel:377,math:521,hist:733,en:911})[L.id]||77),ok=(x,z,w)=>{const h=L.H(x,z);if(h<-.3||h>7||Math.hypot(x,z)>196||L.pathD(x,z)<w+3.5)return false;if((L.chan||[]).some(c=>Math.abs(c.s(x,z))<c.hw+w+3))return false;if(keep.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]+w)||L.col.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+w+.8))return false;return [[w,0],[-w,0],[0,w],[0,-w]].every(([a,b])=>Math.abs(L.H(x+a,z+b)-h)<1.6)};
+ const r=rnd(({geo:71,nature:193,bel:377,math:521,hist:733,eng:911})[L.id]||77),ok=(x,z,w)=>{const h=L.H(x,z);if(h<-.3||h>7||Math.hypot(x,z)>196||L.pathD(x,z)<w+3.5)return false;if((L.chan||[]).some(c=>Math.abs(c.s(x,z))<c.hw+w+3))return false;if(keep.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]+w)||L.col.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+w+.8))return false;return [[w,0],[-w,0],[0,w],[0,-w]].every(([a,b])=>Math.abs(L.H(x+a,z+b)-h)<1.6)};
  return (w,near)=>{for(let k=0;k<900;k++){const a=r()*6.283,d=near?near[2]+r()*(near[3]||6)+k*.02:45+r()*140,x=(near?near[0]:0)+Math.cos(a)*d,z=(near?near[1]:0)+Math.sin(a)*d;if(ok(x,z,w)){keep.push([x,z,near?w:w+14]);return {x,z}}}return null}}
 function spawn(L){A=null;reset();ui?.remove();ui=null;if(L.ld.cave||!L.ld.sub||L.ld.my)return;const run=()=>{if(!X.live(L)||A?.L===L)return;try{make(L)}catch(e){console.error('wing',e)}};Promise.resolve(L.ready).then(run,run)}
 function make(L){const at=place(L),g=new T.Group(),a=A={L,g,tw:[],is:[],fe:[],ch:[],wi:[]};L.group.add(g);
@@ -57,7 +57,7 @@ function wall(dt,mx,mz,p){const g=G();if(S.cool>0)S.cool-=dt;if(!A||A.L!==g.L)re
  if(S.st==='climb'){const t=S.t;if(!free()){S.st='';return false}const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1,nx=dx/d,nz=dz/d,up=l?(mx*nx+mz*nz)/l:0,sd=l?(mx*nz-mz*nx)/l:0;S.mv=l>0?1:0;S.ph=(S.ph||0)+dt*(l?5.2:0);S.e-=dt*(l?COST:.02);
   const a=Math.atan2(p.x-t.x,p.z-t.z)+sd*-1.7*dt/t.r,R=t.r+.42;p.x=t.x+Math.sin(a)*R;p.z=t.z+Math.cos(a)*R;S.y+=up*UP*dt;const h=g.L.H(p.x,p.z);
   me().rotation.y=Math.atan2(t.x-p.x,t.z-p.z);
-  if(S.y>=t.y1-.5){/* over the edge */p.x=t.x+Math.sin(a)*(t.r-1);p.z=t.z+Math.cos(a)*(t.r-1);S.y=t.y1;S.st='';S.top=t;g.jy=0;g.vy=0;g.wy=t.y1;X.snd('coin');return false}
+  if(S.y>=t.y1-.5){/* over the edge */p.x=t.x+Math.sin(a)*(t.r-1);p.z=t.z+Math.cos(a)*(t.r-1);S.y=t.y1;S.st='';S.top=t;window.nkFeel?.vista();g.jy=0;g.vy=0;g.wy=t.y1;X.snd('coin');return false}
   if(S.y<=h){S.st='';g.jy=0;return false}if(S.e<=0){S.e=0;S.st='';S.cool=1;X.snd('no');hint('e','💨 Кръгът на силите свърши. На земята се пълни сам, а небесните пера го правят по-голям.');g.jy=S.y-h;g.vy=0;g.kb={x:-nx*1.4,z:-nz*1.4,t:.2};return false}
   g.jy=S.y-h;g.vy=0;return true}
  if(l&&!g.move&&free()&&!(S.cool>0)&&S.e>.12)for(const t of A.tw){const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);if(d<t.r+1&&d>t.r-.2&&p.y<t.y1-1.1&&(mx*dx+mz*dz)/(l*d)>.55){S.w=(S.w||0)+dt;if(S.w>.12){S.st='climb';S.t=t;S.w=0;S.y=Math.max(p.y,g.L.H(p.x,p.z))+.15;X.snd('open');hint('c','🧗 Катериш се! Натисни скок, за да се пуснеш.')}return false}}S.w=0;return false}
@@ -85,7 +85,27 @@ function tick(L,dt){if(!q1)pose(null);const g=G(),p=me().position;if(S.st!=='gli
  if(S.st==='glide'){if(!kite)kite=glider();if(kite.parent!==me())me().add(kite);kite.visible=true;kite.position.set(0,2.62,.1);kite.scale.set(Math.max(.05,S.op||0),1,1);kite.rotation.z=.05*Math.sin(g.t*1.7);kite.rotation.x=.06*Math.sin(g.t*2.3)}else if(kite)kite.visible=false;
  ring();if(!A||A.L!==L)return;for(const w of A.wi){w.o.visible=Math.hypot(p.x-w.x,p.z-w.z)<190;if(w.o.visible)w.o.userData.step(g.t)}
  for(const f of A.fe){if(!f.o.visible)continue;f.o.rotation.y=g.t*1.3;f.o.position.y=f.y+Math.sin(g.t*1.8+f.x)*.18;if(!g.busy&&Math.hypot(p.x-f.x,p.y+1-f.y,p.z-f.z)<2.3){f.o.visible=false;sv().f[f.id]=1;S.e=cap();const n=A.fe.filter(q=>sv().f[q.id]).length;X.save();X.snd('win');X.sparks({x:f.x,y:f.y,z:f.z},'#ffd86a',26,6);X.gain(6,8,p);X.toast(`🪶 <b>Небесно перо</b> · ${n} от ${A.fe.length} в тази земя<br>Кръгът на силите ти стана по-голям!`,3400)}}
- for(const c of A.ch){if(c.got||!c.o)continue;if(!g.busy&&Math.hypot(p.x-c.x,p.z-c.z)<2.4&&Math.abs(p.y-c.y)<1.4){c.got=1;sv().c[c.id]=1;X.save();c.o.userData.open?.();X.snd('win');X.cheer();X.sparks({x:c.x,y:c.y+1.2,z:c.z},'#ffd86a',34,8);X.gain(20,60,p);X.toast('🎁 <b>Съкровище от високото!</b><br>+60 🪙 Оттук светът изглежда малък, нали?',4200)}}}
+ for(const c of A.ch){if(c.got||!c.o)continue;if(!g.busy&&Math.hypot(p.x-c.x,p.z-c.z)<2.4&&Math.abs(p.y-c.y)<1.4){c.got=1;sv().c[c.id]=1;X.save();c.o.userData.open?.();X.snd('win');X.cheer();X.sparks({x:c.x,y:c.y+1.2,z:c.z},'#ffd86a',34,8);X.gain(20,60,p);X.toast('🎁 <b>Съкровище от високото!</b><br>+60 🪙',2600);setTimeout(()=>page(),1500)}}}
+/* ---------- the pages: what the lanterns carried up into the sky ----------
+   A child wrote them long ago. Each chest gives the next one, whichever chest is opened first; nobody has signed them */
+const PAGES=[
+['Днес батко ме качи на раменете си. Оттам се вижда краят на света.','Попитах го какво има след края. Той каза: „Питай ме утре.“'],
+['Броя въпросите си. Днес бяха четиридесет и един. Отговориха ми на три.','Затова ще пиша останалите тук. Хартията никога не бърза.'],
+['Баба на Ива си забрави очилата, а аз помнех къде са. Пекарят забрави солта, а аз помнех колко се слага.','Всички се смяха и казаха: „Добре че си ти!“ Дали и аз да забравя нещо, за да види някой, че ме няма?'],
+['Направих батко ми да се смее! Обух двете му обувки и казах: „Аз съм Боян, имам работа.“','После той наистина имаше работа.'],
+['На масата днес имаше осем чинии. Аз закъснях съвсем малко.','Когато дойдох, бяха седем и никой не беше сърдит. Никой не беше и забелязал.'],
+['Научих се да пускам фенери. Слагаш вътре една дума и тя олеква.','Пуснах думата „утре“. Летя най-дълго от всички!'],
+['Помня всички рождени дни в селото. Знам и кой какво си пожелава.','Днес беше моят. Казах си го тихо, за да не се чувства никой виновен.'],
+['Когато помниш вместо всички, вътре в теб става тясно. Като в шкаф, който не се затваря.','Ако пусна само малко, може би ще се побера и аз?'],
+['Пуснах песента. Пуснах вкуса на питата. Пуснах как се връзва синя панделка.','Стана тихо и леко. А после една жена на улицата ме попита чия съм.'],
+['Искам да си ги върна. Фенерите са толкова високо!','Тичах след тях цяла нощ. Последният спря над морето и ме чакаше. Или само така ми се стори.'],
+['Срещнах едно малко драконче. Каза, че не помни как се казва лятото. Аз му разказах.','То заспа в скута ми. Значи още мога. Значи не всичко е отлетяло.'],
+['Ако четеш това, значи си {стигнал|стигнала} там, където аз не можах.','Кажи ми какво се вижда оттам. И моля те, не ми казвай „утре“.']];
+const read=()=>sv().p||0;
+function page(){const s=sv(),n=read();if(n>=PAGES.length||G()?.busy)return;s.p=n+1;X.save();const wise=X.g2().tale?.m?.f;
+ X.talk('📜',n?`Страница ${n+1} от ${PAGES.length}`:'Страница без подпис',PAGES[n].concat(wise?[]:n===0?['Най-долу има следа от мокър пръст. Подпис няма. Кой е писал това и как е стигнало толкова високо?']:[]))}
+/* the pages in the hero's book */
+function book(){const n=read();return n?`<h4>📜 Страници от небето (${n}/${PAGES.length})</h4>${PAGES.slice(0,n).map((p,i)=>`<div class="tlF"><b>${i+1}</b><div>${X.esc(X.bg(p.join(' ')))}</div></div>`).join('')}${n<PAGES.length?'<p>Следващата чака някъде нависоко. Търси сандък върху скала или остров в небето.</p>':''}`:''}
 const css=`#nkG .wgR{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:-46px 0 0 46px;border-radius:50%;background:conic-gradient(var(--c) var(--k),rgba(20,24,34,.45) 0);-webkit-mask:radial-gradient(closest-side,transparent 66%,#000 68%);mask:radial-gradient(closest-side,transparent 66%,#000 68%);transition:opacity .35s;pointer-events:none;z-index:3}`;
-window.nkWing={init(t,x){T=t;if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}X=x;reset();return this},spawn,press,wall,ground,fall,speed,water,pose,tick,climbing,gliding,on,_:{a:()=>A,s:()=>S,cap}};
+window.nkWing={init(t,x){T=t;if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}X=x;reset();return this},spawn,press,wall,ground,fall,speed,water,pose,tick,climbing,gliding,on,book,_:{page,PAGES,a:()=>A,s:()=>S,cap}};
 })();
