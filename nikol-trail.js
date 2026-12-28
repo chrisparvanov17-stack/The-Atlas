@@ -45,7 +45,7 @@ math:[
 {id:'m1',after:'fr59',by:BMLAD,ico:'🍕',kind:'fall',look:'slice',n:'Летящата пица',say:['Подхвърлих най-голямата си пица до облаците. А тя взе, че се разряза горе!','Осем парчета летят надолу. Хвани ги и ще я сглобим на масата!'],go:'Застани под падащите парчета',end:'Осем парчета и нито троха по-малко. Цяла пица! Първото е за теб.',num:8},
 {id:'m2',after:'fr59',by:SMETCHO,ico:'✨',kind:'rings',word:1,names:[['1/8','#8ac8ff'],['1/4','#7ad7ff'],['3/8','#7affd0'],['1/2','#9aff8a'],['5/8','#e0ff7a'],['3/4','#ffe07a'],['7/8','#ffb45a'],['1','#ffd25a']],n:'Пътят до цялото',say:['Моята светлинна пътека се пръсна на осем врати. Всяка пази само късче от нея.','Мини през всички, преди да угаснат, и пътеката пак ще е цяла!'],go:'Мини през осемте врати',end:'Късче по късче, и ето я цялата! Свети чак до моя дюкян.',sec:46,pts:[[134,0],[143,-14],[138,-30],[128,-44],[134,-60],[150,-66],[165,-58],[168,-42]]},
 {id:'m3',after:'fr59',by:VYARA,ico:'🌬️',kind:'build',look:'mill',n:'Мелницата на Вяра',say:['Тук вятърът духа по цял ден, а работа няма. Ще му построя мелница!','Дъските са на купчини наоколо. Носи ги една по една, аз ще ги сглобя.'],go:'Вземи дъска от купчината',go2:'Занеси дъската при мелницата',end:'Завъртя се! Вятърът вече си има работа. А тази ризница я изковах за теб.',num:4,yard:[44,34],gift:'top:armor'}]};
-const st=()=>{const g=X.g2();return g.trail||(g.trail={d:{}})};
+const st=()=>{const g=window.nkSlot?.(X.g2())||X.g2();return g.trail||(g.trail={d:{}})};
 const list=id=>(Q[id]||[]).filter(q=>!st().d[q.id]&&X.won(q.after)),land=id=>!!Q[id];
 const H=(x,z)=>X.view().L.H(x,z),me=()=>X.me().position,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
@@ -183,7 +183,7 @@ function boat(n){const g=new T.Group(),S=[0,1,2,3,4].map(()=>window.nkLook.build
  const show=n=>P.forEach((o,i)=>o.visible=i<=n);show(n);return {g,show}}
 
 /* ---------- begin, end, give up ---------- */
-function start(q,n){const G=X.view(),L=G.L;if(R)stop(1);X.unride();R={q,L,n:0,max:1,txt:q.go,by:n,from:{x:me().x,z:me().z},g:new T.Group(),pos:()=>null,left:null,cm:0};L.group.add(R.g);try{GAMES[q.kind](q,L)}catch(e){console.error('trail',q.id,e);stop(1);return}X.snd('open');X.root().classList.add('trOn');X.goal();hud()}
+function start(q,n){const G=X.view(),L=G.L;if(R)stop(1);X.unride();R={q,L,n:0,max:1,txt:q.go,by:n,from:{x:me().x,z:me().z},g:new T.Group(),pos:()=>null,left:null,cm:0};L.group.add(R.g);try{GAMES[q.kind](q,L)}catch(e){console.error('trail',q.id,e);stop(1);return}X.snd('open');X.root().classList.add('trOn');X.goal();hud();X.began?.(q.id)}
 function clear(){const r=R;if(!r)return;r.off?.();r.L.group.remove(r.g);R=null;X.root()?.classList.remove('trOn');hud()}
 function stop(quiet){if(!R)return;clear();if(!quiet){X.toast('Приключението те чака, когато поискаш.',2400);X.goal()}}
 function end(won,ms=0){const r=R;if(!r||r.over)return;r.over=1;const {q,L,by}=r;
@@ -193,7 +193,7 @@ function end(won,ms=0){const r=R;if(!r||r.over)return;r.over=1;const {q,L,by}=r;
  if(n%3===0&&!q.gift){const g=X.g2();g.toys=g.toys||{};g.toys.fw=(g.toys.fw||0)+2;extra=' · 🎆 2 фойерверка'}
  if(q.kind==='warm')X.mat(3,3),extra=' · 🪵 3 и 🪨 3';
  X.save();X.snd('win');X.cheer();X.sparks({x:me().x,y:me().y+1.8,z:me().z},'#ffd65a',28,7);X.gain(15,c,me());
- setTimeout(()=>{if(R!==r)return;clear();if(q.kind==='build')keep(L);X.goal();X.then?.(q.id);if(X.live(L))X.toast(`<div style="font-size:21px">${q.ico} ${X.esc(q.n)}</div><div style="font-size:15px;font-weight:600">„${X.esc(word(q.end))}“<br>+${c} 🪙${extra}${done3?'<br>'+(big?'Всички приключения тук са твои!':'Свободно време! Обикаляй, където поискаш, или тръгни към следващата руна.'):''}</div>`,done3?6200:4600)},ms)}
+ setTimeout(()=>{if(R!==r)return;clear();if(q.kind==='build')keep(L);X.goal();X.then?.(q.id);if(X.live(L)&&!X.camp?.())X.toast(`<div style="font-size:21px">${q.ico} ${X.esc(q.n)}</div><div style="font-size:15px;font-weight:600">„${X.esc(word(q.end))}“<br>+${c} 🪙${extra}${done3?'<br>'+(big?'Всички приключения тук са твои!':'Свободно време! Обикаляй, където поискаш, или тръгни към следващата руна.'):''}</div>`,done3?6200:4600)},ms)}
 const word=t=>t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,a,b)=>X.boy()?a:b);
 /* a new try starts beside the one who gave it */
 function back(q,n){const L=X.view().L,p=spot(L,n.x+2.4,n.z+1.2,.9);X.me().position.set(p.x,H(p.x,p.z),p.z);start(q,n)}
@@ -205,5 +205,5 @@ function tick(L,dt){if(!R)return;if(R.L!==L){clear();return}tm+=dt;if(X.busy()||
  R.cm-=dt;if(R.cm<0){R.cm=1.5;const t=performance.now()+4000;L.mons.forEach(m=>{m.calm=Math.max(m.calm||0,t)})}
  R.tick(dt);if(R&&!R.over&&R.left!=null){R.left-=dt;hud();if(R.left<=0)end(false)}}
 const css=`#nkG .trB .trT{display:block;height:7px;border-radius:4px;margin-top:8px;background:#ffffff22;overflow:hidden}#nkG .trB .trT u{display:block;height:100%;border-radius:4px}#nkG.trOn .gGoal{visibility:hidden}#nkG.inBat .trB,#nkG:has(.gOv,.gTalk) .trB{display:none}@media(max-width:640px){#nkG .lfRace.trB{left:8px;top:64px;transform:none;width:calc(100% - 122px);padding:8px 40px 8px 12px}#nkG .lfRace.trB p{font-size:15px}}`;
-window.nkTrail={init(t,x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}T=t;X=x;return this},goal,free,pos,person,spawn,tick,land,on:()=>!!R,stop,_:{Q,r:()=>R,start,list}};
+window.nkTrail={init(t,x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s)}T=t;X=x;return this},goal,free,pos,person,spawn,tick,land,on:()=>!!R,stop,/* the journey (nikol-camp.js): the adventure that runs, or the next one of a land */next:id=>goal(null)||(id&&list(id)[0]?ask(id,list(id)[0]):null),win:()=>end(true),_:{Q,r:()=>R,start,list}};
 })();

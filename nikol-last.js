@@ -177,7 +177,7 @@ function cam(e,b,u){if(!X.calm()&&e.shk>0){const s=e.shk*.14;e.P.x+=Math.sin(e.t
 function close(e){e.d.querySelector('.laQ')?.remove();const G=e.G;if(e.room&&G.room===e.room)G.room=null;const me=G.me?.o;F?.undress(e);for(const [m,q,c,g]of e.tint||[]){if(m)m.visible=true;else{q.color.copy(c);if(g)q.emissive.copy(g)}}if(e.back&&me){(e.back.par||G.scene).add(me);me.rotation.set(0,e.back.ry,0);me.visible=e.back.vis!==false}if(e.sc){e.sc.traverse(o=>{if(o.isLight)o.shadow?.map?.dispose?.();o.geometry?.dispose?.();for(const m of[].concat(o.material||[]))m.dispose?.();o.skeleton?.dispose?.()});window.nkDrake.free()}}
 const scene={own:1,air:1,place:'Хълмът на фенерите',get beats(){return BEATS},setup,poses,cam,close,
  /* the first time the battle has to be played; from the book it can be left at any moment */
- must:()=>!X.g2().tale?.fin,
+ must:()=>!(window.nkSlot?.(X.g2())||X.g2()).tale?.fin,
  black:(e,b)=>{const u=e.u;return b.id==='climb'?1-seg(u,.1,1.8):b.id==='fits'?seg(u,4,4.7):b.id==='next'||b.id==='end'?1:b.id==='feast'?1-seg(u,.1,1.5):b.id==='not'?seg(u,5,5.9):0},
  light(e,b,P){P.grey=null},
  tune(){const i=I(BEATS[H.cur()?.i]?.id);return i<I('loom')?'still':i<I('trial')?'dread':i<I('mine')?'stand':i<I('take')?'dread':i<I('call')?'grey':i<I('wind')?'stand':i<I('called')?'lost':'lantern'}};

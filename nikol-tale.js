@@ -7,7 +7,7 @@
 let shade=.72,T,X,F=null,B=null,Q=[],last=0,wait=0,seen=null,cool=0,day=0;
 const g=()=>X.g2(),on=()=>!!g().st&&!!g().intro;
 /* made when it is first needed, so players from before the story get it too */
-const t=()=>{const G=g();if(!G.tale){G.tale={old:X.mastered()>=1?1:0,p:{}};X.save()}return G.tale};
+const t=()=>{const G=window.nkSlot?.(g())||g();if(!G.tale){G.tale={old:X.mastered()>=1?1:0,p:{}};X.save()}return G.tale};
 const act=()=>on()&&!(t().ch>=1),ready=()=>{const s=t();return s.old?!!s.rv:X.mastered()>=1};
 const WHO=['shop','arena','forge'],NAME={shop:['Ива','Ива е забравила всичко'],arena:['Груди','Груди пак държи меча си'],forge:['Митко','Митко намери нещо старо']};
 const PIN='<svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="Сребърна фиба със синьо цвете"><path d="M8 50 44 20" stroke="#8d97a8" stroke-width="6" stroke-linecap="round"/><path d="M9 48 43 19.500" stroke="#eef3fa" stroke-width="2.400" stroke-linecap="round"/><g transform="translate(45 19)"><g fill="#5b93ee" stroke="#2c57a8" stroke-width="1.300"><circle cy="-8.500" r="6"/><circle cx="8.100" cy="-2.600" r="6"/><circle cx="5" cy="6.900" r="6"/><circle cx="-5" cy="6.900" r="6"/><circle cx="-8.100" cy="-2.600" r="6"/></g><circle r="4.200" fill="#ffd65a" stroke="#a87414" stroke-width="1.200"/></g></svg>';
@@ -70,7 +70,7 @@ function review2(){X.shade({ico:'🗺️',t:'Картата на Лора',win:'
 function rune2(){if(!act2()||!c2().v)return false;const s=c2(),k=Object.keys(LINE).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();say(LINE[k][1],6400,LINE[k][0]);if(!X.left(SEA))say(HOUSE,7200,LORA);return true}
 function tick2(){const G=X.view(),s=c2(),L=G.L,k=step2(),won=(g().dngAll||{})[CAVE]||0;X.follow();
  /* the first piece: from the chest of the sea cave, also when the cave was won earlier */
- if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE}<span>Парче от име!<br><small>От съкровището на Морската пещера</small></span></div>`,4200);say('Само една буква? Голямо съкровище, няма що!',4800);X.goal();return}
+ if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0&&!X.camp?.())){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE}<span>Парче от име!<br><small>От съкровището на Морската пещера</small></span></div>`,4200);say('Само една буква? Голямо съкровище, няма що!',4800);X.goal();return}
  if(L.id!==SEA)return;
  if(k==='boss'){if(!L.boss)X.boss();else if(!L.said2){const p=G.me.o.position,q=L.boss.g.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said2=1;hush();say('Няма карти. Няма пътища. Стой.',4600,DARK)}}}
  if(k==='end'){hush();X.film('shore',()=>{t().ch=2;X.save();if(X.view()!==G)return;X.gain(40,100);X.snd('win');X.title('📜 Глава 2: Светлината на брега','Завършена · +100 🪙');X.goal();cool=1;say('Някой е живял до Боян. А на картата го няма.',5200)})}}
@@ -103,7 +103,7 @@ function rune3(){if(!act3()||!c3().b)return false;const s=c3(),k=Object.keys(LIN
 /* how dark the forest still is: every lesson takes a part of the dark away */
 const dark3=()=>{if(!act3())return 0;const s=c3(),n=Object.keys(LINE3);if(!s.b)return .72;const has=s.old?s.rv?4:1:n.filter(k=>X.has(k)).length;return .22+.5*(1-has/n.length)};
 function tick3(){const G=X.view(),s=c3(),L=G.L,k=step3(),won=(g().dngAll||{})[ROOT]||0;X.follow();
- if(s.b&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE3}<span>Второ парче от име!<br><small>От съкровището под корените</small></span></div>`,4200);say('Пак една буква. Някой е разпилял цяло име!',4800);X.goal();return}
+ if(s.b&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0&&!X.camp?.())){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE3}<span>Второ парче от име!<br><small>От съкровището под корените</small></span></div>`,4200);say('Пак една буква. Някой е разпилял цяло име!',4800);X.goal();return}
  if(L.id!==WOOD)return;const q=L.grove?.empty,p=G.me.o.position;
  if(s.b&&!s.t&&q&&Math.hypot(p.x-q.x,p.z-q.z)<(k==='tree'?17:9)){s.t=1;X.save();say('Ива, Митко, Лора... Тук всяко дърво си има име.',5000);say('А на тази табелка не пише нищо.',4600);X.goal();return}
  if(k==='boss'){if(!L.boss)X.boss();else if(!L.said3){const q=L.boss.g.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said3=1;hush();say('Никой... не помни... за кого... раста.',4600,TREE);say('То не е лошо! То е тъжно! Върни му светлината!',4600,HERB)}}}
@@ -145,7 +145,7 @@ function person4(n){const s=c4(),k=step4();if(X.view().L.id!==WORDS||n.act!=='qu
 function review4(){X.shade({ico:'📜',t:'Изгубената дума',win:'Думите се върнаха',c:'#c98a3a',qs:X.known(WORDS).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c4();s.rv=1;X.gain(10,20);X.save();X.goal();tell([LINE4.b9[1],...LINE4.b11])}})}
 function rune4(){if(!act4()||!c4().v)return false;const s=c4(),k=Object.keys(LINE4).find(k=>X.has(k)&&!s.ln[k]);if(!k)return false;s.ln[k]=1;X.save();tell(LINE4[k]);return true}
 function tick4(){const G=X.view(),s=c4(),L=G.L,k=step4(),won=(g().dngAll||{})[LIBR]||0;X.follow();
- if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE4}<span>Трето парче от име!<br><small>От замръзналата библиотека</small></span></div>`,4200);say('Това не е една буква, а две!',4400);X.goal();return}
+ if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0&&!X.camp?.())){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE4}<span>Трето парче от име!<br><small>От замръзналата библиотека</small></span></div>`,4200);say('Това не е една буква, а две!',4400);X.goal();return}
  if(L.id!==WORDS)return;
  if(k==='boss'){if(!L.boss)X.boss();else if(!L.said4){const q=L.boss.g.o.position,p=G.me.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said4=1;hush();say('Мълчи... мълчи... мълчи...',4600,'Сянката')}}}
  if(k==='end'){hush();X.film('word',()=>{t().ch=4;X.save();if(X.view()!==G)return;X.gain(40,100);X.snd('win');X.title('📜 Глава 4: Изгубената дума','Завършена · +100 🪙');X.goal();cool=1;say('Всички са я питали. А тя е искала някой да поиграе с нея.',5600)})}}
@@ -170,7 +170,7 @@ function person5(n){const s=c5(),k=step5();if(X.view().L.id!==SUMS||n.act!=='que
 function review5(){X.shade({ico:'🧮',t:'Осмото парче',win:'Сметката е вярна',c:'#7b4cc9',qs:X.known(SUMS).slice(0,5),done:ok=>{if(!ok)return X.goal();const s=c5();s.rv=s.ln.a=1;X.gain(10,20);X.save();X.goal();tell(LINE5)}})}
 function rune5(){if(!act5()||!c5().v||c5().ln.a||X.left(SUMS))return false;c5().ln.a=1;X.save();tell(LINE5);return true}
 function tick5(){const G=X.view(),s=c5(),L=G.L,k=step5(),won=(g().dngAll||{})[MINE]||0;X.follow();
- if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0)){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE5}<span>Последното парче от име!<br><small>От мината на числата</small></span></div>`,4200);say('„Забрав“... като „забравям“. Като... Забравата?!',5600);say('Не го казвай още. Кажи го, когато тя може да го чуе.',6000,'Майстор Боян');X.goal();return}
+ if(s.v&&!s.a&&(won>(s.d0||0)||k==='cave'&&won>0&&!X.camp?.())){s.a=1;X.gain(10,20);X.save();X.snd('coin');X.toast(`<div style="display:flex;gap:10px;align-items:center;justify-content:center">${PIECE5}<span>Последното парче от име!<br><small>От мината на числата</small></span></div>`,4200);say('„Забрав“... като „забравям“. Като... Забравата?!',5600);say('Не го казвай още. Кажи го, когато тя може да го чуе.',6000,'Майстор Боян');X.goal();return}
  if(L.id!==SUMS)return;
  if(k==='boss'){if(!L.boss)X.boss();else if(!L.said5){const q=L.boss.g.o.position,p=G.me.o.position;if(Math.hypot(p.x-q.x,p.z-q.z)<26){L.said5=1;hush();if(s.n)say('Едно повече, едно по-малко...',4200,'Сянката');else X.talk('🌑','Сянката',['Едно повече, едно по-малко...','Кой ще забележи?'],null,[['Аз.',()=>{s.n=1;X.save()}]])}}}
  if(k==='end'){hush();X.film('slice',()=>{t().ch=5;X.save();if(X.view()!==G)return;X.gain(40,100);X.snd('win');X.title('📜 Глава 5: Осмото парче','Завършена · +100 🪙');X.goal();cool=1;say('Имаме всички парчета. Сега трябва тя да ни чуе.',5600)})}}
