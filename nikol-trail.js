@@ -193,7 +193,7 @@ function end(won,ms=0){const r=R;if(!r||r.over)return;r.over=1;const {q,L,by}=r;
  if(n%3===0&&!q.gift){const g=X.g2();g.toys=g.toys||{};g.toys.fw=(g.toys.fw||0)+2;extra=' · 🎆 2 фойерверка'}
  if(q.kind==='warm')X.mat(3,3),extra=' · 🪵 3 и 🪨 3';
  X.save();X.snd('win');X.cheer();X.sparks({x:me().x,y:me().y+1.8,z:me().z},'#ffd65a',28,7);X.gain(15,c,me());
- setTimeout(()=>{if(R!==r)return;clear();if(q.kind==='build')keep(L);X.goal();if(X.live(L))X.toast(`<div style="font-size:21px">${q.ico} ${X.esc(q.n)}</div><div style="font-size:15px;font-weight:600">„${X.esc(word(q.end))}“<br>+${c} 🪙${extra}${done3?'<br>'+(big?'Всички приключения тук са твои!':'Свободно време! Обикаляй, където поискаш, или тръгни към следващата руна.'):''}</div>`,done3?6200:4600)},ms)}
+ setTimeout(()=>{if(R!==r)return;clear();if(q.kind==='build')keep(L);X.goal();X.then?.(q.id);if(X.live(L))X.toast(`<div style="font-size:21px">${q.ico} ${X.esc(q.n)}</div><div style="font-size:15px;font-weight:600">„${X.esc(word(q.end))}“<br>+${c} 🪙${extra}${done3?'<br>'+(big?'Всички приключения тук са твои!':'Свободно време! Обикаляй, където поискаш, или тръгни към следващата руна.'):''}</div>`,done3?6200:4600)},ms)}
 const word=t=>t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,a,b)=>X.boy()?a:b);
 /* a new try starts beside the one who gave it */
 function back(q,n){const L=X.view().L,p=spot(L,n.x+2.4,n.z+1.2,.9);X.me().position.set(p.x,H(p.x,p.z),p.z);start(q,n)}
