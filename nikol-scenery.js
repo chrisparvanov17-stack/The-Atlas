@@ -124,12 +124,13 @@ function pyramid(h){const L=[],n=11,w=h*1.32;for(let i=0;i<n;i++){const s=w*(1-i
 
 /* ---------- water with small waves, sky light and foam at the shore ---------- */
 function water(r,o={}){const m=new T.MeshStandardMaterial({color:lin(o.c||'#2c6f80'),transparent:true,opacity:.9,roughness:.16,metalness:0,userData:{lin:1,gr:1}}),sky=lin(o.sky||'#bcd6de');E.gr.value=grit();m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uGr:E.gr,uWt:E.t,uSk:{value:sky},uR:{value:o.shore||r-9}});s.vertexShader='varying vec3 vWP;varying vec2 vLP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWP=(modelMatrix*vec4(position,1.)).xyz;vLP=position.xy;');
-  s.fragmentShader='uniform sampler2D uGr;uniform float uWt;uniform vec3 uSk;uniform float uR;varying vec3 vWP;varying vec2 vLP;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`vec2 w1=vWP.xz*.045+vec2(uWt*.011,uWt*.007),w2=vWP.xz*.11-vec2(uWt*.013,-uWt*.009);
-#define WH(o) (texture2D(uGr,w1+(o)*.045,1.5).r+texture2D(uGr,w2+(o)*.11,1.).r*.5)
- float h0=WH(vec2(0.)),hx=WH(vec2(.35,0.))-h0,hz=WH(vec2(0.,.35))-h0;normal=normalize((viewMatrix*vec4(normalize(vec3(-hx*1.3,1.,-hz*1.3)),0.)).xyz);
- float fz=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);float dd=length(vLP)/uR;float ed=dd+(h0-.75)*.12;
- float deep=smoothstep(1.,.45,dd);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.5,1.7,1.25),diffuseColor.rgb*.45,deep);diffuseColor.rgb=mix(diffuseColor.rgb,uSk,fz*.75);
- float fo=smoothstep(.93,.965,ed)*(1.-smoothstep(1.02,1.08,ed))*step(.42,texture2D(uGr,w2*2.).g)+smoothstep(.02,.0,abs(ed-.86+.03*sin(uWt*.6)))*.5*step(.5,texture2D(uGr,w2*2.5).g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.85,.9,.88),clamp(fo,0.,.85));diffuseColor.a=mix(.72,.96,max(deep,fz));`)};m.customProgramCacheKey=()=>'nkwt'+(o.id||'');
+  s.fragmentShader='uniform sampler2D uGr;uniform float uWt;uniform vec3 uSk;uniform float uR;varying vec3 vWP;varying vec2 vLP;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`vec2 w1=vWP.xz*.018+vec2(uWt*.005,uWt*.003),w2=vWP.xz*.041-vec2(uWt*.006,-uWt*.004);
+#define WH(o) (texture2D(uGr,w1+(o)*.018,4.).r+texture2D(uGr,w2+(o)*.041,4.).r*.5)
+ float h0=WH(vec2(0.)),hx=WH(vec2(.7,0.))-h0,hz=WH(vec2(0.,.7))-h0;normal=normalize((viewMatrix*vec4(normalize(vec3(-hx*.9,1.,-hz*.9)),0.)).xyz);
+ float vl=length(vViewPosition),near=1.-smoothstep(14.,70.,vl),fz=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);float dd=length(vLP)/uR;float ed=dd+(h0-.75)*.06;
+ float deep=smoothstep(1.,.45,dd);vec3 wc=diffuseColor.rgb;wc=mix(wc*vec3(1.4,2.1,1.9)+vec3(.02,.09,.08),wc*vec3(.6,.9,1.05),deep);wc=mix(wc,uSk,fz*.65);
+ if(near>.01){vec2 cp=vWP.xz*vec2(.8,.6)+vec2(h0*3.2,h0*2.+uWt*.12),ci=floor(cp),cf=fract(cp);float d1=9.,d2=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),k=fract(sin(vec2(dot(ci+g,vec2(127.1,311.7)),dot(ci+g,vec2(269.5,183.3))))*43758.5);float e=length(g+.5+.38*sin(uWt*.9+6.28*k)-cf);if(e<d1){d2=d1;d1=e;}else d2=min(d2,e);}wc+=vec3(.55,.75,.70)*(1.-smoothstep(.02,.09,d2-d1))*near*.2*smoothstep(.62,.95,h0);}
+ float fo=smoothstep(.955,.965,ed)*(1.-smoothstep(1.03,1.06,ed))+.55*smoothstep(.915,.92,ed+.006*sin(uWt*.8))*(1.-smoothstep(.928,.933,ed+.006*sin(uWt*.8)));wc=mix(wc,vec3(.90,.97,.97),clamp(fo,0.,.88));diffuseColor.rgb=wc;diffuseColor.a=mix(.74,.96,max(deep,fz));`)};m.customProgramCacheKey=()=>'nkwt2'+(o.id||'');
  const w=new T.Mesh(new T.CircleGeometry(r,64),m);w.rotation.x=-Math.PI/2;w.receiveShadow=true;return w}
 window.nkScenery={grit,init(t,nl){T=t;NL=nl;E.moss.value=new T.Color();return this},E,setLand,grain,gmat,weather,boulder,stones,rockGeo,pagoda,kinds,crystal,column,pyramid,water,join};
 })();

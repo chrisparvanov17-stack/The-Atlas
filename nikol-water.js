@@ -82,13 +82,15 @@ function stream(L,c){const P=[];if(c.ring)for(let i=0;i<=96;i++){const a=i/96*2*
  const NS=window.nkScenery,sky=lin(c.R.sky||L.ld.sky[1]),m=new T.MeshStandardMaterial({color:lin(c.R.c),transparent:true,roughness:.14,side:T.DoubleSide,userData:{lin:1,gr:1}});NS.E.gr.value=NS.grit();
  m.onBeforeCompile=q=>{Object.assign(q.uniforms,{uGr:NS.E.gr,uWt:NS.E.t,uSk:{value:sky}});q.vertexShader='attribute float dp;varying float vDp;varying vec2 vFl;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDp=dp;vFl=uv;');
   q.fragmentShader='uniform sampler2D uGr;uniform float uWt;uniform vec3 uSk;varying float vDp;varying vec2 vFl;\n'+q.fragmentShader.replace('#include <normal_fragment_maps>',`if(vDp<-.25)discard;float mid=1.-clamp(abs(vFl.x)/9.,0.,1.);
-#define RH(o) (texture2D(uGr,vec2(vFl.x*.075,vFl.y*.038-uWt*.05)+(o)*vec2(.075,.038),1.).r+.6*texture2D(uGr,vec2(vFl.x*.17+.3,vFl.y*.09-uWt*.085)+(o)*vec2(.17,.09),.5).r)
- float h0=RH(vec2(0.)),hx=RH(vec2(.3,0.))-h0,hz=RH(vec2(0.,.3))-h0;normal=normalize((viewMatrix*vec4(normalize(vec3(-hx*1.5,1.,-hz*1.5)),0.)).xyz);
- float fz=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.),dep=smoothstep(0.,2.2,vDp);
- diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.7,1.75,1.4),diffuseColor.rgb*.5,dep);diffuseColor.rgb=mix(diffuseColor.rgb,uSk,fz*.7);
- float n1=texture2D(uGr,vec2(vFl.x*.12,vFl.y*.05-uWt*.06)).g,n2=texture2D(uGr,vec2(vFl.x*.31,vFl.y*.10-uWt*.12)).r;
- float fo=smoothstep(.55,.05,vDp+(n1-.5)*.5)*step(.4,n2)+smoothstep(.62,.8,n1+n2*.25*mid)*.35*mid;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.88),clamp(fo,0.,.8));
- diffuseColor.a=clamp(mix(.55,.95,max(dep,fz)),0.,1.)*smoothstep(-.12,.1,vDp);`)};m.customProgramCacheKey=()=>'nkriver';
+/* painted water: long soft waves, clear at the bank, deep in the middle, a net of light on top and one clean line of foam */
+#define RH(o) (texture2D(uGr,vec2(vFl.x*.030,vFl.y*.014-uWt*.020)+(o)*vec2(.030,.014),4.).r+.5*texture2D(uGr,vec2(vFl.x*.061+.3,vFl.y*.031-uWt*.034)+(o)*vec2(.061,.031),4.).r)
+ float h0=RH(vec2(0.)),hx=RH(vec2(.6,0.))-h0,hz=RH(vec2(0.,.6))-h0;normal=normalize((viewMatrix*vec4(normalize(vec3(-hx*.9,1.,-hz*.9)),0.)).xyz);
+ float fz=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.),dep=smoothstep(0.,2.2,vDp),near=1.-smoothstep(12.,55.,length(vViewPosition));
+ vec3 wc=diffuseColor.rgb;wc=mix(wc*vec3(1.5,2.3,2.1)+vec3(.02,.10,.09),wc*vec3(.75,1.05,1.2),dep);wc=mix(wc,uSk,fz*.6);
+ vec2 cp=vFl*vec2(.95,.62)+vec2(h0*3.2+hx*2.,h0*2.-uWt*.35),ci=floor(cp),cf=fract(cp);float d1=9.,d2=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),k=fract(sin(vec2(dot(ci+g,vec2(127.1,311.7)),dot(ci+g,vec2(269.5,183.3))))*43758.5);float e=length(g+.5+.38*sin(uWt*.9+6.28*k)-cf);if(e<d1){d2=d1;d1=e;}else d2=min(d2,e);}
+ wc+=vec3(.55,.75,.70)*(1.-smoothstep(.02,.09,d2-d1))*near*.24*(1.-dep*.45)*smoothstep(.62,.95,h0);
+ float ln=vDp+(h0-.75)*.35+.04*sin(uWt*.8+vFl.y*.4);wc=mix(wc,vec3(.90,.97,.97),clamp(1.-smoothstep(.13,.17,ln)+.55*smoothstep(.30,.33,ln)*(1.-smoothstep(.37,.40,ln)),0.,.9));
+ diffuseColor.rgb=wc;diffuseColor.a=clamp(mix(.62,.95,max(dep,fz)),0.,1.)*smoothstep(-.12,.1,vDp);`)};m.customProgramCacheKey=()=>'nkriver2';
  const o=new T.Mesh(g,m);o.receiveShadow=true;o.name='river';L.group.add(o);
  /* stones and reeds along the banks */const r=X.rng(L.id.length*977+13),Q=X.q(),R=[];
  L.group.add(NS.stones([150,100,60,24][Q]||30,()=>{const[x,z,nx,nz]=P[r()*n|0],v=(r()<.5?-1:1)*(c.hw+(r()*7-2.5)),px=x+nx*v,pz=z+nz*v;return L.pathD(px,pz)>4?{x:px,z:pz,y:L.H0(px,pz),s:.25+Math.pow(r(),3)*1.3,a:r()}:null},Q));
