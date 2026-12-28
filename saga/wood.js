@@ -1,0 +1,28 @@
+// Дървото без име, the way in: a silent forest of trunks as tall as towers, white mist, and the grey owl that keeps it.
+import * as T from './lib/three.js';import {real,AIR,NOISE} from './look.js';import {X,G as KIT} from './kit.js';import {Owl} from './owl.js';
+const V=(x,y,z)=>new T.Vector3(x,y,z),E=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
+export const OWL={x:3.6,z:13},floor=(x,z)=>Math.sin(x*.21)*.3+Math.cos(z*.27)*.3-.3+Math.max(0,Math.abs(x)-22)*.12;
+export class Wood{
+  constructor(S,q={}){this.S=S;let k=9;const rnd=(a=0,b=1)=>a+(b-a)*((k=(k*16807)%2147483647)/2147483647);
+    AIR.low.value.set('#7f8b97');AIR.glow.value.set('#fff0d2');AIR.sun.value.set(-.30,.40,.86).normalize();AIR.near.value=9;AIR.far.value=88;AIR.mist.value=.006;AIR.grey.value=0;S.background=new T.Color('#a5adb3');
+    S.add(new T.HemisphereLight('#9fb4c8','#30303c',1.15));const s=this.sun=new T.DirectionalLight('#ffeccb',4.2);s.castShadow=true;s.shadow.mapSize.setScalar(q.small?1024:2048);Object.assign(s.shadow.camera,{left:-30,right:30,top:34,bottom:-26,far:150});s.shadow.bias=-.0006;s.shadow.normalBias=.08;S.add(s,s.target);
+    const g=new T.PlaneGeometry(170,170,90,90).rotateX(-Math.PI/2),P=g.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,floor(P.getX(i),P.getZ(i)));g.computeVertexNormals();const gr=new T.Mesh(g,real({tri:{a:X.floor,n:X.floorN,s:.17,k:1.4},color:'#b3a894',tint:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.06),smoothstep(.45,.65,fbm(vW.xz*.4))*.7);'}));gr.receiveShadow=true;S.add(gr);
+    // trunks: straight, ridged, wide at the root
+    const L=[[-5.4,-5.5,.72],[6.9,-4,.85],[-11,4,1],[13,6,1.1],[-1.4,20,.9],[-15,14,1.1],[17,17,1.2]];while(L.length<(q.small?46:74)){const x=rnd(-60,60),z=rnd(9,88);if(Math.abs(x-OWL.x)>8.5||z>25)L.push([x,z,rnd(.7,1.35)])}
+    const tg=new T.CylinderGeometry(.55,1,1,20,16),p=tg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.5,a=Math.atan2(p.getZ(i),p.getX(i)),r=1+Math.pow(1-y,18)*1.5*(1+.5*Math.sin(a*5))+.05*Math.sin(a*7+y*9);p.setX(i,p.getX(i)*r);p.setZ(i,p.getZ(i)*r)}tg.computeVertexNormals();
+    const inst=(g,m,n,at,sh=true)=>{const o=new T.InstancedMesh(g,m,n),M=new T.Matrix4();for(let i=0;i<n;i++)o.setMatrixAt(i,M.compose(...at(i)));o.castShadow=o.receiveShadow=sh;o.frustumCulled=false;S.add(o);return o};
+    inst(tg,real({tri:{a:X.bark,n:X.barkN,s:.24,k:2},color:'#8c7c6c',tint:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.13,.06),smoothstep(.5,.7,fbm(vec2(atan(vNw.x,vNw.z)*2.,vW.y*.3)))*.6*smoothstep(8.,0.,vW.y));'}),L.length,i=>[V(L[i][0],floor(L[i][0],L[i][1])+23,L[i][1]),E(rnd(-.015,.015),i,rnd(-.015,.015)),V(L[i][2],48,L[i][2])]);
+    // living branches high up, bare broken ones below
+    const card=cell=>{const g=new T.PlaneGeometry(1,1,2,4).translate(0,.5,0),P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++){const t=P.getY(i);P.setZ(i,-Math.abs(P.getX(i))*.4+t*t*.18);U.setX(i,(cell+.02+.96*U.getX(i))/4)}g.computeVertexNormals();return g},B=[[],[]];
+    L.forEach((l,i)=>{const n=l[1]<24?26:14;for(let j=0;j<n;j++){const y=rnd(l[1]<24?12:9,36),a=rnd(0,6.283);B[j&1].push([V(l[0]+Math.sin(a)*.6*l[2],y,l[1]+Math.cos(a)*.6*l[2]),E(1.5+rnd(0,.45),a,0),rnd(3.4,6.4)*(1.25-y/60)])}});
+    B.forEach((b,c)=>inst(card(c),real({map:X.fir,cut:.42,two:true,thru:.7,color:'#8fa08c',vert:'transformed.z+=sin(aT*.8+instanceMatrix[3][0]+position.y*2.)*.02*position.y;'}),b.length,i=>[b[i][0],b[i][1],V(b[i][2]*.55,b[i][2],b[i][2]*.55)]));
+    const D=[];L.slice(0,30).forEach(l=>{for(let j=0;j<5;j++){const a=rnd(0,6.283);D.push([V(l[0]+Math.sin(a)*.7*l[2],rnd(3,13),l[1]+Math.cos(a)*.7*l[2]),E(1.35+rnd(-.2,.4),a,0),rnd(.7,2.3)])}});const dg=new T.CylinderGeometry(.012,.055,1,5).translate(0,.5,0);inst(dg,real({color:'#3b332e'}),D.length,i=>[D[i][0],D[i][1],V(1.3,D[i][2],1.3)]);
+    // ferns, stones, roots near the path
+    const F=[];while(F.length<(q.small?120:260)){const x=rnd(-20,20),z=rnd(-10,32);if(Math.abs(x+1.6)>1.7+rnd(0,2)&&Math.hypot(x-OWL.x,z-OWL.z)>4.5)F.push([x,z])}inst(card(3),real({map:X.fir,cut:.42,two:true,thru:.9,color:'#7f9a6c'}),F.length*4,i=>{const f=F[i>>2];return[V(f[0],floor(f[0],f[1])-.05,f[1]),E(.95+rnd(-.2,.25),(i&3)*1.57+f[0],0),V(.42,rnd(.7,1.15),.42)]});
+    const st=real({map:X.kit,nmap:X.kitN,nk:1.2,color:'#8c9196',tint:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.06),smoothstep(.2,.7,vNw.y)*.8);'});for(let k=0;k<4;k++)inst(KIT['rock'+k],st,6,()=>{const s=rnd()<.5?-1:1,x=-1.6+s*rnd(2.6,13),z=rnd(-7,22);return[V(x,floor(x,z)-.1,z),E(0,rnd(0,6),0),V(1,1,1).multiplyScalar(rnd(.5,1.7))]});
+    this.owl=new Owl(q.small);this.owl.position.set(OWL.x,floor(OWL.x,OWL.z)-.1,OWL.z);this.owl.rotation.y=Math.PI+.42;S.add(this.owl);
+    // sheets of light between the trunks
+    this.fog=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:AIR.t},side:T.DoubleSide,vertexShader:'varying vec2 v;varying float k;void main(){v=uv;k=instanceMatrix[3][0];gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:NOISE+'varying vec2 v;varying float k;uniform float t;void main(){float e=smoothstep(0.,.35,v.x)*smoothstep(1.,.65,v.x);float n=fbm(vec2(v.x*3.+k,v.y*.6+t*.02));gl_FragColor=vec4(1.,.93,.80,e*smoothstep(0.,.3,v.y)*(.35+n)*.17);\n#include <colorspace_fragment>\n}'});
+    inst(new T.PlaneGeometry(1,1),this.fog,q.small?7:12,i=>[V(-14+i*2.6+rnd(-1,1),17,21+(i%4)*5),E(0,Math.PI,.40),V(rnd(1.6,4.2),44,1)],false)}
+  tick(dt,p){AIR.t.value+=dt;AIR.hero.value.copy(p);this.sun.target.position.copy(p);this.sun.position.copy(AIR.sun.value).multiplyScalar(70).add(p);this.owl.look(V(p.x,p.y+1.6,p.z));this.owl.tick(dt)}
+}
