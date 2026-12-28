@@ -4,7 +4,7 @@ const RUN=4.9,FAST=7.6,G=19,JUMP=7.2;
 export class Hero extends Person{
   constructor(g,world,floor,S){super(g);this.w=world;this.floor=floor;S.add(this.root);this.p=this.root.position;this.v=new T.Vector3();this.yaw=0;this.st='run';this.stam=1;this.coy=0;this.buf=0;this.ev=[];this.lean={x:0,z:0};this.near=0;this.tired=false;this.idle=0;this.gear()}
   place(x,z,yaw=0){this.p.set(x,this.floor(x,z),z);this.v.set(0,0,0);this.yaw=this.root.rotation.y=yaw;this.st='run';this.stam=1}
-  gear(){const st=this.staff=new T.Group(),wd=toon({color:'#7a4d30',rim:.4}),c=new T.CatmullRomCurve3([[0,-.62,0],[0,.2,0],[.01,.62,0],[-.03,.84,0],[.06,.98,0],[.19,.95,0],[.21,.84,0]].map(a=>new T.Vector3(...a))),rod=new T.Mesh(new T.TubeGeometry(c,30,.018,7),wd);rod.castShadow=true;st.add(rod);ink(rod,.0022);
+  gear(){const st=this.staff=new T.Group(),wd=toon({color:'#7a4d30',rim:.4}),c=new T.CatmullRomCurve3([[0,-.80,0],[0,.2,0],[.01,.62,0],[-.03,.84,0],[.06,.98,0],[.19,.95,0],[.21,.84,0]].map(a=>new T.Vector3(...a))),rod=new T.Mesh(new T.TubeGeometry(c,30,.018,7),wd);rod.castShadow=true;st.add(rod);ink(rod,.0022);
     const pts=[[0,-.1],[.045,-.1],[.075,-.055],[.082,0],[.075,.055],[.045,.1],[0,.1]].map(a=>new T.Vector2(...a));this.glow=new T.MeshBasicMaterial({color:'#ffc65c'});const l=this.lan=new T.Mesh(new T.LatheGeometry(pts,14),this.glow);l.position.set(.21,.69,0);st.add(l);ink(l,.002,'#7a3b18');for(const y of[-.1,.1]){const b=new T.Mesh(new T.CylinderGeometry(.05,.05,.022,12),wd);b.position.set(.21,.69+y,0);st.add(b)}
     const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,214,130,.9)');r.addColorStop(.3,'rgba(255,180,80,.32)');r.addColorStop(1,'rgba(255,150,50,0)');x.fillStyle=r;x.fillRect(0,0,64,64);this.halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k),blending:T.AdditiveBlending,depthWrite:false}));this.halo.scale.setScalar(1.1);l.add(this.halo);
     const h=this.bone.rightHand;h.add(st);st.position.set(-.05,-.02,.02);st.rotation.set(1.35,0,-.35);
@@ -34,6 +34,8 @@ export class Hero extends Person{
       if(this.st==='run'&&s>2)lz=Math.max(-.22,Math.min(.22,-(this.turn||0)*.35))}
     this.lean.x+=(lx-this.lean.x)*k;this.lean.z+=(lz-this.lean.z)*k;const c=this.st==='climb'&&!this.busy;this.off=(this.off||0)+((c?.62:0)-(this.off||0))*k;this.body.position.set(0,this.off*.75,-this.off*.55);
     const w=this.st==='glide'?1:0;this.wk=(this.wk||0)+(w-(this.wk||0))*(1-Math.exp(-dt*13));this.wing.visible=this.wk>.02;this.wing.scale.set(this.wk*1.35,.4+.8*this.wk,this.wk*1.25);if(this.wing.visible)this.wing.rotation.x=.62+Math.sin(performance.now()*.006)*.03;this.staff.visible=!(this.st==='climb');
-    this.tick(dt);this.halo.scale.setScalar(1.05+.08*Math.sin(performance.now()*.004))}
+    this.tick(dt);this.hold(dt);this.halo.scale.setScalar(1.05+.08*Math.sin(performance.now()*.004))}
+  // the staff stands upright in the hand while she stands or walks, and leans forward when she runs
+  hold(dt){const Q=this.hq||={a:new T.Quaternion(),b:new T.Quaternion(),c:new T.Quaternion().setFromEuler(new T.Euler(1.35,0,-.35)),e:new T.Euler(0,0,0,'YXZ'),k:0};const up=!this.busy&&(this.st==='run'||this.st==='air');Q.k+=((up?1:0)-Q.k)*(1-Math.exp(-dt*10));this.staff.parent.getWorldQuaternion(Q.a).invert();Q.e.set(Math.min(.75,Math.hypot(this.v.x,this.v.z)*.11)+.06,this.yaw-.5,.05);Q.b.setFromEuler(Q.e);Q.a.multiply(Q.b);this.staff.quaternion.copy(Q.c).slerp(Q.a,Q.k)}
   land(){this.settle=.22;this.act('land',{fade:.05,speed:1.6,then:'idle'})}
 }
