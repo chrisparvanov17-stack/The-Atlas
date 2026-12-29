@@ -6,7 +6,7 @@ const lin=c=>new T.Color(c).convertSRGBToLinear();
 const season=()=>{const f=window.__winter;if(f!=null)return !!f;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11&&n>=10||m===0&&n<=8};
 const on=ld=>!!ld&&ld.id==='hub'&&season();
 /* a clear winter afternoon: blue shadows on white snow, a low golden sun, the lights of the tree already on */
-const AIR={nt:.15,gl:.7,sun:[.5,.34,-.8],sc:'#ffdcae',si:1.35,hc:'#94aef0',hg:'#8a94bc',hi:.76,sky:['#3f78d4','#ffdcd0'],fog:'#cfd8f0',fn:40,ff:380,ex:1,sat:1.08,cl:.55};
+const AIR={nt:1,gl:.7,sun:[-.62,.30,-.74],sc:'#ffa878',si:.72,hc:'#6c8cd8',hg:'#4a527c',hi:.82,sky:['#0e1a44','#7d6f9e'],fog:'#4f5f92',fn:26,ff:300,ex:1,sat:.98,stars:1,cl:.6};
 const D=()=>{const g=X.g2();return g.xm||(g.xm={orn:[]})};
 const TREE={x:10,z:21,R:4.6,H:15};
 const ORN=[['star','Звезда','⭐','#ffd24a'],['heart','Сърце','❤️','#ff4a6a'],['bell','Камбанка','🔔','#f0b030'],['ball','Синя топка','🔵','#3a8af0'],['snow','Снежинка','❄️','#dff2ff'],['candy','Бонбон','🍬','#ff7ab8']];
