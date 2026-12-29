@@ -1,5 +1,5 @@
 // Искрица: our own dragon model, painted copper and gold. Big before the fall, cat-sized after it. Feet stay where they stand.
-import * as T from './lib/three.js';import {toon,real,ink} from './look.js';
+import * as T from './lib/three.js';import {toon,real} from './look.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;let D=null;
 export async function loadDragon(dir='../assets/story/'){if(D)return D;const[b,c,nm]=await Promise.all([fetch(dir+'dragon.bin').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(dir+'dragon.webp'),new T.TextureLoader().loadAsync(dir+'dragon-n.webp')]);c.colorSpace=T.SRGBColorSpace;c.anisotropy=4;
   const l=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l))),v=h.v,g=new T.BufferGeometry();let o=4+l;const at=(A,k,n)=>{const a=new A(b,o,v*k);o+=v*k*A.BYTES_PER_ELEMENT;return a},P=at(Float32Array,3),N=at(Int8Array,4),U=at(Uint16Array,2),I=at(Uint8Array,4),W=at(Uint8Array,4),NF=new Float32Array(v*3),WF=new Float32Array(v*4),UF=new Float32Array(v*2);
@@ -8,7 +8,7 @@ export async function loadDragon(dir='../assets/story/'){if(D)return D;const[b,c
 export class Dragon{
   constructor(small){this.small=small;const B=this.b={},A=this.A={},L=[];for(const[n,p,x,y,z]of D.bones){const b=new T.Bone();b.name=n;A[n]=V(x,y,z);b.position.copy(A[n]);if(p){b.position.sub(A[p]);B[p].add(b)}B[n]=b;L.push(b)}
     this.u={heat:{value:.4},pale:{value:0}};const m=this.m=real({map:D.c,nmap:D.nm,nk:1.3,rough:.86,two:true,uniforms:{heat:this.u.heat,pale:this.u.pale},fhead:'uniform float heat,pale;\n',tint:`{vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.35,.5,.15));float cream=smoothstep(.12,.30,c.g);vec3 q=mix(vec3(.030,.026,.030),vec3(.205,.092,.050),smoothstep(.0,.11,l));q=mix(q,vec3(.42,.20,.085),smoothstep(.09,.26,c.r)*(1.-cream)*.8);q=mix(q,vec3(.40,.30,.20),cream*.8);q=mix(q,q*vec3(.55,.95,1.05),smoothstep(.45,.7,fbm(vMapUv*7.))*.6);q*=.55+.9*fbm(vMapUv*46.);float g=dot(q,vec3(.3,.55,.15));diffuseColor.rgb=mix(q,vec3(g*.8+.10,g*.84+.11,g*.92+.13),pale);}`,frag:'{float q=clamp(1.-texture2D(map,vMapUv).a,0.,1.);outgoingLight+=vec3(1.6,.62,.14)*q*heat*(1.-pale)*(.8+.2*sin(aT*2.1+vMapUv.x*40.));}'});
-    const o=this.root=new T.Group(),k=this.mesh=new T.SkinnedMesh(D.g,m);k.add(B.hips);k.bind(new T.Skeleton(L));k.castShadow=true;k.frustumCulled=false;o.add(k);ink(k,small?.0035:.003,'#1d0d10');
+    const o=this.root=new T.Group(),k=this.mesh=new T.SkinnedMesh(D.g,m);k.add(B.hips);k.bind(new T.Skeleton(L));k.castShadow=true;k.frustumCulled=false;o.add(k);
     // narrow burning eyes under a heavy brow
     this.lids=[];const lid=toon({color:'#4a1c12'}),dk=new T.MeshBasicMaterial({color:'#3a1512'});this.eyes=[];
     const E2=small?1.25:1,hot=new T.MeshBasicMaterial({color:'#ffc23c'}),slit=new T.MeshBasicMaterial({color:'#1a0806'});
