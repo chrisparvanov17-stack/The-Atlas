@@ -17,6 +17,8 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  /* one hit never ends the fight before the friends had their turn */
  const cap=r=>giant?1:Math.max(1,Math.ceil(m.max/(o.boss?cp.party.length*5:Math.max(3,cp.party.length*2.5))*(r==='a'?1.25:1)));
 
+ const capk=(r,d)=>Math.ceil(cap(r)*num(d.pk,1,2,1));
+
  /* ---------- the host's count ---------- */
  let M0=m.max,ch=0,lastA=0,win=null,winT=null,rest=0,big=null,bigT=null,ids=0,mk=null,lastS=0,stT=null;const EV=[];
  const wire=()=>{const t=now();return {v:V,party:cp.party.map(p=>({k:p.k,n:p.n,h:p.h,mx:p.mx,r:p.r,s:p.s?1:0,d:p.d?1:0,L:p.L,sv:p.sv||0})),ev:EV,ch,th:need2(),mk,w:win&&{id:win.id,ks:win.ks,l:Math.max(0,win.end-t)},big:big&&{id:big.id,ks:big.ks,need:big.need,l:Math.max(0,big.end-t)}}};
@@ -37,12 +39,14 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  function dealt(){u.bar();if(m.hp<=0&&!over){lastS=0;flush();clearTimeout(stT);u.emit({t:'end',won:true});setTimeout(()=>u.emit({t:'end',won:true}),900);/* twice: nobody may miss the win */cp.ended=1;finale()}else flush()}
  function answered(p,d){if(over)return;const right=!!d.right,t=now();p.at=t;sync(p,d);
   if(p.d){if(right&&++p.sv>=UP)rise(p,null);else flush();return}
-  if(p.k===cp.me&&(d.sp||!right))event({t:right?'hit':'miss',k:p.k,sp:d.sp||'',dmg:Math.min(cap(p.r),num(d.dmg,0,999,0))});
+  if(p.k===cp.me&&(d.sp||!right))event({t:right?'hit':'miss',k:p.k,sp:d.sp||'',dmg:Math.min(capk(p.r,d),num(d.dmg,0,999,0))});
   if(!right){charge(2);flush();return}
   const f=d.save&&of(d.save);if(f&&f.d)rise(f,p);
-  else{if(d.sp){m.hp-=Math.min(cap(p.r),num(d.dmg,0,999,0));mk=/^[fwsnl]$/.test(d.mk)?d.mk:null}
+  else{if(d.sp){m.hp-=Math.min(capk(p.r,d),num(d.dmg,0,999,0));mk=/^[fwsnl]$/.test(d.mk)?d.mk:null}
    if(m.hp<=0){dealt();return}
-   if(p.r==='s'){const a=up().filter(q=>!q.s).sort((a,b)=>(a===p)-(b===p)||a.h/a.mx-b.h/b.mx)[0];if(a){a.s=1;event({t:'shield',k:a.k,by:p.k})}}
+   if(d.pa==='s'&&!giant){for(const a of up())if(!a.s){a.s=1;event({t:'shield',k:a.k,by:p.k})}}
+   else if(d.pa==='h'&&!giant){for(const a of up())if(a.h<a.mx){a.h=Math.min(a.mx,a.h+2);event({t:'heal',k:a.k,by:p.k,n:2})}}
+   else if(p.r==='s'){const a=up().filter(q=>!q.s).sort((a,b)=>(a===p)-(b===p)||a.h/a.mx-b.h/b.mx)[0];if(a){a.s=1;event({t:'shield',k:a.k,by:p.k})}}
    else if(p.r==='h'){const a=up().filter(q=>q.h<q.mx).sort((a,b)=>a.h/a.mx-b.h/b.mx)[0],n=m.dmg>2?2:1;if(a){a.h=Math.min(a.mx,a.h+n);event({t:'heal',k:a.k,by:p.k,n})}}}
   if(big){if(!big.ks.includes(p.k))big.ks.push(p.k);if(big.ks.length>=big.need){broke();return}}
   else if(up().length>1){if(win&&t<win.end){if(!win.ks.includes(p.k))win.ks.push(p.k);const n=win.ks.length;if(n>=up().length){unite(win.ks);return}if(n===2){win.end=Math.min(win.end,t+JOIN);win.id=++ids;clearTimeout(winT);winT=setTimeout(()=>{if(win&&!over&&!big)unite(win.ks)},win.end-t)}}
@@ -86,8 +90,8 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
  /* ---------- news from the others ---------- */
  let seq=0,heard=now(),beat=now();
  function got(d){if(cp.ended||d.fid!==cp.fid)return;
-  if(host){if(d.t==='join')join(d.k,d);else{const p=of(d.k);if(!p||p.k===cp.me)return;p.gone=0;if(d.t==='ans'){if(d.right&&!p.d&&d.sp)friendHit({k:d.k,sp:d.sp,dmg:Math.min(cap(p.r),num(d.dmg,0,999,1))});else if(!d.right)say(d.k,'💨','#ffffff');answered(p,d);if(!over)u.mark(mk)}else if(d.t==='me'){sync(p,d);flush()}else if(d.t==='leave')drop(d.k);draw()}return}
-  if(d.t==='ans'&&d.k!==cp.me){const p=of(d.k);if(p&&!p.d){if(d.right&&d.sp)friendHit({k:d.k,sp:d.sp,dmg:Math.min(cap(p.r),num(d.dmg,0,999,1))});else if(!d.right)say(d.k,'💨','#ffffff')}return}
+  if(host){if(d.t==='join')join(d.k,d);else{const p=of(d.k);if(!p||p.k===cp.me)return;p.gone=0;if(d.t==='ans'){if(d.right&&!p.d&&d.sp)friendHit({k:d.k,sp:d.sp,dmg:Math.min(capk(p.r,d),num(d.dmg,0,999,1))});else if(!d.right)say(d.k,'💨','#ffffff');answered(p,d);if(!over)u.mark(mk)}else if(d.t==='me'){sync(p,d);flush()}else if(d.t==='leave')drop(d.k);draw()}return}
+  if(d.t==='ans'&&d.k!==cp.me){const p=of(d.k);if(p&&!p.d){if(d.right&&d.sp)friendHit({k:d.k,sp:d.sp,dmg:Math.min(capk(p.r,d),num(d.dmg,0,999,1))});else if(!d.right)say(d.k,'💨','#ffffff')}return}
   if(d.t==='end'){if(d.won){cp.ended=1;finale()}else if(d.all){cp.ended=1;over=1;setTimeout(()=>u.finish(false),900)}else u.abort('Битката свърши: приятелят ти излезе от нея.');return}
   if(d.t!=='st'||d.v!==V)return;heard=now();const py=Array.isArray(d.party)?d.party.slice(0,MAX):[],i=py.findIndex(p=>p.k===cp.me),first=!cp.got;
   /* two friends joining together: this news can be older than our own join */
@@ -100,8 +104,9 @@ function fight(u){const {cp,m,o}=u,host=cp.host,Q=[],giant=!!m.giant;
   u.bar();draw();if(first)u.start(i)}
  const mine=()=>({h:Math.max(0,u.hp()),mx:u.max(),s:u.shielded()?1:0,r:role||me()?.r||'a',L:life});
  /* my answer. The host counts it, the others see it */
- function tell(right,x={}){const d={right:right?1:0,...mine(),...x};if(host){if(right&&d.sp&&!dn){const p=me();d.dmg=Math.min(cap(p.r),d.dmg)}answered(me(),d);if(!over){u.mark(mk);u.bar();draw()}}else u.emit({t:'ans',...d})}
- function hit(dmg,sp,mark){const d=Math.min(cap(role),Math.ceil(dmg*(role==='a'?1.25:1)));mk=mark||null;if(!host){m.hp=Math.max(1,m.hp-d);u.mark(mk)}tell(1,{sp,dmg:d,mk});if(!over)u.bar();return d}
+ function tell(right,x={}){const d={right:right?1:0,...mine(),...x};if(host){if(right&&d.sp&&!dn){const p=me();d.dmg=Math.min(capk(p.r,d),d.dmg)}answered(me(),d);if(!over){u.mark(mk);u.bar();draw()}}else u.emit({t:'ans',...d})}
+ /* k: a rune or the path made this answer stronger, at most twice; pa: the big power of a path helps the whole team */
+ function hit(dmg,sp,mark,k=1,pa=''){const d=Math.min(Math.ceil(cap(role)*k),Math.ceil(dmg*(role==='a'?1.25:1)));mk=mark||null;if(!host){m.hp=Math.max(1,m.hp-d);u.mark(mk)}tell(1,{sp,dmg:d,mk,...(k>1?{pk:k}:{}),...(pa==='s'||pa==='h'?{pa}:{})});if(!over)u.bar();return d}
  /* my hearts or my shield changed */
  function mineNow(){if(!team()||cp.ended)return;if(host){sync(me(),mine());flush();draw();return}if(meT)return;meT=setTimeout(()=>{meT=null;if(!cp.ended)u.emit({t:'me',...mine()})},250)}
  function fall(){if(dn)return;dn=1;tries=0;save=null;mineNow();draw()}
