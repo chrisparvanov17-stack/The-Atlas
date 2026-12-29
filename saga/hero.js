@@ -1,17 +1,16 @@
 // The one you play: run, jump, climb, glide. One state at a time; the ground is only a height function, so climbing works on every cliff.
-import * as T from './lib/three.js';import {Person} from './people.js';import {toon,ink} from './look.js';
+import * as T from './lib/three.js';import {Body} from './body.js';import {toon} from './look.js';import {glowMap} from './fx.js';
 const RUN=4.9,FAST=7.6,G=19,JUMP=7.2;
-export class Hero extends Person{
-  constructor(g,world,floor,S){super(g);this.w=world;this.floor=floor;S.add(this.root);this.p=this.root.position;this.v=new T.Vector3();this.yaw=0;this.st='run';this.stam=1;this.coy=0;this.buf=0;this.ev=[];this.lean={x:0,z:0};this.near=0;this.tired=false;this.idle=0;this.gear()}
+export class Hero extends Body{
+  constructor(g,world,floor,S){super(g,'f',{tint:'{vec3 c=diffuseColor.rgb;float v=smoothstep(.004,.03,min(c.r,c.b)-c.g)*smoothstep(.9,1.25,c.b/(c.r+.001));float l=dot(c,vec3(.4,.4,.2));diffuseColor.rgb=mix(c,vec3(.070,.125,.215)*(l*5.5+.05),v);}'});this.w=world;this.floor=floor;S.add(this.root);this.p=this.root.position;this.v=new T.Vector3();this.yaw=0;this.st='run';this.stam=1;this.coy=0;this.buf=0;this.ev=[];this.lean={x:0,z:0};this.near=0;this.tired=false;this.idle=0;this.gear()}
   place(x,z,yaw=0){this.p.set(x,this.floor(x,z),z);this.v.set(0,0,0);this.yaw=this.root.rotation.y=yaw;this.st='run';this.stam=1}
-  gear(){const st=this.staff=new T.Group(),wd=toon({color:'#7a4d30',rim:.4}),c=new T.CatmullRomCurve3([[0,-.80,0],[0,.2,0],[.01,.62,0],[-.03,.84,0],[.06,.98,0],[.19,.95,0],[.21,.84,0]].map(a=>new T.Vector3(...a))),rod=new T.Mesh(new T.TubeGeometry(c,30,.018,7),wd);rod.castShadow=true;st.add(rod);ink(rod,.0022);
-    const pts=[[0,-.1],[.045,-.1],[.075,-.055],[.082,0],[.075,.055],[.045,.1],[0,.1]].map(a=>new T.Vector2(...a));this.glow=new T.MeshBasicMaterial({color:'#ffc65c'});const l=this.lan=new T.Mesh(new T.LatheGeometry(pts,14),this.glow);l.position.set(.21,.69,0);st.add(l);ink(l,.002,'#7a3b18');for(const y of[-.1,.1]){const b=new T.Mesh(new T.CylinderGeometry(.05,.05,.022,12),wd);b.position.set(.21,.69+y,0);st.add(b)}
-    const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,214,130,.9)');r.addColorStop(.3,'rgba(255,180,80,.32)');r.addColorStop(1,'rgba(255,150,50,0)');x.fillStyle=r;x.fillRect(0,0,64,64);this.halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k),blending:T.AdditiveBlending,depthWrite:false}));this.halo.scale.setScalar(1.1);l.add(this.halo);
-    const h=this.bone.rightHand;h.add(st);st.position.set(-.05,-.02,.02);st.rotation.set(1.35,0,-.35);
+  // the staff is part of the body; its lantern hangs where the wood ends
+  gear(){const h=this.bone.rightHand,v=new T.Vector3(),top=new T.Vector3();this.body.updateMatrixWorld(true);let far=0;const inv=new T.Matrix4().copy(h.matrixWorld).invert(),hw=h.getWorldPosition(new T.Vector3());this.body.traverse(o=>{if(!o.isSkinnedMesh)return;const i=o.skeleton.bones.indexOf(h),A=o.geometry.attributes;if(i<0)return;for(let k=0;k<A.position.count;k++){let w=0;for(let j=0;j<4;j++)if(A.skinIndex.getComponent(k,j)===i)w+=A.skinWeight.getComponent(k,j);if(w<.9)continue;o.getVertexPosition(k,v);v.applyMatrix4(o.matrixWorld);const d=v.distanceTo(hw)*(v.z>hw.z?1:.5);if(d>far){far=d;top.copy(v)}}});top.lerp(hw,.10).applyMatrix4(inv);
+    const s=1/h.getWorldScale(v).x,L=this.lan=new T.Group();this.glow=new T.MeshBasicMaterial({color:'#ffc65c'});const pts=[[0,-.1],[.045,-.1],[.075,-.055],[.082,0],[.075,.055],[.045,.1],[0,.1]].map(a=>new T.Vector2(...a));L.add(new T.Mesh(new T.LatheGeometry(pts,14),this.glow));this.halo=new T.Sprite(new T.SpriteMaterial({map:glowMap(),color:new T.Color(1.5,.85,.32),blending:T.AdditiveBlending,depthWrite:false}));L.add(this.halo);L.position.copy(top);L.scale.setScalar(s);h.add(L);this.power=0
     // glider: the cloak opens into two star-lined wings
     const W=9,H=4,V=[],I=[],U=[];for(let j=0;j<=H;j++)for(let i=0;i<=W*2;i++){const u=i/W-1,t=j/H,a=Math.abs(u);V.push(u*1.45,.22*(1-a*a)-.10*a-t*.05,-.12+.30*a*-1+t*(.78+.12*Math.cos(u*W*Math.PI))*(1-.35*a));U.push(i/(W*2),t)}for(let j=0;j<H;j++)for(let i=0;i<W*2;i++){const a=j*(W*2+1)+i,b=a+W*2+1;I.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
     const q=document.createElement('canvas');q.width=512;q.height=128;const d=q.getContext('2d');d.fillStyle='#33498f';d.fillRect(0,0,512,128);for(let i=0;i<18;i++){d.fillStyle=i%2?'#3c56a6':'#2b3e80';d.fillRect(i*28.5,0,28.5,128)}d.fillStyle='#e8b854';d.fillRect(0,106,512,9);d.fillRect(0,0,512,6);for(let i=0;i<40;i++){d.beginPath();d.arc((i*137)%512,14+(i*53)%84,1.6+(i%3),0,7);d.fill()}const m=new T.CanvasTexture(q);m.colorSpace=T.SRGBColorSpace;const o=this.wing=new T.Mesh(g,toon({map:m,two:true,rim:.3}));o.castShadow=true;o.position.set(0,1.42,-.02);o.scale.setScalar(.001);o.visible=false;this.body.add(o)}
-  light(on){this.lit=on;this.glow.color.set(on?'#ffc65c':'#6b6674');this.halo.visible=!!on}
+  light(on){this.lit=on;this.glow.color.set(on?'#ffc65c':'#3c3a48');if(on)this.glow.color.multiplyScalar(2);this.halo.visible=!!on}
   slope(dx,dz){return(this.floor(this.p.x+dx*.55,this.p.z+dz*.55)-this.floor(this.p.x,this.p.z))/.55}
   // want {x,z} on the ground 0..1, jump: just pressed, fast: held
   move(dt,want,jump,fast){const p=this.p,v=this.v,l=Math.min(1,Math.hypot(want.x,want.z)),nx=l?want.x/Math.hypot(want.x,want.z):0,nz=l?want.z/Math.hypot(want.x,want.z):0;this.buf=jump?.12:Math.max(0,this.buf-dt);let g=this.floor(p.x,p.z);
@@ -26,16 +25,14 @@ export class Hero extends Person{
       const s=l?this.slope(nx,nz):0;if(s>1.6&&p.y<g+1.1&&v.y<2&&this.stam>.1&&!this.tired&&this.t0>.25){this.st='climb';this.cx=nx;this.cz=nz;p.y=g;this.ev.push('grab');return}}
     if(this.st!=='climb'){p.x+=v.x*dt;p.z+=v.z*dt;this.w.push(p);this.bound?.(p);g=this.floor(p.x,p.z);if(this.st==='run'){if(p.y-g>.55){this.st='air';this.t0=0;v.y=0}else p.y=g;const hs=this.slope(Math.sin(this.yaw),Math.cos(this.yaw));if(hs>1.7&&l<.05){}}else{p.y+=v.y*dt;if(p.y<=g){const hard=-v.y;p.y=g;this.st='run';v.y=0;this.ev.push(hard>9?'thud':'land');this.hard=hard;if(this.buf){this.buf=0;this.st='air';this.t0=0;v.y=JUMP;this.ev.push('jump')}}}}}
   pose(dt){const s=Math.hypot(this.v.x,this.v.z),k=1-Math.exp(-dt*9);this.root.rotation.y=this.yaw;let lx=0,lz=0;if(!this.busy){
-      if(this.st==='climb'){this.play('crawl',{speed:.0001});this.t=(this.cl||0)%99;lx=-1.12}
+      if(this.st==='climb'){this.cl=this.cl||0;this.play('climb');lx=-.32}
       else if(this.st==='glide'){this.play('air',{fade:.2});lx=.42;lz=-(this.turn||0)*.5}
       else if(this.st==='air'){if(this.v.y>1)this.play('jump',{fade:.06,speed:1.5});else this.play('air',{fade:.22})}
       else if(this.settle>0&&s<1)this.settle-=dt;
       else if(s>6.1){this.play('sprint',{fade:.16});this.speed=s/6.6;lx=.10}else if(s>2.1){this.play('run',{fade:.12});this.speed=s/4.6;lx=.05}else if(s>.25){this.play('walk',{fade:.16});this.speed=Math.max(.7,s/1.5)}else this.play('idle',{fade:.2});
       if(this.st==='run'&&s>2)lz=Math.max(-.22,Math.min(.22,-(this.turn||0)*.35))}
-    this.lean.x+=(lx-this.lean.x)*k;this.lean.z+=(lz-this.lean.z)*k;const c=this.st==='climb'&&!this.busy;this.off=(this.off||0)+((c?.62:0)-(this.off||0))*k;this.body.position.set(0,this.off*.75,-this.off*.55);
-    const w=this.st==='glide'?1:0;this.wk=(this.wk||0)+(w-(this.wk||0))*(1-Math.exp(-dt*13));this.wing.visible=this.wk>.02;this.wing.scale.set(this.wk*1.35,.4+.8*this.wk,this.wk*1.25);if(this.wing.visible)this.wing.rotation.x=.62+Math.sin(performance.now()*.006)*.03;this.staff.visible=!(this.st==='climb');
-    this.tick(dt);this.hold(dt);this.halo.scale.setScalar(1.05+.08*Math.sin(performance.now()*.004))}
-  // the staff stands upright in the hand while she stands or walks, and leans forward when she runs
-  hold(dt){const Q=this.hq||={a:new T.Quaternion(),b:new T.Quaternion(),c:new T.Quaternion().setFromEuler(new T.Euler(1.35,0,-.35)),e:new T.Euler(0,0,0,'YXZ'),k:0};const up=!this.busy&&(this.st==='run'||this.st==='air');Q.k+=((up?1:0)-Q.k)*(1-Math.exp(-dt*10));this.staff.parent.getWorldQuaternion(Q.a).invert();Q.e.set(Math.min(.75,Math.hypot(this.v.x,this.v.z)*.11)+.06,this.yaw-.5,.05);Q.b.setFromEuler(Q.e);Q.a.multiply(Q.b);this.staff.quaternion.copy(Q.c).slerp(Q.a,Q.k)}
-  land(){this.settle=.22;this.act('land',{fade:.05,speed:1.6,then:'idle'})}
+    this.lean.x+=(lx-this.lean.x)*k;this.lean.z+=(lz-this.lean.z)*k;const c=this.st==='climb'&&!this.busy;this.off=(this.off||0)+((c?.10:0)-(this.off||0))*k;this.body.position.set(0,this.off*.75,-this.off*.55);
+    const w=this.st==='glide'?1:0;this.wk=(this.wk||0)+(w-(this.wk||0))*(1-Math.exp(-dt*13));this.wing.visible=this.wk>.02;this.wing.scale.set(this.wk*1.35,.4+.8*this.wk,this.wk*1.25);if(this.wing.visible)this.wing.rotation.x=.62+Math.sin(performance.now()*.006)*.03;
+    this.tick(dt);this.halo.scale.setScalar((.95+.08*Math.sin(performance.now()*.004))*(1+this.power*2.2))}
+  land(){this.settle=.22;this.play('idle',{fade:.12})}
 }
