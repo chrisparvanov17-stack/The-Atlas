@@ -41,19 +41,21 @@ function fill(){const s=S(),o=own(),n=slots(o.length),w=worn();for(const k of [.
 const sum=e=>worn().reduce((a,k)=>of(k)[2]===e?a+val(k):a,0),has=e=>worn().find(k=>of(k)[2]===e);
 
 /* ---------- one fight ---------- */
-function fight(){fill();const s=S(),p=P[s.p]||null,q={};for(const k of worn())q[of(k)[2]]={v:val(k),k};
- let right=0,err=0,miss=q.ward?.v||0;if(p&&q.start)s.c=Math.min(NEED,s.c+q.start.v);
- return {aura:()=>q.aura?.v||0,less:()=>q.less?.v||0,coins:()=>q.coins?.v||0,feast:()=>q.feast?.v||0,
+function fight(){fill();const s=S(),p=P[s.p]||null,q={},RI=window.nkRise,V=k=>RI?.v(k)||0,M=k=>RI?.m(k)||1,need=Math.max(2,NEED-V('need'));for(const k of worn())q[of(k)[2]]={v:val(k),k};let last=V('spark');
+ let right=0,err=0,miss=(q.ward?.v||0)+V('ward');if(p)s.c=Math.min(need,s.c+(q.start?.v||0)+V('start'));
+ return {aura:()=>(q.aura?.v||0)+V('aura'),less:()=>(q.less?.v||0)+V('less'),coins:()=>(q.coins?.v||0)+V('coins'),feast:()=>(q.feast?.v||0)+V('feast'),
   /* a right answer: how much stronger, and what else happens. streak counts this answer too */
   right(streak,hits=1){const o={k:1,aura:0,heal:0,shield:0,pop:[]},say=x=>o.pop.push(`${of(x.k)[1]} ${of(x.k)[0]}`);right++;
-   if(p&&s.c>=NEED&&hits){s.c=0;o.pw=p;o.k=s.p==='sword'?2:s.p==='star'?1.5:1;if(s.p==='shield')o.shield=1;if(s.p==='spring')o.heal=3;if(s.p==='star')o.aura=9}
-   else if(p){const two=q.quick&&streak>=q.quick.v;if(two&&s.c<NEED-1)say(q.quick);s.c=Math.min(NEED,s.c+(two?2:1))}
-   if(hits){if(q.first&&right===1){o.k=Math.max(o.k,q.first.v);say(q.first)}else if(q.back&&err){o.k=Math.max(o.k,q.back.v);say(q.back)}else if(q.trio&&streak%3===0){o.k=Math.max(o.k,q.trio.v);say(q.trio)}}err=0;
+   if(p&&s.c>=need&&hits){s.c=Math.min(need-1,V('echo'));o.pw=p;o.k=s.p==='sword'?2:s.p==='star'?1.5:1;if(s.p==='shield')o.shield=1;if(s.p==='spring')o.heal=3;if(s.p==='star')o.aura=9;o.k*=M('burst')}
+   else if(p){const two=q.quick&&streak>=q.quick.v;if(two&&s.c<need-1)say(q.quick);s.c=Math.min(need,s.c+(two?2:1))}
+   if(hits){if(q.first&&right===1){o.k=Math.max(o.k,q.first.v);say(q.first)}else if(q.back&&err){o.k=Math.max(o.k,q.back.v);say(q.back)}else if(q.trio&&streak%3===0){o.k=Math.max(o.k,q.trio.v);say(q.trio)}
+    if(right===1)o.k*=M('first');if(err)o.k*=M('back');if(streak%3===0)o.k*=M('trio');o.k*=M('all')}err=0;
+   if(V('regen')&&right%V('regen')===0)o.heal++;if(V('glow')&&right%V('glow')===0)o.aura++;
    if(q.regen&&right%q.regen.v===0){o.heal++;say(q.regen)}if(q.glow&&right%q.glow.v===0){o.aura++;say(q.glow)}
    return o},
   /* a wrong answer: true when a rune takes the hit */
-  wrong(){err=1;if(miss<1)return null;miss--;return `${of(q.ward.k)[1]} ${of(q.ward.k)[0]}`},
-  bar(){if(!p)return '';const on=s.c>=NEED;return `<div class="phM${on?' on':''}" style="--pc:${p.c}" title="${p.s}: ${p.d}"><b>${p.i} ${on?p.s+' е готов'+(s.p==='shield'?'а':'')+'!':p.s}</b>${Array.from({length:NEED},(_,i)=>`<i class="${i<s.c?'on':''}"></i>`).join('')}</div>`}}}
+  wrong(off,hp){err=1;if(off)return null;if(miss>0){miss--;return q.ward?`${of(q.ward.k)[1]} ${of(q.ward.k)[0]}`:RI.name('ward')}if(last&&hp===1){last=0;return RI.name('spark')}return null},
+  bar(){if(!p)return '';const on=s.c>=need;return `<div class="phM${on?' on':''}" style="--pc:${p.c}" title="${p.s}: ${p.d}"><b>${p.i} ${on?p.s+' е готов'+(s.p==='shield'?'а':'')+'!':p.s}</b>${Array.from({length:need},(_,i)=>`<i class="${i<s.c?'on':''}"></i>`).join('')}</div>`}}}
 
 /* ---------- choosing a path ---------- */
 const pic=k=>`assets/ui/path_${k}.webp${X.V}`;
@@ -85,5 +87,5 @@ const css=`#nkG .phO{display:flex;align-items:center;justify-content:center;padd
 @media(max-width:700px){#nkG .phB{padding:16px 14px}#nkG .phG{grid-template-columns:1fr;gap:8px}#nkG .phG button{flex-direction:row;align-items:center}#nkG .phG img{width:92px;height:92px;flex:none}#nkG .phB h2{font-size:25px}#nkG .phN{flex-direction:column;align-items:stretch;text-align:center;gap:10px}}@media(max-height:520px) and (min-width:701px){#nkG .phB{padding:12px 16px}#nkG .phB>p{margin:2px 0 8px;font-size:15px}#nkG .phG img{aspect-ratio:2.6}#nkG .phG span{padding:6px 10px 8px}#nkG .phN{margin-top:8px}#nkG .phB h2{font-size:23px}#nkG .phG small{font-size:13.5px}}
 #nkG .phM{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto 5px;padding:4px 11px;border-radius:14px;background:#171f35e6;border:1.5px solid var(--pc);color:#fff2d6;font:700 13px/1.3 system-ui,sans-serif}#nkG .phM i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--pc);box-sizing:border-box;margin:0 1px}#nkG .phM i.on{background:var(--pc)}#nkG .phM.on{background:var(--pc);color:#161e33;box-shadow:0 0 18px var(--pc);animation:phM 1.1s ease-in-out infinite alternate}#nkG .phM.on i{display:none}@keyframes phM{to{box-shadow:0 0 5px var(--pc)}}@media(prefers-reduced-motion:reduce){#nkG .phM.on{animation:none}}
 #nkG .phK{text-align:left}#nkG .phP{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:14px;border:2px solid var(--pc);background:#1a2238;color:#fff2d6}#nkG .phP img{width:84px;height:84px;object-fit:cover;border-radius:10px}#nkG .phR{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px;border-radius:12px;border:2px solid #4a5c8a;background:#1a2238;color:#fff2d6;text-align:left}#nkG .phR.on{border-color:#e0b04a}#nkG .phR>i{font-style:normal;font-size:30px;line-height:1}#nkG .phR>span{flex:1;min-width:0}#nkG .phR b{display:block;font:700 17px/1.2 Philosopher,Georgia,serif;color:#ffe2a0}#nkG .phR small{display:block;font-size:13.5px;color:#cfc6b2}#nkG .phR u{text-decoration:none;color:#ffd65a;letter-spacing:1px}#nkG .phR em{display:block;margin-top:3px;font-style:normal;font-size:15px;line-height:1.35}#nkG .phR strong{flex:none;font-size:14px;color:#ffd65a}#nkG .phR .gB{flex:none;min-height:44px}@media(max-width:520px){#nkG .phP{grid-template-columns:64px 1fr}#nkG .phP img{width:64px;height:64px}#nkG .phP .gB{grid-column:1/-1}}`;
-window.nkPath={init(x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s);setInterval(()=>{try{tick()}catch(e){}},700)}X=x;return this},fight,book,click,won,gift:k=>X?gift(k):'',hearts:()=>X?(fill(),sum('hearts')):0,hold:ms=>shut=performance.now()+ms,_:{P,R,S,choose,worn,rank,fill,slots}};
+window.nkPath={init(x){if(!X){const s=document.createElement('style');s.textContent=css;document.head.append(s);setInterval(()=>{try{tick()}catch(e){}},700)}X=x;return this},fight,book,click,won,gift:k=>X?gift(k):'',hearts:()=>X?(fill(),sum('hearts')+(window.nkRise?.v('hearts')||0)):0,hold:ms=>shut=performance.now()+ms,_:{P,R,S,choose,worn,rank,fill,slots}};
 })();

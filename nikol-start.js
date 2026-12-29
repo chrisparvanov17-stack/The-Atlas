@@ -66,7 +66,7 @@ function make(){if(EL)return;const s=document.createElement('style');s.textConte
 const B=(id,t,s='',c='',o='')=>`<button type="button" class="b ${c}" data-s="${id}" ${o}>${t}${s?`<small>${s}</small>`:''}</button>`;
 function draw(){if(!EL||EL.hidden)return;const box=EL.querySelector('.in'),me=window.atlasMe;let h='';
  if(VIEW==='load')h='<h1>The Atlas</h1><p class="sub">Името, което всички забравиха</p><div class="bar"><i></i></div>';
- else if(VIEW==='title')h=`${me?`<div class="me">${esc(me.i)} ${esc(me.n)}</div>`:''}<h1>The Atlas</h1><p class="sub">Името, което всички забравиха</p><div class="col t2">${B('play','Играй','Историята, глава по глава','go')}${B('coop','Играй с приятели','До четирима, с код')}</div>
+ else if(VIEW==='title')h=`${me?`<div class="me">${esc(me.i)} ${esc(me.n)}</div>`:''}<h1>The Atlas</h1><p class="sub">Името, което всички забравиха</p><div class="col t2">${B('play','Играй','Историята, глава по глава','go')}${B('coop','Играй с приятели','До четирима, с код')}${B('minds','Арена на ума','Дуели по теми, за всяка възраст')}</div>
   <div class="lk"><button type="button" data-s="free">Свободна игра</button><button type="button" data-s="g3">The million</button><button type="button" data-s="g4">One topic</button><button type="button" data-s="prof">Профил и уроци</button><button type="button" data-s="out">Изход</button></div><p class="msg" role="status">${esc(note)}</p>`;
  else if(VIEW==='solo'){const g=g2(),s=g.cs?.solo,p=g.cs?.solo0,old=!began(s)&&g.tale?.ch>=1&&!g.tale.fin;
   h=`<h2>Твоята история</h2><p class="p">Мисия след мисия, в шест глави. Всичко се запазва само.</p><div class="col">${began(s)&&!over(s)?B('s-cont','Продължи',esc(chapName(chap(s))),'go'):''}${old?B('s-here','Продължи оттам, където си',esc(chapName(chap(g))),'go'):''}${B('s-new',began(s)?'Започни отначало':'От началото',began(s)&&!over(s)?'Сегашната ти история се пази':'Нощта на фенерите',began(s)&&!over(s)||old?'':'go')}${began(p)&&!over(p)?B('s-back','Върни предишната история',esc(chapName(chap(p)))):''}${B('title','‹ Назад')}</div>`}
@@ -85,6 +85,8 @@ function act(a){note='';
  else if(a==='play'){if(!mine())return;const g=g2();if(!began(g.cs?.solo)&&!(g.tale?.ch>=1&&!g.tale.fin)&&!began(g.cs?.solo0)){put('solo',fresh());play('solo')}else show('solo')}
  else if(a==='coop'){if(mine())show('coop')}
  else if(a==='free'){if(mine())play(null)}
+ /* the board of nikol-minds.js opens by itself in the first calm moment */
+ else if(a==='minds'){if(mine()){window.nkWant='minds';play(null)}}
  else if(a==='g3'||a==='g4'){hide(1);pick()?.querySelector(`[data-ag="${a[1]}"]`)?.click()}
  else if(a==='prof'){hide(1)}
  else if(a==='out')window.atlasSignOut?.();
