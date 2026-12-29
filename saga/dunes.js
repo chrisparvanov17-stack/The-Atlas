@@ -1,0 +1,34 @@
+// Морето от пясък: dunes to the end of the world, half a buried archive, and something under the sand that is longer than a village.
+import * as T from './lib/three.js';import {real,AIR,NOISE} from './look.js';import {X} from './kit.js';
+const V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const NS=new T.SimplexNoise({random:(()=>{let s=91;return()=>(s=(s*16807)%2147483647)/2147483647})()}),n2=(x,z)=>NS.noise(x,z);
+// one dune: a long slope the wind climbs and a short steep one behind the crest
+const ridge=u=>{u-=Math.floor(u);return u<.74?sm(0,.74,u):1-sm(.74,1,u)};
+export const floor=(x,z)=>{const far=sm(30,120,Math.hypot(x,z)),a=ridge((x*.5+z)*.021+n2(x*.008,z*.008)*.85),b=ridge((x*-.35+z)*.06+n2(x*.02,z*.02+7)*.7);return a*(3.5+far*11)+b*(.9+far*1.6)+n2(x*.03,z*.03)*.5};
+export const TRAIL=[V(-34,0,66),V(-14,0,58),V(8,0,60),V(30,0,70)];
+export class Dunes{
+  constructor(S,q={}){this.S=S;this.t=0;
+    AIR.low.value.set('#d79a5a');AIR.glow.value.set('#ffe0a6');AIR.sun.value.set(-.52,.30,.80).normalize();AIR.near.value=30;AIR.far.value=260;AIR.mist.value=.002;AIR.grey.value=0;S.background=new T.Color('#e8b878');
+    S.add(new T.HemisphereLight('#c99a86','#4b2c3c',1.0));const s=this.sun=new T.DirectionalLight('#ffd08a',6);s.castShadow=true;s.shadow.mapSize.setScalar(q.small?1024:2048);Object.assign(s.shadow.camera,{left:-50,right:50,top:50,bottom:-40,far:220});s.shadow.bias=-.0008;s.shadow.normalBias=.15;S.add(s,s.target);
+    const n=q.small?150:260,g=new T.PlaneGeometry(1,1,n,n).rotateX(-Math.PI/2),P=g.attributes.position,k=v=>Math.sign(v)*(Math.abs(v)*70+Math.pow(Math.abs(v)*2,3)*260);for(let i=0;i<P.count;i++){const x=k(P.getX(i)),z=k(P.getZ(i))+20;P.setXYZ(i,x,floor(x,z),z)}g.computeVertexNormals();
+    const sand=this.sand=real({tri:{a:X.soil,n:X.soilN,s:.16,k:.35},color:'#e6ac70',tint:'{float r=sin(vW.z*2.6+vW.x*1.1+fbm(vW.xz*.35)*9.);diffuseColor.rgb*=.90+.13*smoothstep(-.3,.9,r);diffuseColor.rgb*=.86+.3*fbm(vW.xz*.05);}'}),o=new T.Mesh(g,sand);o.receiveShadow=o.castShadow=true;o.frustumCulled=false;S.add(o);
+    this.archive();this.beast(sand,q);this.wind()}
+  // the buried archive: a leaning ring of stone and three towers, only their heads still above the sand
+  archive(){const m=real({two:true,tri:{a:X.cave,n:X.caveN,s:.09,k:1.4},color:'#a8785a'}),add=(g,x,z,y,rx,rz)=>{const o=new T.Mesh(g,m);o.position.set(x,floor(x,z)+y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;this.S.add(o);return o};
+    add(new T.TorusGeometry(26,3.2,10,64),62,150,6,.12,.2);add(new T.TorusGeometry(19,1.1,8,56),62,150,6,.5,.2);for(const[x,z,h,r,a]of[[24,128,34,5,.10],[98,140,46,6,-.13],[-70,170,40,7,.08]]){add(new T.CylinderGeometry(r*.72,r,h,10,6),x,z,h*.3,.05,a);const c=add(new T.CylinderGeometry(r*1.05,r*.8,3,10),x-Math.sin(a)*h*.5,z,h*.8,.05,a);c.scale.y=1.2}}
+  // a back of stone plates that rises, rolls over and sinks; sand runs off it. The head opens like a flower of lanterns.
+  beast(sand,q){const N=this.N=q.small?46:70,pl=new T.ConeGeometry(1,1.5,5,2);pl.scale(1.15,1,.32);pl.rotateX(-1.05);const sh=real({tri:{a:X.cave,n:X.caveN,s:.3,k:1.8},color:'#6d5148',tint:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.52,.30),smoothstep(.35,.9,vNw.y)*smoothstep(.4,.6,fbm(vW.xz*1.4))*.8);'});this.pl=new T.InstancedMesh(pl,sh,N*9);this.pl.castShadow=this.pl.receiveShadow=true;this.pl.frustumCulled=false;this.S.add(this.pl);
+    const bd=new T.SphereGeometry(1,14,10);this.bd=new T.InstancedMesh(bd,real({tri:{a:X.cave,n:X.caveN,s:.3,k:1.4},color:'#3f2f33'}),N);this.bd.castShadow=true;this.bd.frustumCulled=false;this.S.add(this.bd);
+    this.path=new T.CatmullRomCurve3(TRAIL);const w=new T.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2);this.wake=new T.InstancedMesh(w,sand,16);this.wake.receiveShadow=true;this.wake.frustumCulled=false;this.S.add(this.wake);
+    this.eyes=new T.InstancedMesh(new T.SphereGeometry(.34,10,8),new T.MeshBasicMaterial({color:new T.Color(3.4,1.9,.6)}),10);this.eyes.frustumCulled=false;this.S.add(this.eyes);this.up=1;this.at=.86}
+  wind(){this.dust=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:AIR.t},vertexShader:'varying vec2 v;varying float k;void main(){v=uv;k=instanceMatrix[3][2];gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:NOISE+'varying vec2 v;varying float k;uniform float t;void main(){float n=fbm(vec2(v.x*7.-t*.35+k,v.y*2.6));float e=smoothstep(0.,.15,v.x)*smoothstep(1.,.85,v.x)*smoothstep(0.,.12,v.y)*smoothstep(1.,.15,v.y);gl_FragColor=vec4(1.,.80,.52,e*smoothstep(.38,.8,n)*.55);\n#include <colorspace_fragment>\n}'});
+    const o=new T.InstancedMesh(new T.PlaneGeometry(1,1),this.dust,9),M=new T.Matrix4();for(let i=0;i<9;i++){const z=14+i*15;o.setMatrixAt(i,M.compose(V(0,floor(0,z)+2.5,z),new T.Quaternion(),V(150,8+i*2,1)))}o.frustumCulled=false;this.S.add(o)}
+  // how high the back stands above the sand at u along the body
+  lift(u){return this.up*(9.5*Math.exp(-(((u-.80)/.10)**2))+6*Math.exp(-(((u-.46)/.09)**2))+4*Math.exp(-(((u-.16)/.07)**2)))-4.4}
+  move(){const M=this.M||=new T.Matrix4(),Q=new T.Quaternion(),X0=V(),Y=V(),Z=V(),B=new T.Matrix4(),N=this.N,at=u=>{const p=this.path.getPoint(Math.max(0,Math.min(1,u*this.at)));p.y=floor(p.x,p.z)+this.lift(u);return p};let k=0;
+    for(let i=0;i<N;i++){const u=i/(N-1),p=at(u),d=at(Math.min(1,u+.012)).sub(at(Math.max(0,u-.012))).normalize(),r=(1.4+2.7*Math.sin(Math.min(1,u*1.12)*Math.PI*.62))*(u>.95?.86:1);Z.copy(d);X0.crossVectors(V(0,1,0),Z).normalize();Y.crossVectors(Z,X0);B.makeBasis(X0,Y,Z);Q.setFromRotationMatrix(B);this.bd.setMatrixAt(i,M.compose(p,Q,V(r,r*.86,r*1.2)));
+      for(let j=0;j<9;j++){const a=(j-4)*.40+(i%2)*.20,w=r*(.62-.045*Math.abs(j-4)),q=Q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0,0,-a))),v=V(Math.sin(a)*r,Math.cos(a)*r*.88,0).applyQuaternion(Q).add(p);this.pl.setMatrixAt(k++,M.compose(v,q,V(w,w*1.25,w)))}}
+    const h=at(.985),d=at(1).sub(at(.96)).normalize(),s=V().crossVectors(V(0,1,0),d).normalize(),y=V().crossVectors(d,s);for(let i=0;i<10;i++){const e=i%2?1:-1,j=Math.floor(i/2);this.eyes.setMatrixAt(i,M.compose(h.clone().addScaledVector(s,e*(1.9+.32*j)).addScaledVector(y,1.1-.55*j).addScaledVector(d,2.1-j*.5),Q,V(1,1,1).multiplyScalar(1.15-j*.15)))}
+    for(let i=0;i<16;i++){const u=i/15,p=this.path.getPoint(u*this.at),w=5.5+1.5*Math.sin(i*2.1);this.wake.setMatrixAt(i,M.compose(V(p.x,floor(p.x,p.z)-.7,p.z),Q.identity(),V(w,2.0,w)))}for(const o of[this.pl,this.bd,this.eyes,this.wake])o.instanceMatrix.needsUpdate=true}
+  tick(dt,p){this.t+=dt;AIR.t.value+=dt;AIR.hero.value.copy(p);this.at=.86+.10*Math.sin(this.t*.12);this.move();this.sun.target.position.set(p.x,0,p.z+18);this.sun.position.copy(AIR.sun.value).multiplyScalar(120).add(this.sun.target.position)}
+}
