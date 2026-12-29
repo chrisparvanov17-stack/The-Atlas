@@ -11,6 +11,7 @@ K=lambda n:np.ones((n,n),np.uint8)
 er,di=cv2.erode(iz,K(9)),cv2.dilate(iz,K(9));flr=fl>.5;jump=(di/er>1.3)&~flr;iz=np.where(jump,np.where(iz-er<di-iz,er,di),iz)   # crisp edges between near and far
 far=cv2.erode(iz,K(171));edge=((cv2.dilate(iz,K(3))/cv2.erode(iz,K(3))>1.16)&~flr).astype(np.uint8);near=(iz>far*1.14)&~flr
 m=((cv2.dilate(edge,K(131))>0)&near).astype(np.uint8);m=((cv2.dilate(m,K(13))>0)&~flr).astype(np.uint8)
+keep=cv2.dilate(edge,K(11))>0   # the cut line itself keeps its own paint, so a still picture looks untouched
 def enc(q,o):
     v=np.clip(np.sqrt(q/2)*65535,0,65535).astype(np.uint16);v=cv2.resize(v,(480,270),interpolation=cv2.INTER_NEAREST);cv2.imwrite(o,np.dstack([np.zeros_like(v,np.uint8),(v&255).astype(np.uint8),(v>>8).astype(np.uint8)]))
 enc(iz,O+n+'_d.png')
@@ -20,7 +21,7 @@ for sg in (240,120,60,30,14,6):   # only what is really behind feeds the fill, f
     a=cv2.GaussianBlur(ok,(0,0),sg);k=np.clip(a/.2,0,1);c=cv2.GaussianBlur(F3*ok[...,None],(0,0),sg)/(a[...,None]+1e-5);z=cv2.GaussianBlur(iz*ok,(0,0),sg)/(a+1e-5)
     k=np.where(w>0,k,1);bg=bg*(1-k[...,None])+c*k[...,None];bi=bi*(1-k)+z*k;w+=1
 gr=im.astype(np.float32)-cv2.GaussianBlur(im.astype(np.float32),(0,0),6);bg=(bg*.86+np.roll(gr,97,1)*.35).clip(0,255)
-up=lambda a:cv2.resize(a,(W,H),interpolation=cv2.INTER_LINEAR);bim=np.where(m[...,None]>0,bg,im);bd=np.where(m>0,np.minimum(bi,iz),iz)*.985
+up=lambda a:cv2.resize(a,(W,H),interpolation=cv2.INTER_LINEAR);bim=np.where(((m>0)&~keep)[...,None],bg,im);bd=np.where(m>0,np.minimum(bi,iz),iz)*.985
 cv2.imwrite(O+n+'_b.webp',bim,[cv2.IMWRITE_WEBP_QUALITY,84]);enc(bd,O+n+'_bd.png')
 g=cv2.resize(im,(2048,1152),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);g+=(g-cv2.GaussianBlur(g,(0,0),2.2))*.7
 cv2.imwrite(O+n+'.webp',g.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]);print(n,'floor error',round(float(err),3),'hidden',round(float(m.mean()),2))
