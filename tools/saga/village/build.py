@@ -5,7 +5,7 @@ Lengths in metres, x right, y into the street, z up. The street climbs away from
 """
 import bpy,sys,math,json,struct,os
 import numpy as np
-R=np.random.default_rng(5);TEX=os.environ.get('TEX','/tmp/art/out');pi=math.pi
+R=np.random.default_rng(5);TEX=os.environ.get('TEX','/tmp/art/out');pi=math.pi;LITE=bool(os.environ.get('LITE')) # LITE=1: the version for phones, with sharp edges and larger tiles
 def rot(a,ax):
     c,s=math.cos(a),math.sin(a)
     return np.array({'x':[[1,0,0],[0,c,-s],[0,s,c]],'y':[[c,0,s],[0,1,0],[-s,0,c]],'z':[[c,-s,0],[s,c,0],[0,0,1]]}[ax],float)
@@ -33,10 +33,10 @@ def _tmpl():
             for u,v in((-1,-1),(1,-1),(1,1),(-1,1)):
                 t=[0]*3;t[a]=s;t[b]=u;t[c]=v;q.append(ix[(tuple(t),a)])
             tri(q)
-        for u in(-1,1):
+        for u in(-1,1) if not LITE else ():
             for v in(-1,1):
                 t=[0]*3;t[b]=u;t[c]=v;l=t[:];h=t[:];l[a]=-1;h[a]=1;tri([ix[(tuple(l),b)],ix[(tuple(h),b)],ix[(tuple(h),c)],ix[(tuple(l),c)]])
-    for s in _S:tri([ix[(s,0)],ix[(s,1)],ix[(s,2)]])
+    for s in _S if not LITE else ():tri([ix[(s,0)],ix[(s,1)],ix[(s,2)]])
     return np.array([v[0] for v in V],float),np.array([v[1] for v in V]),np.array(F)
 BS,BA,BF=_tmpl()
 class Fr: # a place to build in: origin and turn
@@ -63,7 +63,7 @@ def _long(g,k):
         for r in range(k):F+=[(num[a,r],num[b,r],num[b,r+1]),(num[a,r],num[b,r+1],num[a,r+1])]
     _c[g,k]=(np.array(base,int),np.array([hi[i] for i in base],int),np.array(mixv)[:,None],np.array(F));return _c[g,k]
 def box(m,f,c,s,r=None,b=.025,tint=None,wob=.0,var=.14):
-    h=np.array(s,float)/2;b=min(b,h.min()*.45);P=BS*h
+    h=np.array(s,float)/2;b=0 if LITE else min(b,h.min()*.45);P=BS*h
     for a in range(3):P[BA!=a,a]-=BS[BA!=a,a]*b
     if wob:P+=np.repeat((R.random((8,3))-.5)*wob,1,0)[np.tile(np.arange(8),3)]
     g=int(np.argmax(h));o=R.random(2)*7;U=np.zeros((24,2))
@@ -72,7 +72,7 @@ def box(m,f,c,s,r=None,b=.025,tint=None,wob=.0,var=.14):
         if m=='planks' and a!=2:k=[i for i in k if i!=2]+[2]
         U[BA==a]=P[BA==a][:,k]/SC[m]+o
     N=np.zeros((24,3));N[np.arange(24),BA]=BS[np.arange(24),BA]
-    F=BF;k=int(np.ceil(h[g]*2/.5))
+    F=BF;k=int(np.ceil(h[g]*2/(1. if LITE else .5)))
     if k>1:i,j,t,F=_long(g,k);P=np.concatenate([P,P[i]*(1-t)+P[j]*t]);U=np.concatenate([U,U[i]*(1-t)+U[j]*t]);N=np.concatenate([N,N[i]])
     f=f.at(c,r);part(m).add(P@f.r.T+f.o,N@f.r.T,U,tone(var) if tint is None else tone(var,tint),F)
 def grid(m,fn,nu,nv,tint=None,flip=False,uv=None):
@@ -82,7 +82,7 @@ def grid(m,fn,nu,nv,tint=None,flip=False,uv=None):
     i=np.arange((nu+1)*(nv+1)).reshape(nu+1,nv+1);A,B,C,D=i[:-1,:-1].ravel(),i[1:,:-1].ravel(),i[1:,1:].ravel(),i[:-1,1:].ravel();F=np.concatenate([np.stack([A,B,C],1),np.stack([A,C,D],1)])
     if flip:N=-N;F=F[:,::-1]
     U=(uv(P,u,v) if uv else np.stack([P[...,0],P[...,1]],-1)/SC[m]).reshape(-1,2);part(m).add(P.reshape(-1,3),N.reshape(-1,3),U,tint if tint is not None else (1,1,1),F)
-def wall(m,f,w,h,y,tint,step=.3,bump=.03,holes=()):
+def wall(m,f,w,h,y,tint,step=.45 if LITE else .3,bump=.03,holes=()):
     """a big flat side with small waves, so that light can change along it. Facing -y of the frame"""
     s=R.random()*50
     def fn(u,v):
@@ -114,6 +114,7 @@ def lantern(f,p=(0,0,0),power=45,s=1.):
     for i,k in enumerate((.25,.17,.08)):box('iron',f,(0,0,(.15+i*.04)*s),(k*s,k*s,.045*s),b=.012)
     LAMPS.append((f.o.copy(),power,WARM,.11))
 def leafs(P,N,size=.085,tint=(.22,.34,.12)):
+    if LITE:P=P[::3];N=N[::3];size=size*1.55
     n=len(P);a=R.random(n)*2*pi;N=N+(R.random((n,3))-.5)*1.1;N/=np.linalg.norm(N,axis=1,keepdims=True);t=np.cross(N,np.stack([np.cos(a),np.sin(a),np.sin(a*3)],1));t/=np.linalg.norm(t,axis=1,keepdims=True)+1e-9;b=np.cross(N,t);s=(size*(.6+R.random(n)*.8))[:,None]
     Q=np.stack([P-t*s,P+b*s*.55+N*s*.12,P+t*s*1.1,P-b*s*.55+N*s*.12],1).reshape(-1,3);i=np.arange(n)[:,None]*4;F=np.concatenate([i+[0,2,1],i+[0,3,2]]);c=np.array(tint)*(.6+R.random((n,1))*.9)*np.stack([1+R.random(n)*.5,np.ones(n),1-R.random(n)*.3],1);part('leaf').add(Q,np.repeat(N,4,0),np.zeros((n*4,2)),np.repeat(c,4,0),F)
 def vine(f,x0,z0,w,h,y,n=260,tint=(.20,.32,.12)):
@@ -143,6 +144,7 @@ def window(f,x,z,y,w=.72,h=1.12,lit=1.,shut=True,box_=False):
     if lit>.5:LAMPS.append((g.at((0,-.32,0)).o,9*lit,(1,.55,.22),.3))
 def roof(f,w,d,z,over=.95,rise=1.9,tl=.36,tw=.21):
     """four sides of round clay tiles, each a piece of its own, on boards you can see from the street"""
+    if LITE:tl,tw=.55,.34
     L,D=w/2+over,d/2+over;rd=min(L,D);sag=lambda t:-.16*math.sin(t*pi)
     for sx,sy,H,B in((0,-1,L,D),(0,1,L,D),(-1,0,D,L),(1,0,D,L)):
         a=math.atan2(sx,-sy);q=f.at((0,0,z),rot(a,'z'));sl=math.hypot(rd,rise);an=math.atan2(rise,rd);n=int(sl/tl*1.18)
@@ -263,7 +265,7 @@ def cliffs():
         def fn(u,v):
             x=x0+(x1-x0)*u;top=h*(.62+.38*fbm(x*.03+sd,x*0+sd,4)+.25*noise(x*.11,x*0+sd));led=np.floor(v*9+noise(x*.07,v*3+sd))/9;z=-3+(top+3)*v;y=y0+18*v-7*led*1.6+7*fbm(x*.06+sd,v*2.2,5)+1.8*np.abs(noise(x*.5,v*2.5+sd))
             return x,y,z
-        grid('rock',fn,150,48,t,uv=lambda P,u,v:np.stack([P[...,0],P[...,2]*1.05],-1)/14)
+        grid('rock',fn,*((70,22) if LITE else (150,48)),t,uv=lambda P,u,v:np.stack([P[...,0],P[...,2]*1.05],-1)/14)
 def viaduct():
     """an old road in the sky, older than anybody remembers: four huge arches, one of them broken"""
     f=Fr((2,64,0),rot(-.16,'z'));H=33;sp=15;t=(.92,.95,1.05)
@@ -303,21 +305,22 @@ def tree(p):
     f=np.array(p,float)
     for i in range(6):a=i*1.05;br(f+[math.cos(a)*.35,math.sin(a)*.35,.55],np.array([math.cos(a),math.sin(a),-.42]),1.5,.22,0)
     P.clear();br(f,np.array([.05,0,1.]),3.6,.62,4);P=np.array(P);n=26;Q=np.repeat(P,n,0)+R.normal(0,.48,(len(P)*n,3));c=P.mean(0);N=Q-c;N/=np.linalg.norm(N,axis=1,keepdims=True);leafs(Q,N,.19,(.42,.22,.05));return P
+FLIP=True
 def scene():
     def st(u,v):
         y=-14+v*58;x=cx(y)+(u-.5)*30;return x,y,ground(x,y)
-    grid('earth',st,100,190,(.8,.8,.82),uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.4)
+    grid('earth',st,*((46,90) if LITE else (100,190)),(.8,.8,.82),uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.4)
     def co(u,v):
         y=-13+v*44;w=2.55+.25*noise(y*.8,y*0);x=cx(y)+(u-.5)*2*w;return x,y,ground(x,y)+.05*(1-(np.abs(u-.5)*2)**8)-.01
-    grid('cobble',co,22,170,(1,1,1.02),uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.)
+    grid('cobble',co,*((12,90) if LITE else (22,170)),(1,1,1.02),uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.)
     def sq(u,v):
         a=u*2*pi;r=v*9.5;x=1.2-np.sin(a)*r;y=33.5+np.cos(a)*r*.8;return x,y,ground(x,y)+.035
-    grid('cobble',sq,60,26,(1,1,1.02),uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.)
+    grid('cobble',sq,60,26,(1,1,1.02),flip=FLIP,uv=lambda P,u,v:np.stack([P[...,0],P[...,1]],-1)/3.)
     # kerb stones and single cobbles that stick out
     for y in np.arange(-13,31,.42):
         for s in(-1,1):
             yy=y+R.random()*.1;x=float(cx(yy))+s*(2.6+.1*R.random());box('stone',Fr((x,yy,float(ground(np.array(x),np.array(yy)))+.02),rot((R.random()-.5)*.3,'z')),(0,0,0),(.24,.38,.24),wob=.07,b=.06,var=.25)
-    for i in range(420):
+    for i in range(90 if LITE else 420):
         y=-11+R.random()*30;x=float(cx(y))+(R.random()-.5)*4.6;s=.10+R.random()*.10;turned('stone',Fr((x,y,float(ground(np.array(x),np.array(y)))-.0),rot(R.random()*6,'z')),[(s*1.1,-.02),(s,.045),(s*.6,.07),(0,.08)],7,(.8,.84,.95),.25)
     H=[house(-1,1.5,6.2,5.,(1.,.96,.86),0,floors=2),house(1,.2,5.4,5.,(.66,.80,.98),1,floors=3,h2=2.45,over=.5),house(-1,8.9,5.6,5.,(1.,.66,.34),3,floors=3,h2=2.4,over=.48),house(1,7.6,6.4,5.2,(1.,.95,.85),2,floors=2),
        house(-1,16.2,6.2,5,(.80,.90,.98),4,floors=2,gap=.15),house(1,15.3,6.0,5,(.95,.48,.34),7,floors=3,over=.45,h2=2.4),house(-1,23.6,6.2,5,(1,.93,.8),5,floors=3,over=.4,gap=.6),house(1,23.2,6.4,5.2,(1,.76,.42),6,floors=2,gap=.7),house(1,33,7,5.2,(.8,.9,1),8,floors=2,gap=5.2),house(-1,33,7,5.2,(1,.7,.5),9,floors=2,gap=5.6)]
@@ -341,6 +344,12 @@ def scene():
     T=tree((-4.2,37.5,float(ground(np.array(-4.2),np.array(37.5)))))
     for i in range(0,len(T),13):
         if T[i][2]>3:rope(T[i],T[i]-[0,0,1.1],0,.008,n=1);lantern(Fr(T[i]-[0,0,1.25]),(0,0,0),50,1.3)
+    # the far side of the square: a low wall with lamps, and roofs that climb the slope behind it
+    for i in range(40):
+        a=-1.25+2.5*i/39;x=1.2+math.sin(a)*9.6;y=33.5+math.cos(a)*8.6
+        for k in range(2):box('stone',Fr((x,y,float(ground(np.array(x),np.array(y)))+.2+k*.4),rot(-a,'z')),(0,0,0),(.66,.5,.41),wob=.07,b=.06,var=.25)
+        if i%7==3:lantern(Fr((x,y,float(ground(np.array(x),np.array(y)))+1.35)),(0,0,0),55,1.5)
+    H.append(house(-1,45,6.4,5,(.9,.92,1),10,floors=3,over=.4,gap=1.4));H.append(house(1,46,6,5,(1,.7,.45),11,floors=2,gap=3.4));H.append(house(-1,52,6,5,(1,.9,.8),12,floors=2,gap=5.5));H.append(house(1,53.5,6.4,5,(.85,.9,1),13,floors=3,gap=6.5,over=.4))
     cliffs();viaduct()
     global _H;_H=H
     # near things that frame the picture: a stone arch over the start of the street
@@ -406,7 +415,7 @@ if __name__=='__main__':
                     l=bpy.data.lights.new('e','POINT');l.energy=9000;l.shadow_soft_size=.3;o=bpy.data.objects.new('e',l);o.location=(float(cx(y))+x,y,float(gz(np.array(y*1.)))+z);S.collection.objects.link(o)
         E_=bake(20,{'DIRECT'});head={'order':[]};blob=b'';tot=0
         for m,(o,P,N,U,C,F) in O.items():
-            see=E_[m].max(1)>1e-5;F=F[see[F].any(1)] if m!='glow' else F;use=np.unique(F);new=np.full(len(P),-1);new[use]=np.arange(len(use));F=new[F];P,N,U,C,l=P[use],N[use],U[use],C[use],L[m][use]
+            see=E_[m].max(1)>1e-5;F=F[see[F].any(1)] if m not in('glow','earth','cobble') else F;use=np.unique(F);new=np.full(len(P),-1);new[use]=np.arange(len(use));F=new[F];P,N,U,C,l=P[use],N[use],U[use],C[use],L[m][use]
             P=np.stack([P[:,0],P[:,2],-P[:,1]],1);N=np.stack([N[:,0],N[:,2],-N[:,1]],1);a,b=P.min(0),P.max(0);U=U-np.floor(U.min(0));um=float(max(1,np.abs(U).max()))
             if m=='leaf':col=l*C
             elif m=='glow':col=C*2.2
