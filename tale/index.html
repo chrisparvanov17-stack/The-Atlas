@@ -1,0 +1,16 @@
+<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Незабравка</title>
+<style>
+@font-face{font-family:Ph;src:url(art/ph-c.woff2);unicode-range:U+0400-04FF}@font-face{font-family:Ph;src:url(art/ph-l.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05080c;overflow:hidden;font:500 17px/1.45 system-ui,sans-serif;color:#f6efdf;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}.ph{font-family:Ph,Georgia,serif;color:#f1cf82}
+#top{position:fixed;left:max(28px,env(safe-area-inset-left));top:22px;text-shadow:0 2px 8px #000}#top .ph{font-size:23px}
+#hp{position:fixed;left:max(28px,env(safe-area-inset-left));bottom:24px;width:210px;text-shadow:0 1px 6px #000;font-size:15px}.bar{height:7px;background:#000a;border:1px solid #cdb98a88;margin:3px 0 8px}.bar i{display:block;height:100%;background:#e8c777;transition:width .4s}#p2 i{background:#9fb6dc}
+#boss{position:fixed;top:26px;left:50%;width:min(420px,44vw);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .6s;text-shadow:0 1px 6px #000}#boss i{background:#8fc6e6}
+#act{position:fixed;right:max(28px,env(safe-area-inset-right));bottom:28px;min-height:48px;padding:0 18px;background:#0a0f17cc;border:1px solid #d9bd7a;color:inherit;font:inherit;display:none}
+#say{position:fixed;left:50%;bottom:0;width:100%;transform:translateX(-50%);padding:70px 20px 34px;text-align:center;font-size:21px;background:linear-gradient(transparent,#04070bdd 55%);opacity:0;pointer-events:none;transition:opacity .3s;text-shadow:0 2px 6px #000}#say .ph{font-size:20px}
+#q{position:fixed;left:0;right:0;bottom:0;padding:60px 20px 26px;background:linear-gradient(transparent,#04070bee 45%);display:none;text-align:center}#q p{margin:0 0 14px;font-size:21px}#q div{display:flex;gap:12px;justify-content:center}#q button{min-height:52px;flex:0 1 230px;background:#0a0f17dd;border:1px solid #8d7a4d;color:inherit;font:inherit}#q button:hover,#q button:focus{border-color:#f1cf82;background:#1c1a14}#q .no{border-color:#c3544a}
+#fl{position:fixed;inset:0;background:#05080c;pointer-events:none;transition:opacity .7s}
+@media(max-height:480px){#boss{left:auto;right:28px;top:14px;width:34vw;transform:none}#hp{width:150px;bottom:14px}#top{top:12px}#top .ph{font-size:19px}#q p,#say{font-size:17px}#q{padding-bottom:12px}}
+</style><canvas id="c"></canvas><div id="top"><div class="ph"></div><span></span></div><div id="boss"><span class="ph">Сянка без име</span><div class="bar"><i></i></div></div>
+<div id="hp">Ти<div class="bar"><i></i></div>Искрица<div class="bar" id="p2"><i style="width:72%"></i></div></div><button id="act"></button><div id="say"><div class="ph"></div><span></span></div><div id="q"><p></p><div></div></div><div id="fl"></div>
+<script type="module" src="game.js"></script></html>
