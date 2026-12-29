@@ -31,7 +31,7 @@ function mat(){if(MAT)return MAT;const t=sheet();MAT=NL.patch(new T.MeshStandard
   s.fragmentShader='uniform float uNt,uWe;uniform sampler2D uWl;varying float vGl;varying vec4 vHs;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   if(uWe>0.&&vGl<.05){vec2 q=vec2(vHs.x+vHs.z,vHs.y);float a=texture2D(uWl,q*.11).g,b=texture2D(uWl,q*.47+.3).g,l=dot(diffuseColor.rgb,vec3(.3,.6,.1));
    vec3 c=mix(diffuseColor.rgb,vec3(l)*vec3(1.04,.98,.88),.42)*(.42+.62*smoothstep(.05,.5,a))*(.6+.55*smoothstep(.04,.5,b));c*=mix(.5,1.,smoothstep(0.,2.4,vHs.y+a*1.6));
-   float ms=smoothstep(.35,.8,vHs.w)*smoothstep(.16,.32,b)*.55;c=mix(c,vec3(.045,.06,.022),ms);diffuseColor.rgb=mix(diffuseColor.rgb,c,uWe);}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGl*mix(.42,1.35,uNt);')};
+   float ms=smoothstep(.35,.8,vHs.w)*smoothstep(.16,.32,b)*.55;c=mix(c,vec3(.045,.06,.022),ms);diffuseColor.rgb=mix(diffuseColor.rgb,c,uWe);}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGl*mix(.42,2.6,uNt);')};
  MAT.customProgramCacheKey=()=>'nkhouse';return MAT}
 
 /* ---------- the builder ---------- */

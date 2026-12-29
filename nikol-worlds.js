@@ -47,8 +47,8 @@ const lim=(L,x,z)=>L.W?.sea?edge(L.W,x,z)+(L.W.cliff?-3:9-13*dent(L.W,Math.atan2
 
 /* ---------- light and air ---------- */
 const AIR={/* every land has its own hour and colour, all of them bright: coloured shadows (hc, hg) instead of black ones */
- /* home: a clear summer morning */
- hub:{nt:0,gl:.7,sun:[.55,.62,-.56],sc:'#fff0cf',si:1.5,hc:'#a9c4f2',hg:'#8f9a86',hi:.78,sky:['#2f7fe0','#bfe6fb'],fog:'#bfe0f4',fn:50,ff:430,ex:1,sat:1.08,cl:.6},
+ /* home: the last light of the day, when the lanterns are lit */
+ hub:{nt:1,gl:.7,sun:[-.62,.30,-.74],sc:'#ffb088',si:.85,hc:'#7088c8',hg:'#4c5468',hi:.8,sky:['#122048','#a0748c'],fog:'#56628a',fn:30,ff:330,ex:1,sat:1,stars:1,cl:.7},
  /* the coast: a golden late afternoon over a blue sea */
  geo:{nt:0,gl:.5,sun:[.42,.52,-.74],sc:'#fff0d2',si:1.4,hc:'#a9c8f6',hg:'#a79a86',hi:.8,sky:['#2f86e6','#cfeaff'],fog:'#cfe4f4',fn:60,ff:520,ex:1,sat:1.08,cl:.6},
  /* the old forest: green and gold, light between the leaves */

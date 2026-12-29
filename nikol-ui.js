@@ -71,6 +71,16 @@ const css=`
 #nkG .gHeroes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}#nkG .gHeroes .por{height:92px}#nkG .gHeroes button{font-size:14px;min-height:0}
 #nkG .gShop{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}#nkG .gStall::before{margin:-48px -14px 18px}#nkG .gStall>.kk{margin-top:-18px!important}
 #nkG .gTalk{padding:14px 14px 12px}#nkG .gGoal small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:block}#nkG .gOnl.none{display:none}}
+#nkG .gCard.cpC{background:linear-gradient(180deg,#182238f7,#0c1220fa);color:#f1ead9;border:1px solid #d9b36a;outline:0}#nkG .gCard.cpC h2{color:#ffe3a8}#nkG .gCard.cpC p{color:#e9e1d0}#nkG .gCard.cpC small,#nkG .gCard.cpC .cpW{color:#ffd98a}
+/* talks: a dark window with a painted face, like the arena */
+#nkG .gTalk{background:linear-gradient(180deg,#182238f7,#0c1220fa);color:#f1ead9;border:1px solid #d9b36a;outline:0;border-radius:16px;box-shadow:0 18px 60px #000a}
+#nkG .gTalk .nm{background:none;border:0;padding:0;color:#ffd98a;font-size:19px;margin-bottom:4px}
+#nkG .gTalk p{line-height:1.5}
+#nkG .gTalk .pt.ph{display:block;overflow:hidden;background:#0c1220;border-radius:12px;width:124px;height:124px;left:14px;top:14px;border:1px solid #d9b36a88;box-shadow:none}
+#nkG .gTalk .pt.ph img{width:100%;height:100%;object-fit:cover;display:block}
+#nkG .gTalk:has(.pt.ph){padding-left:156px;min-height:154px}
+@media (max-width:640px){#nkG .gTalk:has(.pt.ph){padding:14px 14px 12px 118px}#nkG .gTalk .pt.ph{width:92px;height:92px}}
+@media (max-height:480px){#nkG .gTalk:has(.pt.ph){padding:10px 12px 10px 104px;min-height:100px}#nkG .gTalk .pt.ph{width:80px;height:80px;left:12px;top:10px}}
 @media (max-height:500px) and (min-width:500px){#nkG .gOnl{top:auto;bottom:90px;left:10px;right:auto;max-width:190px}#nkG .gOnl .r:nth-of-type(n+3){display:none}#nkG .gHeroes{grid-template-columns:repeat(6,1fr)}#nkG .gJoy{bottom:70px;left:14px}#nkG:has(.gJoy) .gOnl{left:160px;bottom:12px}}
 
 #nkG .itP{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 4px #2a1200a0)}#nkG .itP.shp{width:92px;height:92px;margin:0 auto}#nkG .itP.dim{filter:brightness(0) opacity(.45)}
