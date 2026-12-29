@@ -1,0 +1,7 @@
+Нова игра (saga/): произход на материалите
+- three.js 0.188: MIT.
+- Хора и движения (art/cast, art/moves_*.glb): преработени от Microsoft Rocketbox, MIT, виж assets/real/LICENSE.txt. Боите и пренаредбата са наши (tools/saga).
+- Земното кълбо (art/earth.json): Natural Earth, обществено достояние, чрез world-atlas (ISC).
+- Музика и звуци: assets/score, виж README.md там.
+- Дракон, скали, дървета, сгради: наши модели.
+- Заглавна картина (art/title.webp): направена за играта с FLUX.2 klein 4B (Apache 2.0) и доработена.

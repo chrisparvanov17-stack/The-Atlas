@@ -1,0 +1,26 @@
+// One picture, one hero, one story. main.js only connects the parts and keeps the clock.
+import * as T from './lib/three.js';import {AIR} from './look.js';import {loadKit} from './kit.js';import {World,floor,START} from './world.js';import {loadMoves,loadBody} from './body.js';import {loadDragon} from './dragon.js';import {Hero} from './hero.js';import {Eye} from './eye.js';import {Input} from './input.js';import {Post} from './post.js';import {Story} from './story.js';import {UI} from './ui.js';import {SND} from './sound.js';import {prologue} from './prologue.js';
+const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search),TEST=qs.has('test'),phone=matchMedia('(pointer:coarse)').matches;
+const Q=phone?{shadow:1024,near:26,land:180,grass:22000,reach:44,trees:80,rocks:40,leaves:16,px:1.4}:{shadow:2048,near:40,land:300,grass:80000,reach:70,trees:130,rocks:70,leaves:26,px:1.6};
+const store={get(){try{return JSON.parse(localStorage.getItem('saga.save'))||{}}catch{return{}}},set(o){try{localStorage.setItem('saga.save',JSON.stringify({...this.get(),...o}))}catch{}}};
+// ---- title
+const play=$('play'),more=$('more'),nm=$('name'),old=store.get();nm.value=old.name||'';if(old.beat>0){more.hidden=false}
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:TEST});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;const S=new T.Scene(),C=new T.PerspectiveCamera(48,1,.1,2000),post=new Post(R,{brush:phone?1:2,msaa:phone?2:4});
+let px=Math.min(devicePixelRatio,Q.px);const size=()=>{R.setPixelRatio(TEST?+qs.get('px')||1:px);R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();post.size()};size();addEventListener('resize',size);
+let done=0;const parts=[loadKit(phone,'../assets/'),loadMoves('./art/'),loadDragon('../assets/story/'),loadBody('./art/cast/hero_f.glb'),loadBody('./art/cast/boyan.glb'),fetch('./art/earth.json').then(r=>r.json())];for(const p of parts)p.then(()=>{$('bar').style.width=++done/parts.length*90+'%'});
+let got;try{got=await Promise.all(parts)}catch(e){console.error(e);$('wait').textContent='Нещо не се зареди. Провери връзката и отвори страницата отново.';throw e}
+const W=new World(S,Q),h=new Hero(got[3],W,floor,S),E=new Eye(C,floor),I=new Input($('c'),E),story=new Story(),ui=new UI(story,I);
+h.bound=p=>{const m=Math.hypot(p.x,p.z-20);if(m>104){p.x*=104/m;p.z=20+(p.z-20)*104/m}};h.place(START.x,START.z,0);E.snap(h);
+const g={S,h,E,W,ui,story,post,phone,map:got[5],boyan:got[4],name:'',freeze:0};ui.sd.onclick=()=>{const o=!SND.off;SND.mute(o);ui.sd.textContent=o?'Звук: не':'Звук: да';store.set({mute:o})};if(old.mute){SND.off=true;ui.sd.textContent='Звук: не'}
+const FIX=1/60;let acc=0,clock=0;
+function step(dt){clock+=dt;AIR.t.value=clock;const w=window.robot?.want||I.want(E.yaw);if(I.on&&!h.busy)h.move(dt,w,I.take('jump')||window.robot?.jump,I.k.fast||(I.stick?.l>1.35)||window.robot?.fast);else if(!h.busy)h.v.multiplyScalar(1-Math.min(1,dt*10));if(window.robot)window.robot.jump=0;
+  for(const e of h.ev){if(e==='land'||e==='thud'){h.land();SND.play(e==='thud'?'heavy':'grass',.5);if(e==='thud')E.hit(.5)}if(e==='jump')SND.play('grass',.35);if(e==='wing')SND.play('swoop',.5);if(e==='grab')SND.play('stone',.4)}h.ev.length=0;const s=Math.hypot(h.v.x,h.v.z);if(h.st==='run'&&!h.busy&&s>1.5){h.foot=(h.foot||0)+s*dt;if(h.foot>1.55){h.foot=0;SND.play('grass',.22)}}}
+const tmp=new T.Vector3();function frame(dt){story.tick(dt);if(g.freeze>0){g.freeze-=dt;dt=0}g.every?.(dt);h.pose(dt);W.tick(dt,h.p);E.tick(dt,h);AIR.eye.value.copy(C.position);AIR.lamp.value.set(h.p.x,h.p.y+.9,h.p.z,h.lit&&W.dark>.3?5+h.power*9:0);post.sun(AIR.sun.value,C);post.u.sat.value=1.02-.16*W.dark;ui.tick(C,h,tmp)}
+export const draw=()=>post.draw(S,C);
+let beats=null;
+function begin(from){const n=nm.value.trim();if(n.length<2){nm.focus();$('say').textContent='Напиши поне две букви. Името остава само на това устройство.';return}SND.start();g.name=n;store.set({name:n});$('start').style.opacity=0;setTimeout(()=>$('start').hidden=true,TEST?0:1600);$('start').style.pointerEvents='none';nm.blur();beats??=prologue(g);post.u.fade.value=0;story.play(beats,from,i=>{store.set({beat:i});ui.r.classList.toggle('ride',beats[i].id==='flight')}).then(()=>{if(story.done){store.set({beat:0,prologue:1});$('start').hidden=false;$('start').style.opacity=1;$('start').style.pointerEvents='';more.hidden=true;$('say').textContent='Прологът свърши. Глава 1 идва скоро.';SND.music('lantern');story.done=false;post.u.fade.value=0}})}
+play.onclick=()=>begin(0);more.onclick=()=>begin(store.get().beat||0);nm.onkeydown=e=>{if(e.key==='Enter')begin(old.beat||0)};
+window.game={g,h,W,E,I,AIR,story,ui,post,step,frame,draw,R,floor,begin,run(sec){for(let i=0;i<sec*60;i++){step(FIX);if(i%2)frame(FIX*2)}},T};
+$('bar').style.width='100%';$('wait').hidden=true;play.disabled=more.disabled=false;
+let slow=0,last=performance.now();if(!TEST){const f=n=>{requestAnimationFrame(f);const dt=Math.min(.1,(n-last)/1000);last=n;if(!beats)return;acc+=dt;let k=0;while(acc>=FIX&&k++<6){step(FIX);acc-=FIX}if(k>6)acc=0;frame(dt);draw();slow=slow*.97+dt*.03;if(slow>.030&&px>.8){px*=.88;slow=.018;size()}};requestAnimationFrame(f)}
+window.ready=1;
