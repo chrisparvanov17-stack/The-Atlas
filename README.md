@@ -15,3 +15,4 @@ Static site: no build step. Hosted on Vercel, logins, saving and live play on Su
 - `live-room.js` is the live play behind `room`: small circles of players, one channel per race, quiz or duel, so a class fits the free plan. `node tools/live/class.mjs 30 lesson` counts the messages.
 - `web.js` locks each game profile to the email that owns it (table `members`).
 - `nikol-*.js` are the game; `vendor/` holds three.js r128 and supabase-js.
+- `runograd/` is a second game with a page of its own. `runograd/atlas.js` connects it: login, saved game (`data/users/<id>/runograd`, never `kids/...`) and the lessons from `nikol-lessons.js`.

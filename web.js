@@ -35,12 +35,13 @@ function mark(){const P=document.getElementById('nkPick');if(!P||!EMAIL)return;g
 /* ---------- the games, on the first screen for every player (game 1, the old Academy, is paused: atlasGame1 in index.html) ---------- */
 const GAMES=[
  {id:2,i:'🧙‍♀️',n:'Приключението на знанието',d:'Герои, битки и светове',c:'#6b3fd1'},
+ {id:5,i:'🎭',n:'Руноград',d:'Строй, лови риба, пази града',c:'#7a2c4c'},
  {id:3,i:'💰',n:'The million',d:'15 въпроса до милиона · на английски',c:'#12154a'},
  {id:4,i:'🌍',n:'One topic',d:'Избери тема · на английски',c:'#1d5a45'}];
 function gamesRow(P){if(!MINE||P.querySelector('.atlasGames'))return;const d=document.createElement('div');d.className='atlasGames';
- d.innerHTML='<h2>Избери игра · Choose a game</h2><div>'+GAMES.map(g=>`<button type="button" data-ag="${g.id}" style="--c:${g.c}"><em>Игра ${g.id}</em><i aria-hidden="true">${g.i}</i><b>${g.n}</b><small>${g.d}</small></button>`).join('')+'</div><h2>Или отвори профил · Or open a profile</h2>';
+ d.innerHTML='<h2>Избери игра · Choose a game</h2><div>'+GAMES.map(g=>`<button type="button" data-ag="${g.id}" style="--c:${g.c}"><em>${g.id===5?'Ново · тест':'Игра '+g.id}</em><i aria-hidden="true">${g.i}</i><b>${g.n}</b><small>${g.d}</small></button>`).join('')+'</div><h2>Или отвори профил · Or open a profile</h2>';
  P.querySelector('.nkWho')?.before(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(b)play(+b.dataset.ag)})}
-function play(g){const P=document.getElementById('nkPick'),open=w=>P.querySelector(`[data-nkwho="${CSS.escape(w)}"]`)?.click();
+function play(g){if(g===5){location.href='runograd/';return}const P=document.getElementById('nkPick'),open=w=>P.querySelector(`[data-nkwho="${CSS.escape(w)}"]`)?.click();
  if(g>2){open('kris');location.hash=g===3?'million':'one';return}
  open(MINE);if(!P.hidden)return; /* this profile is playing on another device */
  setTimeout(()=>window.nkGame?.open(),250)}
