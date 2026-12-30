@@ -20,8 +20,20 @@ const lessons=()=>{const add={};
   const base=window.LESSONS[s],kept=OWN[l.k]!=null&&base.list?.[OWN[l.k]];
   (add[s]=add[s]||[]).push({key:l.k,name:kept?kept.name:l.n,text:kept?kept.text:(A.steps||[]).slice(0,4).map(x=>[tx(x.p),tx(x.r)].filter(Boolean).join(' ')).filter(Boolean),items:it})}
  (add.math=add.math||[]).unshift({key:'fr59',...FR59});
- for(const s in add){const b=window.LESSONS[s],first=b.list?[]:[{...b}],mk=(l,i)=>({sub:b.sub,pow:b.pow,gives:b.gives,ex:'',kind:'ask',name:l.name,text:l.text,key:l.key,fresh:l.items.length,items:add[s].slice(0,i+1).flatMap(x=>x.items)});
-  b.list=first.concat(add[s].map(mk))}};
+ for(const s in add){const b=window.LESSONS[s],first=['bg','sci','geo'].includes(s)?[]:b.list||[{...b}],mk=(l,i)=>({sub:b.sub,pow:b.pow,gives:b.gives,ex:'',kind:'ask',name:l.name,text:l.text,key:l.key,fresh:l.items.length,items:add[s].slice(0,i+1).flatMap(x=>x.items)});
+  b.list=[...first.slice(0,1),...add[s].map(mk),...first.slice(1)]}};
+
+/* ---------- playing with a friend ----------
+   A code is a private Supabase channel of its own: only signed-in members get in. Everything goes by broadcast, about 5 times a second
+   or less (game.js slows down with more players), because the free plan shares 100 messages a second between all games. */
+window.RG_NET=async code=>{const {data:{session}}=await sb.auth.getSession();if(!session)return null;await sb.realtime.setAuth(session.access_token);
+ const id=Math.random().toString(36).slice(2,11),seen=new Map();let me={},cb=()=>{},ok=false,gone=false;
+ const ch=sb.channel('runograd-'+code,{config:{private:true,broadcast:{self:false}}}),tell=()=>cb([...seen].map(([k,v])=>[k,v[0]]));
+ ch.on('broadcast',{event:'p'},({payload:m})=>{if(!m||typeof m.k!=='string'||m.k===id||m.k.length>12)return;if(m.bye)seen.delete(m.k);else if(m.p&&typeof m.p==='object'&&(seen.has(m.k)||seen.size<3))seen.set(m.k,[m.p,Date.now()]);tell()});
+ const open=await new Promise(y=>{const t=setTimeout(()=>y(false),12000);ch.subscribe(st=>{ok=st==='SUBSCRIBED';if(ok){clearTimeout(t);y(true)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);y(false)}})});
+ if(!open){sb.removeChannel(ch);return null}
+ const iv=setInterval(()=>{let n=0;for(const[k,v]of seen)if(Date.now()-v[1]>8000){seen.delete(k);n=1}if(n)tell()},1000);
+ return{set(p){me={...me,...p};if(ok&&!gone)Promise.resolve(ch.send({type:'broadcast',event:'p',payload:{k:id,p:me}})).catch(()=>{})},on(f){cb=f},leave(){gone=true;clearInterval(iv);Promise.resolve(ch.send({type:'broadcast',event:'p',payload:{k:id,bye:1}})).catch(()=>{}).then(()=>sb.removeChannel(ch))}}};
 
 /* ---------- saved game ---------- */
 let sb,path,KEY,known=0,dirty=false,busy=false,ready=false,stop=false,sentT=0;
